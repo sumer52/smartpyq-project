@@ -787,9 +787,9 @@ const HomePage = () => {
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
           >
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-500/10 border border-red-500/20 mb-4">
-              <TrendingUp className="h-3.5 w-3.5 text-red-400" />
-              <span className="text-xs font-medium text-red-300">Trending Now</span>
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-500/10 border border-brand-500/20 mb-4">
+              <TrendingUp className="h-3.5 w-3.5 text-brand-400" />
+              <span className="text-xs font-medium text-brand-300">Trending Now</span>
             </div>
             <h2 className="text-3xl font-bold text-white mb-1">
               <AnimatedUnderline><TextScramble text="Most Repeated Topics" className="text-3xl font-bold text-white" delay={200} /></AnimatedUnderline>
@@ -811,9 +811,9 @@ const HomePage = () => {
                         <div key={j} className="flex items-center justify-between p-2.5 bg-white/[0.03] rounded-lg border border-white/5">
                           <span className="text-sm text-gray-300">{topic.name}</span>
                           <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
-                            topic.priority === 'high' ? 'bg-red-500/15 text-red-300' :
-                            topic.priority === 'medium' ? 'bg-yellow-500/15 text-yellow-300' :
-                            'bg-gray-500/15 text-gray-400'
+                            topic.priority === 'high' ? 'bg-brand-500/15 text-brand-300' :
+                            topic.priority === 'medium' ? 'bg-accent-500/15 text-accent-300' :
+                            'bg-white/5 text-muted-400'
                           }`}>
                             {topic.priority === 'high' ? '🔥 High' : topic.priority === 'medium' ? '⚡ Medium' : 'Low'}
                           </span>
@@ -832,7 +832,10 @@ const HomePage = () => {
               items={demoTrendingTopics.map((stream, i) => ({
                 id: `trend-${i}`,
                 label: stream.stream,
-                thumbClass: i === 0 ? 'bg-linear-to-br from-brand-600/40 to-brand-700/40' : i === 1 ? 'bg-linear-to-br from-accent-600/40 to-accent-700/40' : 'bg-linear-to-br from-rose-600/40 to-orange-600/40',
+                // One warm family for all three thumbnails. The active slide is
+                // marked by the ring, scale and full opacity, so a different
+                // hue here would read as a state instead of a subject.
+                thumbClass: i === 0 ? 'bg-linear-to-br from-brand-700/50 to-brand-800/50' : i === 1 ? 'bg-linear-to-br from-brand-600/50 to-brand-700/50' : 'bg-linear-to-br from-brand-500/45 to-brand-600/50',
                 render: () => (
                   <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/10">
                     <h3 className="text-base font-semibold text-white mb-4">{stream.stream}</h3>
@@ -841,9 +844,9 @@ const HomePage = () => {
                         <div key={j} className="flex items-center justify-between p-2.5 bg-white/[0.03] rounded-lg border border-white/5">
                           <span className="text-sm text-gray-300">{topic.name}</span>
                           <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
-                            topic.priority === 'high' ? 'bg-red-500/15 text-red-300' :
-                            topic.priority === 'medium' ? 'bg-yellow-500/15 text-yellow-300' :
-                            'bg-gray-500/15 text-gray-400'
+                            topic.priority === 'high' ? 'bg-brand-500/15 text-brand-300' :
+                            topic.priority === 'medium' ? 'bg-accent-500/15 text-accent-300' :
+                            'bg-white/5 text-muted-400'
                           }`}>
                             {topic.priority === 'high' ? '🔥 High' : topic.priority === 'medium' ? '⚡ Medium' : 'Low'}
                           </span>

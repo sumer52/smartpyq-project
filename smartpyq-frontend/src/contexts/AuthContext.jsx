@@ -5,6 +5,7 @@ import {
   DEMO_SESSION_KEY,
   attachDemoBackendSession,
   clearDemoSession,
+  attachAdminBackendSession,
   clearDemoAdminSession,
   isDemoAdminCredentials,
   isDemoAdminSessionActive,
@@ -103,8 +104,15 @@ export const AuthProvider = ({ children }) => {
 
       // 1b. Local demo-admin session. Created by the demo admin login, which
       // never touches the backend, so it must survive reloads without a token.
+      // When the login also got a real backend session, prefer that profile so
+      // the dashboard greets the actual admin account.
       if (isDemoAdminSessionActive()) {
-        setUser(DEMO_ADMIN_USER);
+        let adminUser = DEMO_ADMIN_USER;
+        try {
+          const stored = localStorage.getItem('userData') || localStorage.getItem('user');
+          if (stored) adminUser = JSON.parse(stored) || DEMO_ADMIN_USER;
+        } catch {}
+        setUser(adminUser);
         setIsAuthenticated(true);
         setIsLoading(false);
         return;
@@ -163,14 +171,19 @@ export const AuthProvider = ({ children }) => {
   // Admin authentication — hits the admin-only endpoint which REFUSES to
   // issue a token to non-admin roles (403). Never accepts demo credentials.
   const adminLogin = useCallback(async (email, password) => {
-    // The documented demo credentials sign in locally — no fetch, no token, no
-    // backend. This is what lets /admin/login work while the API is down.
+    // The documented demo credentials sign in locally first, so /admin/login
+    // works while the API is down. The same pair is also a real admin account,
+    // so we try the backend once and keep its token when it answers — otherwise
+    // the dashboard's own API calls arrive unauthenticated (401) and the global
+    // 401 handler would tear the demo session down and bounce back here.
     if (isDemoAdminCredentials(email, password)) {
       startDemoAdminSession();
-      setUser(DEMO_ADMIN_USER);
+      setIsLoading(true);
+      const remoteUser = await attachAdminBackendSession(email, password);
+      setUser(remoteUser || DEMO_ADMIN_USER);
       setIsAuthenticated(true);
       setIsLoading(false);
-      return { success: true, user: DEMO_ADMIN_USER, offline: true };
+      return { success: true, user: remoteUser || DEMO_ADMIN_USER, offline: !remoteUser };
     }
 
     setIsLoading(true);
@@ -366,7 +379,9 @@ export const AuthProvider = ({ children }) => {
     const originalFetch = window.fetch;
     window.fetch = async (...args) => {
       const response = await originalFetch(...args);
-      if (response.status === 401 && isAuthenticated) {
+      // A demo-admin session is frontend-only and deliberately holds no token,
+      // so a 401 from an admin data call must not end the session.
+      if (response.status === 401 && isAuthenticated && !isDemoAdminSessionActive()) {
         const refreshed = await refreshAccessToken();
         if (!refreshed) {
           // Token refresh failed, log out

@@ -84,6 +84,37 @@ export const clearDemoAdminSession = () => {
   } catch {}
 };
 
+// Log the documented demo-admin pair into the backend and keep its tokens.
+// Bounded so the login button still resolves when Render is cold or the API is
+// unreachable — the caller falls back to the local demo session in that case.
+// Resolves to the real user object on success, or null.
+export const attachAdminBackendSession = async (email, password, timeoutMs = 6000) => {
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : 0;
+  try {
+    const response = await fetch(`${BACKEND_URL}/api/v1/auth/admin-login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+      signal: controller ? controller.signal : undefined,
+    });
+    if (!response.ok) return null;
+    const data = await response.json();
+    if (!data?.access_token) return null;
+    localStorage.setItem('auth_token', data.access_token);
+    localStorage.setItem('authToken', data.access_token);
+    if (data.refresh_token) localStorage.setItem('refresh_token', data.refresh_token);
+    const user = { ...(data.user || {}), stats: { papersDownloaded: 0, studyStreak: 0 } };
+    localStorage.setItem('userData', JSON.stringify(user));
+    localStorage.setItem('user', JSON.stringify(user));
+    return user;
+  } catch {
+    return null;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+};
+
 let connecting = null;
 
 // Log the demo account into the backend and store its tokens under the same
