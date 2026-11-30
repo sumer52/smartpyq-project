@@ -52,7 +52,7 @@
 .sp-intro__brand { display: grid; place-items: center; }
 .sp-intro__brand-halo { position: absolute; width: min(56vw, 700px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(246,152,92,.28), rgba(190,102,44,.08) 45%, transparent 69%); box-shadow: inset 0 0 0 1px rgba(255,197,157,.1); }
 .sp-intro__brand-halo::before { content: ''; position: absolute; inset: 18%; border: 1px solid rgba(255,199,160,.12); border-radius: 50%; }
-.sp-intro__logo { position: relative; z-index: 2; width: min(46vw, 430px); max-height: min(58svh, 500px); object-fit: contain; }
+.sp-intro__logo { position: relative; z-index: 2; width: min(46vw, 430px); max-height: min(58svh, 500px); object-fit: contain; will-change: clip-path; animation: spLockupOpen 1.4s cubic-bezier(.4,0,.2,1) .35s both; }
 .sp-intro__tagline { position: relative; z-index: 3; margin: clamp(-34px, -3.1vw, -14px) 0 0; font-size: clamp(.95rem, 2vw, 1.2rem); font-weight: 650; letter-spacing: .05em; text-shadow: 0 0 24px rgba(255,165,102,.45); }
 .sp-intro__tagline span { margin: 0 .55em; color: #ffbb8c; }
 .sp-intro__skip { position: absolute; z-index: 8; right: max(20px, env(safe-area-inset-right)); bottom: calc(var(--sp-controls-inset, 38px) + env(safe-area-inset-bottom, 0px)); min-width: 124px; min-height: 44px; padding: 0 14px; border: 1px solid rgba(255,255,255,.15); border-radius: 9px; color: rgba(255,255,255,.7);  background: rgba(20,10,4,.78); cursor: pointer; transition: color .2s, background .2s, border-color .2s; }
@@ -233,7 +233,17 @@
 .sp-intro__data-card--priority p { margin: 0; color: rgba(255,243,235,.68); font-size: .73rem; }
 .sp-intro__data-card--priority > strong { color: #ffd3b7; font-size: .78rem; }
 .sp-intro__analysis-message { grid-column: 1 / -1; margin: 6px 0 0; text-align: center; color: rgba(255,242,234,.76); font-size: clamp(.78rem, 1.3vw, .92rem); letter-spacing: .08em; }
-.sp-intro__brand-support { position: relative; z-index: 3; max-width: 520px; margin: -5px auto 0; color: rgba(255,237,225,.64); font-size: clamp(.72rem, 1.3vw, .85rem); letter-spacing: .08em; }
+.sp-intro__brand-support { position: relative; z-index: 3; max-width: 520px; margin: 10px auto 0; color: rgba(255,237,225,.64); font-size: clamp(.72rem, 1.3vw, .85rem); letter-spacing: .08em; }
+
+/* Logo lockup: hold the badge on its emblem (a circle over the mascot), then
+   open the iris outward through the "Smart PYQ" wordmark and finish on the
+   "Learn Smarter · Score Better" banner. A circular edge avoids slicing the
+   artwork with a straight line while the symbol is the only thing on screen. */
+@keyframes spLockupOpen {
+  0% { clip-path: circle(30% at 50% 34%); }
+  20% { clip-path: circle(30% at 50% 34%); }
+  100% { clip-path: circle(80% at 50% 50%); }
+}
 
 @keyframes spProcessing { 0%, 100% { opacity: .55; } 35%, 60% { opacity: 1; } }
 @keyframes spScan { from { left: 4%; opacity: 0; } 12%, 86% { opacity: 1; } to { left: 96%; opacity: 0; } }
@@ -258,13 +268,14 @@
   .sp-intro__question-row small { font-size: .64rem; }
   .sp-intro__meter { grid-template-columns: 90px 1fr 32px; font-size: .65rem; }
   .sp-intro__analysis-message { margin-top: 2px; max-width: 310px; justify-self: center; line-height: 1.5; }
-  .sp-intro__brand-support { max-width: 300px; margin-top: -8px; line-height: 1.55; }
+  .sp-intro__brand-support { max-width: 300px; margin-top: 8px; line-height: 1.55; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .sp-intro__processing, .sp-intro__scan { display: none; }
   .sp-intro__reveal > span { transform: none !important; }
   .sp-intro__data-card::after, .sp-intro__heat, .sp-intro__meter u { animation: none !important; }
+  .sp-intro__logo { animation: none !important; }
 }
 
 
