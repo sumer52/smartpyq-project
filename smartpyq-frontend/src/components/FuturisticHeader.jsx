@@ -1,11 +1,11 @@
 import { useState, useEffect, useCallback, memo } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { HomeIcon, BookOpenIcon, CloudArrowUpIcon, ChatBubbleLeftRightIcon, UserIcon, ArrowRightOnRectangleIcon, Cog6ToothIcon, FireIcon, MagnifyingGlassIcon, AcademicCapIcon, ShieldCheckIcon } from '@heroicons/react/24/outline';
+import { CloudArrowUpIcon, UserIcon, ArrowRightOnRectangleIcon, Cog6ToothIcon, FireIcon, ShieldCheckIcon } from '@heroicons/react/24/outline';
+import { buildNavItems } from '../lib/navItems';
 import { useAuth } from '../contexts/AuthContext';
 const FuturisticHeader = memo(() => {
   const [showUserMenu, setShowUserMenu] = useState(false);
-  const [showMobileMenu, setShowMobileMenu] = useState(false);
   const [entered, setEntered] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const navigate = useNavigate();
@@ -46,16 +46,7 @@ const FuturisticHeader = memo(() => {
   
   useEffect(() => {
     setShowUserMenu(false);
-    setShowMobileMenu(false);
   }, [location.pathname, location.search]);
-
-  // Escape closes the mobile menu (keyboard users can always get back out).
-  useEffect(() => {
-    if (!showMobileMenu) return undefined;
-    const onKeyDown = (e) => { if (e.key === 'Escape') setShowMobileMenu(false); };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showMobileMenu]);
   const handleLogout = () => {
     logout();
     setShowUserMenu(false);
@@ -65,16 +56,8 @@ const FuturisticHeader = memo(() => {
   // The whole student platform is public — no login needed for any of it.
   // Signed-in admins work from the Dashboard: the header swaps the Home link
   // for a prominent Dashboard button instead.
-  const navItems = [
-        { name: 'Home', href: '/', icon: HomeIcon, hiddenForAdmin: true },
-        { name: 'PYQ', href: '/pyq', icon: BookOpenIcon },
-        { name: 'Practice', href: '/practice', icon: AcademicCapIcon },
-        { name: 'Search', href: '/search', icon: MagnifyingGlassIcon },
-        { name: 'AI', href: '/ai', icon: ChatBubbleLeftRightIcon },
-        // Everyone can upload: visitors hit the public upload page; admins
-        // get the full upload wizard (their papers publish without review).
-        { name: 'Upload', href: isAdmin ? '/upload' : '/my-papers', icon: CloudArrowUpIcon },
-      ].filter(item => (!item.adminOnly || isAdmin) && (!item.hiddenForAdmin || !isAdmin));
+  // Shared with the mobile tab bar so the two navigations can't drift apart.
+  const navItems = buildNavItems(isAdmin);
 
   // Only highlight the item whose href exactly matches the current path
   const isActive = (item) => location.pathname === item.href;
@@ -84,7 +67,8 @@ const FuturisticHeader = memo(() => {
       style={{ viewTransitionName: 'site-header' }}>
       <div className='fh__pill'>
         <Link to='/' onClick={handleHomeClick} className='fh__logo' aria-label='SmartPYQ Home'>
-          <img src='/logo-128.webp' alt='SmartPYQ' className='fh__logo-img' width='128' height='85' />
+          <img src='/logo-mark.webp' alt='SmartPYQ' className='fh__logo-img' width='256' height='256' />
+          <span className='fh__wordmark' aria-hidden='true'>Smart<span className='fh__wordmark-strong'>PYQ</span></span>
         </Link>
 
         <nav className='fh__nav' role='navigation' aria-label='Main navigation'>
@@ -104,22 +88,6 @@ const FuturisticHeader = memo(() => {
             );
           })}
         </nav>
-
-        {/* Mobile hamburger */}
-        <button
-          className='fh__hamburger'
-          onClick={() => setShowMobileMenu(!showMobileMenu)}
-          aria-label={showMobileMenu ? 'Close menu' : 'Open menu'}
-          aria-expanded={showMobileMenu}
-          aria-controls='mobile-navigation'
-        >
-          <svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2'>
-            {showMobileMenu
-              ? <path d='M18 6L6 18M6 6l12 12' />
-              : <path d='M4 6h16M4 12h16M4 18h16' />
-            }
-          </svg>
-        </button>
 
         <div className='fh__right'>
           {isAuthenticated && isAdmin ? (
@@ -156,45 +124,6 @@ const FuturisticHeader = memo(() => {
           )}
         </div>
       </div>
-      {/* Mobile menu dropdown — animated open/close.
-          Parent-only framer animation (children stagger via CSS); a
-          parent/child variant chain can freeze mid-flight if rAF is
-          throttled, leaving the menu stuck invisible. */}
-      <AnimatePresence>
-        {showMobileMenu && (
-          <motion.div
-            id='mobile-navigation'
-            className='fh__mobile-menu'
-            role='navigation'
-            aria-label='Mobile navigation'
-            onClick={(e) => { if (e.target.closest('a')) setShowMobileMenu(false); }}
-            initial={{ opacity: 0, y: -12, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -12, scale: 0.96, transition: { duration: 0.12 } }}
-            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-          >
-            {isAdmin && (
-              <a href='/admin' className='fh__mobile-item fh__mobile-item--in' style={{ animationDelay: '0s', color: '#6ee7b7' }}>
-                <ShieldCheckIcon className='h-4 w-4' /> Dashboard
-              </a>
-            )}
-            {navItems.map((item, index) => {
-              const Icon = item.icon;
-              const active = isActive(item, index);
-              return (
-                <a key={item.name} href={item.href}
-                  onClick={item.name === 'Home' ? handleHomeClick : undefined}
-                  className={'fh__mobile-item fh__mobile-item--in' + (active ? ' fh__mobile-item--active' : '')}
-                  style={{ animationDelay: (index + 1) * 0.03 + 's' }}
-                >
-                  <Icon className='fh__mobile-icon' />
-                  <span>{item.name}</span>
-                </a>
-              );
-            })}
-          </motion.div>
-        )}
-      </AnimatePresence>
       {showUserMenu && <div className='fixed inset-0 z-40' onClick={() => setShowUserMenu(false)} />}
     </header>
   );

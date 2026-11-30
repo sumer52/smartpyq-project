@@ -725,11 +725,19 @@ display: none;
 }
 .fh__pill:hover::before { opacity: 0.7; }
 .fh__logo {
-  display: flex; align-items: center; flex-shrink: 0;
-  text-decoration: none; padding: 4px;
+  display: flex; align-items: center; gap: 9px; flex-shrink: 0;
+  text-decoration: none; padding: 2px;
 }
+/* Wordmark beside the emblem: the brand name has to read on every page,
+   and the badge's baked-in lettering is illegible below ~60px. */
+.fh__wordmark {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 19px; font-weight: 600; line-height: 1;
+  letter-spacing: -0.01em; color: #F6F1E6; white-space: nowrap;
+}
+.fh__wordmark-strong { color: #E3BB5C; }
 .fh__logo-img {
-  height: 34px; width: auto; object-fit: contain;
+  height: 42px; width: auto; object-fit: contain; border-radius: 50%;
   filter: none;
   transition: filter 0.3s;
 }
@@ -802,24 +810,14 @@ width: 34px; height: 34px; border-radius: 50%;
   width: 100%; cursor: pointer; transition: all 0.15s;
 }
 .fh__dd-item:hover { background: rgba(255,255,255,0.06); color: #fff; }
-/* Hamburger button - visible on mobile only */
-.fh__hamburger {
-  display: none;
-  align-items: center; justify-content: center;
-  width: 36px; height: 36px; border-radius: 10px;
-  background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
-  color: rgba(255,255,255,0.7); cursor: pointer; flex-shrink: 0;
-  transition: all 0.2s;
-}
-.fh__hamburger:hover { background: rgba(255,255,255,0.1); color: #fff; border-color: rgba(192,57,43,0.3); }
-.fh__hamburger svg { transition: transform 0.2s ease; }
 
 @media (max-width: 767px) {
   .fh { padding: 8px 12px; }
   .fh__pill { gap: 4px; padding: 6px 8px; }
-  .fh__logo-img { height: 28px; }
+  .fh__logo-img { height: 34px; }
+  .fh__logo { gap: 7px; }
+  .fh__wordmark { font-size: 15px; }
   .fh__nav { display: none; }
-  .fh__hamburger { display: flex; }
   .fh__login { padding: 6px 12px; font-size: 10px; }
   .fh__avatar { width: 30px; height: 30px; font-size: 11px; }
   .fh__right { margin-left: 4px; }
@@ -849,40 +847,62 @@ position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
   .demo-mode-badge { left: 10px; right: auto; width: max-content; transform: none; }
 }
 
-/* Mobile menu dropdown (entrance/exit animated by framer-motion in FuturisticHeader;
-   items stagger via CSS animation so JS throttling can never freeze them) */
-/* Opaque enough that page content can no longer be read through it, and
-   above every page layer (header 45, chat 900) so it is never click-blocked. */
-.fh__mobile-menu {
-  position: fixed; top: 60px; left: 8px; right: 8px; z-index: 1000;
-  background: rgba(20,16,14,0.98);
-  backdrop-filter: blur(16px) saturate(1.1);
-  -webkit-backdrop-filter: blur(16px) saturate(1.1);
-  border: 1px solid rgba(244,238,224,0.14); border-radius: 16px;
-  box-shadow: 0 16px 48px rgba(0,0,0,0.6);
-  padding: 8px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
-  max-height: calc(100dvh - 80px); overflow-y: auto;
+/* ============================================================
+   MOBILE TAB BAR — primary navigation on phones (<768px)
+   The header's inline nav is hidden there, so every destination
+   sits in a fixed bar above the safe area instead of behind a
+   hamburger. Hidden by default: tablets/desktops keep the header.
+   ============================================================ */
+.mtb { display: none; }
+
+@media (max-width: 767px) {
+  .mtb {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+    display: flex; align-items: stretch; gap: 2px;
+    /* 6px top + 48px targets + 6px bottom, above the home-indicator area */
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+    background: rgba(20,17,12,0.94);
+    backdrop-filter: blur(18px) saturate(1.15);
+    -webkit-backdrop-filter: blur(18px) saturate(1.15);
+    border-top: 1px solid rgba(244,238,224,0.12);
+    box-shadow: 0 -8px 28px rgba(10,7,4,0.5);
+  }
+  .mtb__item {
+    flex: 1 1 0; min-width: 0; min-height: 48px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px; padding: 6px 2px; border-radius: 10px;
+    color: var(--text-secondary); text-decoration: none;
+    font-size: 10px; font-weight: 600; letter-spacing: 0.01em;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 0.2s, background-color 0.2s;
+  }
+  .mtb__item:active { background: rgba(244,238,224,0.08); }
+  .mtb__item--active { color: #E08A7C; background: rgba(192,57,43,0.14); }
+  .mtb__item:focus-visible { outline: 2px solid #E08A7C; outline-offset: -3px; }
+  .mtb__icon { width: 22px; height: 22px; flex-shrink: 0; }
+  .mtb__label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* Floating chrome that would otherwise sit on the bar */
+  .demo-mode-badge { bottom: calc(env(safe-area-inset-bottom, 0px) + 68px); }
 }
-.fh__mobile-item--in {
-  animation: fhMobileItemIn 0.22s cubic-bezier(0.22,1,0.36,1) backwards;
+
+/* Upload wizard footer rows. Three text buttons are at least 128px wide each
+   (`min-width: 8rem`), so on a phone the primary action hung past the card's
+   right edge (390px viewport: "Confirm & Upload" reached x=437) and was
+   clipped by the card. Give the secondary pair the top row and let the primary
+   action take a full-width row underneath. */
+@media (max-width: 767px) {
+  .upload-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .upload-actions__group { display: contents; }
+  .upload-actions .btn { width: 100%; min-width: 0; }
+  .upload-actions .btn-primary { grid-column: 1 / -1; }
 }
-@keyframes fhMobileItemIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+
+/* Chat launcher sits above the tab bar on the 641-767px band too (the
+   <=640px rule below already clears it). */
+@media (min-width: 641px) and (max-width: 767px) {
+  .floating-chat { bottom: calc(env(safe-area-inset-bottom, 0px) + 76px); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .fh__mobile-item--in { animation: none; }
-}
-.fh__mobile-item {
-  display: flex; flex-direction: column; align-items: center; gap: 4px;
-  padding: 10px 4px; border-radius: 12px; text-decoration: none;
-  color: rgba(255,255,255,0.6); transition: all 0.2s; min-height: 56px;
-  justify-content: center;
-}
-.fh__mobile-item:hover, .fh__mobile-item:active { background: rgba(255,255,255,0.08); color: #fff; }
-.fh__mobile-item--active { color: #E08A7C; background: rgba(192,57,43,0.12); }
-.fh__mobile-icon { width: 22px; height: 22px; }
-.fh__mobile-item span { font-size: 10px; font-weight: 600; text-align: center; line-height: 1.2; }
 
 /* ============================================================
    COMMAND BAR

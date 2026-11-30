@@ -1,10 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import { motion } from 'framer-motion';
 
 const LINES = [
   {
     label: 'Welcome to SmartPYQ',
-    duration: 650,
     segments: [
       { text: 'WELCOME TO ', tone: 'primary' },
       { text: 'SMARTPYQ', tone: 'violet' },
@@ -13,7 +12,6 @@ const LINES = [
   },
   {
     label: 'Analyze PYQ question papers',
-    duration: 820,
     segments: [
       { text: 'ANALYZE ', tone: 'primary' },
       { text: 'PYQ QUESTION PAPERS.', tone: 'lavender' },
@@ -22,7 +20,6 @@ const LINES = [
   },
   {
     label: 'Predict exam patterns',
-    duration: 720,
     segments: [
       { text: 'PREDICT ', tone: 'primary' },
       { text: 'EXAM ', tone: 'lavender' },
@@ -32,67 +29,18 @@ const LINES = [
   },
 ];
 
-function TypedSegments({ segments, count }) {
-  let remaining = count;
-  return segments.map((segment, index) => {
-    const visible = segment.text.slice(0, Math.max(0, remaining));
-    remaining -= segment.text.length;
-    return (
-      <span className={`sp-intro__typed-segment sp-intro__typed-segment--${segment.tone}`} key={`${segment.text}-${index}`}>
-        {visible}
-      </span>
-    );
-  });
-}
+// Kinetic title card: "Stacked Reveal" — every segment rises out of its own
+// overflow mask, one line after another, instead of being typed character by
+// character. A mask per segment (rather than per word) keeps the tone colours,
+// the trailing word spaces and the line's measured width exactly as before.
+const RISE_MS = 0.72; // one segment's rise
+const STAGGER_S = 0.11; // delay between stacked segments
 
 export default function IntroTypingText({ step = 0, reducedMotion = false }) {
   const line = LINES[Math.min(step, LINES.length - 1)];
   const fullText = line.segments.map((segment) => segment.text).join('');
-  const [typedCount, setTypedCount] = useState(reducedMotion ? fullText.length : 0);
-  const [isTyping, setIsTyping] = useState(!reducedMotion);
-  const frameRef = useRef(0);
-
-  useEffect(() => {
-    setTypedCount(reducedMotion ? fullText.length : 0);
-    setIsTyping(!reducedMotion);
-    if (reducedMotion) return undefined;
-
-    // rAF fires at 60-120Hz, but a typing effect reads perfectly at ~24fps
-    // (film standard). Re-rendering React at full rAF rate — with glowing
-    // text-shadow repaints — janks low-end phones; this time-gate renders
-    // the exact same visual timeline at a quarter of the React work.
-    const FRAME_MS = 1000 / 24;
-    const startedAt = performance.now();
-    const total = line.duration;
-    let alive = true;
-    let lastPushed = -1;
-    let lastPushTime = 0;
-    const push = (progress, now) => {
-      const nextCount = Math.floor(progress * fullText.length);
-      if (nextCount === lastPushed) return;
-      lastPushed = nextCount;
-      lastPushTime = now;
-      setTypedCount(nextCount);
-      setIsTyping(progress < 1);
-    };
-    const tick = (now) => {
-      if (!alive) return;
-      const progress = Math.min(1, (now - startedAt) / total);
-      if (progress >= 1) {
-        push(1, now);
-        return; // timeline complete — stop the loop entirely
-      }
-      if (lastPushed < 0 || now - lastPushTime >= FRAME_MS) {
-        push(progress, now);
-      }
-      frameRef.current = requestAnimationFrame(tick);
-    };
-    frameRef.current = requestAnimationFrame(tick);
-    return () => {
-      alive = false;
-      cancelAnimationFrame(frameRef.current);
-    };
-  }, [fullText, line.duration, reducedMotion, step]);
+  // The support line waits until the last segment has mostly landed.
+  const supportDelay = reducedMotion ? 0 : line.segments.length * STAGGER_S + RISE_MS * 0.55;
 
   return (
     <motion.section
@@ -121,17 +69,32 @@ export default function IntroTypingText({ step = 0, reducedMotion = false }) {
         </motion.div>
       )}
       <div className="sp-intro__typing-line">
+        {/* Reserves the exact final size so the reveal cannot shift the layout. */}
         <span className="sp-intro__typing-ghost" aria-hidden="true">{fullText}</span>
-        <span className="sp-intro__typing-visible" aria-hidden="true">
-          <TypedSegments segments={line.segments} count={typedCount} />
-          {isTyping && <span className="sp-intro__caret" />}
+        <span className="sp-intro__typing-visible">
+          {line.segments.map((segment, index) => (
+            <span className="sp-intro__reveal" key={`${segment.text}-${index}`}>
+              <motion.span
+                className={`sp-intro__typed-segment sp-intro__typed-segment--${segment.tone}`}
+                initial={reducedMotion ? false : { y: '112%' }}
+                animate={{ y: '0%' }}
+                transition={{
+                  duration: reducedMotion ? 0 : RISE_MS,
+                  delay: index * STAGGER_S,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+              >
+                {segment.text}
+              </motion.span>
+            </span>
+          ))}
         </span>
       </div>
       <motion.p
         className="sp-intro__typing-support"
-        initial={{ opacity: 0, y: 6 }}
-        animate={{ opacity: isTyping ? 0 : 1, y: isTyping ? 6 : 0 }}
-        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+        initial={reducedMotion ? false : { opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: reducedMotion ? 0.18 : 0.5, delay: supportDelay, ease: [0.22, 1, 0.36, 1] }}
       >
         {line.support}
       </motion.p>

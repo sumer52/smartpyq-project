@@ -562,9 +562,11 @@ const AnalysisPage = () => {
         )}
       </main>
 
-      {/* Question detail modal (spec section 17) */}
+      {/* Question detail modal (spec section 17).
+          z-[70] keeps it above the phone tab bar (z 60): at z-50 this bottom
+          sheet rendered underneath the fixed bar, which covered its last rows. */}
       {detailQ && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4"
+        <div className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4"
           onClick={() => setDetailQ(null)}>
           <div className="relative bg-gray-900 rounded-t-2xl sm:rounded-2xl border border-white/20 shadow-2xl w-full max-w-2xl max-h-[85vh] overflow-y-auto"
             onClick={e => e.stopPropagation()}>

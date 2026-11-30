@@ -1,0 +1,30 @@
+{
+  "name": "SmartPYQ — Previous Year Papers",
+  "short_name": "SmartPYQ",
+  "description": "AI-powered previous year papers, sorted by topic, frequency and pattern.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#14110C",
+  "theme_color": "#14110C",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

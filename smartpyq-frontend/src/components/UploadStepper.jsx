@@ -906,9 +906,9 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
                 })}
               </div>
 
-              <div className="mt-6 flex justify-between">
+              <div className="mt-6 flex justify-between upload-actions">
                 <button onClick={() => { setShowCorrections(false); setCorrections([]); }} className="btn btn-ghost">Back to Edit</button>
-                <div className="flex gap-3">
+                <div className="flex gap-3 upload-actions__group">
                   <button onClick={skipCorrections} className="btn btn-ghost text-gray-400">Skip All</button>
                   <button onClick={applyAndContinue} className="btn btn-primary">
                     Apply {Object.values(acceptedCorrections).filter(Boolean).length} & Continue
@@ -1005,9 +1005,9 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
               )}
 
               {/* Action buttons */}
-              <div className="flex justify-between">
+              <div className="flex justify-between upload-actions">
                 <button onClick={prevStep} disabled={isUploading} className="btn btn-ghost disabled:opacity-50">Back</button>
-                <div className="flex gap-3">
+                <div className="flex gap-3 upload-actions__group">
                   <button onClick={() => { setIsUploading(false); setCurrentStep(1); setUploadData(prev => ({ ...prev, file: null })); setAnalysisResult(null); setDetectedQuestions([]); }}
                     disabled={isUploading}
                     className="btn btn-ghost disabled:opacity-50 text-gray-400">

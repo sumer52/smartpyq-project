@@ -13,7 +13,7 @@
   color: #fff9f6;
 }
 .sp-intro--exiting { pointer-events: none; }
-.sp-intro__background { position: absolute; inset: -3%; width: 106%; height: 106%; object-fit: cover; opacity: .3; transform: scale(1.06); animation: spBackground 5.4s cubic-bezier(.22,1,.36,1) both; }
+.sp-intro__background { position: absolute; inset: -3%; width: 106%; max-width: none; height: 106%; object-fit: cover; opacity: .3; transform: scale(1.06); animation: spBackground 5.4s cubic-bezier(.22,1,.36,1) both; }
 .sp-intro__vignette { position: absolute; inset: 0; background: radial-gradient(circle at 50% 47%, transparent 11%, rgba(11,5,2,.2) 50%, rgba(7,3,1,.88) 100%), linear-gradient(180deg, rgba(8,4,1,.38), transparent 35%, rgba(8,4,1,.48)); }
 .sp-intro__aurora { position: absolute; border-radius: 50%; opacity: .12; animation: spAurora 5.2s ease-in-out both; }
 .sp-intro__aurora--left { width: 48vw; height: 18vw; left: 2%; bottom: 12%; background: radial-gradient(closest-side, rgba(218,103,34,.95), transparent 72%); transform: rotate(14deg); }
@@ -52,7 +52,7 @@
 .sp-intro__brand { display: grid; place-items: center; }
 .sp-intro__brand-halo { position: absolute; width: min(56vw, 700px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(246,152,92,.28), rgba(190,102,44,.08) 45%, transparent 69%); box-shadow: inset 0 0 0 1px rgba(255,197,157,.1); }
 .sp-intro__brand-halo::before { content: ''; position: absolute; inset: 18%; border: 1px solid rgba(255,199,160,.12); border-radius: 50%; }
-.sp-intro__logo { position: relative; z-index: 2; width: min(55vw, 560px); max-height: min(67svh, 600px); object-fit: contain; }
+.sp-intro__logo { position: relative; z-index: 2; width: min(46vw, 430px); max-height: min(58svh, 500px); object-fit: contain; }
 .sp-intro__tagline { position: relative; z-index: 3; margin: clamp(-34px, -3.1vw, -14px) 0 0; font-size: clamp(.95rem, 2vw, 1.2rem); font-weight: 650; letter-spacing: .05em; text-shadow: 0 0 24px rgba(255,165,102,.45); }
 .sp-intro__tagline span { margin: 0 .55em; color: #ffbb8c; }
 .sp-intro__skip { position: absolute; z-index: 8; right: max(20px, env(safe-area-inset-right)); bottom: calc(var(--sp-controls-inset, 38px) + env(safe-area-inset-bottom, 0px)); min-width: 124px; min-height: 44px; padding: 0 14px; border: 1px solid rgba(255,255,255,.15); border-radius: 9px; color: rgba(255,255,255,.7);  background: rgba(20,10,4,.78); cursor: pointer; transition: color .2s, background .2s, border-color .2s; }
@@ -74,7 +74,7 @@
 @keyframes spProgress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 @media (max-width: 700px) {
-  .sp-intro__background { width: 140%; left: -20%; opacity: .24; }
+  .sp-intro__background { width: 112%; left: -6%; opacity: .24; }
   .sp-intro__copy, .sp-intro__brand { width: min(100% - 32px, 580px); }
   .sp-intro__statement { font-size: clamp(2.25rem, 11.6vw, 3.8rem); line-height: 1.02; }
   .sp-intro__eyebrow { max-width: 290px; margin-bottom: 18px; }
@@ -86,7 +86,7 @@
   .sp-intro__paper--two { right: 3%; bottom: 19%; }
   .sp-intro__symbol--sum { left: 8%; bottom: 16%; }
   .sp-intro__symbol--function { right: 8%; top: 17%; }
-  .sp-intro__logo { width: min(88vw, 500px); }
+  .sp-intro__logo { width: min(78vw, 360px); }
   .sp-intro__tagline { margin-top: -18px; font-size: .92rem; }
   .sp-intro__aurora { opacity: .08; }
 }
@@ -151,14 +151,20 @@
   color: transparent;
   filter: drop-shadow(0 0 19px rgba(246,152,92,.3));
 }
-.sp-intro__caret {
-  width: 3px;
-  height: .82em;
-  margin-left: .09em;
-  border-radius: 3px;
-  background: linear-gradient(180deg, #ffeadc, #ffa468);
-  box-shadow: 0 0 14px rgba(255,176,121,.65);
-  animation: spCaret 720ms steps(1, end) infinite;
+/* Stacked reveal: every segment rides up out of its own mask, one after the
+   other. The mask is inline-block so trailing word spaces survive (they set the
+   gap between segments), and the small negative margin keeps the mask's
+   descender padding from changing the line box. */
+.sp-intro__reveal {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: .09em;
+  margin-bottom: -.09em;
+  vertical-align: bottom;
+}
+.sp-intro__reveal > span {
+  display: inline-block;
+  will-change: transform;
 }
 .sp-intro__processing {
   margin-top: 34px;
@@ -229,7 +235,6 @@
 .sp-intro__analysis-message { grid-column: 1 / -1; margin: 6px 0 0; text-align: center; color: rgba(255,242,234,.76); font-size: clamp(.78rem, 1.3vw, .92rem); letter-spacing: .08em; }
 .sp-intro__brand-support { position: relative; z-index: 3; max-width: 520px; margin: -5px auto 0; color: rgba(255,237,225,.64); font-size: clamp(.72rem, 1.3vw, .85rem); letter-spacing: .08em; }
 
-@keyframes spCaret { 0%, 48% { opacity: 1; } 49%, 100% { opacity: .16; } }
 @keyframes spProcessing { 0%, 100% { opacity: .55; } 35%, 60% { opacity: 1; } }
 @keyframes spScan { from { left: 4%; opacity: 0; } 12%, 86% { opacity: 1; } to { left: 96%; opacity: 0; } }
 @keyframes spCardSheen { to { transform: translateX(100%); } }
@@ -257,7 +262,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sp-intro__caret, .sp-intro__processing, .sp-intro__scan { display: none; }
+  .sp-intro__processing, .sp-intro__scan { display: none; }
+  .sp-intro__reveal > span { transform: none !important; }
   .sp-intro__data-card::after, .sp-intro__heat, .sp-intro__meter u { animation: none !important; }
 }
 
@@ -398,14 +404,17 @@
 
 @media (max-width: 700px) {
   .sp-intro__typing-support { max-width: 320px; min-height: 44px; margin-top: 14px; font-size: .78rem; }
-  .sp-intro__navigation { left: 16px; right: 16px; bottom: calc(var(--sp-controls-inset) + env(safe-area-inset-bottom, 0px)); flex-direction: column; gap: 10px; }
+  /* Stacked above the Skip button on phones: at this width the nav spans the
+     full width, so without the offset it sat on top of Skip and swallowed
+     the tap. */
+  .sp-intro__navigation { left: 16px; right: 16px; bottom: calc(var(--sp-controls-inset) + env(safe-area-inset-bottom, 0px) + 56px); flex-direction: column; gap: 10px; }
   .sp-intro__step-status { order: 2; gap: 8px; }
   .sp-intro__step-dots { gap: 4px; }
   .sp-intro__step-dots i { width: 12px; }
   .sp-intro__step-dots i.is-active { width: 22px; }
   .sp-intro__navigation-actions { order: 1; width: 100%; justify-content: center; }
   .sp-intro__next { min-width: 150px; }
-  .sp-intro__skip { right: 16px; bottom: calc(var(--sp-controls-inset) + env(safe-area-inset-bottom, 0px)); }
+  .sp-intro__skip { right: 16px; bottom: calc(var(--sp-controls-inset) + env(safe-area-inset-bottom, 0px)); z-index: 10; }
   .sp-intro__processing { margin-top: 18px; }
 }
 

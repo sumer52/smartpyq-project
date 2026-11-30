@@ -2,7 +2,12 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="SmartPYQ -  Previous Year Papers with AI-powered study assistance. Access, analyze, and excel with intelligent question paper platform." />
     <meta name="keywords" content="previous year papers, PYQ, AI study assistant, education, exam preparation, student platform" />
@@ -13,9 +18,16 @@
     <meta property="og:url" content="https://smartpyq.com/" />
     <meta property="og:title" content="SmartPYQ - Intelligent Previous Year Papers Platform" />
     <meta property="og:description" content="Previous Year Papers with AI-powered study assistance" />
+    <meta property="og:image" content="https://smartpyq-project.vercel.app/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="SmartPYQ — the robot badge and wordmark, previous year papers, decoded" />
     
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://smartpyq-project.vercel.app/og-image.jpg" />
+    <meta name="twitter:image:alt" content="SmartPYQ — the robot badge and wordmark, previous year papers, decoded" />
     <meta property="twitter:url" content="https://smartpyq.com/" />
     <meta property="twitter:title" content="SmartPYQ - Intelligent Previous Year Papers Platform" />
     <meta property="twitter:description" content=" Previous Year Papers with AI-powered study assistance" />
@@ -62,11 +74,11 @@
       <style>
         #splash { position: fixed; inset: 0; z-index: 9999; background: #14110C;
           display: flex; align-items: center; justify-content: center; }
-        #splash img { width: min(42vw, 300px); opacity: .92; }
+        #splash img { width: min(42vw, 300px); height: auto; opacity: .92; }
         [data-app-ready] #splash { display: none; }
         @media (prefers-reduced-motion: reduce) { #splash { display: none; } }
       </style>
-      <img src="/logo-128.webp" alt="" width="128" height="85" />
+      <img src="/logo.webp" alt="" width="342" height="371" />
     </div>
     <noscript><style>#splash { display: none !important; }</style></noscript>
     <div id="root"></div>

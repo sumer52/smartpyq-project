@@ -7,6 +7,7 @@ import FuturisticHeader from './components/FuturisticHeader';
 import Footer from './components/Footer';
 import ErrorBoundary from './components/ErrorBoundary';
 import ChatWidget from './components/ChatWidget';
+import MobileTabBar from './components/MobileTabBar';
 import ScrollToTop from './components/ScrollToTop';
 import SessionExpiredBanner from './components/SessionExpiredBanner';
 import BackendConfigBanner from './components/BackendConfigBanner';
@@ -170,6 +171,9 @@ function AppLayout() {
 
         {/* Chat Widget */}
         <ChatWidget />
+
+        {/* Primary navigation on phones; CSS-hidden at >=768px */}
+        <MobileTabBar />
 
         {/* Live Region for Screen Readers */}
         <div

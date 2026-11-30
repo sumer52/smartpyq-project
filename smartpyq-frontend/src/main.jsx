@@ -24,6 +24,18 @@ window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',
 // selection, and copying all keep working.
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 
+// Installed-app behaviour: cache the shell, brand assets and fonts so a cold
+// start works offline (public/sw.js never touches /api/). Production only — a
+// cached shell in development would fight HMR and hide new code behind an old
+// bundle.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {
+      /* offline shell is an enhancement: ignore registration failures */
+    });
+  });
+}
+
 // app:ready handshake — reveal the app over the static splash.
 //
 // The splash is a full-screen, click-blocking overlay at z-index 9999, so it
