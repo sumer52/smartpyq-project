@@ -116,11 +116,44 @@ const mergeCatalogStreams = (liveStreams = []) => {
   return streams;
 };
 
+// The last catalog the API returned, kept in the browser so the library opens
+// with real paper counts instead of waiting for a (possibly sleeping) backend
+// on every visit. Six hours is short enough that counts stay credible; the
+// background fetch replaces them on every mount anyway.
+const CATALOG_CACHE_KEY = 'smartpyq.catalog.v1';
+const CATALOG_CACHE_TTL = 6 * 60 * 60 * 1000;
+
+const readCachedCatalog = () => {
+  try {
+    const raw = localStorage.getItem(CATALOG_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !Array.isArray(parsed.streams) || !parsed.ts) return null;
+    if (Date.now() - parsed.ts > CATALOG_CACHE_TTL) return null;
+    return { streams: parsed.streams, paper_count: parsed.paper_count || 0 };
+  } catch {
+    return null;
+  }
+};
+
+const writeCachedCatalog = (catalog) => {
+  try {
+    localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify({ ...catalog, ts: Date.now() }));
+  } catch {
+    /* private mode / quota: the cache is an optimisation only */
+  }
+};
+
 const PYQNavigator = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
 
-  const [catalog, setCatalog] = useState({ streams: [], paper_count: 0 });
+  // Start from the bundled course tree (and the last cached counts), so the
+  // "Browse the library" cards paint on the first frame instead of after the
+  // catalog request — that wait is what made the page feel late.
+  const [catalog, setCatalog] = useState(
+    () => readCachedCatalog() || { streams: mergeCatalogStreams([]), paper_count: 0 },
+  );
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [catalogError, setCatalogError] = useState('');
   // Bumped by the Retry buttons to re-run a request without a page reload.
@@ -160,8 +193,10 @@ const PYQNavigator = () => {
     apiClient.getPaperCatalog()
       .then((data) => {
         if (cancelled) return;
-        setCatalog({ streams: mergeCatalogStreams(data?.streams || []), paper_count: data?.paper_count || 0 });
+        const next = { streams: mergeCatalogStreams(data?.streams || []), paper_count: data?.paper_count || 0 };
+        setCatalog(next);
         setCatalogError('');
+        writeCachedCatalog(next);
       })
       .catch((err) => {
         if (cancelled) return;
@@ -400,10 +435,12 @@ const PYQNavigator = () => {
 
   // --- renderers ----------------------------------------------------------
   const renderStreams = () => {
-    if (catalogLoading) {
+    // The bundled tree always has courses, so the skeleton only shows in the
+    // impossible case of an empty catalogue; the API merely refines counts.
+    if (!catalog.streams.length && catalogLoading) {
       return <LoadingState label="Loading courses…" hint="Fetching the courses in the library" rows={2} />;
     }
-    if (catalogError) {
+    if (!catalog.streams.length && catalogError) {
       return (
         <ErrorState
           message={catalogError}
@@ -423,6 +460,20 @@ const PYQNavigator = () => {
       );
     }
     return (
+      <>
+      {catalogError && (
+        <div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-amber-500/25 bg-amber-500/5 px-4 py-3 text-xs text-amber-200/90">
+          <span>Live paper counts are unavailable right now. The course list below still works.</span>
+          <button
+            type="button"
+            onClick={() => setCatalogReload((n) => n + 1)}
+            disabled={catalogLoading}
+            className="underline underline-offset-2 hover:text-amber-100 disabled:opacity-60"
+          >
+            {catalogLoading ? 'Retrying…' : 'Retry'}
+          </button>
+        </div>
+      )}
       <motion.div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" variants={container} initial="hidden" animate="visible" exit="exit">
         {catalog.streams.map((s) => {
           const StreamIcon = getStreamIcon(s.name);
@@ -438,12 +489,16 @@ const PYQNavigator = () => {
               </div>
               <h3 className="text-2xl font-bold text-white mb-2">{displayName(s.name)}</h3>
               <p className="text-gray-400 text-sm">
-                {s.specializations.length} specialization{s.specializations.length === 1 ? '' : 's'} · {s.paper_count > 0 ? `${s.paper_count} paper${s.paper_count === 1 ? '' : 's'}` : 'No papers yet'}
+                {s.specializations.length} specialization{s.specializations.length === 1 ? '' : 's'}
+                {s.paper_count > 0
+                  ? ` · ${s.paper_count} paper${s.paper_count === 1 ? '' : 's'}`
+                  : catalogLoading ? '' : ' · No papers yet'}
               </p>
             </motion.button>
           );
         })}
       </motion.div>
+      </>
     );
   };
 
