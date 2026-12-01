@@ -187,11 +187,17 @@ export const AuthProvider = ({ children }) => {
     }
 
     setIsLoading(true);
+    // A hosted backend (Render free tier) sleeps when idle and can take ~30s
+    // to answer the first request. Without a deadline the button sits on
+    // "Verifying…" long enough to look broken, so give up at 20s and say why.
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 20000) : 0;
     try {
       const response = await fetch(`${BACKEND_URL}/api/v1/auth/admin-login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password })
+        body: JSON.stringify({ email, password }),
+        signal: controller ? controller.signal : undefined,
       });
 
       if (!response.ok) {
@@ -236,6 +242,12 @@ export const AuthProvider = ({ children }) => {
       return { success: true, user: userData };
     } catch (error) {
       setIsLoading(false);
+      if (error?.name === 'AbortError') {
+        return {
+          success: false,
+          error: 'The server is waking up and did not answer within 20 seconds. Try again in a moment, or use the demo admin credentials shown below.',
+        };
+      }
       // A blocked/offline fetch throws a bare "Failed to fetch" — name the
       // backend instead so the message is actionable.
       const unreachable = error instanceof TypeError ||
@@ -246,6 +258,8 @@ export const AuthProvider = ({ children }) => {
           ? `Can't reach the server at ${BACKEND_URL}. Check that the backend is running, then try again.`
           : (error.message || 'Admin login failed. Please try again.'),
       };
+    } finally {
+      if (timer) clearTimeout(timer);
     }
   }, []);
 

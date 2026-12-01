@@ -59,7 +59,12 @@ const AdminLoginPage = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-12">
+    // Phones: no 100vh box. The fixed tab bar sits on the last 66px of the
+    // viewport, and centring a full-screen card pushed this page's demo section
+    // (and its "Fill demo credentials" button) underneath it — tapping there
+    // hit the bar and navigated to /pyq instead. Natural height + page-bottom
+    // clearance from .page-content keeps every control above the bar.
+    <div className="flex items-center justify-center px-4 py-10 md:min-h-screen md:py-12">
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
@@ -104,7 +109,13 @@ const AdminLoginPage = () => {
                 </label>
                 <input
                   id="admin-email"
-                  type="email"
+                  // The demo account is an ID ("admin"), not a real address, so
+                  // this stays a text field with an email keyboard: type="email"
+                  // made mobile browsers fight the documented demo credentials.
+                  type="text"
+                  inputMode="email"
+                  autoCapitalize="none"
+                  spellCheck={false}
                   autoComplete="username"
                   value={formData.email}
                   onChange={(e) => setFormData((f) => ({ ...f, email: e.target.value }))}

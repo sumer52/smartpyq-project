@@ -10,7 +10,9 @@
  *   other static    stale-while-revalidate (so a re-branded logo still updates)
  *   fonts           stale-while-revalidate (including Google Fonts)
  */
-const VERSION = 'v1';
+// Bump on a release that must not be served from an older cached shell: the
+// activate handler deletes every smartpyq-* cache that is not in `keep`.
+const VERSION = 'v2';
 const SHELL_CACHE = `smartpyq-shell-${VERSION}`;
 const RUNTIME_CACHE = `smartpyq-runtime-${VERSION}`;
 

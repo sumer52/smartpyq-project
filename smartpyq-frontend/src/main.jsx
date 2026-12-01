@@ -30,9 +30,25 @@ document.addEventListener('contextmenu', (e) => e.preventDefault());
 // bundle.
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {
-      /* offline shell is an enhancement: ignore registration failures */
+    // A page that is already controlled is running the shell the old worker
+    // installed: when the replacement takes over, reload once so the visitor
+    // is not left on a stale bundle (that looked like "the buttons stopped
+    // working" after a deploy). A first install also fires controllerchange,
+    // which must not reload.
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || reloading) return;
+      reloading = true;
+      window.location.reload();
     });
+    // updateViaCache: 'none' keeps sw.js itself out of the HTTP cache, so a
+    // deploy is noticed on the next visit instead of up to a day later.
+    navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
+      .then((registration) => registration.update().catch(() => {}))
+      .catch(() => {
+        /* offline shell is an enhancement: ignore registration failures */
+      });
   });
 }
 
