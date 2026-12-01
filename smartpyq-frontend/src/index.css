@@ -448,6 +448,14 @@ main {
   }
 }
 
+/* Upload/submission pages end in a full-width primary action along the bottom
+   of the wizard card. On phones the launcher covers that button (and the paper
+   title field above it), so it steps aside there; the tab bar still carries
+   the AI assistant on these sizes. */
+@media (max-width: 767px) {
+  .floating-chat--form-page { display: none; }
+}
+
 /* Bottom safe space so the fixed chat launcher never sits on top of the last
    footer row (links, legal text) when the page is scrolled to the end. */
 @media (max-width: 1024px) {
