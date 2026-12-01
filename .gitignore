@@ -92,3 +92,29 @@ freebuff-visuals/
 /brain.md
 .venv-audit/
 render-env-values.txt
+
+# ---------------------------------------------------------------
+# Local scratch: agent probe scripts, debug screenshots, generated
+# state and 3.8GB of temporary build output. Kept out of the repo.
+# ---------------------------------------------------------------
+/tmp/
+/.archif/
+/.archify/
+/.logo-check/
+/.planning/
+/skills/
+skills-lock.json
+smartpyq.db-wal
+smartpyq.db-shm
+/*.png
+/.ua-procs.ps1
+/cdp_ui_probe.py
+/e2e_upload_journey.py
+/flow_check.py
+/fps_floor.py
+/fps_probe.py
+/intro_debug.py
+/intro_debug2.py
+/intro_debug3.py
+/migrate_light.py
+/pytest_audit_run.txt
