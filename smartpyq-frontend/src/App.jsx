@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense } from 'react';
 import { Outlet, RouterProvider, Navigate, useLocation, createBrowserRouter } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { IntroExperienceProvider } from './components/intro/IntroExperienceContext';
@@ -6,6 +6,7 @@ import { IntroExperienceProvider } from './components/intro/IntroExperienceConte
 import FuturisticHeader from './components/FuturisticHeader';
 import Footer from './components/Footer';
 import ErrorBoundary from './components/ErrorBoundary';
+import { lazyWithRetry } from './lib/lazyWithRetry';
 import ChatWidget from './components/ChatWidget';
 import MobileTabBar from './components/MobileTabBar';
 import ScrollToTop from './components/ScrollToTop';
@@ -15,30 +16,30 @@ import OfflineBanner from './components/OfflineBanner';
 import MaintenanceBanner from './components/MaintenanceBanner';
 import ScrollProgress from './components/ui/ScrollProgress';
 
-const HomePage = lazy(() => import('./pages/HomePage'));
-const PYQPage = lazy(() => import('./pages/PYQPage'));
-const PaperPage = lazy(() => import('./pages/PaperPage'));
-const UploadPage = lazy(() => import('./pages/UploadPage'));
-const AIPage = lazy(() => import('./pages/AIPage'));
-const ContactPage = lazy(() => import('./pages/ContactPage'));
-const FAQPage = lazy(() => import('./pages/FAQPage'));
-const PrivacyPage = lazy(() => import('./pages/PrivacyPage'));
-const TermsPage = lazy(() => import('./pages/TermsPage'));
-const ReportIssuePage = lazy(() => import('./pages/ReportIssuePage'));
-const RepeatedQuestionsPage = lazy(() => import('./pages/RepeatedQuestionsPage'));
-const AnalysisPage = lazy(() => import('./pages/AnalysisPage'));
-const PracticePage = lazy(() => import('./pages/PracticePage'));
-const SearchPage = lazy(() => import('./pages/SearchPage'));
-const AnalysisHistoryPage = lazy(() => import('./pages/AnalysisHistoryPage'));
-const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
-const CookiePolicyPage = lazy(() => import('./pages/CookiePolicyPage'));
-const ErrorPage = lazy(() => import('./pages/ErrorPage'));
-const AccessibilityStatementPage = lazy(() => import('./pages/AccessibilityStatementPage'));
-const AcceptableUsePage = lazy(() => import('./pages/AcceptableUsePage'));
-const AdminLoginPage = lazy(() => import('./pages/admin/AdminLoginPage'));
-const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage'));
-const AdminAnswersPage = lazy(() => import('./pages/admin/AdminAnswersPage'));
-const MySubmissionsPage = lazy(() => import('./pages/MySubmissionsPage'));
+const HomePage = lazyWithRetry(() => import('./pages/HomePage'));
+const PYQPage = lazyWithRetry(() => import('./pages/PYQPage'));
+const PaperPage = lazyWithRetry(() => import('./pages/PaperPage'));
+const UploadPage = lazyWithRetry(() => import('./pages/UploadPage'));
+const AIPage = lazyWithRetry(() => import('./pages/AIPage'));
+const ContactPage = lazyWithRetry(() => import('./pages/ContactPage'));
+const FAQPage = lazyWithRetry(() => import('./pages/FAQPage'));
+const PrivacyPage = lazyWithRetry(() => import('./pages/PrivacyPage'));
+const TermsPage = lazyWithRetry(() => import('./pages/TermsPage'));
+const ReportIssuePage = lazyWithRetry(() => import('./pages/ReportIssuePage'));
+const RepeatedQuestionsPage = lazyWithRetry(() => import('./pages/RepeatedQuestionsPage'));
+const AnalysisPage = lazyWithRetry(() => import('./pages/AnalysisPage'));
+const PracticePage = lazyWithRetry(() => import('./pages/PracticePage'));
+const SearchPage = lazyWithRetry(() => import('./pages/SearchPage'));
+const AnalysisHistoryPage = lazyWithRetry(() => import('./pages/AnalysisHistoryPage'));
+const NotFoundPage = lazyWithRetry(() => import('./pages/NotFoundPage'));
+const CookiePolicyPage = lazyWithRetry(() => import('./pages/CookiePolicyPage'));
+const ErrorPage = lazyWithRetry(() => import('./pages/ErrorPage'));
+const AccessibilityStatementPage = lazyWithRetry(() => import('./pages/AccessibilityStatementPage'));
+const AcceptableUsePage = lazyWithRetry(() => import('./pages/AcceptableUsePage'));
+const AdminLoginPage = lazyWithRetry(() => import('./pages/admin/AdminLoginPage'));
+const AdminDashboardPage = lazyWithRetry(() => import('./pages/admin/AdminDashboardPage'));
+const AdminAnswersPage = lazyWithRetry(() => import('./pages/admin/AdminAnswersPage'));
+const MySubmissionsPage = lazyWithRetry(() => import('./pages/MySubmissionsPage'));
 
 // Loading component with skeleton
 const SpinLoader = () => (

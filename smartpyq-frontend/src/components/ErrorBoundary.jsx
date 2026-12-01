@@ -52,6 +52,13 @@ class ErrorBoundary extends React.Component {
     window.location.reload();
   };
 
+  // Re-render the same route without throwing the whole document away: a
+  // transient failure (one bad API shape, a race on first paint) recovers here,
+  // and anything that is genuinely broken immediately throws again.
+  handleRetry = () => {
+    this.setState({ error: null });
+  };
+
   render() {
     const { error } = this.state;
     if (!error) return this.props.children;
@@ -75,20 +82,27 @@ class ErrorBoundary extends React.Component {
           </h1>
           <p className="text-gray-300 leading-relaxed mb-8">
             Something on this page failed to load. The rest of SmartPYQ is still
-            working — reload to try this page again, or head home and pick up
-            from there.
+            working — try this page again, or head home and pick up from there.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <button
               type="button"
-              onClick={this.handleReload}
+              onClick={this.handleRetry}
               className="btn btn-primary btn-lg font-semibold"
+            >
+              <ArrowPathIcon className="h-5 w-5" aria-hidden="true" />
+              Try again
+            </button>
+            <button
+              type="button"
+              onClick={this.handleReload}
+              className="btn btn-secondary btn-lg font-semibold"
             >
               <ArrowPathIcon className="h-5 w-5" aria-hidden="true" />
               Reload page
             </button>
-            <Link to="/" className="btn btn-secondary btn-lg font-semibold">
+            <Link to="/" className="btn btn-ghost btn-lg font-semibold">
               <HomeIcon className="h-5 w-5" aria-hidden="true" />
               Go home
             </Link>

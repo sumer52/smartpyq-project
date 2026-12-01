@@ -66,8 +66,8 @@ const SearchPage = () => {
         setResults(null);
         setError(
           err?.code === 'TIMEOUT'
-            ? 'The search service took too long to respond. Please try again.'
-            : "Search isn't responding right now. Please try again."
+            ? `Search for “${q.trim()}” took too long to respond. The server may be waking up — try again in a moment.`
+            : `Search for “${q.trim()}” isn't responding right now. Your query is safe in the address bar — retry in a moment.`
         );
       })
       .finally(() => { if (!cancelled) setLoading(false); });

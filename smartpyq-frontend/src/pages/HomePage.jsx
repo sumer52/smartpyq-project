@@ -21,7 +21,6 @@ import BorderBeam from '../components/ui/BorderBeam';
 import CursorGlow from '../components/ui/CursorGlow';
 import PerspectiveGrid from '../components/ui/PerspectiveGrid';
 import TextScramble from '../components/ui/TextScramble';
-import Marquee from '../components/ui/Marquee';
 import { EASE_OUT, useReducedMotionSafe } from '../lib/motion';
 
 /* ---- Animation Variants ---- */
@@ -253,32 +252,6 @@ const demoTrendingTopics = [
 /* ================================================================
    MAIN COMPONENT
    ================================================================ */
-/* Product highlights.
-
-   These replace the previous testimonial cards, which named students and
-   claimed specific scores and efficiency gains ("scored 85%", "3x more
-   efficient"). Nothing in this repository verifies those people or outcomes,
-   so the section now describes only capabilities that exist in the code. It
-   carries no names, ratings or results. */
-const highlights = [
-  { tag: 'PYQ Hub', title: 'Papers by course and semester', text: 'Published previous-year papers are grouped by stream, specialization, semester and subject, so you can go straight to your course.' },
-  { tag: 'Repeated questions', title: 'See what keeps coming back', text: 'Questions that appear across several papers are grouped together, so recurring topics are visible instead of buried in separate PDFs.' },
-  { tag: 'AI analysis', title: 'Topic frequency from real papers', text: 'Analysis counts how often a topic appears in the papers you select. The numbers come from those papers, not from a fixed demo dataset.' },
-  { tag: 'Practice mode', title: 'Answer, then compare', text: 'Work through questions extracted from papers and check your attempt against answers published by contributors.' },
-  { tag: 'AI assistant', title: 'Ask about concepts', text: 'Ask a study question and get an explanation. Answers are AI-generated, so verify anything you rely on.' },
-  { tag: 'Search', title: 'Search the whole library', text: 'Search papers and extracted questions by subject, course or year, and open the paper the question came from.' },
-];
-
-const HighlightCard = ({ h }) => (
-  <div className="shrink-0 w-[320px] sm:w-[360px] p-5 rounded-2xl bg-white/[0.04] border border-white/10 mx-3">
-    <div className="inline-flex items-center rounded-full bg-brand-500/10 border border-brand-500/20 px-2.5 py-1 text-[11px] font-medium text-brand-200 mb-3">
-      {h.tag}
-    </div>
-    <p className="text-sm font-semibold text-white mb-2">{h.title}</p>
-    <p className="text-sm text-gray-300 leading-relaxed">{h.text}</p>
-  </div>
-);
-
 const HomePage = () => {
   const navigate = useNavigate();
   // Replay the cinematic intro on demand (same handler as the footer link;
@@ -468,9 +441,10 @@ const HomePage = () => {
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60" />
                       <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
                     </span>
-                    <span><span className="text-white font-semibold">{library.papers}</span> papers in the library</span>
+                    <span><span className="text-white font-semibold">{library.papers}</span> approved paper{library.papers === 1 ? '' : 's'} in the library</span>
                     <span aria-hidden="true" className="text-gray-700">|</span>
-                    <span><span className="text-white font-semibold">{library.subjects}</span> subjects covered</span>
+                    <span><span className="text-white font-semibold">{library.subjects}</span> subject{library.subjects === 1 ? '' : 's'} covered</span>
+                    <span className="text-gray-500">Counted live; pending and rejected uploads are not included.</span>
                   </>
                 )}
                 {libraryState === 'empty' && (
@@ -650,7 +624,7 @@ const HomePage = () => {
           >
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-orange-500/10 border border-orange-500/20 mb-4">
               <Flame className="h-3.5 w-3.5 text-orange-400" />
-              <span className="text-xs font-medium text-orange-300">Example Analysis</span>
+              <span className="text-xs font-medium text-orange-300">Illustrative Example</span>
             </div>
             <h2 className="text-3xl font-bold text-white mb-1">
               <AnimatedUnderline><TextScramble text="SmartPYQ AI Analysis" className="text-3xl font-bold text-white" delay={300} /></AnimatedUnderline>
@@ -765,6 +739,12 @@ const HomePage = () => {
               </CursorGlow>
             </BorderBeam>
           </div>
+
+          {/* The cards above are invented sample data. Say so right under them,
+              where a reader who scrolled past the intro text will see it. */}
+          <p className="mt-6 text-center text-xs text-gray-500">
+            Illustrative figures from a sample paper — not live library data. Your own analysis uses the papers you select.
+          </p>
         </div>
       </motion.section>
 
@@ -996,54 +976,6 @@ const HomePage = () => {
               <Bot className="h-5 w-5" /> Chat with AI
             </ShimmerButton>
           </motion.div>
-        </div>
-      </motion.section>
-
-      {/* ================================================================
-          10. PRODUCT HIGHLIGHTS (no named students, no claimed results)
-          ================================================================ */}
-      <motion.section
-        className="py-20 overflow-hidden"
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true, margin: '-60px' }}
-        transition={{ duration: 0.5 }}
-      >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            className="text-center mb-10"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-          >
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-500/10 border border-brand-500/20 mb-4">
-              <Lightbulb className="h-3.5 w-3.5 text-brand-300" />
-              <span className="text-xs font-medium text-brand-200">Product Overview</span>
-            </div>
-            <h2 className="text-3xl font-bold text-white mb-1">
-              <AnimatedUnderline><TextScramble text="What SmartPYQ Does" className="text-3xl font-bold text-white" delay={200} /></AnimatedUnderline>
-            </h2>
-            <span className="section-accent" aria-hidden="true" />
-            <p className="text-gray-400 mt-3">How the platform works — these are product capabilities, not student testimonials.</p>
-          </motion.div>
-        </div>
-
-        {/* Row 1 — scrolls left */}
-        <Marquee speed={35} direction="left" className="mb-4">
-          {highlights.map((h, i) => (
-            <HighlightCard key={i} h={h} />
-          ))}
-        </Marquee>
-
-        {/* Row 2 — decorative repeat of the same cards; hidden from assistive
-            technology so the content is not announced twice. */}
-        <div aria-hidden="true">
-          <Marquee speed={40} direction="right">
-            {[...highlights].reverse().map((h, i) => (
-              <HighlightCard key={i} h={h} />
-            ))}
-          </Marquee>
         </div>
       </motion.section>
 
