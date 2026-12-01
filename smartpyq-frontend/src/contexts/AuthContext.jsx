@@ -171,19 +171,22 @@ export const AuthProvider = ({ children }) => {
   // Admin authentication — hits the admin-only endpoint which REFUSES to
   // issue a token to non-admin roles (403). Never accepts demo credentials.
   const adminLogin = useCallback(async (email, password) => {
-    // The documented demo credentials sign in locally first, so /admin/login
-    // works while the API is down. The same pair is also a real admin account,
-    // so we try the backend once and keep its token when it answers — otherwise
-    // the dashboard's own API calls arrive unauthenticated (401) and the global
-    // 401 handler would tear the demo session down and bounce back here.
+    // The documented demo credentials are a front-end session: sign in at once
+    // and never wait on the API, so /admin/login opens with no backend at all
+    // (Render asleep, API down, offline). The pair is also a real admin account,
+    // so its token is attached in the background when the backend happens to
+    // answer — data pages then load real rows instead of showing their own
+    // error state. A failure there changes nothing about being signed in; the
+    // global 401 handler already spares demo admin sessions.
     if (isDemoAdminCredentials(email, password)) {
       startDemoAdminSession();
-      setIsLoading(true);
-      const remoteUser = await attachAdminBackendSession(email, password);
-      setUser(remoteUser || DEMO_ADMIN_USER);
+      setUser(DEMO_ADMIN_USER);
       setIsAuthenticated(true);
       setIsLoading(false);
-      return { success: true, user: remoteUser || DEMO_ADMIN_USER, offline: !remoteUser };
+      attachAdminBackendSession(email, password)
+        .then((remoteUser) => { if (remoteUser) setUser(remoteUser); })
+        .catch(() => {});
+      return { success: true, user: DEMO_ADMIN_USER, offline: true };
     }
 
     setIsLoading(true);
