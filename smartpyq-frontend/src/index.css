@@ -448,12 +448,17 @@ main {
   }
 }
 
-/* Upload/submission pages end in a full-width primary action along the bottom
-   of the wizard card. On phones the launcher covers that button (and the paper
-   title field above it), so it steps aside there; the tab bar still carries
-   the AI assistant on these sizes. */
+/* On phones the assistant's launcher is the tab bar's AI cell, which sits in
+   the reserved bottom bar and therefore cannot cover body text or a control.
+   The floating button (and only the button — the panel stays) is not shown at
+   these widths; from 768px up it floats as before. */
 @media (max-width: 767px) {
-  .floating-chat--form-page { display: none; }
+  .floating-chat__trigger { display: none; }
+  /* The panel opens directly above the bar rather than 16px + 84px up. */
+  .floating-chat { bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); }
+  /* The composer's one-row height truncates its two-line placeholder at this
+     width. The component sets min-height inline, so this needs !important. */
+  .floating-chat #chat-message { min-height: 76px !important; }
 }
 
 /* Bottom safe space so the fixed chat launcher never sits on top of the last
@@ -877,6 +882,8 @@ position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
   }
   .mtb__item {
     flex: 1 1 0; min-width: 0; min-height: 48px;
+    /* The AI cell is a <button>; strip the UA chrome so it matches the links. */
+    background: none; border: 0; font-family: inherit; cursor: pointer;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: 3px; padding: 6px 2px; border-radius: 10px;
     color: var(--text-secondary); text-decoration: none;

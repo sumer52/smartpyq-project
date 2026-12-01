@@ -14,6 +14,7 @@ import {
 import { ChatBubbleLeftRightIcon as ChatBubbleLeftRightIconSolid } from '@heroicons/react/24/solid';
 import { BACKEND_URL } from '../lib/backendUrl';
 import { useReducedMotionSafe } from '../lib/motion';
+import { getChatOpen, requestChatToggle, subscribeChatOpen } from '../lib/chatLauncher';
 
 // Markdown rendering (headings, lists, tables, code blocks with copy) is
 // lazy-loaded: it is only needed once an answer exists, never on page load.
@@ -30,7 +31,10 @@ const SUGGESTIONS = [
 const STREAM_TIMEOUT_MS = 90000;
 
 const ChatWidget = ({ className = '' }) => {
-  const [isOpen, setIsOpen] = useState(false);
+  // Open state lives in lib/chatLauncher so the phone tab bar's AI cell can
+  // drive it too (see MobileTabBar).
+  const [isOpen, setIsOpen] = useState(getChatOpen);
+  useEffect(() => subscribeChatOpen(setIsOpen), []);
   const [isMinimized, setIsMinimized] = useState(false);
   const [messages, setMessages] = useState([]);
   const [inputValue, setInputValue] = useState('');
@@ -232,7 +236,7 @@ Question: ${raw.slice(0, 3400)}`
   };
 
   const toggleChat = () => {
-    setIsOpen(!isOpen);
+    requestChatToggle();
     if (!isOpen) setIsMinimized(false);
   };
   const toggleMinimize = () => setIsMinimized(!isMinimized);
@@ -565,7 +569,7 @@ Question: ${raw.slice(0, 3400)}`
       {/* Chat toggle button */}
       <button
         type="button"
-        className={`btn btn-icon btn-lg w-14 h-14 ${isOpen ? 'btn-secondary' : 'btn-primary'}`}
+        className={`floating-chat__trigger btn btn-icon btn-lg w-14 h-14 ${isOpen ? 'btn-secondary' : 'btn-primary'}`}
         onClick={toggleChat}
         aria-label={isOpen ? 'Close chat' : 'Open chat'}
         aria-expanded={isOpen}

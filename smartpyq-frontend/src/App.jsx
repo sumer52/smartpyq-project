@@ -141,13 +141,6 @@ const router = createBrowserRouter([
 ]);
 
 function AppLayout() {
-  // The upload wizard ends in a full-width primary action at the bottom of its
-  // card, and on a phone the fixed chat launcher lands on top of it. The tab
-  // bar already carries the assistant on those sizes, so the launcher steps
-  // aside on the two form routes (see .floating-chat--form-page in index.css).
-  const { pathname } = useLocation();
-  const chatLauncherQuiet = pathname === '/my-papers' || pathname.startsWith('/upload');
-
   return (
     <AuthProvider>
       <IntroExperienceProvider>
@@ -178,7 +171,7 @@ function AppLayout() {
         <Footer />
 
         {/* Chat Widget */}
-        <ChatWidget className={chatLauncherQuiet ? 'floating-chat--form-page' : ''} />
+        <ChatWidget />
 
         {/* Primary navigation on phones; CSS-hidden at >=768px */}
         <MobileTabBar />
