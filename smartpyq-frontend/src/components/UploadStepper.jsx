@@ -884,10 +884,13 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
                             <span className="text-xs font-medium text-gray-400">{c.label}</span>
                             <span className={`text-xs px-1.5 py-0.5 rounded ${conf.bg} ${conf.color}`}>{conf.label}</span>
                           </div>
-                          <div className="flex items-center gap-2 text-sm">
-                            <span className="text-red-400 line-through">{c.original}</span>
-                            <span className="text-gray-500">→</span>
-                            <span className="text-green-400 font-medium">{c.correctedDisplay || c.corrected}</span>
+                          {/* Wraps rather than trusting one line: a full paper title
+                              was squeezing into two narrow word columns on a phone.
+                              On wide screens it still reads as one row. */}
+                          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
+                            <span className="min-w-0 break-words text-red-400 line-through">{c.original}</span>
+                            <span className="text-gray-500" aria-hidden="true">→</span>
+                            <span className="min-w-0 break-words text-green-400 font-medium">{c.correctedDisplay || c.corrected}</span>
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
