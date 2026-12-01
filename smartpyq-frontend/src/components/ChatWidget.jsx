@@ -547,7 +547,7 @@ Question: ${raw.slice(0, 3400)}`
                             <button
                               key={suggestion}
                               type="button"
-                              className="btn btn-sm btn-ghost btn-pill"
+                              className="chat-suggestion btn btn-sm btn-ghost btn-pill"
                               onClick={() => setInputValue(suggestion)}
                             >
                               {suggestion}

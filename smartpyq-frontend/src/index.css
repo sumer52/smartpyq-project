@@ -461,6 +461,16 @@ main {
   .floating-chat #chat-message { min-height: 76px !important; }
 }
 
+/* Short viewports (landscape phones, small tablets in the 641-767 band): the
+   panel is capped at 100dvh - 120px, and the example chips plus the taller
+   composer then push the disclaimer past the panel's bottom edge, where it is
+   clipped. Drop the optional chips and the extra row of height so the message
+   list, composer and disclaimer all fit. */
+@media (max-height: 700px) {
+  .floating-chat .chat-suggestion { display: none; }
+  .floating-chat #chat-message { min-height: 44px !important; }
+}
+
 /* Bottom safe space so the fixed chat launcher never sits on top of the last
    footer row (links, legal text) when the page is scrolled to the end. */
 @media (max-width: 1024px) {
