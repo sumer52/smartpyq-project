@@ -232,6 +232,13 @@ class DetectedQuestionResponse(BaseModel):
     section: str = ""
     marks: Optional[int] = None
     question_type: str = "descriptive"
+    # Structure the wizard shows and later stages persist: sub-question
+    # parentage, internal OR groups and the LaTeX found in the question.
+    parent_number: str = ""
+    sub_label: str = ""
+    choice_group: str = ""
+    option_label: str = ""
+    latex: List[str] = []
 
 class AnalyzeResponse(BaseModel):
     """Response from document analysis endpoint."""
