@@ -60,6 +60,13 @@ class DetectedQuestion:
     section: str = ""
     marks: Optional[int] = None
     question_type: str = "descriptive"
+    # Structure kept for the review screen and repetition analysis: a
+    # sub-question knows its parent, and internal OR choices share a group.
+    parent_number: str = ""
+    sub_label: str = ""
+    choice_group: str = ""
+    option_label: str = ""
+    latex: List[str] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -350,15 +357,44 @@ def _ocr_rotated_probe(img) -> float:
     """Score an orientation candidate by how much text OCR finds in it.
 
     Only used as a tie-breaker between 0°/180° (and close sideways cases), so
-    it runs at most twice per page, on the already-loaded OCR engine.
+    it runs at most twice per page. Local OCR is preferred when enabled; on
+    vision-only deployments the vision model supplies the same evidence, which
+    is what lets a sideways photo be turned upright without local models.
     """
     from app.core.config import settings
-    if not settings.ENABLE_OCR:
-        return 0.0
+    if settings.ENABLE_OCR:
+        try:
+            return float(len(_rapidocr_image_to_text(img)))
+        except Exception:  # noqa: BLE001 - a failed probe is simply no evidence
+            return 0.0
+
     try:
-        return float(len(_rapidocr_image_to_text(img)))
-    except Exception:  # noqa: BLE001 - a failed probe is simply no evidence
+        from app.services import vision_ocr
+        if not vision_ocr.is_available():
+            return 0.0
+        import io
+        buffer = io.BytesIO()
+        img.convert("RGB").save(buffer, format="JPEG", quality=80)
+        probe = vision_ocr.extract_text(buffer.getvalue())
+        return float(len(probe.text)) if probe.ok else 0.0
+    except Exception:  # noqa: BLE001
         return 0.0
+
+
+def _vision_ocr_pil_image(img) -> Optional[str]:
+    """Read a prepared page with the vision model, or None when unavailable."""
+    from app.services import vision_ocr
+    if not vision_ocr.is_available():
+        return None
+    try:
+        import io
+        buffer = io.BytesIO()
+        img.convert("RGB").save(buffer, format="JPEG", quality=90)
+        result = vision_ocr.extract_text(buffer.getvalue())
+        return result.text if result.ok else None
+    except Exception as exc:  # noqa: BLE001 - fall back to local OCR
+        logger.warning("Vision OCR failed: %s", type(exc).__name__)
+        return None
 
 
 def _ocr_pil_image(img) -> str:
@@ -406,11 +442,19 @@ def _ocr_prepared_page(img) -> Tuple[str, Dict[str, Any]]:
         metrics = ImageMetrics(width=img.width, height=img.height,
                                notes=[f"preprocessing skipped: {exc}"])
 
-    text = _ocr_pil_image(prepared)
+    # Vision first: no local model memory, and equations come back as LaTeX.
+    # Local Tesseract/RapidOCR is still used when no vision provider is set.
+    vision_text = _vision_ocr_pil_image(prepared)
+    if vision_text:
+        text = vision_text
+        metrics.notes.append("text read by the vision model (no local OCR models loaded)")
+    else:
+        text = _ocr_pil_image(prepared)
 
     # Enhancement can occasionally hurt (e.g. a page photographed through
-    # glass). Compare against the untouched photo before keeping it.
-    if metrics.enhanced and len(text.strip()) < 60:
+    # glass). Compare against the untouched photo before keeping it. Skip the
+    # extra comparison on the vision path: it would cost another API call.
+    if not vision_text and metrics.enhanced and len(text.strip()) < 60:
         try:
             plain, _ = normalize_image(
                 img,
@@ -753,9 +797,18 @@ def _apply_part_scheme(questions: List[DetectedQuestion], text: str) -> None:
 def extract_questions(text: str) -> List[DetectedQuestion]:
     """
     Extract questions from the text.
-    Uses multiple patterns to handle different formatting styles.
+
+    The structure parser runs first: it understands Part A/B, sub-questions,
+    marks and internal OR choices, and carries a question across a page break.
+    The original pattern list below remains as the fallback for documents whose
+    numbering the structure parser cannot recognise.
     """
     cleaned = _clean_text(text)
+
+    structured = _extract_structured_questions(cleaned)
+    if structured:
+        return structured
+
     questions: List[DetectedQuestion] = []
     current_section = ""
 
@@ -840,6 +893,41 @@ def extract_questions(text: str) -> List[DetectedQuestion]:
 
     _apply_part_scheme(questions, cleaned)
     return questions
+
+
+def _extract_structured_questions(text: str) -> Optional[List[DetectedQuestion]]:
+    """Try the structure parser; None means "use the legacy patterns"."""
+    try:
+        from app.services.question_structure import parse_question_paper
+    except Exception as exc:  # noqa: BLE001 - extraction must still work
+        logger.warning(f"Structure parser unavailable: {exc}")
+        return None
+
+    try:
+        parsed = parse_question_paper(text)
+    except Exception as exc:  # noqa: BLE001 - fall back, never fail the upload
+        logger.warning(f"Structure parsing failed: {exc}")
+        return None
+
+    if len(parsed.questions) < 2:
+        return None
+
+    return [
+        DetectedQuestion(
+            question_number=q.number,
+            question_text=q.text,
+            section=q.section,
+            marks=q.marks,
+            question_type=_detect_question_type(q.text),
+            parent_number=q.parent_number,
+            sub_label=q.sub_label,
+            choice_group=q.choice_group,
+            option_label=q.option_label,
+            latex=q.latex,
+        )
+        for q in parsed.questions
+        if q.text.strip()
+    ] or None
 
 
 def _detect_question_type(text: str) -> str:

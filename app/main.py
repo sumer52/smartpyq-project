@@ -246,7 +246,9 @@ async def readiness_check():
             checks["database"] = {"status": "unavailable"}
             overall_status = "not_ready"
     except Exception as e:
-        checks["database"] = {"status": "unhealthy", "error": str(e)}
+        # Readiness is a public probe: report the failure class, not the DSN or
+        # driver internals.
+        checks["database"] = {"status": "unhealthy", "error": type(e).__name__}
         overall_status = "not_ready"
     
     # Check Supabase Storage (optional)
@@ -265,6 +267,16 @@ async def readiness_check():
             # Storage degradation is not critical for readiness
     else:
         checks["storage"] = {"status": "not_configured", "provider": "local"}
+
+    # OCR capability, without any secrets: tells operators whether image
+    # papers can be read on this instance (vision API vs local ONNX models).
+    try:
+        from app.services.vision_ocr import availability as ocr_availability
+        ocr = ocr_availability()
+        ocr["status"] = "configured" if (ocr["provider"] != "none" or ocr["local_ocr"]) else "disabled"
+        checks["ocr"] = ocr
+    except Exception as exc:
+        checks["ocr"] = {"status": "unavailable", "error": type(exc).__name__}
     
     response = {
         "status": overall_status,

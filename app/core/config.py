@@ -75,6 +75,15 @@ class Settings(BaseSettings):
     # baseline, which OOM-kills a 512MB container (Render free tier) and
     # dies mid-request. Opt-in so low-RAM hosts skip it entirely.
     ENABLE_OCR: bool = False
+    # Vision-model OCR: sends one page image to Gemini/OpenAI and gets the
+    # transcription (math as LaTeX) back. No local model, so it runs on the
+    # 512MB free instance where RapidOCR is OOM-killed. Enabled only when the
+    # matching API key is configured; see app/services/vision_ocr.py.
+    ENABLE_VISION_OCR: bool = True
+    VISION_OCR_PROVIDER: str = "auto"  # auto | gemini | openai
+    VISION_OCR_MODEL: Optional[str] = None  # overrides the provider default
+    VISION_OCR_TIMEOUT_SECONDS: int = 45
+    VISION_OCR_MAX_IMAGE_SIDE: int = 1600
     
     # Redis and Celery
     REDIS_URL: str = "redis://localhost:6379/0"
