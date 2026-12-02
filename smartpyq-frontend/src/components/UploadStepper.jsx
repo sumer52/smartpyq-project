@@ -29,7 +29,27 @@ const universities = [
 ];
 
 const ALLOWED_EXTENSIONS = new Set(['.pdf', '.jpg', '.jpeg', '.png', '.webp']);
+const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
 const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB
+// A paper is often photographed page by page; the pages are merged into one
+// PDF on upload, so the limit is on pages, not on separate papers.
+const MAX_PAGES = 5;
+const fileExtension = (file) => '.' + (file?.name || '').split('.').pop().toLowerCase();
+const isImageFile = (file) => IMAGE_EXTENSIONS.has(fileExtension(file));
+
+// What the review/confirm screens show for the chosen pages: a single file
+// keeps its own name, several pages are described by their count.
+const describePages = (pages) => {
+  if (pages.length === 1) return pages[0];
+  const first = pages[0].name.replace(/\.[^.]+$/, '');
+  return {
+    name: `${first} + ${pages.length - 1} more page${pages.length > 2 ? 's' : ''}`,
+    size: pages.reduce((total, page) => total + (page.size || 0), 0),
+    type: 'application/pdf',
+    isMultiPage: true,
+    pageCount: pages.length,
+  };
+};
 
 // getStreams() is a static catalogue. Resolve display names through this
 // module-level helper: fetchYearSuggestions lists it as a dependency, and an
@@ -44,7 +64,7 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
   const { isAuthenticated } = useAuth();
   const [currentStep, setCurrentStep] = useState(1);
   const [uploadData, setUploadData] = useState({
-    file: null, title: '', stream: '', semester: '',
+    file: null, pages: [], title: '', stream: '', semester: '',
     subject: '', year: new Date().getFullYear(),
     university: 'Osmania University', tags: [], description: '',
     specialization: ''
@@ -54,6 +74,7 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
   const [uploadProgress, setUploadProgress] = useState(0);
   const [dragActive, setDragActive] = useState(false);
   const fileInputRef = useRef(null);
+  const pickerModeRef = useRef('replace');
 
   // Analysis state
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -189,18 +210,55 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
   };
 
   // ─── File Handlers ────────────────────────────────────────────────────────
-  const handleFileSelect = async (files) => {
-    const file = files[0];
-    if (!file) return;
+  // Page sets: one PDF, or up to MAX_PAGES photos merged server-side into a
+  // single PDF in the order picked. Mixing a PDF with photos is rejected —
+  // there is no sane page order to guess.
+  const validatePages = (pages) => {
+    if (!pages.length) return { file: 'Please select a file' };
+    if (pages.length > MAX_PAGES) {
+      return { file: `You can upload up to ${MAX_PAGES} images of the same paper.` };
+    }
+    if (pages.length > 1 && pages.some((page) => !isImageFile(page))) {
+      return { file: 'Choose one PDF, or up to 5 photos of the same paper — a PDF cannot be combined with photos.' };
+    }
+    for (const page of pages) {
+      const errs = validateFile(page);
+      if (Object.keys(errs).length > 0) return errs;
+    }
+    return {};
+  };
 
-    const errs = validateFile(file);
+  const removePage = (index) => {
+    const next = uploadData.pages.filter((_, i) => i !== index);
+    setUploadData(prev => ({
+      ...prev,
+      pages: next,
+      file: next.length ? describePages(next) : null,
+    }));
+    setAnalysisResult(null);
+    setDetectedQuestions([]);
+    if (!next.length) setErrors({});
+  };
+
+  const openFilePicker = () => {
+    pickerModeRef.current = uploadData.pages.length > 0 ? 'append' : 'replace';
+    fileInputRef.current?.click();
+  };
+
+  const handleFileSelect = async (fileList, { append = false } = {}) => {
+    const picked = Array.from(fileList || []);
+    if (!picked.length) return;
+
+    const pages = append ? [...uploadData.pages, ...picked] : picked;
+
+    const errs = validatePages(pages);
     if (Object.keys(errs).length > 0) {
       setErrors(errs);
       return;
     }
 
-    // Set file and begin analysis
-    setUploadData(prev => ({ ...prev, file }));
+    // Set pages and begin analysis
+    setUploadData(prev => ({ ...prev, pages, file: describePages(pages) }));
     setErrors({});
     setAnalysisError(null);
     setAnalysisResult(null);
@@ -208,7 +266,8 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
 
     try {
       const formData = new FormData();
-      formData.append('file', file);
+      formData.append('file', pages[0]);
+      pages.slice(1).forEach((page) => formData.append('files', page));
       const result = await apiClient.analyzePaper(formData);
 
       setAnalysisResult(result);
@@ -246,7 +305,13 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
   };
 
   const handleDrag = (e) => { e.preventDefault(); e.stopPropagation(); setDragActive(e.type === 'dragenter' || e.type === 'dragover'); };
-  const handleDrop = (e) => { e.preventDefault(); e.stopPropagation(); setDragActive(false); if (e.dataTransfer.files?.[0]) handleFileSelect(e.dataTransfer.files); };
+  const handleDrop = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragActive(false);
+    const dropped = Array.from(e.dataTransfer.files || []);
+    if (dropped.length) handleFileSelect(dropped, { append: uploadData.pages.length > 0 });
+  };
 
   // ─── Tags ─────────────────────────────────────────────────────────────────
   const addTag = (tag) => {
@@ -367,8 +432,20 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
         setUploadProgress(prev => { if (prev >= 90) { clearInterval(interval); return prev; } return prev + Math.random() * 15; });
       }, 200);
 
+      const pages = uploadData.pages.length
+        ? uploadData.pages
+        : (uploadData.file ? [uploadData.file] : []);
+      if (!pages.length) {
+        setIsUploading(false);
+        setErrors({ file: 'Please select a file to upload.' });
+        setCurrentStep(1);
+        return;
+      }
+
       const formData = new FormData();
-      formData.append('file', uploadData.file);
+      // The backend merges the extra page images into one PDF, in this order.
+      formData.append('file', pages[0]);
+      pages.slice(1).forEach((page) => formData.append('files', page));
       formData.append('title', uploadData.title);
       formData.append('subject', uploadData.subject);
       formData.append('university', uploadData.university);
@@ -419,7 +496,7 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
   const getFileIcon = (file) => {
     if (!file) return null;
     const ext = (file.name || '').split('.').pop().toLowerCase();
-    if (['jpg', 'jpeg', 'png', 'webp'].includes(ext)) {
+    if (file.isMultiPage || ['jpg', 'jpeg', 'png', 'webp'].includes(ext)) {
       return <PhotoIcon className="h-7 w-7 text-accent-400" />;
     }
     return <DocumentIcon className="h-7 w-7 text-red-400" />;
@@ -427,6 +504,7 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
 
   const getFileTypeLabel = (file) => {
     if (!file) return '';
+    if (file.isMultiPage) return `${file.pageCount} pages → 1 PDF`;
     const ext = (file.name || '').split('.').pop().toLowerCase();
     if (ext === 'pdf') return 'PDF Document';
     if (['jpg', 'jpeg'].includes(ext)) return 'JPEG Image';
@@ -490,7 +568,7 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
             <motion.div key="step1" variants={stepAnim} initial="hidden" animate="visible" exit="exit" transition={{ duration: 0.3 }}>
               <div className="text-center mb-6">
                 <h3 className="text-base font-semibold text-white mb-1">Select Your Question Paper</h3>
-                <p className="text-sm text-gray-400">Upload a PDF or image of the exam paper (up to 50MB)</p>
+                <p className="text-sm text-gray-400">Upload a PDF, or up to 5 photos of the same paper (50MB each)</p>
               </div>
 
               {/* Drop zone */}
@@ -501,14 +579,19 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
                    errors.file ? 'border-red-500/40 bg-red-500/5' :
                    'border-white/10 hover:border-white/20 hover:bg-white/[0.02]')}
                 onDragEnter={handleDrag} onDragLeave={handleDrag} onDragOver={handleDrag} onDrop={handleDrop}
-                onClick={() => !uploadData.file && fileInputRef.current?.click()}
+                onClick={openFilePicker}
               >
                 <input
                   ref={fileInputRef}
                   type="file"
+                  multiple
                   accept=".pdf,.jpg,.jpeg,.png,.webp"
-                  onChange={(e) => handleFileSelect(e.target.files)}
-                  aria-label="Choose a question paper file (PDF or image, up to 50MB)"
+                  onChange={(e) => {
+                    handleFileSelect(e.target.files, { append: pickerModeRef.current === 'append' });
+                    // Let the same page be picked again after a removal.
+                    e.target.value = '';
+                  }}
+                  aria-label={`Choose one question paper PDF, or up to ${MAX_PAGES} page images (50MB each)`}
                   className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                 />
 
@@ -529,36 +612,57 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
                       />
                     </div>
                   </div>
-                ) : uploadData.file ? (
+                ) : uploadData.pages.length > 0 ? (
                   <div className="flex flex-col items-center">
                     <div className="w-14 h-14 rounded-2xl bg-green-500/10 border border-green-500/20 flex items-center justify-center mb-4">
                       <CheckCircleIcon className="h-7 w-7 text-green-400" />
                     </div>
-                    <p className="text-white font-medium text-sm">{uploadData.file.name}</p>
-                    <p className="text-gray-400 text-xs mt-1">
-                      {formatFileSize(uploadData.file.size)} &bull; {getFileTypeLabel(uploadData.file)}
+                    <p className="text-white font-medium text-sm">
+                      {uploadData.pages.length === 1
+                        ? uploadData.pages[0].name
+                        : `${uploadData.pages.length} pages ready`}
                     </p>
-                    <button onClick={(e) => {
-                      e.stopPropagation();
-                      setUploadData(prev => ({ ...prev, file: null }));
-                      setAnalysisResult(null);
-                      setDetectedQuestions([]);
-                    }}
-                      className="mt-3 text-xs text-gray-400 hover:text-white transition-colors">
-                      Remove file
-                    </button>
+                    <p className="text-gray-400 text-xs mt-1">
+                      {formatFileSize(uploadData.pages.reduce((total, page) => total + (page.size || 0), 0))} &bull; {getFileTypeLabel(uploadData.file)}
+                    </p>
+                    {uploadData.pages.length < MAX_PAGES && (
+                      <p className="mt-3 text-xs text-brand-300">
+                        Click to add another page ({uploadData.pages.length}/{MAX_PAGES})
+                      </p>
+                    )}
                   </div>
                 ) : (
                   <div className="flex flex-col items-center">
                     <div className="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform duration-200">
                       <CloudArrowUpIcon className="h-7 w-7 text-gray-400 group-hover:text-brand-400 transition-colors" />
                     </div>
-                    <p className="text-white font-medium text-sm">Drop your file here or click to browse</p>
-                    <p className="text-gray-300 text-xs mt-1">PDF, JPG, JPEG, PNG, or WEBP &bull; Up to 50MB</p>
+                    <p className="text-white font-medium text-sm">Drop your pages here or click to browse</p>
+                    <p className="text-gray-300 text-xs mt-1">One PDF, or up to {MAX_PAGES} photos of the same paper &bull; 50MB each</p>
                     <p className="text-gray-400 text-xs mt-0.5">Files must contain readable text — photos of signatures or blank pages are rejected.</p>
                   </div>
                 )}
               </div>
+
+              {/* Chosen pages, in the order they were picked (merged into one PDF) */}
+              {uploadData.pages.length > 0 && !isAnalyzing && (
+                <div className="mt-3 space-y-2">
+                  {uploadData.pages.map((page, index) => (
+                    <div key={`${page.name}-${index}`} className="flex items-center gap-3 p-2.5 bg-white/[0.03] border border-white/5 rounded-xl">
+                      <span className="w-6 h-6 shrink-0 rounded-md bg-white/5 text-gray-400 text-[11px] font-semibold flex items-center justify-center">
+                        {index + 1}
+                      </span>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-white text-xs font-medium truncate">{page.name}</p>
+                        <p className="text-gray-500 text-[11px]">{formatFileSize(page.size)}</p>
+                      </div>
+                      <button onClick={() => removePage(index)} aria-label={`Remove page ${index + 1}`}
+                        className="p-1.5 text-gray-500 hover:text-white rounded-lg hover:bg-white/5 transition-colors">
+                        <XMarkIcon className="h-4 w-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
 
               {/* Error */}
               {errors.file && (
@@ -1011,7 +1115,7 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
               <div className="flex justify-between upload-actions">
                 <button onClick={prevStep} disabled={isUploading} className="btn btn-ghost disabled:opacity-50">Back</button>
                 <div className="flex gap-3 upload-actions__group">
-                  <button onClick={() => { setIsUploading(false); setCurrentStep(1); setUploadData(prev => ({ ...prev, file: null })); setAnalysisResult(null); setDetectedQuestions([]); }}
+                  <button onClick={() => { setIsUploading(false); setCurrentStep(1); setUploadData(prev => ({ ...prev, file: null, pages: [] })); setAnalysisResult(null); setDetectedQuestions([]); }}
                     disabled={isUploading}
                     className="btn btn-ghost disabled:opacity-50 text-gray-400">
                     Cancel

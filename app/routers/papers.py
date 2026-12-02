@@ -15,6 +15,7 @@ from fastapi import (
     APIRouter,
     Depends,
     HTTPException,
+    Request,
     status,
     UploadFile,
     File,
@@ -42,6 +43,7 @@ from ..core.exceptions import (
     PROTECTED_WITH_NOT_FOUND,
 )
 from ..utils.metadata_normalizer import normalize_stream, normalize_semester
+from ..utils.multi_page import PageSetError, collect_pages
 from ..utils.upload_text_check import check_upload_readable
 from app.core.config import settings
 from ..models.user import User
@@ -72,6 +74,33 @@ _UPLOAD_RATE_LIMIT = int(os.environ.get("ANON_UPLOAD_RATE_LIMIT", "10"))
 _ANALYZE_RATE_LIMIT = int(os.environ.get("ANALYZE_RATE_LIMIT", "20"))
 _upload_rate_store: dict = {}
 _analyze_rate_store: dict = {}
+
+
+async def _resolve_upload_pages(
+    request: Request,
+    file: Optional[UploadFile],
+):
+    """Resolve one file, or up to five page images, into a single (name, bytes).
+
+    Extra pages arrive as repeated ``files`` parts in the same multipart body.
+    They are read from the parsed form rather than declared as
+    ``List[UploadFile]``: this FastAPI version 422s that declaration when only
+    one page is sent, and a single extra page is the common case.
+    Several images of the same paper are merged into one PDF in the order they
+    were picked; a lone file is returned untouched. Raises 400 with a readable
+    message for anything the uploader can fix.
+    """
+    try:
+        form = await request.form()
+    except Exception:  # noqa: BLE001 - not multipart: report like a missing file
+        form = None
+    extra_pages = form.getlist("files") if form is not None else []
+    try:
+        return await collect_pages(file, extra_pages)
+    except PageSetError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)
+        ) from exc
 
 
 def _check_rate(store: dict, limit: int, client_ip: str, detail: str) -> None:
@@ -463,7 +492,8 @@ async def get_paper_catalog(db: AsyncSession = Depends(get_db)):
 
 @router.post("/analyze", response_model=AnalyzeResponse)
 async def analyze_paper(
-    file: UploadFile = File(..., description="PDF or image file to analyze"),
+    request: Request,
+    file: Optional[UploadFile] = File(None, description="PDF or image file to analyze"),
     client_ip: str = Depends(get_client_ip),
 ):
     """Analyze an uploaded document before submission.
@@ -475,11 +505,11 @@ async def analyze_paper(
     _check_rate(_analyze_rate_store, _ANALYZE_RATE_LIMIT, client_ip,
                 "Too many analysis requests from this network in the last hour. Please try again later.")
     try:
-        # Read file content
-        file_content = await file.read()
+        # Read the page set (a PDF, or several images merged in order)
+        filename, file_content = await _resolve_upload_pages(request, file)
 
         # Validate the file
-        validation = validate_file(file_content, file.filename)
+        validation = validate_file(file_content, filename)
         if not validation['valid']:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
@@ -487,14 +517,14 @@ async def analyze_paper(
             )
 
         # Save to temp file for processing
-        ext = os.path.splitext(file.filename or '')[1].lower()
+        ext = os.path.splitext(filename or '')[1].lower()
         with tempfile.NamedTemporaryFile(delete=False, suffix=ext) as tmp:
             tmp.write(file_content)
             tmp_path = tmp.name
 
         try:
             # Run document analysis (CPU-bound; keep the event loop free)
-            analysis = await asyncio.to_thread(analyze_document, tmp_path, file.filename)
+            analysis = await asyncio.to_thread(analyze_document, tmp_path, filename)
 
             return AnalyzeResponse(
                 success=analysis.success,
@@ -575,7 +605,8 @@ async def search_papers(
 
 @router.post("/upload-student", status_code=status.HTTP_201_CREATED)
 async def upload_student_paper(
-    file: UploadFile = File(..., description="PDF or image file"),
+    request: Request,
+    file: Optional[UploadFile] = File(None, description="PDF or image file"),
     title: str = Form(..., min_length=3, max_length=200),
     subject: str = Form(..., min_length=2, max_length=100),
     stream: str = Form(..., min_length=1, max_length=100),
@@ -613,7 +644,9 @@ async def upload_student_paper(
             _check_rate(_upload_rate_store, _UPLOAD_RATE_LIMIT, client_ip,
                         "Too many papers uploaded from this network in the last hour. Please try again later.")
 
-        filename_lower = file.filename.lower() if file.filename else ""
+        # One file, or up to five page photos merged into one PDF.
+        filename, file_content = await _resolve_upload_pages(request, file)
+        filename_lower = filename.lower() if filename else ""
         allowed_extensions = {'.pdf', '.jpg', '.jpeg', '.png', '.webp'}
         file_ext = os.path.splitext(filename_lower)[1]
         if file_ext not in allowed_extensions:
@@ -623,7 +656,6 @@ async def upload_student_paper(
                 detail=f"Unsupported file type. Supported formats: {supported}"
             )
 
-        file_content = await file.read()
         if len(file_content) == 0:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="The file is empty. Please upload a valid file.")
         if len(file_content) > 50 * 1024 * 1024:
@@ -700,7 +732,7 @@ async def upload_student_paper(
         svc = PaperService(db=db)
         result = await svc.upload_paper(
             file_data=file_content,
-            filename=file.filename,
+            filename=filename,
             paper_data=paper_data,
             uploader=uploader,
             ip_address=client_ip,
@@ -1047,7 +1079,8 @@ async def get_paper(
              responses=PROTECTED,
              dependencies=[Depends(require_roles(["admin", "tenant_admin"]))])
 async def upload_paper(
-    file: UploadFile = File(..., description="PDF file to upload"),
+    request: Request,
+    file: Optional[UploadFile] = File(None, description="PDF file to upload"),
     title: str = Form(..., min_length=3, max_length=200),
     subject: str = Form(..., min_length=2, max_length=100),
     university: str = Form("", max_length=100),
@@ -1072,9 +1105,11 @@ async def upload_paper(
         # Create paper service with db session
         from app.core.database import get_db as _get_db
         svc = PaperService(db=db)
+        # One file, or up to five page photos merged into one PDF.
+        filename, file_content = await _resolve_upload_pages(request, file)
         # Validate file type - accept PDF and images
-        filename_lower = file.filename.lower() if file.filename else ""
-        content_type = file.content_type or ""
+        filename_lower = filename.lower() if filename else ""
+        content_type = (file.content_type if file is not None else "") or "application/pdf"
         
         allowed_extensions = {'.pdf', '.jpg', '.jpeg', '.png', '.webp'}
         file_ext = os.path.splitext(filename_lower)[1]
@@ -1086,9 +1121,6 @@ async def upload_paper(
                 detail=f"Unsupported file type. Supported formats: {supported}"
             )
             
-        # Read file content
-        file_content = await file.read()
-        
         # Validate file is not empty
         if len(file_content) == 0:
             raise HTTPException(
