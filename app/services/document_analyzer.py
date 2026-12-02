@@ -77,6 +77,9 @@ class AnalysisResult:
     questions: List[DetectedQuestion] = field(default_factory=list)
     sections: List[str] = field(default_factory=list)
     confidence: float = 0.0
+    # What the image pipeline did (rotation, quality, notes). Present only when
+    # images were read, so the review screen can show the page as processed.
+    image_metrics: Optional[Dict[str, Any]] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -88,6 +91,7 @@ class AnalysisResult:
             "questions": [q.to_dict() for q in self.questions],
             "sections": self.sections,
             "confidence": self.confidence,
+            "image_metrics": self.image_metrics,
             "raw_text_length": len(self.raw_text),
         }
 
@@ -245,7 +249,13 @@ def ocr_pdf_page(pdf_path: str, page_num: int) -> str:
             tmp_path = tmp.name
 
         try:
-            text = ocr_image(tmp_path)
+            # Pages rendered from a scanned/merged PDF go through the same
+            # orientation and quality pipeline as a directly uploaded photo.
+            from PIL import Image as _PILImage
+            page_img = _PILImage.frombytes("RGB", (pix.width, pix.height), pix.samples)
+            text, metrics = _ocr_prepared_page(page_img)
+            global _last_page_metrics
+            _last_page_metrics.append(metrics)
             return text
         finally:
             os.unlink(tmp_path)
@@ -260,11 +270,17 @@ def ocr_pdf_page(pdf_path: str, page_num: int) -> str:
 MAX_OCR_PAGES = 8
 
 
+# Metrics of the pages OCR'd most recently, so analyze_document can report
+# what the pipeline did per page without changing the OCR helper signatures.
+_last_page_metrics: List[Dict[str, Any]] = []
+
+
 def ocr_pdf(pdf_path: str) -> Tuple[str, int]:
     """
     OCR the first MAX_OCR_PAGES of a scanned/image-based PDF.
     Returns (text, page_count).
     """
+    _last_page_metrics.clear()
     try:
         import fitz
         doc = fitz.open(pdf_path)
@@ -329,6 +345,78 @@ def _rapidocr_image_to_text(img) -> str:
     # result rows: [box, text, confidence] - join text lines in order.
     lines = [row[1] for row in result if len(row) >= 2 and row[1]]
     return chr(10).join(lines)
+
+def _ocr_rotated_probe(img) -> float:
+    """Score an orientation candidate by how much text OCR finds in it.
+
+    Only used as a tie-breaker between 0°/180° (and close sideways cases), so
+    it runs at most twice per page, on the already-loaded OCR engine.
+    """
+    from app.core.config import settings
+    if not settings.ENABLE_OCR:
+        return 0.0
+    try:
+        return float(len(_rapidocr_image_to_text(img)))
+    except Exception:  # noqa: BLE001 - a failed probe is simply no evidence
+        return 0.0
+
+
+def _ocr_pil_image(img) -> str:
+    """OCR a PIL image through the existing file-based OCR path."""
+    with tempfile.NamedTemporaryFile(suffix='.png', delete=False) as tmp:
+        img.save(tmp, format='PNG')
+        tmp_path = tmp.name
+    try:
+        return ocr_image(tmp_path)
+    finally:
+        try:
+            os.unlink(tmp_path)
+        except OSError:
+            pass
+
+
+def _ocr_prepared_page(img) -> Tuple[str, Dict[str, Any]]:
+    """Orient, rectify, enhance and read one photographed page.
+
+    The original upload is never modified: this works on a decoded copy and
+    returns both the text and a description of what was done to the page.
+    """
+    from app.services.image_pipeline import normalize_image
+    from app.services.orientation import detect_orientation
+
+    try:
+        orientation = detect_orientation(img, ocr_probe=_ocr_rotated_probe)
+        prepared, metrics = normalize_image(
+            img,
+            rotation=orientation.get("rotation", 0),
+            orientation_confidence=orientation.get("confidence", 0.0),
+            orientation_method=orientation.get("method", ""),
+        )
+        metrics.notes.extend(orientation.get("notes") or [])
+        text = _ocr_pil_image(prepared)
+
+        # Enhancement can occasionally hurt (e.g. a page photographed through
+        # glass). Compare against the untouched photo before keeping it.
+        if metrics.enhanced and len(text.strip()) < 60:
+            plain, _ = normalize_image(
+                img,
+                rotation=orientation.get("rotation", 0),
+                correct_perspective=False,
+                deskew_page=False,
+                enhance_readability=False,
+            )
+            alternative = _ocr_pil_image(plain)
+            if len(alternative.strip()) > len(text.strip()):
+                text = alternative
+                metrics.enhanced = False
+                metrics.notes.append(
+                    "enhancement reduced the recognised text; used the unenhanced page"
+                )
+        return text, metrics.to_dict()
+    except Exception as exc:  # noqa: BLE001 - never lose the upload to a bad photo
+        logger.warning(f"Image preparation failed, reading the page as sent: {exc}")
+        return _ocr_pil_image(img), {"notes": [f"preprocessing skipped: {exc}"]}
+
 
 def ocr_image(image_path: str) -> str:
     """OCR an image file using pytesseract."""
@@ -805,9 +893,15 @@ def analyze_document(file_path: str, filename: str = "") -> AnalysisResult:
                     logger.info(f"OCR yielded {len(ocr_text)} characters")
                 else:
                     logger.warning("OCR did not improve extraction")
+                if _last_page_metrics:
+                    result.image_metrics = {"pages": list(_last_page_metrics)}
         else:
-            raw_text, page_count = extract_text_from_image(file_path)
-            result.page_count = page_count
+            # Photographed page: orient, rectify, clean up, then read it.
+            from PIL import Image as _PILImage
+            photo = _PILImage.open(file_path)
+            raw_text, metrics = _ocr_prepared_page(photo)
+            result.image_metrics = metrics
+            result.page_count = 1
 
         result.raw_text = raw_text
 

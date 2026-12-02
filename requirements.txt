@@ -58,6 +58,9 @@ PyPDF2==3.0.1
 PyMuPDF==1.24.14
 pdfplumber==0.10.3
 Pillow==10.4.0
+# Page geometry + lighting correction for photographed papers
+# (app/services/image_pipeline.py). Headless: no GUI libs on a server.
+opencv-python-headless==4.10.0.84
 pytesseract==0.3.10
 rapidocr-onnxruntime==1.4.4
 python-magic==0.4.27

@@ -9,7 +9,7 @@ Handles paper management, upload, search, and download operations.
 """
 
 from datetime import datetime
-from typing import List, Optional
+from typing import Any, Dict, List, Optional
 
 from fastapi import (
     APIRouter,
@@ -240,6 +240,8 @@ class AnalyzeResponse(BaseModel):
     questions: List[DetectedQuestionResponse] = []
     sections: List[str] = []
     confidence: float = 0.0
+    # Rotation applied, page quality and pipeline notes for image uploads.
+    image_metrics: Optional[Dict[str, Any]] = None
 
 # Initialize service
 paper_service = PaperService()
@@ -535,6 +537,7 @@ async def analyze_paper(
                 questions=[DetectedQuestionResponse(**q.to_dict()) for q in analysis.questions],
                 sections=analysis.sections,
                 confidence=analysis.confidence,
+                image_metrics=analysis.image_metrics,
             )
         finally:
             # Clean up temp file
