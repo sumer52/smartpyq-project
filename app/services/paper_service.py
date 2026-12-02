@@ -55,12 +55,40 @@ def classify_storage_error(exc: Exception) -> Tuple[str, str]:
             "Your selected files and details are still here — retry in a minute.")
 
 
+def _is_duplicate_object_error(exc: Exception) -> bool:
+    """True when storage says this key already exists.
+
+    The object key is derived from the file checksum, so an existing object is
+    the same bytes: overwriting it is safe and re-uploading is not a failure.
+    Without this, every retry of an already-stored paper was reported as
+    "storage unavailable" (Supabase answers 409 Duplicate).
+    """
+    text = f"{type(exc).__name__} {exc}".lower()
+    return "duplicate" in text or "already exists" in text or "409" in text
+
+
 def _upload_object_to_supabase(admin, bucket: str, path: str, data: bytes, content_mime: str) -> None:
-    """Blocking Supabase upload; called through asyncio.to_thread."""
-    admin.storage.from_(bucket).upload(
+    """Blocking Supabase upload; called through asyncio.to_thread.
+
+    Uses upsert semantics and falls back to an explicit update when the
+    installed storage client rejects the upsert option, so a checksum-identical
+    retry still lands on the same object instead of failing.
+    """
+    storage = admin.storage.from_(bucket)
+    try:
+        storage.upload(
+            path=path,
+            file=data,
+            file_options={"content-type": content_mime, "upsert": "true"},
+        )
+        return
+    except Exception as exc:  # noqa: BLE001 - inspect only duplicate markers
+        if not _is_duplicate_object_error(exc):
+            raise
+    storage.update(
         path=path,
         file=data,
-        file_options={"content-type": content_mime}
+        file_options={"content-type": content_mime},
     )
 
 from sqlalchemy.ext.asyncio import AsyncSession

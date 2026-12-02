@@ -204,3 +204,41 @@ def test_background_extraction_swallows_failures(monkeypatch):
     monkeypatch.setattr(paper_extraction, "analyze_document", boom)
     # Must not raise: the paper is already stored.
     asyncio.run(paper_extraction.extract_text_in_background(55, b"%PDF-1.7", "paper.pdf"))
+
+
+class TestDuplicateStorageObject:
+    """A checksum-identical retry must not surface as a storage outage."""
+
+    def test_duplicate_object_is_overwritten(self):
+        from app.services.paper_service import _upload_object_to_supabase
+
+        class FakeStorage:
+            def __init__(self):
+                self.upload_calls = 0
+                self.update_calls = 0
+
+            def upload(self, **kwargs):
+                self.upload_calls += 1
+                raise RuntimeError("StorageApiError: Duplicate: The resource already exists")
+
+            def update(self, **kwargs):
+                self.update_calls += 1
+
+        storage = FakeStorage()
+        admin = type("Admin", (), {"storage": type("S", (), {"from_": staticmethod(lambda bucket: storage)})()})
+
+        _upload_object_to_supabase(admin, "question-papers", "7/abc.pdf", b"%PDF", "application/pdf")
+        assert storage.upload_calls == 1
+        assert storage.update_calls == 1
+
+    def test_non_duplicate_error_still_raises(self):
+        import pytest
+        from app.services.paper_service import _upload_object_to_supabase
+
+        class FailingStorage:
+            def upload(self, **kwargs):
+                raise RuntimeError("boom")
+
+        admin = type("Admin", (), {"storage": type("S", (), {"from_": staticmethod(lambda bucket: FailingStorage())})()})
+        with pytest.raises(RuntimeError, match="boom"):
+            _upload_object_to_supabase(admin, "question-papers", "7/abc.pdf", b"%PDF", "application/pdf")
