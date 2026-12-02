@@ -141,3 +141,25 @@ def test_empty_text_returns_nothing():
     parsed = parse_question_paper("")
     assert parsed.questions == []
     assert parsed.sections == []
+
+
+def test_persistent_extractor_uses_structure_parser():
+    """The analysis pipeline (which writes Question rows) must get the same
+    structure, not the old single-pattern parser."""
+    from app.services.question_extractor import extract_questions_from_text
+
+    questions = extract_questions_from_text(SAMPLE)
+    assert [q.question_number for q in questions][:2] == ["1", "2"]
+    assert any(q.section == "Section B" for q in questions)
+    assert any(q.marks == 6 for q in questions)
+    assert all(q.original_text and q.normalized_text for q in questions)
+    # No fabricated paragraph questions from the legacy fallback.
+    assert all(q.question_number for q in questions)
+
+
+def test_persistent_extractor_falls_back_for_unnumbered_text():
+    from app.services.question_extractor import extract_questions_from_text
+
+    text = "Explain normalization with examples. Discuss its advantages in detail."
+    questions = extract_questions_from_text(text)
+    assert questions, "fallback should still produce a record"

@@ -160,8 +160,11 @@ def _clean_model_output(text: str) -> str:
     return cleaned.strip()
 
 
-def _gemini_request(image_b64: str, mime: str, timeout: float) -> tuple[str, str]:
-    model = _model_for("gemini")
+GEMINI_FALLBACK_MODELS = ("gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash")
+
+
+def _gemini_request(image_b64: str, mime: str, timeout: float, model: str | None = None) -> tuple[str, str]:
+    model = model or _model_for("gemini")
     url = GEMINI_ENDPOINT.format(model=model)
     payload = {
         "contents": [{
@@ -271,7 +274,28 @@ def extract_text(image_bytes: bytes, *, page_number: int = 1) -> VisionOcrResult
     for attempt in range(1, attempts + 1):
         try:
             if provider == "gemini":
-                text, model = _gemini_request(image_b64, mime, timeout)
+                # A retired/renamed model answers 400/404. Try the next known
+                # vision model before giving up on the page.
+                candidates = [_model_for("gemini")] + [
+                    m for m in GEMINI_FALLBACK_MODELS if m != _model_for("gemini")
+                ]
+                text, model = "", ""
+                last_model_error: Exception | None = None
+                for candidate in candidates[:3]:
+                    try:
+                        text, model = _gemini_request(image_b64, mime, timeout, candidate)
+                        break
+                    except httpx.HTTPStatusError as model_exc:
+                        if model_exc.response.status_code in (400, 404):
+                            last_model_error = model_exc
+                            logger.warning(
+                                "vision_ocr_model_unavailable provider=gemini model=%s status=%s",
+                                candidate, model_exc.response.status_code,
+                            )
+                            continue
+                        raise
+                if last_model_error is not None and not model:
+                    raise last_model_error
             else:
                 text, model = _openai_request(image_b64, mime, timeout)
             cleaned = _clean_model_output(text)

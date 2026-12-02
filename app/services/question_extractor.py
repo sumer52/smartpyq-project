@@ -168,12 +168,52 @@ def guess_topic(text: str):
     return best
 
 
+def _structured_questions(cleaned: str) -> List[ExtractedQuestion]:
+    """Convert the structure parser's output to persisted question records."""
+    try:
+        from app.services.document_analyzer import extract_questions as detect_questions
+        detected = detect_questions(cleaned)
+    except Exception as exc:  # noqa: BLE001 - fall back to the line scanner
+        logger.warning(f"Structured extraction unavailable: {exc}")
+        return []
+
+    # The analyzer's legacy fallback fabricates paragraph questions; only trust
+    # it when the structure parser produced real numbering, which shows up as
+    # non-empty parent numbers on every record.
+    if len(detected) < 2 or not all(q.parent_number for q in detected):
+        return []
+
+    converted: List[ExtractedQuestion] = []
+    for q in detected:
+        text = q.question_text.strip()
+        if not text:
+            continue
+        converted.append(ExtractedQuestion(
+            question_number=q.question_number,
+            original_text=text,
+            normalized_text=normalize_question(text),
+            section=q.section or None,
+            marks=q.marks,
+            question_type=q.question_type or detect_question_type(text),
+            topic=guess_topic(text),
+            confidence=1.0,
+        ))
+    return converted
+
+
 def extract_questions_from_text(text: str) -> List[ExtractedQuestion]:
     """Split cleaned text into questions, tracking the current section header.
     Every question gets a topic guess (None = 'Not detected') and a confidence
     score (regex-parsed numbered questions = 1.0, fallback paragraphs = 0.6)."""
     questions = []
     cleaned = clean_text(text)
+
+    # The structure parser (Part A/B, sub-questions, OR choices, page
+    # continuation) is the primary path for the durable analysis pipeline; the
+    # line scanner below stays as the fallback for unnumbered documents.
+    structured = _structured_questions(cleaned)
+    if structured:
+        return structured
     current_section = None
 
     def _mk(num, q_text, confidence):

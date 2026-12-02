@@ -381,20 +381,27 @@ def _ocr_rotated_probe(img) -> float:
         return 0.0
 
 
-def _vision_ocr_pil_image(img) -> Optional[str]:
-    """Read a prepared page with the vision model, or None when unavailable."""
+def _vision_ocr_pil_image(img) -> Tuple[Optional[str], str]:
+    """Read a prepared page with the vision model.
+
+    Returns ``(text, reason)``: text is None when the vision path could not
+    help, and ``reason`` is a safe short label for the page metrics so the
+    review screen and operators can see why (e.g. ``vision:auth``).
+    """
     from app.services import vision_ocr
     if not vision_ocr.is_available():
-        return None
+        return None, "vision:not_configured"
     try:
         import io
         buffer = io.BytesIO()
         img.convert("RGB").save(buffer, format="JPEG", quality=90)
         result = vision_ocr.extract_text(buffer.getvalue())
-        return result.text if result.ok else None
+        if result.ok:
+            return result.text, ""
+        return None, f"vision:{result.error or 'empty'}"
     except Exception as exc:  # noqa: BLE001 - fall back to local OCR
         logger.warning("Vision OCR failed: %s", type(exc).__name__)
-        return None
+        return None, f"vision:{type(exc).__name__}"
 
 
 def _ocr_pil_image(img) -> str:
@@ -444,11 +451,13 @@ def _ocr_prepared_page(img) -> Tuple[str, Dict[str, Any]]:
 
     # Vision first: no local model memory, and equations come back as LaTeX.
     # Local Tesseract/RapidOCR is still used when no vision provider is set.
-    vision_text = _vision_ocr_pil_image(prepared)
+    vision_text, vision_reason = _vision_ocr_pil_image(prepared)
     if vision_text:
         text = vision_text
         metrics.notes.append("text read by the vision model (no local OCR models loaded)")
     else:
+        if vision_reason:
+            metrics.notes.append(f"vision OCR unavailable ({vision_reason})")
         text = _ocr_pil_image(prepared)
 
     # Enhancement can occasionally hurt (e.g. a page photographed through

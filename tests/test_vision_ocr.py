@@ -171,3 +171,27 @@ def test_document_analyzer_prefers_vision(monkeypatch):
     text, metrics = document_analyzer._ocr_prepared_page(img)
     assert "Define a stack" in text
     assert any("vision model" in note for note in metrics["notes"])
+
+
+def test_document_analyzer_reports_why_vision_failed(monkeypatch):
+    from app.services import document_analyzer
+
+    img = Image.new("RGB", (300, 400), "white")
+    monkeypatch.setattr("app.services.vision_ocr.is_available", lambda: True)
+    monkeypatch.setattr(
+        "app.services.vision_ocr.extract_text",
+        lambda data, page_number=1: VisionOcrResult(error="auth"),
+    )
+    monkeypatch.setattr(document_analyzer, "_ocr_pil_image", lambda _img: "1. fallback text")
+    from app.services import image_pipeline, orientation
+    monkeypatch.setattr(
+        image_pipeline, "normalize_image",
+        lambda img, **kw: (img, image_pipeline.ImageMetrics(width=300, height=400)),
+    )
+    monkeypatch.setattr(
+        orientation, "detect_orientation",
+        lambda img, ocr_probe=None: {"rotation": 0, "confidence": 1.0, "method": "test", "notes": []},
+    )
+    text, metrics = document_analyzer._ocr_prepared_page(img)
+    assert text == "1. fallback text"
+    assert any("vision:auth" in note for note in metrics["notes"])
