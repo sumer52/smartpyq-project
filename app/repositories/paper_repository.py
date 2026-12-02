@@ -700,8 +700,19 @@ class PaperRepository(BaseRepository[Paper]):
         return version
 
     async def get_version_by_checksum(self, checksum: str) -> Optional[PaperVersion]:
-        """Get paper version by checksum."""
-        query = select(PaperVersion).where(PaperVersion.checksum == checksum).limit(1)
+        """Get the most recent paper version with this checksum.
+
+        Newest first matters for upload deduplication: an old copy of the same
+        bytes must not shadow the one that was just stored (the age window and
+        uploader check would then reject the recent retry and create a second
+        paper).
+        """
+        query = (
+            select(PaperVersion)
+            .where(PaperVersion.checksum == checksum)
+            .order_by(PaperVersion.id.desc())
+            .limit(1)
+        )
         result = await self.db.execute(query)
         return result.scalar_one_or_none()
 

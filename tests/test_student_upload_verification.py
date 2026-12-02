@@ -472,3 +472,39 @@ class TestClientGeneratedTrackingToken:
         mine = await client.get("/api/v1/papers/mine", params={"anon_token": token})
         rows = [r for r in mine.json()["papers"] if r["id"] == first.json()["id"]]
         assert len(rows) == 1
+
+
+class TestRetryAfterOlderCopyOfWorkflow:
+    async def test_recent_retry_wins_over_an_old_copy_of_the_same_bytes(
+        self, client, db_session, tenant, test_user
+    ):
+        """A previous upload of identical bytes must not stop the checksum
+        dedupe from recognising the retry that was just stored."""
+        import hashlib
+        from app.models.paper import PaperVersion
+
+        pdf = make_pdf_bytes()
+        checksum = hashlib.sha256(pdf).hexdigest()
+        old = await _upload(db_session, tenant, test_user, subject="Old Copy", year=2019)
+        db_session.add(PaperVersion(
+            paper_id=old.id, version_number=1, s3_key="papers/old/copy.pdf",
+            checksum=checksum, file_size=len(pdf), file_name="old.pdf",
+            uploaded_by=test_user.id,
+        ))
+        await db_session.commit()
+
+        token = "browser-token-older-copy-0123456789"
+        data = {"title": "Older Copy Retry", "subject": "Compilers", "stream": "bsc",
+                "semester": "6", "exam": "Final", "year": "2023", "anon_token": token}
+        first = await client.post(
+            "/api/v1/papers/upload-student",
+            files={"file": ("retry.pdf", io.BytesIO(pdf), "application/pdf")}, data=data,
+        )
+        assert first.status_code == 201, first.text
+        second = await client.post(
+            "/api/v1/papers/upload-student",
+            files={"file": ("retry.pdf", io.BytesIO(pdf), "application/pdf")}, data=data,
+        )
+        assert second.status_code == 201, second.text
+        assert second.json()["id"] == first.json()["id"]
+        assert second.json()["duplicate"] is True
