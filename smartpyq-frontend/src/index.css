@@ -438,7 +438,12 @@ main {
 }
 
 @media (max-width: 767px) {
-  .page-content { padding-top: 84px; padding-bottom: 112px; }
+  .page-content {
+    padding-top: calc(84px + env(safe-area-inset-top, 0px));
+    /* Clear the fixed tab bar (and the home-indicator inset) so the end of
+       every page can scroll above it. */
+    padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 @media (max-width: 640px) {
@@ -702,7 +707,26 @@ background: var(--brand-500);
 }
 .fh--entered { opacity: 1; transform: translateY(0); }
 .fh > * { pointer-events: auto; }
-@media (max-width: 767px) { .fh { left: 0; padding: 12px 8px; } }
+/* On phones the header is a floating pill: content scrolling underneath ran
+   between the pill's edges and collided with it. A full-width, blurred band
+   behind the pill separates the two without changing the pill itself, and the
+   top padding respects the notch/safe area. */
+@media (max-width: 767px) {
+  .fh {
+    left: 0;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 8px 10px;
+    background: linear-gradient(
+      to bottom,
+      rgba(18, 15, 12, 0.94) 0%,
+      rgba(18, 15, 12, 0.88) 62%,
+      rgba(18, 15, 12, 0) 100%
+    );
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+  /* Keyboard focus and anchor jumps must clear the fixed header. */
+  html { scroll-padding-top: calc(88px + env(safe-area-inset-top, 0px)); }
+}
 @media (prefers-reduced-motion: reduce) {
   .fh { transition: none; transform: none; opacity: 1; }
   .fh__pill {

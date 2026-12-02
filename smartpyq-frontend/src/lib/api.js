@@ -22,6 +22,19 @@ const ensureBackendConfigured = () => {
 // short enough that the user sees a real error instead of an endless spinner.
 export const REQUEST_TIMEOUT_MS = 20000;
 
+// Uploads carry file bytes, a storage write and a database commit, and the
+// Render instance may still be waking up. The 20s read timeout is far too short
+// for that (it aborted healthy uploads); 120s is the upload budget and can be
+// tuned per deployment without a code change.
+export const UPLOAD_TIMEOUT_MS = (() => {
+  const configured = Number(import.meta.env.VITE_UPLOAD_TIMEOUT_MS);
+  return Number.isFinite(configured) && configured >= 30000 ? configured : 120000;
+})();
+
+// Document analysis (PDF layout + OCR) is CPU work that can legitimately take
+// longer than a normal request; it gets its own budget instead of 20s.
+export const ANALYZE_TIMEOUT_MS = 90000;
+
 // A sleeping free-tier instance answers its first request only after 30-60s of
 // cold start, and a deploy in progress answers 502/503 for a few seconds. Public
 // reads get one extra attempt with this budget, so the first visitor of the day
@@ -47,8 +60,8 @@ const abortAfter = (ms) => {
 };
 
 const timeoutError = (baseURL, ms) => new ApiError(
-  `The server at ${baseURL} did not respond within ${Math.round(ms / 1000)} seconds. ` +
-  'It may be starting up — please try again.',
+  `The server did not respond within ${Math.round(ms / 1000)} seconds, so the request was not confirmed. ` +
+  'Your details have been kept — please try again.',
   0,
   null,
   'TIMEOUT'
@@ -397,7 +410,8 @@ class ApiClient {
     return this.request('/api/v1/papers/analyze', {
       method: 'POST',
       headers: headers,
-      body: formData
+      body: formData,
+      timeoutMs: ANALYZE_TIMEOUT_MS
     });
   }
 
@@ -407,7 +421,8 @@ class ApiClient {
     return this.request('/api/v1/papers/upload', {
       method: 'POST',
       headers: headers,
-      body: formData
+      body: formData,
+      timeoutMs: UPLOAD_TIMEOUT_MS
     });
   }
 
@@ -583,8 +598,11 @@ class ApiClient {
       const xhr = new XMLHttpRequest();
       xhr.open('POST', `${this.baseURL}/api/v1/papers/upload-student`);
       // Uploads are slow but must still fail visibly instead of spinning.
-      xhr.timeout = 120000;
-      xhr.ontimeout = () => reject(new ApiError('The upload timed out. Please try again.', 0, null, 'TIMEOUT'));
+      xhr.timeout = UPLOAD_TIMEOUT_MS;
+      xhr.ontimeout = () => reject(new ApiError(
+        'The server did not confirm the upload in time. Your files are still selected — retry once the connection is stable.',
+        0, null, 'TIMEOUT'
+      ));
       if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`);
       xhr.upload.onprogress = (e) => {
         if (e.lengthComputable && onProgress) onProgress(Math.round((e.loaded / e.total) * 100));
@@ -592,10 +610,31 @@ class ApiClient {
       xhr.onload = () => {
         let data = null;
         try { data = JSON.parse(xhr.responseText); } catch (e) { /* non-JSON */ }
-        if (xhr.status >= 200 && xhr.status < 300) resolve(data);
-        else reject(new ApiError(data?.detail || `HTTP ${xhr.status}`, xhr.status, data));
+        if (xhr.status >= 200 && xhr.status < 300) { resolve(data); return; }
+        const detail = typeof data?.detail === 'string' ? data.detail : null;
+        if (xhr.status === 413) {
+          reject(new ApiError('This file is too large for the server to accept. Please upload a smaller file.', 413, data, 'TOO_LARGE'));
+          return;
+        }
+        if (xhr.status === 503) {
+          reject(new ApiError(
+            detail || 'File storage is temporarily unavailable. Your selected files and details have been preserved.',
+            503, data, 'STORAGE'
+          ));
+          return;
+        }
+        if (xhr.status === 401) {
+          this.clearAuth?.();
+          reject(new UnauthorizedError(detail || 'Your session expired. Sign in again, then retry.'));
+          return;
+        }
+        reject(new ApiError(detail || `Upload failed (HTTP ${xhr.status}). Please try again.`, xhr.status, data));
       };
-      xhr.onerror = () => reject(new ApiError('Network error during upload', 0));
+      xhr.onerror = () => reject(new ApiError(
+        'Connection interrupted during upload. Check your internet connection, then retry — your details are preserved.',
+        0, null, 'NETWORK'
+      ));
+      xhr.onabort = () => reject(new ApiError('The upload was cancelled.', 0, null, 'ABORTED'));
       xhr.send(formData);
     });
   }

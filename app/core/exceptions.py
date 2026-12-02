@@ -187,6 +187,23 @@ class FileUploadError(CustomException):
         )
 
 
+class StorageUnavailableError(CustomException):
+    """Object storage could not accept the file (transient or misconfigured).
+
+    503 so clients can tell "the storage is down, retry" apart from "the
+    request was invalid" and from a generic 500.
+    """
+
+    def __init__(self, message: str, error_code: str = "STORAGE_UNAVAILABLE",
+                 details: Optional[Dict[str, Any]] = None):
+        super().__init__(
+            message=message,
+            status_code=503,
+            error_code=error_code,
+            details=details
+        )
+
+
 class AIServiceError(CustomException):
     """AI service error exception."""
     

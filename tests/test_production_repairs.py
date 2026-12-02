@@ -214,8 +214,10 @@ class TestUploadValidation:
         assert PaperService._sniff_mime(b"random-data-here") is None
 
     def test_prod_upload_failure_rolls_back(self):
-        """In production, a Supabase failure must raise + delete the paper record."""
-        from app.core.exceptions import ValidationError
+        """In production, a Supabase failure must raise a 503 storage error and
+        delete the paper record. It used to surface as a generic 400, which hid
+        the real cause from operators and users."""
+        from app.core.exceptions import StorageUnavailableError
 
         async def scenario():
             from app.services.paper_service import PaperService
@@ -238,13 +240,18 @@ class TestUploadValidation:
                 gsa.return_value = admin
 
                 from app.schemas.paper import PaperCreateRequest
-                with pytest.raises(ValidationError):
+                with pytest.raises(StorageUnavailableError) as excinfo:
                     await svc.upload_paper(
                         file_data=b"%PDF-1.7 real content",
                         filename="real.pdf",
                         paper_data=PaperCreateRequest(tenant_id=1, title="t", subject="s", university="U", year=2024, exam_type="endsem", language="en"),
                         uploader=MagicMock(id=7, tenant_id=1, role="student"),
                     )
+                err = excinfo.value
+                assert err.status_code == 503
+                assert "storage" in err.message.lower()
+                # The user-facing text must stay actionable, never a stack trace.
+                assert "bucket down" not in err.message
             assert _deleted_ids == [101], "paper record was not rolled back"
 
         asyncio.run(scenario())
@@ -419,11 +426,13 @@ class TestSupabaseDeleteWorkflow:
 
 
 class TestCloudUploadExtraction:
-    """Text extraction must run for Supabase uploads too (bytes staged to a
-    secure temp file), not only for local-disk uploads.
+    """The upload request must not wait for PDF parsing/OCR.
+
+    Extraction moved to app/services/paper_extraction.py and runs after the
+    response; this test pins the new contract (stored, no analysis inline).
     """
 
-    def test_extraction_runs_for_supabase_upload(self):
+    def test_cloud_upload_stores_without_waiting_for_extraction(self):
         from app.core.exceptions import ValidationError
 
         async def scenario():
@@ -462,12 +471,14 @@ class TestCloudUploadExtraction:
                     uploader=MagicMock(id=7, tenant_id=1, role="student"),
                 )
                 assert result["id"] == 101
-                # Supabase path stored (content-hash key: {user}/{sha256}.ext),
-                # and extraction still ran on the cloud-upload bytes
+                # Supabase path stored (content-hash key: {user}/{sha256}.ext)
                 stored_url = _updated_fields.get("file_url", "")
                 assert stored_url.startswith("7/") and stored_url.endswith(".pdf"), stored_url
                 assert "/" not in stored_url[2:-4], "unexpected nesting in object key"
-                assert _updated_fields.get("extracted_text") == "Q1. Explain inheritance in OOP."
+                # Extraction is deferred: the row is stored with no text yet
+                # and the analyzer is not called inside the upload request.
+                assert _updated_fields.get("extracted_text") == ""
+                fake_analysis.assert_not_called()
                 # No temp file leaked into the tmpdir used for local storage
                 import os as _os
                 leftovers = [f for f in _os.listdir(tmpdir) if f != "papers"]

@@ -13,6 +13,7 @@ from typing import Any, Dict, List, Optional
 
 from fastapi import (
     APIRouter,
+    BackgroundTasks,
     Depends,
     HTTPException,
     Request,
@@ -33,6 +34,7 @@ from ..core.dependencies import (
 )
 from ..core.exceptions import (
     ValidationError,
+    StorageUnavailableError,
     PermissionError,
     NotFoundError,
     ConflictError,
@@ -52,6 +54,7 @@ from ..models.paper import PaperStatus, ExamType
 from sqlalchemy.ext.asyncio import AsyncSession
 from ..core.database import get_db
 from ..services.paper_service import PaperService
+from ..services.paper_extraction import extract_text_in_background
 from app.utils.cache import app_cache
 from ..services.document_analyzer import (
     analyze_document,
@@ -609,6 +612,7 @@ async def search_papers(
 @router.post("/upload-student", status_code=status.HTTP_201_CREATED)
 async def upload_student_paper(
     request: Request,
+    background_tasks: BackgroundTasks,
     file: Optional[UploadFile] = File(None, description="PDF or image file"),
     title: str = Form(..., min_length=3, max_length=200),
     subject: str = Form(..., min_length=2, max_length=100),
@@ -742,6 +746,12 @@ async def upload_student_paper(
             initial_status=initial_status,
         )
 
+        # The paper is stored and the row is ready; parse/OCR it afterwards so
+        # the upload response is not held open by analysis.
+        background_tasks.add_task(
+            extract_text_in_background, result["id"], file_content, filename
+        )
+
         # Record the anonymous tracking token on the paper row.
         if anon_token:
             from sqlalchemy import update as _update
@@ -777,6 +787,9 @@ async def upload_student_paper(
 
     except HTTPException:
         raise
+    except StorageUnavailableError as e:
+        # 503 so the client can offer a retry instead of a generic failure.
+        raise HTTPException(status_code=e.status_code, detail=e.message)
     except ValidationError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
     except ConflictError as e:
@@ -1083,6 +1096,7 @@ async def get_paper(
              dependencies=[Depends(require_roles(["admin", "tenant_admin"]))])
 async def upload_paper(
     request: Request,
+    background_tasks: BackgroundTasks,
     file: Optional[UploadFile] = File(None, description="PDF file to upload"),
     title: str = Form(..., min_length=3, max_length=200),
     subject: str = Form(..., min_length=2, max_length=100),
@@ -1216,10 +1230,16 @@ async def upload_paper(
 
         result = await svc.upload_paper(
             file_data=file_content,
-            filename=file.filename,
+            filename=filename,
             paper_data=paper_data,
             uploader=current_user,
             ip_address=client_ip
+        )
+
+        # Parse/OCR after the response: the paper is stored, and analysis must
+        # not hold the upload request open past the client's deadline.
+        background_tasks.add_task(
+            extract_text_in_background, result["id"], file_content, filename
         )
 
         # Publish immediately when the admin requested it (upload -> publish
@@ -1237,6 +1257,8 @@ async def upload_paper(
         
     except HTTPException:
         raise
+    except StorageUnavailableError as e:
+        raise HTTPException(status_code=e.status_code, detail=e.message)
     except ValidationError as e:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,

@@ -5,13 +5,63 @@ version management, and access control.
 """
 
 import os
+import asyncio
 import hashlib
 from typing import Optional, List, Dict, Any, Tuple
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 import logging
 
 logger = logging.getLogger(__name__)
+
+# Storage calls are synchronous SDK code run in a worker thread; cap how long
+# the request waits for the bucket before telling the user storage is slow.
+STORAGE_UPLOAD_TIMEOUT_SECONDS = 45
+
+# Re-uploading the same bytes from the same account inside this window is a
+# double submission or a retry, not a second paper.
+DUPLICATE_WINDOW_MINUTES = 10
+
+
+def _safe_error_text(exc: Exception, limit: int = 200) -> str:
+    """One-line, length-capped exception text for logs (never credentials)."""
+    return str(exc).replace("\n", " ").strip()[:limit]
+
+
+def classify_storage_error(exc: Exception) -> Tuple[str, str]:
+    """Map a storage exception to a stable code and a user-facing message.
+
+    The messages say what actually happened and whether retrying can help; they
+    never contain bucket names, keys or provider internals.
+    """
+    text = f"{type(exc).__name__} {exc}".lower()
+    if isinstance(exc, asyncio.TimeoutError) or "timeout" in text or "timed out" in text:
+        return ("STORAGE_TIMEOUT",
+                "File storage did not respond in time, so your paper was not saved. "
+                "Your details are still here — retry in a moment.")
+    if "bucket" in text and ("not found" in text or "404" in text):
+        return ("STORAGE_BUCKET_MISSING",
+                "File storage is misconfigured (storage bucket not found). "
+                "Your paper was not saved; please contact support.")
+    if "413" in text or "too large" in text or "payload too large" in text or "entity too large" in text:
+        return ("STORAGE_TOO_LARGE",
+                "This file is too large for file storage. Please upload a smaller file.")
+    if any(token in text for token in ("401", "403", "unauthorized", "forbidden", "jwt", "invalid api key", "permission")):
+        return ("STORAGE_AUTH",
+                "File storage rejected the server's credentials, so your paper was not saved. "
+                "Please contact support.")
+    return ("STORAGE_UNAVAILABLE",
+            "File storage is temporarily unavailable, so your paper was not saved. "
+            "Your selected files and details are still here — retry in a minute.")
+
+
+def _upload_object_to_supabase(admin, bucket: str, path: str, data: bytes, content_mime: str) -> None:
+    """Blocking Supabase upload; called through asyncio.to_thread."""
+    admin.storage.from_(bucket).upload(
+        path=path,
+        file=data,
+        file_options={"content-type": content_mime}
+    )
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import and_, or_
@@ -21,7 +71,8 @@ from app.core.exceptions import (
     NotFoundError,
     ValidationError,
     PermissionError,
-    ConflictError
+    ConflictError,
+    StorageUnavailableError
 )
 from app.models.paper import Paper, PaperStatus, PaperVersion
 from app.models.user import User, UserRole
@@ -330,10 +381,20 @@ class PaperService:
         file_hash = hashlib.sha256(file_data).hexdigest()
         file_extension = Path(filename).suffix
         
-        # Check for duplicate files by hash (warn but allow re-upload)
+        # Same bytes from the same account inside a short window is a double
+        # submission or a retry after a dropped connection: return the paper
+        # that already exists instead of creating a second record. Older or
+        # cross-account matches are genuine re-uploads and go through.
         existing_version = await self.paper_repo.get_version_by_checksum(file_hash)
         if existing_version:
-            logger.info(f"Duplicate file detected (checksum match), allowing re-upload")
+            duplicate = await self._find_recent_duplicate(existing_version, uploader)
+            if duplicate:
+                logger.info(
+                    "Idempotent upload: reusing paper %s for checksum %s",
+                    duplicate["id"], file_hash[:12],
+                )
+                return duplicate
+            logger.info("Duplicate file detected (checksum match), allowing re-upload")
         
         # Create paper record first
         paper = await self.create_paper(paper_data, uploader, ip_address)
@@ -353,27 +414,40 @@ class PaperService:
             if is_supabase_storage_enabled():
                 admin = get_supabase_admin()
                 if admin:
+                    user_folder = str(uploader.id)
+                    storage_path = f"{user_folder}/{file_hash}{file_extension}"
                     try:
-                        user_folder = str(uploader.id)
-                        safe_filename = f"{file_hash}{file_extension}"
-                        storage_path = f"{user_folder}/{safe_filename}"
-                        
-                        admin.storage.from_(settings.SUPABASE_STORAGE_BUCKET).upload(
-                            path=storage_path,
-                            file=file_data,
-                            file_options={"content-type": content_mime}
+                        # The SDK is blocking: run it off the event loop and cap
+                        # the wait so one stalled bucket cannot hang the request.
+                        await asyncio.wait_for(
+                            asyncio.to_thread(
+                                _upload_object_to_supabase,
+                                admin,
+                                settings.SUPABASE_STORAGE_BUCKET,
+                                storage_path,
+                                file_data,
+                                content_mime,
+                            ),
+                            timeout=STORAGE_UPLOAD_TIMEOUT_SECONDS,
                         )
-                        file_url = storage_path  # Store path only; download endpoint generates signed URL
-                        logger.info(f"File uploaded to Supabase Storage: {storage_path}")
+                        file_url = storage_path  # Path only; downloads get a signed URL
+                        logger.info(
+                            "storage_upload_ok paper_id=%s bytes=%s mime=%s",
+                            paper.id, len(file_data), content_mime,
+                        )
                     except Exception as supabase_err:
+                        error_code, user_message = classify_storage_error(supabase_err)
+                        logger.error(
+                            "storage_upload_failed paper_id=%s code=%s error=%s bytes=%s mime=%s detail=%s",
+                            paper.id, error_code, type(supabase_err).__name__,
+                            len(file_data), content_mime, _safe_error_text(supabase_err),
+                        )
                         if settings.ENV == "production":
                             # Never silently drop user files on Render's
                             # ephemeral filesystem — fail loudly and roll back.
-                            raise ValidationError(
-                                "File storage is temporarily unavailable. "
-                                "Please try again in a few minutes."
-                            )
-                        logger.warning(f"Supabase Storage upload failed, falling back to local: {supabase_err}")
+                            raise StorageUnavailableError(user_message, error_code=error_code)
+                        logger.warning("Supabase Storage upload failed, falling back to local: %s",
+                                       type(supabase_err).__name__)
                         file_url = None  # Will trigger local fallback below
                 else:
                     if settings.ENV == "production":
@@ -398,48 +472,11 @@ class PaperService:
                 storage_path = local_path
                 file_url = f"{settings.LOCAL_STORAGE_URL or 'http://localhost:8000/files'}/{staging_key}"
 
-            # Extract text for search indexing. analyze_document needs a real
-            # local file: for Supabase uploads (storage_path is a REMOTE object
-            # key, not a local path), analyze the in-memory bytes via a secure
-            # temp file; for local development uploads, analyze the stored file
-            # in place. Temp files are always deleted in finally.
+            # Text extraction (PDF parsing / OCR) runs after the response in
+            # app/services/paper_extraction.py. Keeping it out of this request is
+            # what stops large scans from timing out: the paper is already safely
+            # stored when this method returns.
             extracted_text = ""
-            import tempfile
-            if file_data:
-                analysis_target = None
-                tmp_fd = None
-                made_temp = False
-                try:
-                    if storage_path and os.path.isfile(storage_path):
-                        analysis_target = storage_path  # local file: analyze in place
-                    else:
-                        # Remote object or bytes-only: stage to a temp file
-                        tmp_fd, analysis_target = tempfile.mkstemp(
-                            suffix=file_extension or ".bin"
-                        )
-                        with os.fdopen(tmp_fd, "wb") as tf:
-                            tf.write(file_data)
-                        tmp_fd = None  # ownership transferred to analysis_target
-                        made_temp = True
-                    import asyncio
-                    from app.services.document_analyzer import analyze_document
-                    # CPU-bound; keep the event loop free (see document_analyzer note)
-                    analysis = await asyncio.to_thread(
-                        analyze_document, analysis_target, filename)
-                    if analysis.success:
-                        extracted_text = analysis.raw_text[:10000] if analysis.raw_text else ""
-                except Exception as e:
-                    logger.warning(f"Text extraction failed ({type(e).__name__}) for paper {paper.id}")
-                finally:
-                    if tmp_fd is not None:
-                        os.close(tmp_fd)
-                    if made_temp and analysis_target:
-                        try:
-                            os.remove(analysis_target)
-                        except OSError:
-                            pass
-            else:
-                logger.warning(f"Paper {paper.id}: no file data available for text extraction")
 
             # Update paper with file info. New uploads stay in their initial
             # status (DRAFT for admins, PENDING for student community uploads)
@@ -495,6 +532,14 @@ class PaperService:
                 'processing_status': 'uploaded'
             }
             
+        except StorageUnavailableError:
+            # Storage failures already carry an accurate 503 message; keep it
+            # instead of wrapping it in a generic 400.
+            try:
+                await self.paper_repo.delete(paper.id)
+            except Exception:  # noqa: BLE001
+                pass
+            raise
         except Exception as e:
             # Clean up paper record if upload fails
             try:
@@ -502,6 +547,37 @@ class PaperService:
             except:
                 pass
             raise ValidationError(f"Upload failed: {str(e)}")
+
+    async def _find_recent_duplicate(
+        self, version: PaperVersion, uploader: User
+    ) -> Optional[Dict[str, Any]]:
+        """Return the existing paper when this is a repeat of the same upload.
+
+        Any failure here is non-fatal: the worst case is a second record, which
+        is far better than rejecting a legitimate upload.
+        """
+        try:
+            created = getattr(version, "created_at", None)
+            if created is not None:
+                created_naive = created.replace(tzinfo=None) if getattr(created, "tzinfo", None) else created
+                if datetime.utcnow() - created_naive > timedelta(minutes=DUPLICATE_WINDOW_MINUTES):
+                    return None
+            paper = await self.paper_repo.get_by_id(version.paper_id)
+            if not paper or paper.uploader_id != uploader.id:
+                return None
+            processing = getattr(paper, "processing_status", None)
+            return {
+                "id": paper.id,
+                "title": paper.title,
+                "status": "uploaded",
+                "message": "Question paper uploaded successfully",
+                "file_url": paper.file_url,
+                "processing_status": getattr(processing, "value", processing) or "uploaded",
+                "duplicate": True,
+            }
+        except Exception as exc:  # noqa: BLE001 - dedupe is best effort
+            logger.warning("Recent-duplicate check failed: %s", type(exc).__name__)
+            return None
 
     @staticmethod
     def _sniff_mime(data: bytes) -> Optional[str]:

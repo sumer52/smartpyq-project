@@ -75,6 +75,7 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
   const [dragActive, setDragActive] = useState(false);
   const fileInputRef = useRef(null);
   const pickerModeRef = useRef('replace');
+  const submitLockRef = useRef(false);
 
   // Analysis state
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -424,19 +425,50 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
   const prevStep = () => setCurrentStep(prev => Math.max(prev - 1, 1));
 
   // ─── Submit ───────────────────────────────────────────────────────────────
+  // Turns an ApiError into something the user can act on. The message names
+  // what happened and what is preserved, and never leaks server internals.
+  const describeUploadError = (error) => {
+    const code = error?.code;
+    if (code === 'TIMEOUT') {
+      return 'The server took too long to confirm the upload. Your files and details are still here — press Retry.';
+    }
+    if (error?.status === 503 || code === 'STORAGE') {
+      // The server's message already says whether anything was kept; do not
+      // stack a second "preserved" sentence on top of it.
+      return error?.message || 'File storage is temporarily unavailable, so your paper was not saved. Your selected files and details are still here — retry in a minute.';
+    }
+    if (error?.status === 413) {
+      return 'This file is too large to upload. Please choose a smaller file — your details are preserved.';
+    }
+    if (code === 'NETWORK' || error?.status === 0) {
+      return 'Connection interrupted. Check your internet connection, then retry — your details are preserved.';
+    }
+    if (error?.status === 401) {
+      return 'Your session expired. Sign in again, then retry — your details are preserved.';
+    }
+    return error?.message || 'Upload failed. Please try again.';
+  };
+
   const handleSubmit = async () => {
+    // A double tap on "Confirm & Upload" used to send two requests; the lock
+    // makes the second tap a no-op even before React re-renders the button.
+    if (submitLockRef.current) return;
+    submitLockRef.current = true;
     setIsUploading(true);
     setUploadProgress(0);
+    setErrors(prev => ({ ...prev, submit: '' }));
+    let interval = null;
+    let succeeded = false;
+    let pages = [];
     try {
-      const interval = setInterval(() => {
+      interval = setInterval(() => {
         setUploadProgress(prev => { if (prev >= 90) { clearInterval(interval); return prev; } return prev + Math.random() * 15; });
-      }, 200);
+      }, 400);
 
-      const pages = uploadData.pages.length
+      pages = uploadData.pages.length
         ? uploadData.pages
         : (uploadData.file ? [uploadData.file] : []);
       if (!pages.length) {
-        setIsUploading(false);
         setErrors({ file: 'Please select a file to upload.' });
         setCurrentStep(1);
         return;
@@ -462,7 +494,11 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
           const existing = getAnonUploadToken();
           if (existing) formData.append('anon_token', existing);
         }
-        response = await apiClient.uploadStudentPaper(formData);
+        // Real byte progress when the browser reports it; the server-side
+        // storage/DB steps then hold at 95% until the response arrives.
+        response = await apiClient.uploadStudentPaper(formData, (percent) => {
+          setUploadProgress(Math.min(95, Math.max(1, percent)));
+        });
         if (!isAuthenticated && response?.anon_token) setAnonUploadToken(response.anon_token);
       } else {
         // Admin uploads publish immediately — they appear in the PYQ Hub and
@@ -470,18 +506,24 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
         formData.append('publish_now', 'true');
         response = await apiClient.uploadPaper(formData);
       }
+      // The response is only sent after the file is stored and the row is
+      // committed, so success may be reported now — never before this point.
+      succeeded = true;
       clearInterval(interval);
+      interval = null;
       setUploadProgress(100);
       setTimeout(() => {
         setIsUploading(false);
         setUploadProgress(0);
         onUploadComplete?.({ ...uploadData, ...response });
-      }, 1500);
+      }, 900);
     } catch (error) {
-      const msg = error?.message || 'Upload failed. Please try again.';
-      setErrors({ submit: msg });
-      setIsUploading(false);
+      setErrors(prev => ({ ...prev, submit: describeUploadError(error) }));
       setUploadProgress(0);
+    } finally {
+      if (interval) clearInterval(interval);
+      submitLockRef.current = false;
+      if (!succeeded) setIsUploading(false);
     }
   };
 
@@ -1106,8 +1148,16 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
 
               {/* Error */}
               {errors.submit && (
-                <motion.div className="mb-5 flex items-center gap-2 text-red-400 text-sm p-3 bg-red-500/5 border border-red-500/15 rounded-xl" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                  <ExclamationTriangleIcon className="h-4 w-4" /> {errors.submit}
+                <motion.div className="mb-4 flex items-start gap-2 text-red-200 text-[13px] leading-snug p-3 bg-red-500/[0.07] border border-red-500/20 rounded-xl"
+                  initial={{ opacity: 0 }} animate={{ opacity: 1 }} role="alert" aria-live="assertive">
+                  <ExclamationTriangleIcon className="h-4 w-4 mt-0.5 shrink-0 text-red-300" />
+                  <div className="flex-1 min-w-0">
+                    <p className="break-words">{errors.submit}</p>
+                    <button type="button" onClick={handleSubmit} disabled={isUploading}
+                      className="mt-1 -ml-2 inline-flex min-h-[40px] items-center gap-1.5 px-2 text-xs font-semibold text-red-100 hover:text-white underline underline-offset-2 rounded-lg hover:bg-red-500/10 disabled:opacity-50">
+                      <ArrowPathIcon className="h-4 w-4" /> Retry upload
+                    </button>
+                  </div>
                 </motion.div>
               )}
 
