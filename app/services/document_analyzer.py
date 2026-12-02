@@ -384,23 +384,37 @@ def _ocr_prepared_page(img) -> Tuple[str, Dict[str, Any]]:
     from app.services.image_pipeline import normalize_image
     from app.services.orientation import detect_orientation
 
+    from app.services.image_pipeline import ImageMetrics
+
+    # A preprocessing failure must not cost the upload: fall back to reading
+    # the page exactly as it was sent. OCR failures, on the other hand, are
+    # re-raised so analyze_document reports the real reason.
+    rotation = 0
     try:
         orientation = detect_orientation(img, ocr_probe=_ocr_rotated_probe)
+        rotation = orientation.get("rotation", 0)
         prepared, metrics = normalize_image(
             img,
-            rotation=orientation.get("rotation", 0),
+            rotation=rotation,
             orientation_confidence=orientation.get("confidence", 0.0),
             orientation_method=orientation.get("method", ""),
         )
         metrics.notes.extend(orientation.get("notes") or [])
-        text = _ocr_pil_image(prepared)
+    except Exception as exc:  # noqa: BLE001 - degrade, do not fail the upload
+        logger.warning(f"Image preparation failed, reading the page as sent: {exc}")
+        prepared = img
+        metrics = ImageMetrics(width=img.width, height=img.height,
+                               notes=[f"preprocessing skipped: {exc}"])
 
-        # Enhancement can occasionally hurt (e.g. a page photographed through
-        # glass). Compare against the untouched photo before keeping it.
-        if metrics.enhanced and len(text.strip()) < 60:
+    text = _ocr_pil_image(prepared)
+
+    # Enhancement can occasionally hurt (e.g. a page photographed through
+    # glass). Compare against the untouched photo before keeping it.
+    if metrics.enhanced and len(text.strip()) < 60:
+        try:
             plain, _ = normalize_image(
                 img,
-                rotation=orientation.get("rotation", 0),
+                rotation=rotation,
                 correct_perspective=False,
                 deskew_page=False,
                 enhance_readability=False,
@@ -412,10 +426,10 @@ def _ocr_prepared_page(img) -> Tuple[str, Dict[str, Any]]:
                 metrics.notes.append(
                     "enhancement reduced the recognised text; used the unenhanced page"
                 )
-        return text, metrics.to_dict()
-    except Exception as exc:  # noqa: BLE001 - never lose the upload to a bad photo
-        logger.warning(f"Image preparation failed, reading the page as sent: {exc}")
-        return _ocr_pil_image(img), {"notes": [f"preprocessing skipped: {exc}"]}
+        except Exception as exc:  # noqa: BLE001
+            logger.info(f"Unenhanced comparison skipped: {exc}")
+
+    return text, metrics.to_dict()
 
 
 def ocr_image(image_path: str) -> str:
