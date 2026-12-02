@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion } from 'framer-motion';
 import {
   CheckCircleIcon, XCircleIcon, ClockIcon,
@@ -24,11 +24,21 @@ import { EmptyState, ErrorState, LoadingState } from '../components/feedback/Sta
  */
 
 const STATUS_META = {
-  pending: { label: 'Pending Verification', icon: ClockIcon, cls: 'bg-yellow-500/15 text-yellow-300 border-yellow-500/30' },
-  approved: { label: 'Approved · Published', icon: CheckCircleIcon, cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' },
+  pending: { label: 'Pending Review', icon: ClockIcon, cls: 'bg-yellow-500/15 text-yellow-300 border-yellow-500/30' },
+  approved: { label: 'Approved · In PYQ Hub', icon: CheckCircleIcon, cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' },
   rejected: { label: 'Rejected', icon: XCircleIcon, cls: 'bg-red-500/15 text-red-300 border-red-500/30' },
-  draft: { label: 'Draft (admin upload)', icon: ClockIcon, cls: 'bg-slate-500/15 text-slate-300 border-slate-500/30' },
+  draft: { label: 'Draft', icon: ClockIcon, cls: 'bg-slate-500/15 text-slate-300 border-slate-500/30' },
   archived: { label: 'Unpublished', icon: ClockIcon, cls: 'bg-slate-500/15 text-slate-300 border-slate-500/30' },
+};
+
+const LAST_SUBMISSION_KEY = 'smartpyq_last_submission';
+
+const formatSubmittedAt = (value) => {
+  if (!value) return '—';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '—';
+  return date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+    + ' · ' + date.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
 };
 
 const StatusBadge = ({ status }) => {
@@ -49,6 +59,19 @@ const MySubmissionsPage = () => {
   const [subsLoading, setSubsLoading] = useState(true);
   const [subsError, setSubsError] = useState('');
   const [yearFilter, setYearFilter] = useState('all');
+  // The confirmed upload (server response + freshly read row). Kept in
+  // sessionStorage so a refresh does not hide the receipt for an upload that
+  // really did happen.
+  const [submission, setSubmission] = useState(() => {
+    try {
+      const raw = sessionStorage.getItem(LAST_SUBMISSION_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [wizardKey, setWizardKey] = useState(0);
+  const uploadsRef = useRef(null);
 
   const loadSubmissions = useCallback(async () => {
     setSubsLoading(true);
@@ -58,16 +81,19 @@ const MySubmissionsPage = () => {
       const anonToken = !isAuthenticated ? getAnonUploadToken() : undefined;
       if (!isAuthenticated && !anonToken) {
         setSubmissions([]);
-        return;
+        return [];
       }
       const res = await api.getMySubmissions(anonToken);
-      setSubmissions(res?.papers || []);
+      const papers = res?.papers || [];
+      setSubmissions(papers);
+      return papers;
     } catch (e) {
       // A failed list is reported, not swallowed: the visitor needs to know
       // the status of papers they already submitted.
       if (import.meta.env.DEV) console.error('[my-papers] could not load submissions:', e);
       setSubmissions([]);
       setSubsError(e?.message || 'Your submissions could not be loaded right now.');
+      return [];
     } finally {
       setSubsLoading(false);
     }
@@ -75,18 +101,52 @@ const MySubmissionsPage = () => {
 
   useEffect(() => { loadSubmissions(); }, [loadSubmissions]);
 
-  // Called by the wizard (both admin and student mode) when a paper lands.
-  const handleUploadComplete = useCallback((result) => {
+  // Called by the wizard (both admin and student mode) after the backend has
+  // confirmed storage + commit. The receipt is built from the server's own row
+  // whenever it can be read back, so status and date are never guessed.
+  const handleUploadComplete = useCallback(async (result) => {
     setDupes(result?.possible_duplicates || []);
-    if (isAdmin) {
-      setNotice({ kind: 'ok', text: 'Paper uploaded and published — it is live in the PYQ Hub now.' });
-    } else if (result?.possible_duplicates?.length) {
+    if (result?.possible_duplicates?.length) {
       setNotice({ kind: 'warn', text: 'Possible duplicate detected — an admin will double-check before approving.' });
     } else {
-      setNotice({ kind: 'ok', text: result?.message || 'Paper uploaded successfully and submitted for verification.' });
+      setNotice(null);
     }
-    loadSubmissions();
+
+    const expectedStatus = String(result?.status || (isAdmin ? 'approved' : 'pending')).toLowerCase();
+    let record = {
+      id: result?.id,
+      title: result?.title || 'Question paper',
+      subject: result?.subject || '',
+      semester: result?.semester || '',
+      year: result?.year || '',
+      status: expectedStatus,
+      submitted_at: result?.submitted_at || new Date().toISOString(),
+      recovered: !!result?.recovered,
+    };
+
+    const papers = await loadSubmissions();
+    const server = (papers || []).find((p) => String(p.id) === String(record.id));
+    if (server) record = { ...record, ...server, recovered: record.recovered };
+
+    setSubmission(record);
+    try { sessionStorage.setItem(LAST_SUBMISSION_KEY, JSON.stringify(record)); } catch { /* private mode */ }
+    // The wizard is replaced by a much shorter receipt: without this the
+    // browser keeps the old scroll offset and the student lands mid-card.
+    requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
   }, [isAdmin, loadSubmissions]);
+
+  const scrollToUploads = useCallback(() => {
+    uploadsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, []);
+
+  const startAnotherUpload = useCallback(() => {
+    setSubmission(null);
+    setNotice(null);
+    setDupes([]);
+    try { sessionStorage.removeItem(LAST_SUBMISSION_KEY); } catch { /* noop */ }
+    setWizardKey((k) => k + 1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
 
   const visibleSubs = submissions.filter(s => yearFilter === 'all' || String(s.year) === yearFilter);
   const yearsPresent = [...new Set(submissions.map(s => s.year).filter(Boolean))].sort((a, b) => b - a);
@@ -121,15 +181,84 @@ const MySubmissionsPage = () => {
           </div>
         )}
 
-        {/* Upload wizard — same 3-step flow as the admin page, student mode:
-            AI analysis, review detected details/questions, spell check,
-            submit for verification (or instant publish for admins). */}
-        <div className="mb-10">
-          <UploadStepper mode={isAdmin ? 'admin' : 'student'} onUploadComplete={handleUploadComplete} />
-        </div>
+        {submission ? (
+          /* Confirmation is only rendered after the backend confirmed the file
+             and metadata were saved; it replaces the wizard until the uploader
+             chooses "Upload Another Paper". */
+          <motion.section
+            key="submission-receipt"
+            initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+            aria-live="polite"
+            className="mb-10 rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-emerald-500/[0.09] via-white/[0.03] to-brand-500/[0.07] p-5 sm:p-8"
+          >
+            <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-5">
+              <div className="h-12 w-12 shrink-0 grid place-items-center rounded-2xl border border-emerald-500/30 bg-emerald-500/15">
+                <CheckCircleIcon className="h-7 w-7 text-emerald-300" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h2 className="text-xl sm:text-2xl font-bold text-white">
+                  Question Paper Submitted Successfully!
+                </h2>
+                <p className="mt-1.5 text-sm leading-relaxed text-gray-300">
+                  {submission.status === 'approved'
+                    ? 'Your question paper has been approved and is now available in the PYQ Hub.'
+                    : 'Your question paper has been uploaded and is now pending admin review. You will be able to track its status in My Uploads.'}
+                </p>
+
+                <dl className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-sm">
+                  <div className="min-w-0">
+                    <dt className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Paper</dt>
+                    <dd className="mt-0.5 break-words font-medium text-white">{submission.title}</dd>
+                  </div>
+                  <div className="min-w-0">
+                    <dt className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Subject</dt>
+                    <dd className="mt-0.5 break-words text-gray-200">{submission.subject || '—'}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Submission ID</dt>
+                    <dd className="mt-0.5 font-mono text-gray-200">#{submission.id}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Submitted</dt>
+                    <dd className="mt-0.5 text-gray-200">{formatSubmittedAt(submission.submitted_at)}</dd>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <dt className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Status</dt>
+                    <dd className="mt-1"><StatusBadge status={submission.status} /></dd>
+                  </div>
+                </dl>
+
+                {submission.recovered && (
+                  <p className="mt-4 flex items-start gap-2 text-xs text-amber-200/90">
+                    <ExclamationTriangleIcon className="mt-0.5 h-4 w-4 shrink-0" />
+                    The first response was lost, but this paper is already saved on the server — no second copy was created.
+                  </p>
+                )}
+
+                <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+                  <button type="button" onClick={scrollToUploads}
+                    className="btn btn-primary min-h-[44px] w-full sm:w-auto">
+                    View My Uploads
+                  </button>
+                  <button type="button" onClick={startAnotherUpload}
+                    className="btn btn-secondary min-h-[44px] w-full sm:w-auto">
+                    Upload Another Paper
+                  </button>
+                </div>
+              </div>
+            </div>
+          </motion.section>
+        ) : (
+          /* Upload wizard — same 3-step flow as the admin page, student mode:
+             AI analysis, review detected details/questions, spell check,
+             submit for verification (or instant publish for admins). */
+          <div className="mb-10">
+            <UploadStepper key={wizardKey} mode={isAdmin ? 'admin' : 'student'} onUploadComplete={handleUploadComplete} />
+          </div>
+        )}
 
         {/* My submissions */}
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div ref={uploadsRef} className="scroll-mt-24 flex flex-wrap items-center justify-between gap-3 mb-4">
           <h2 className="text-xl font-bold text-white">My Submissions</h2>
           {yearsPresent.length > 0 && (
             <div className="flex items-center gap-2 text-xs">
@@ -166,6 +295,7 @@ const MySubmissionsPage = () => {
                 <div className="flex-1 min-w-0">
                   <p className="text-white text-sm font-medium truncate">{s.title}</p>
                   <p className="text-gray-500 text-xs mt-0.5">{s.subject} · {s.semester || '—'} · {s.year}{s.file_name ? ` · ${s.file_name}` : ''}</p>
+                  <p className="text-gray-500 text-[11px] mt-0.5">Uploaded {formatSubmittedAt(s.submitted_at)}</p>
                   {s.status === 'rejected' && s.rejection_reason && (
                     <p className="text-red-300/90 text-xs mt-1.5 flex items-start gap-1.5">
                       <XCircleIcon className="h-3.5 w-3.5 mt-0.5 shrink-0" /> Reason: {s.rejection_reason}

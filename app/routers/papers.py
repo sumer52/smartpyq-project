@@ -693,18 +693,25 @@ async def upload_student_paper(
         # unknown/empty token gets a fresh one. Possessing a previously issued
         # token is the capability — 32-byte urlsafe tokens are not guessable.
         import secrets as _secrets
+        # Capture the submitted form value BEFORE the local is reused as the
+        # stored token; previously this read the just-cleared variable, so a
+        # browser's token was never honoured and every upload started a new
+        # "My Papers" group.
+        provided_token = (anon_token or "").strip()
         anon_token = None
         if current_user is None:
-            provided = (anon_token or "").strip()
-            if provided:
-                from sqlalchemy import select as _tok_select
-                from app.models.paper import Paper as PaperModel
-                _known = (await db.execute(
-                    _tok_select(PaperModel.id).where(PaperModel.anon_token == provided).limit(1)
-                )).scalar_one_or_none()
-                anon_token = provided if _known is not None else _secrets.token_urlsafe(32)
-            else:
-                anon_token = _secrets.token_urlsafe(32)
+            provided = provided_token
+            # A client-generated token is accepted even before its first paper
+            # exists. That keeps the uploader identity stable across a retry
+            # after a timeout, so the checksum-based duplicate check can
+            # recognise the first (possibly committed) attempt instead of
+            # creating a second row. Only URL-safe tokens of a sane length are
+            # accepted; anything else gets a fresh server token.
+            valid_format = (
+                20 <= len(provided) <= 128
+                and all(c.isalnum() or c in "-_" for c in provided)
+            )
+            anon_token = provided if valid_format else _secrets.token_urlsafe(32)
 
         tenant_id = (current_user.tenant_id if current_user else None) or uploader.tenant_id or 1
         # Canonical metadata: the hub browses by display names ("B.Sc", "sem2"),
@@ -781,12 +788,19 @@ async def upload_student_paper(
             if admin_upload else
             "Paper uploaded successfully. Your PYQ paper has been submitted for verification. It will be visible to other students only after an admin verifies and approves it."
         )
+        # Server-side submission facts for the receipt: the client must not
+        # invent a submission date, and a deduped retry is not a new paper.
+        _row = (await db.execute(
+            _select(PaperModel.id, PaperModel.created_at).where(PaperModel.id == result["id"])
+        )).first()
         resp = {
             "id": result["id"],
             "title": result["title"],
             "status": final_status,
             "message": message,
             "possible_duplicates": duplicates,
+            "duplicate": bool(result.get("duplicate")),
+            "submitted_at": _row[1].isoformat() if _row and _row[1] else None,
         }
         if anon_token:
             resp["anon_token"] = anon_token

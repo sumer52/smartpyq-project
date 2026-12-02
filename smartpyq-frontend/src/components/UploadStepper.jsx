@@ -449,6 +449,39 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
     return error?.message || 'Upload failed. Please try again.';
   };
 
+  // The anonymous tracking token is created BEFORE the upload, not after it.
+  // If the first attempt commits but its response is lost, the retry carries
+  // the same ownership token, so the backend's checksum dedupe recognises it
+  // instead of creating a second paper.
+  const ensureAnonUploadToken = () => {
+    const existing = getAnonUploadToken();
+    if (existing) return existing;
+    const bytes = new Uint8Array(24);
+    (window.crypto || window.msCrypto).getRandomValues(bytes);
+    const token = btoa(String.fromCharCode(...bytes))
+      .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    setAnonUploadToken(token);
+    return token;
+  };
+
+  // When the outcome of a request is uncertain (timeout / dropped connection)
+  // the server may still have saved the paper. Look for it before offering a
+  // retry, so the student is not told it failed when it did not.
+  const findJustSubmitted = async (title) => {
+    try {
+      const token = isAuthenticated ? undefined : getAnonUploadToken();
+      if (!isAuthenticated && !token) return null;
+      const res = await apiClient.getMySubmissions(token);
+      const cutoff = Date.now() - 10 * 60 * 1000;
+      return (res?.papers || []).find((p) =>
+        p.title === title &&
+        (!p.submitted_at || new Date(p.submitted_at).getTime() >= cutoff)
+      ) || null;
+    } catch {
+      return null;
+    }
+  };
+
   const handleSubmit = async () => {
     // A double tap on "Confirm & Upload" used to send two requests; the lock
     // makes the second tap a no-op even before React re-renders the button.
@@ -491,8 +524,7 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
       let response;
       if (isStudent) {
         if (!isAuthenticated) {
-          const existing = getAnonUploadToken();
-          if (existing) formData.append('anon_token', existing);
+          formData.append('anon_token', ensureAnonUploadToken());
         }
         // Real byte progress when the browser reports it; the server-side
         // storage/DB steps then hold at 95% until the response arrives.
@@ -518,6 +550,24 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
         onUploadComplete?.({ ...uploadData, ...response });
       }, 900);
     } catch (error) {
+      // An uncertain outcome is not a failure. If the paper is already in the
+      // uploader's submission list, report success instead of a false error.
+      const uncertain = error?.code === 'TIMEOUT' || error?.code === 'NETWORK' || error?.status === 0;
+      if (uncertain) {
+        const found = await findJustSubmitted(uploadData.title);
+        if (found) {
+          succeeded = true;
+          clearInterval(interval);
+          interval = null;
+          setUploadProgress(100);
+          setTimeout(() => {
+            setIsUploading(false);
+            setUploadProgress(0);
+            onUploadComplete?.({ ...uploadData, ...found, recovered: true });
+          }, 600);
+          return;
+        }
+      }
       setErrors(prev => ({ ...prev, submit: describeUploadError(error) }));
       setUploadProgress(0);
     } finally {
@@ -1137,7 +1187,7 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
                 <motion.div className="mb-5 p-4 bg-brand-500/5 border border-brand-500/15 rounded-xl" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                   <div className="flex items-center gap-2 mb-2">
                     <div className="animate-spin rounded-full h-4 w-4 border-2 border-brand-400 border-t-transparent"></div>
-                    <span className="text-brand-300 text-sm font-medium">{uploadProgress < 100 ? 'Uploading…' : 'Upload complete!'}</span>
+                    <span className="text-brand-300 text-sm font-medium">{uploadProgress < 100 ? 'Uploading your question paper…' : 'Upload complete!'}</span>
                   </div>
                   <div className="w-full bg-white/5 rounded-full h-1.5">
                     <motion.div className="bg-brand-500 h-1.5 rounded-full" animate={{ width: uploadProgress + '%' }} transition={{ duration: 0.3 }} />

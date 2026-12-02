@@ -425,3 +425,50 @@ class TestAdminVerification:
         assert resp.status_code == 201
         # No "pending" in the response: the admin flow is untouched.
         assert resp.json()["status"] != "pending"
+
+
+class TestClientGeneratedTrackingToken:
+    """The browser creates the anonymous token before uploading, so a retry
+    after a lost response keeps the same identity and cannot duplicate a paper."""
+
+    async def test_client_token_is_kept_and_receipt_is_server_facts(
+        self, client, db_session, tenant, test_user
+    ):
+        token = "browser-generated-token-0123456789abcdef"
+        resp = await client.post(
+            "/api/v1/papers/upload-student",
+            files={"file": ("receipt.pdf", io.BytesIO(make_pdf_bytes()), "application/pdf")},
+            data={"title": "Receipt Paper", "subject": "Compilers", "stream": "bsc",
+                  "semester": "6", "exam": "Final", "year": "2023", "anon_token": token},
+        )
+        assert resp.status_code == 201, resp.text
+        body = resp.json()
+        assert body["anon_token"] == token
+        assert body["submitted_at"], "receipt needs the server's submission date"
+        assert body["duplicate"] is False
+        assert body["status"] == "pending"
+
+    async def test_retry_with_same_token_does_not_create_a_second_paper(
+        self, client, db_session, tenant, test_user
+    ):
+        token = "browser-generated-token-abcdef0123456789"
+        pdf = make_pdf_bytes()
+        payload = {
+            "files": {"file": ("retry.pdf", io.BytesIO(pdf), "application/pdf")},
+            "data": {"title": "Retry Paper", "subject": "Compilers", "stream": "bsc",
+                     "semester": "6", "exam": "Final", "year": "2023", "anon_token": token},
+        }
+        first = await client.post("/api/v1/papers/upload-student", **payload)
+        assert first.status_code == 201, first.text
+        second = await client.post(
+            "/api/v1/papers/upload-student",
+            files={"file": ("retry.pdf", io.BytesIO(pdf), "application/pdf")},
+            data=payload["data"],
+        )
+        assert second.status_code == 201, second.text
+        assert second.json()["id"] == first.json()["id"]
+        assert second.json()["duplicate"] is True
+
+        mine = await client.get("/api/v1/papers/mine", params={"anon_token": token})
+        rows = [r for r in mine.json()["papers"] if r["id"] == first.json()["id"]]
+        assert len(rows) == 1
