@@ -1,13 +1,27 @@
 # Keep-alive pinger for the Render free-tier backend (prevents spin-down cold starts).
-# Render spins the free instance down after ~15 min idle; the next request then pays
-# the full process boot. A 5-min ping keeps it warm inside that window.
+#
+# Render spins the free instance down after ~15 min idle; the next request then
+# pays the full process boot (30-60s).
+#
+# Why this is a long-running loop and not just a */5 cron: GitHub's scheduled
+# triggers are best-effort and get dropped or delayed under load. This job used
+# to be one curl per scheduled run, and its runs simply stopped for over ten
+# hours one day, so the instance slept anyway. Concurrency does not fix that
+# either, because a schedule that never fires starts nothing.
+#
+# Instead one run holds the warm window by itself: it pings /health every 5
+# minutes for 55 minutes (well inside Render's 15-minute idle timeout) and is
+# re-armed every 20 minutes. A new run queues behind the running one
+# (cancel-in-progress: false), so there is always exactly one live pinger and
+# no gap that depends on GitHub firing a particular cron tick.
+#
+# The repo is public, so Actions minutes for this job are free.
 # Safe to disable once the backend runs on a paid plan (no spin-down).
-# Note: GitHub auto-disables scheduled workflows after 60 days of repo inactivity.
 name: Keep Backend Warm
 
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "*/20 * * * *"
   workflow_dispatch: {}
 
 permissions:
@@ -20,15 +34,32 @@ concurrency:
 jobs:
   ping:
     runs-on: ubuntu-latest
+    # The loop runs 55 minutes; leave room for a cold-start request inside it.
+    timeout-minutes: 65
+    env:
+      BACKEND_URL: ${{ secrets.BACKEND_URL || 'https://smartpyq-backend.onrender.com' }}
     steps:
-      - name: Ping backend health endpoint
+      - name: Hold the backend warm for ~55 minutes
         run: |
-          for i in 1 2 3; do
-            code=$(curl -s -o /dev/null -m 60 -w "%{http_code}" "${BACKEND_URL}/health" || true)
-            echo "attempt $i -> HTTP $code"
-            [ "$code" = "200" ] && exit 0
-            sleep 15
+          set -u
+          end=$((SECONDS + 3300))   # 55 min
+          failures=0
+          while [ "$SECONDS" -lt "$end" ]; do
+            # -m 90 tolerates a cold start if the instance had already slept.
+            code=$(curl -s -o /dev/null -m 90 -w "%{http_code}" "$BACKEND_URL/health" || true)
+            stamp=$(date -u +%H:%M:%SZ)
+            if [ "$code" = "200" ]; then
+              failures=0
+              echo "$stamp alive (HTTP 200)"
+            else
+              failures=$((failures + 1))
+              echo "$stamp -> HTTP ${code:-none} (consecutive failures: $failures)"
+              # A real outage is backend-health.yml's job to report and fail on;
+              # this job only keeps the instance awake, so it logs and retries.
+              if [ "$failures" -ge 3 ]; then
+                echo "::warning::backend /health has failed $failures times in a row (last code=${code:-none})"
+              fi
+            fi
+            sleep 300
           done
-          echo "::warning::backend /health did not return 200 after 3 attempts (code=$code)"
-        env:
-          BACKEND_URL: ${{ secrets.BACKEND_URL || 'https://smartpyq-backend.onrender.com' }}
+          echo "warm window complete; the next scheduled run takes over"
