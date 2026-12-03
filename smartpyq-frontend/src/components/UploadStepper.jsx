@@ -437,6 +437,9 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
       // stack a second "preserved" sentence on top of it.
       return error?.message || 'File storage is temporarily unavailable, so your paper was not saved. Your selected files and details are still here — retry in a minute.';
     }
+    if (code === 'GATEWAY' || error?.status === 502 || error?.status === 504) {
+      return 'The server did not confirm the upload in time. Your files and details are still here — press Retry. If the paper was already saved, retrying will recognise it instead of creating a duplicate.';
+    }
     if (error?.status === 413) {
       return 'This file is too large to upload. Please choose a smaller file — your details are preserved.';
     }
@@ -552,7 +555,9 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
     } catch (error) {
       // An uncertain outcome is not a failure. If the paper is already in the
       // uploader's submission list, report success instead of a false error.
-      const uncertain = error?.code === 'TIMEOUT' || error?.code === 'NETWORK' || error?.status === 0;
+      const uncertain = error?.code === 'TIMEOUT' || error?.code === 'NETWORK' ||
+        error?.code === 'GATEWAY' || error?.status === 0 ||
+        error?.status === 502 || error?.status === 504;
       if (uncertain) {
         const found = await findJustSubmitted(uploadData.title);
         if (found) {

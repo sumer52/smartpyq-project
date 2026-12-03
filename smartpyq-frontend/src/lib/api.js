@@ -623,6 +623,18 @@ class ApiClient {
           ));
           return;
         }
+        // Gateway failures (Render/Cloudflare timing out or restarting while the
+        // bytes were already sent) do NOT mean the upload failed: the backend may
+        // have committed the paper before the connection was cut. Mark them
+        // 'GATEWAY' so the caller checks the submission list before reporting an
+        // error, instead of telling the student a saved paper was lost.
+        if ([502, 504, 520, 521, 522, 523, 524].includes(xhr.status)) {
+          reject(new ApiError(
+            `The server did not confirm the upload (gateway error ${xhr.status}). Your files and details are still here — retry; if the paper was already saved it will be recognised instead of duplicated.`,
+            xhr.status, data, 'GATEWAY'
+          ));
+          return;
+        }
         if (xhr.status === 401) {
           this.clearAuth?.();
           reject(new UnauthorizedError(detail || 'Your session expired. Sign in again, then retry.'));
