@@ -43,10 +43,12 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <!-- Warm the API origin so the first XHR skips DNS+TLS (~100-300ms) -->
     <link rel="preconnect" href="https://smartpyq-backend.onrender.com" crossorigin />
-    <!-- Intro background + logo are the first-visit LCP candidates; start
-         them in parallel with the JS bundle instead of waiting for React. -->
-    <link rel="preload" as="image" href="/intro-background.webp" fetchpriority="high" />
-    <link rel="preload" as="image" href="/logo.webp" />
+    <!-- The splash logo is what paints first, so it is the high-priority
+         preload. The intro background is only needed once React mounts the
+         intro, so it is preloaded at low priority: at high priority its bytes
+         competed with the render-blocking CSS and pushed first paint out. -->
+    <link rel="preload" as="image" href="/logo.webp" fetchpriority="high" />
+    <link rel="preload" as="image" href="/intro-background.webp" fetchpriority="low" />
     <!-- Brand typography: Fraunces (display serif) + IBM Plex Sans (body), swap for fast FCP.
          Loaded asynchronously so font CSS never blocks first paint; the
          text renders immediately in the fallback stack and swaps in. -->
@@ -78,7 +80,7 @@
         [data-app-ready] #splash { display: none; }
         @media (prefers-reduced-motion: reduce) { #splash { display: none; } }
       </style>
-      <img src="/logo.webp" alt="" width="342" height="371" />
+      <img src="/logo.webp" alt="" width="342" height="371" fetchpriority="high" decoding="async" />
     </div>
     <noscript><style>#splash { display: none !important; }</style></noscript>
     <div id="root"></div>

@@ -142,7 +142,7 @@ const WordReveal = ({ text, className, delay = 0 }) => {
           style={{ display: 'inline-block', marginRight: '0.35em' }}
           initial={{ opacity: 0, y: 20, filter: 'blur(8px)' }}
           animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-          transition={{ duration: 0.5, delay: delay + i * 0.08, ease: [0.22,1,0.36,1] }}
+          transition={{ duration: 0.45, delay: delay + i * 0.05, ease: [0.22,1,0.36,1] }}
         >
           {word}
         </motion.span>
@@ -361,18 +361,22 @@ const HomePage = () => {
                 aria-label="Analyze PYQs. Find Patterns. Predict Exam Trends."
                 className="text-4xl sm:text-5xl lg:text-[3.4rem] font-bold text-white mb-5 leading-[1.08] [text-wrap:balance]"
               >
-                <WordReveal text="Analyze PYQs. Find Patterns." delay={0.3} />
+                <WordReveal text="Analyze PYQs. Find Patterns." delay={0} />
                 <br />
                 <GradientText className="text-4xl sm:text-5xl lg:text-[3.4rem]">
                   Predict Exam Trends.
                 </GradientText>
               </motion.h1>
 
+              {/* Above-the-fold copy is the largest-contentful element: it
+                  must paint as soon as the page mounts. Its entrance keeps a
+                  short fade but no long stagger, which used to hold the LCP
+                  ~0.9s after mount (≈5s on a 4G phone). */}
               <motion.p
                 className="text-lg text-gray-400 mb-8 max-w-xl"
-                initial={{ opacity: 0, y: 15 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.9 }}
+                transition={{ duration: 0.4, delay: 0.05 }}
               >
                 Upload or search previous-year papers and let SmartPYQ identify
                 <span className="text-brand-300 font-medium"> repeated questions</span>,
@@ -386,7 +390,7 @@ const HomePage = () => {
                 className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 max-w-xl"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 1.1 }}
+                transition={{ duration: 0.4, delay: 0.15 }}
               >
                 <MagneticButton className="btn btn-primary btn-lg whitespace-nowrap" onClick={() => navigate('/pyq')}>
                   <Search className="h-4 w-4" /> Find your PYQs
@@ -410,7 +414,7 @@ const HomePage = () => {
                 className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ duration: 0.5, delay: 1.35 }}
+                transition={{ duration: 0.4, delay: 0.25 }}
               >
                 <button onClick={() => navigate('/analyze')} className="inline-flex items-center gap-1.5 text-brand-300 hover:text-brand-200 transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-400/60 rounded">
                   <Zap className="h-3.5 w-3.5" /> Analyze a paper
@@ -430,7 +434,7 @@ const HomePage = () => {
                 className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-gray-400"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ duration: 0.5, delay: 1.6 }}
+                transition={{ duration: 0.4, delay: 0.35 }}
               >
                 {libraryState === 'loading' && (
                   <span role="status" className="text-gray-400">Checking the paper library…</span>

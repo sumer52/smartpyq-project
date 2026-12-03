@@ -24,6 +24,17 @@ window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',
 // selection, and copying all keep working.
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 
+// Landing-page chunk prefetch. The router loads HomePage with a dynamic
+// import, which cannot start until the main bundle has been parsed and run —
+// a whole extra round trip before anything above the fold can paint (on a 4G
+// phone that was most of the gap between first paint and the hero). Starting
+// the same import here downloads the chunk in parallel with the app bundle;
+// the router's later import() resolves against this one, so nothing loads
+// twice. Non-landing routes are untouched.
+if (window.location.pathname === '/') {
+  import('./pages/HomePage').catch(() => {});
+}
+
 // Installed-app behaviour: cache the shell, brand assets and fonts so a cold
 // start works offline (public/sw.js never touches /api/). Production only — a
 // cached shell in development would fight HMR and hide new code behind an old
