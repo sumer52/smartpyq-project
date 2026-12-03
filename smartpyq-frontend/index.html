@@ -44,11 +44,13 @@
     <!-- Warm the API origin so the first XHR skips DNS+TLS (~100-300ms) -->
     <link rel="preconnect" href="https://smartpyq-backend.onrender.com" crossorigin />
     <!-- The splash logo is what paints first, so it is the high-priority
-         preload. The intro background is only needed once React mounts the
-         intro, so it is preloaded at low priority: at high priority its bytes
-         competed with the render-blocking CSS and pushed first paint out. -->
+         preload. The intro background is deliberately NOT preloaded: it is only
+         needed once React mounts the intro (first visit, home page), and a
+         preload made the image download twice — the low-priority preload and
+         the <img> were issued as separate requests — while its bytes competed
+         with the render-blocking CSS. The <img> now fetches it once, after
+         mount, on an already-warm connection. -->
     <link rel="preload" as="image" href="/logo.webp" fetchpriority="high" />
-    <link rel="preload" as="image" href="/intro-background.webp" fetchpriority="low" />
     <!-- Brand typography: Fraunces (display serif) + IBM Plex Sans (body), swap for fast FCP.
          Loaded asynchronously so font CSS never blocks first paint; the
          text renders immediately in the fallback stack and swaps in. -->
