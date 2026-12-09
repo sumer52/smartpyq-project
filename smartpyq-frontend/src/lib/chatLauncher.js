@@ -2,36 +2,46 @@
 // renders the panel) and the phone tab bar (which hosts the launcher inside its
 // reserved bar instead of floating a button over page content).
 //
-// A module-level store keeps the two in sync without threading a provider
-// through the whole tree, and it survives route changes because neither
-// component owns the state.
+// The store lives on window so every bundle copy agrees, and it survives route
+// changes because neither component owns the state.
 
 import { useEffect, useState } from 'react';
 
-let open = false;
-const listeners = new Set();
+const STORE_KEY = '__smartpyqChatStore';
 
-const emit = () => {
-  for (const listener of listeners) listener(open);
+const getStore = () => {
+  if (!window[STORE_KEY]) {
+    window[STORE_KEY] = { open: false, listeners: new Set() };
+  }
+  return window[STORE_KEY];
 };
 
-export const getChatOpen = () => open;
+const emit = () => {
+  const store = getStore();
+  for (const listener of store.listeners) listener(store.open);
+};
+
+export const getChatOpen = () => getStore().open;
 
 export const setChatOpen = (next) => {
+  const store = getStore();
   const value = Boolean(next);
-  if (value === open) return;
-  open = value;
+  if (value === store.open) return;
+  store.open = value;
   emit();
 };
 
-export const toggleChat = () => setChatOpen(!open);
+export const toggleChat = () => setChatOpen(!getChatOpen());
 
 /** Ask for the panel to open/close from anywhere (tab bar, header, tests). */
 export const requestChatToggle = toggleChat;
 
 export const subscribeChatOpen = (listener) => {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
+  const store = getStore();
+  store.listeners.add(listener);
+  // Sync a late subscriber with the current state.
+  listener(store.open);
+  return () => store.listeners.delete(listener);
 };
 
 export const useChatOpen = () => {

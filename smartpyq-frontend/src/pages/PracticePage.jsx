@@ -17,7 +17,9 @@ const PracticePage = () => {
   const [showAnswer, setShowAnswer] = useState(false);
   const [userAnswer, setUserAnswer] = useState('');
   const [history, setHistory] = useState([]);
-  const [subjectFilter, setSubjectFilter] = useState('');
+  const [searchParams] = useSearchParams();
+  const subjectParam = searchParams.get('subject') || '';
+  const [subjectFilter, setSubjectFilter] = useState(subjectParam);
   const [semesterFilter, setSemesterFilter] = useState('');
   // Teacher answer (Exam Practice Mode): fetched from the question detail API
   // when the answer is revealed. Local fallback questions keep their built-in
@@ -33,7 +35,7 @@ const PracticePage = () => {
 
   // PYQ Analysis Dashboard integration: ?papers=1,2,3 restricts practice to
   // the analyzed papers (most-repeated first); &q=<id> deep-links a question.
-  const [searchParams] = useSearchParams();
+  // ?subject=... opens practice filtered to one subject.
   const papersParam = searchParams.get('papers');
   const focusQuestionId = searchParams.get('q') ? Number(searchParams.get('q')) : null;
 
@@ -149,6 +151,14 @@ const PracticePage = () => {
       setQuestions(allQuestions);
     }
   };
+
+  // A ?subject= link from Home, Papers or AI Analysis opens that subject first.
+  useEffect(() => {
+    if (!subjectParam || allQuestions.length === 0) return;
+    setSubjectFilter(subjectParam);
+    setQuestions(allQuestions.filter((q) => q.subject === subjectParam));
+    setCurrentIdx(0);
+  }, [subjectParam, allQuestions]);
 
   const current = questions[currentIdx];
   const currentId = current ? current.id : null;

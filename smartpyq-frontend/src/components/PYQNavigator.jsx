@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Search, BookOpen, Calendar, GraduationCap, FileText, Download, Eye, Flame, CheckSquare, Loader2, X } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { getStreamIcon } from '../data/streamIcons';
+import { useAcademicContext } from '../contexts/AcademicContext';
 import { pyqData } from '../data/pyqData';
 import { apiClient } from '../lib/api';
 import SpotlightCard from './ui/SpotlightCard';
@@ -147,6 +148,7 @@ const writeCachedCatalog = (catalog) => {
 const PYQNavigator = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { selection, hasContext } = useAcademicContext();
 
   // Start from the bundled course tree (and the last cached counts), so the
   // "Browse the library" cards paint on the first frame instead of after the
@@ -409,7 +411,7 @@ const PYQNavigator = () => {
   };
 
   const breadcrumb = useMemo(() => {
-    const trail = [{ label: 'PYQ Hub', onClick: handleReset }];
+    const trail = [{ label: 'Papers', onClick: handleReset }];
     if (level === 'search') trail.push({ label: `Search: ${q}`, onClick: null });
     if (stream) trail.push({ label: displayName(stream.name), onClick: () => setParam({ stream: stream.name }, { clearDeeper: true }) });
     if (specialization) trail.push({ label: displayName(specialization.name), onClick: () => setParam({ specialization: specialization.name }, { clearDeeper: true }) });
@@ -719,7 +721,7 @@ const PYQNavigator = () => {
     <div className="min-h-screen py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-8">
-          <motion.h1 className="text-4xl md:text-5xl font-bold text-brand-300 mb-4" initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>PYQ Hub</motion.h1>
+          <motion.h1 className="text-4xl md:text-5xl font-bold text-brand-300 mb-4" initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>Papers</motion.h1>
           <motion.p className="text-xl text-gray-400 max-w-3xl mx-auto" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }}>
             Search every paper by subject, year, or course — or browse the library below
           </motion.p>
@@ -749,6 +751,51 @@ const PYQNavigator = () => {
             <button type="submit" className="btn btn-primary btn-lg w-full sm:w-auto shrink-0">Search</button>
           </div>
         </form>
+
+        {/* Saved course selection from Home or Profile. It is only offered on
+            the root level; once the student browses, the URL is the source. */}
+        {level === 'streams' && hasContext && (() => {
+          const savedStream = selection.stream
+            ? catalog.streams.find((s) => slug(s.name) === slug(selection.stream))
+            : null;
+          const savedSpec = savedStream && selection.specialization
+            ? savedStream.specializations.find((s) => slug(s.name) === slug(selection.specialization))
+            : null;
+          const savedSem = savedSpec && selection.semester
+            ? savedSpec.semesters.find((s) => slug(s.name) === slug(selection.semester))
+            : null;
+          const label = [savedStream?.name, savedSpec?.name, savedSem ? prettySemester(savedSem.name) : '']
+            .filter(Boolean).join(' · ');
+          if (!label) return null;
+          return (
+            <div className="max-w-2xl mx-auto mb-8 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-500/25 bg-brand-500/10 px-4 py-3 text-sm">
+              <span className="text-brand-100">Your course: <strong className="font-semibold text-white">{label}</strong></span>
+              <span className="flex items-center gap-3">
+                <button
+                  type="button"
+                  className="btn btn-sm btn-primary"
+                  onClick={() => {
+                    const params = new URLSearchParams();
+                    if (selection.stream) params.set('stream', selection.stream);
+                    if (selection.specialization) params.set('specialization', selection.specialization);
+                    if (selection.semester) params.set('semester', selection.semester);
+                    if (selection.subject) params.set('subject', selection.subject);
+                    setSearchParams(params);
+                  }}
+                >
+                  Open my papers
+                </button>
+                <button
+                  type="button"
+                  className="text-brand-200 underline underline-offset-2 hover:text-white"
+                  onClick={() => navigate('/profile?tab=academic')}
+                >
+                  Change
+                </button>
+              </span>
+            </div>
+          );
+        })()}
 
         <div className="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
           <div className="flex items-center gap-3">

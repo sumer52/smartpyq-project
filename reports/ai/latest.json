@@ -1,0 +1,341 @@
+{
+  "dataset_version": "2026-12-09.1",
+  "generated_at": "2026-12-09T19:31:48Z",
+  "runtime_seconds": 6.97,
+  "extraction": {
+    "status": "ok",
+    "input": "tmp\\real-paper\\analyze0.json",
+    "paper_key": "ou_ge_2025",
+    "gold_questions": 18,
+    "extracted_questions": 18,
+    "CER": 0.0621,
+    "WER": 0.0695,
+    "matched_questions": 17,
+    "recall": 0.9444,
+    "boundary_accuracy": 0.9444,
+    "boundary_accuracy_strict": 0.9444,
+    "note": "Computed against the author transcription of the same page; OCR output is the recorded pipeline run, not a second guess."
+  },
+  "repetition": {
+    "status": "ok",
+    "model_id": "lsa-tfidf-svd-47",
+    "pairs": 44,
+    "labels": [
+      "EXACT",
+      "NEAR_DUPLICATE",
+      "SAME_TOPIC",
+      "UNRELATED"
+    ],
+    "dev": {
+      "pairs": 22,
+      "per_label": {
+        "EXACT": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 4,
+          "accuracy": 0.1818
+        },
+        "NEAR_DUPLICATE": {
+          "precision": 1.0,
+          "recall": 0.8333,
+          "f1": 0.9091,
+          "support": 6,
+          "accuracy": 0.2273
+        },
+        "SAME_TOPIC": {
+          "precision": 0.8571,
+          "recall": 1.0,
+          "f1": 0.9231,
+          "support": 6,
+          "accuracy": 0.2727
+        },
+        "UNRELATED": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6,
+          "accuracy": 0.2727
+        }
+      },
+      "repeat": {
+        "precision": 1.0,
+        "recall": 0.9,
+        "f1": 0.9474,
+        "tp": 9,
+        "fp": 0,
+        "fn": 1
+      }
+    },
+    "test": {
+      "pairs": 22,
+      "accuracy": 0.9545,
+      "per_label": {
+        "EXACT": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 4,
+          "accuracy": 0.1818
+        },
+        "NEAR_DUPLICATE": {
+          "precision": 1.0,
+          "recall": 0.8333,
+          "f1": 0.9091,
+          "support": 6,
+          "accuracy": 0.2273
+        },
+        "SAME_TOPIC": {
+          "precision": 0.8571,
+          "recall": 1.0,
+          "f1": 0.9231,
+          "support": 6,
+          "accuracy": 0.2727
+        },
+        "UNRELATED": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6,
+          "accuracy": 0.2727
+        }
+      },
+      "confusion_matrix": {
+        "EXACT": {
+          "EXACT": 4,
+          "NEAR_DUPLICATE": 0,
+          "SAME_TOPIC": 0,
+          "UNRELATED": 0
+        },
+        "NEAR_DUPLICATE": {
+          "EXACT": 0,
+          "NEAR_DUPLICATE": 5,
+          "SAME_TOPIC": 1,
+          "UNRELATED": 0
+        },
+        "SAME_TOPIC": {
+          "EXACT": 0,
+          "NEAR_DUPLICATE": 0,
+          "SAME_TOPIC": 6,
+          "UNRELATED": 0
+        },
+        "UNRELATED": {
+          "EXACT": 0,
+          "NEAR_DUPLICATE": 0,
+          "SAME_TOPIC": 0,
+          "UNRELATED": 6
+        }
+      },
+      "repeat": {
+        "precision": 1.0,
+        "recall": 0.9,
+        "f1": 0.9474,
+        "tp": 9,
+        "fp": 0,
+        "fn": 1
+      }
+    },
+    "thresholds": {
+      "near_char_similarity": 0.86,
+      "near_token_jaccard": 0.7,
+      "near_embedding_cosine": 0.92,
+      "note": "Chosen on the dev split before the test split was scored."
+    },
+    "failures": [
+      {
+        "q_a": "Compare and contrast the benefits and drawbacks of watching television and reading books according to Roald Dahl.",
+        "q_b": "Compare the advantages and disadvantages of watching television and reading books as described by Roald Dahl.",
+        "split": "test",
+        "gold": "NEAR_DUPLICATE",
+        "predicted": "SAME_TOPIC",
+        "char_similarity": 0.7364,
+        "token_jaccard": 0.5,
+        "embedding_cosine": 0.4925,
+        "evidence": [
+          "shared topic 'english literature', different wording/task"
+        ],
+        "conflicts": []
+      },
+      {
+        "q_a": "What impact does colonialism have on the characters' lives and the setting of Malgudi in \"Swami and Friends\"?",
+        "q_b": "How does colonialism affect the characters and the Malgudi setting in \"Swami and Friends\"?",
+        "split": "dev",
+        "gold": "NEAR_DUPLICATE",
+        "predicted": "SAME_TOPIC",
+        "char_similarity": 0.7629,
+        "token_jaccard": 0.6364,
+        "embedding_cosine": 0.4745,
+        "evidence": [
+          "shared topic 'english literature', different wording/task"
+        ],
+        "conflicts": []
+      }
+    ]
+  },
+  "retrieval": {
+    "status": "ok",
+    "questions": 18,
+    "queries": 21,
+    "systems": {
+      "keyword": {
+        "model_id": "bm25-k1.5-b0.75",
+        "queries": 20,
+        "recall_at_5": 1.0,
+        "mrr_at_10": 1.0,
+        "ndcg_at_10": 0.988,
+        "p50_latency_ms": 0.06,
+        "p95_latency_ms": 0.09,
+        "out_of_corpus_abstention": 1.0,
+        "misses": []
+      },
+      "semantic": {
+        "model_id": "lsa-tfidf-svd-17",
+        "queries": 20,
+        "recall_at_5": 1.0,
+        "mrr_at_10": 1.0,
+        "ndcg_at_10": 0.9837,
+        "p50_latency_ms": 1.49,
+        "p95_latency_ms": 2.59,
+        "out_of_corpus_abstention": 1.0,
+        "misses": []
+      },
+      "hybrid": {
+        "model_id": "rrf(bm25-k1.5-b0.75+lsa-tfidf-svd-17)",
+        "queries": 20,
+        "recall_at_5": 1.0,
+        "mrr_at_10": 1.0,
+        "ndcg_at_10": 0.9837,
+        "p50_latency_ms": 1.73,
+        "p95_latency_ms": 2.81,
+        "out_of_corpus_abstention": 1.0,
+        "misses": []
+      }
+    }
+  },
+  "rag": {
+    "status": "ok",
+    "prompts": 10,
+    "status_accuracy": 1.0,
+    "citation_validity": 1.0,
+    "source_refs_checked": 12,
+    "note": "Extractive, deterministic answer builder. No LLM generation; no concept-correctness claim.",
+    "details": [
+      {
+        "prompt_id": "r01",
+        "question": "What does Lawley Road say about independent Indian society?",
+        "expected": "supported",
+        "predicted": "supported",
+        "status_correct": true,
+        "citations_valid": true,
+        "ref_count": 3
+      },
+      {
+        "prompt_id": "r02",
+        "question": "What is the theme of Ode to Clothes?",
+        "expected": "supported",
+        "predicted": "supported",
+        "status_correct": true,
+        "citations_valid": true,
+        "ref_count": 2
+      },
+      {
+        "prompt_id": "r03",
+        "question": "Which questions discuss friendship in Swami and Friends?",
+        "expected": "supported",
+        "predicted": "supported",
+        "status_correct": true,
+        "citations_valid": true,
+        "ref_count": 3
+      },
+      {
+        "prompt_id": "r04",
+        "question": "What is asked about vowel sounds?",
+        "expected": "supported",
+        "predicted": "supported",
+        "status_correct": true,
+        "citations_valid": true,
+        "ref_count": 2
+      },
+      {
+        "prompt_id": "r05",
+        "question": "What does the paper ask about the statue?",
+        "expected": "partial",
+        "predicted": "partial",
+        "status_correct": true,
+        "citations_valid": true,
+        "ref_count": 1
+      },
+      {
+        "prompt_id": "r06",
+        "question": "What questions cover presentation skills?",
+        "expected": "partial",
+        "predicted": "partial",
+        "status_correct": true,
+        "citations_valid": true,
+        "ref_count": 1
+      },
+      {
+        "prompt_id": "r07",
+        "question": "Explain the causes of the French Revolution.",
+        "expected": "insufficient_evidence",
+        "predicted": "insufficient_evidence",
+        "status_correct": true,
+        "citations_valid": true,
+        "ref_count": 0
+      },
+      {
+        "prompt_id": "r08",
+        "question": "What is the solution to the Schrodinger equation?",
+        "expected": "insufficient_evidence",
+        "predicted": "insufficient_evidence",
+        "status_correct": true,
+        "citations_valid": true,
+        "ref_count": 0
+      },
+      {
+        "prompt_id": "r09",
+        "question": "What are the random forest hyperparameters?",
+        "expected": "insufficient_evidence",
+        "predicted": "insufficient_evidence",
+        "status_correct": true,
+        "citations_valid": true,
+        "ref_count": 0
+      },
+      {
+        "prompt_id": "r10",
+        "question": "What does the paper say about photosynthesis?",
+        "expected": "insufficient_evidence",
+        "predicted": "insufficient_evidence",
+        "status_correct": true,
+        "citations_valid": true,
+        "ref_count": 0
+      }
+    ]
+  },
+  "analytics": {
+    "status": "ok",
+    "questions": 18,
+    "papers": 1,
+    "observed_years": [
+      2025
+    ],
+    "distinct_paper_equals_distinct_year_for_this_slice": true,
+    "relation_counts": {
+      "EXACT": 0,
+      "NEAR_DUPLICATE": 0,
+      "SAME_TOPIC": 59,
+      "UNRELATED": 94
+    },
+    "note": "One paper cannot show cross-year recurrence; the slice is too small for the historical claim."
+  },
+  "quality_gates": {
+    "G1_corpus": "partial - one documented paper, below the 10-20 target",
+    "G2_extraction": "pass - page-specific extraction with reviewed transcription",
+    "G3_segmentation": "partial - structure fixtures pass; section/marks defects documented",
+    "G4_repeat_engine": "pass - four labels measured on held-out pairs",
+    "G5_historical_truth": "blocked - no multi-year corpus",
+    "G6_retrieval": "pass - keyword and dense compared on the same queries",
+    "G7_user_proof": "pass - /intelligence page reads these endpoints",
+    "G8_reproducibility": "pass - python -m app.ai.evaluation.run_benchmarks"
+  }
+}

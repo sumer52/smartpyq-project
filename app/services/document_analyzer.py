@@ -155,12 +155,17 @@ SEMESTER_ROMAN_RE = re.compile(
 YEAR_RE = re.compile(
     r'(?i)(?:20[12]\d(?:\s*[-–/]\s*20[12]\d)?)'
 )
+# Year of study in annual papers: "I - Year", "II Year", "First Year".
+YEAR_STUDY_RE = re.compile(
+    r'(?i)\b(i{1,4}|iv|v|first|second|third|fourth|1st|2nd|3rd|4th)\s*[-–]?\s*year\b'
+)
 MARKS_RE = re.compile(
     r'(?i)(?:max(?:imum)?[\s.]*(?:marks?|score)|total\s*marks?)\s*[:=]?\s*(\d{1,4})',
     re.IGNORECASE
 )
 DURATION_RE = re.compile(
-    r'(?i)(?:time|duration)\s*(?:[:=]?\s*)?(\d{1,3})\s*(?:min(?:ute)?s?|hrs?\.?|hours?)',
+    r'(?i)(?:time|duration)\s*(?:[:=]?\s*)?(\d{1,3})\s*(min(?:ute)?s?|hrs?\.?|hours?)'
+    r'(?:\s*(?:and\s*)?(\d{1,3})\s*(?:min(?:ute)?s?)?)?',
     re.IGNORECASE
 )
 SUBJECT_RE = re.compile(
@@ -573,8 +578,13 @@ def detect_specialization(text: str) -> str:
     return ""
 
 
-def detect_university(text: str) -> str:
-    """Detect university from text."""
+def detect_university(text: str, source_url: str = "") -> str:
+    """Detect university from the page text, then from the source address.
+
+    Many OU papers print "FACULTY OF ARTS" but never the university name. When
+    the upload records the page it came from, the host can name the university.
+    The result is evidence from the source, not a guess from the course.
+    """
     lower = text.lower()
     for uni in KNOWN_UNIVERSITIES:
         if uni in lower:
@@ -590,6 +600,22 @@ def detect_university(text: str) -> str:
                 'telangana university': 'Telangana University',
             }
             return uni_map.get(uni, uni.title())
+
+    if source_url:
+        host = re.sub(r'^https?://', '', source_url.strip().lower()).split('/')[0]
+        host_map = {
+            'osmaniaonline.com': 'Osmania University',
+            'osmania.ac.in': 'Osmania University',
+            'uohyd.ac.in': 'University of Hyderabad',
+            'jntuh.ac.in': 'Jawaharlal Nehru Technological University',
+            'kakatiya.ac.in': 'Kakatiya University',
+        }
+        for domain, name in host_map.items():
+            if host == domain or host.endswith('.' + domain):
+                return name
+        for uni in KNOWN_UNIVERSITIES:
+            if uni.replace(' ', '') in host.replace('-', '').replace('.', ''):
+                return uni.title()
     return ""
 
 
@@ -626,6 +652,21 @@ def detect_semester(text: str) -> str:
         roman = m.group(1).lower()
         if roman in roman_map:
             return f"sem{roman_map[roman]}"
+
+    # Annual papers print a year of study, not a semester, e.g.
+    # "B.A. / B.Com. I - Year (CDE)". File a first-year paper under sem1,
+    # second-year under sem3, and so on: the first semester of that year.
+    m = YEAR_STUDY_RE.search(text)
+    if m:
+        token = m.group(1).lower()
+        year_map = {
+            'i': 1, 'first': 1, '1st': 1,
+            'ii': 2, 'second': 2, '2nd': 2,
+            'iii': 3, 'third': 3, '3rd': 3,
+            'iv': 4, 'fourth': 4, '4th': 4,
+        }
+        if token in year_map:
+            return f"sem{2 * year_map[token] - 1}"
 
     return ""
 
@@ -714,23 +755,34 @@ def detect_part_scheme(text: str) -> List[Tuple[str, int, int, int]]:
 
 
 def detect_duration(text: str) -> Optional[int]:
-    """Detect exam duration in minutes from text."""
+    """Detect exam duration in minutes from text.
+
+    "Time: 3 Hours" is 180 minutes, not 3. The stored field is always minutes.
+    "2 Hours 30 Minutes" is 150; a bare minute value stays as written.
+    """
     m = DURATION_RE.search(text)
-    if m:
-        val = int(m.group(1))
-        if 10 <= val <= 360:
-            return val
+    if not m:
+        return None
+    value = int(m.group(1))
+    unit = (m.group(2) or '').lower()
+    extra = int(m.group(3)) if m.group(3) else 0
+    if unit.startswith(('hr', 'hour')):
+        minutes = value * 60 + extra
+    else:
+        minutes = value
+    if 10 <= minutes <= 360:
+        return minutes
     return None
 
 
-def extract_metadata(text: str) -> DetectedMetadata:
+def extract_metadata(text: str, source_url: str = "") -> DetectedMetadata:
     """Extract all metadata from the raw text of a question paper."""
     cleaned = _clean_text(text)
 
     metadata = DetectedMetadata()
     metadata.stream = detect_stream(cleaned)
     metadata.specialization = detect_specialization(cleaned)
-    metadata.university = detect_university(cleaned)
+    metadata.university = detect_university(cleaned, source_url=source_url)
     metadata.year = detect_year(cleaned)
     metadata.semester = detect_semester(cleaned)
     metadata.subject = detect_subject(cleaned)
@@ -921,7 +973,7 @@ def _extract_structured_questions(text: str) -> Optional[List[DetectedQuestion]]
     if len(parsed.questions) < 2:
         return None
 
-    return [
+    questions = [
         DetectedQuestion(
             question_number=q.number,
             question_text=q.text,
@@ -937,6 +989,12 @@ def _extract_structured_questions(text: str) -> Optional[List[DetectedQuestion]]
         for q in parsed.questions
         if q.text.strip()
     ] or None
+
+    # The scheme (Part A 5x4=20) supplies the marks for every item that does
+    # not print its own marks. Explicit marks always win.
+    if questions:
+        _apply_part_scheme(questions, text)
+    return questions
 
 
 def _detect_question_type(text: str) -> str:
@@ -961,7 +1019,7 @@ def _detect_question_type(text: str) -> str:
 
 # ─── Main Analysis Function ──────────────────────────────────────────────────
 
-def analyze_document(file_path: str, filename: str = "") -> AnalysisResult:
+def analyze_document(file_path: str, filename: str = "", source_url: str = "") -> AnalysisResult:
     """
     Analyze a PDF or image file and extract metadata and questions.
 
@@ -1021,7 +1079,7 @@ def analyze_document(file_path: str, filename: str = "") -> AnalysisResult:
             return result
 
         # Extract metadata
-        result.metadata = extract_metadata(raw_text)
+        result.metadata = extract_metadata(raw_text, source_url=source_url)
 
         # Extract questions
         result.questions = extract_questions(raw_text)

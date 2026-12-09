@@ -305,7 +305,8 @@ body {
 
 /* Display face for headings — Sora gives the brand a distinct voice while
    falling back gracefully to the system stack. */
-h1, h2, h3, .font-display { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.01em; }
+/* One typeface everywhere: headings use the same family as body text. */
+h1, h2, h3, .font-display { font-family: var(--font-body); font-weight: 600; letter-spacing: -0.02em; }
 
 /* ============================================================
    SEMANTIC TEXT UTILITIES — one sanctioned vocabulary.
@@ -340,7 +341,7 @@ h1, h2, h3, .font-display { font-family: var(--font-display); font-weight: 600; 
 
 /* Stat numbers: gradient + faint glow; used via AnimatedCounter */
 .stat-value {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
 }
@@ -464,6 +465,9 @@ main {
   /* The composer's one-row height truncates its two-line placeholder at this
      width. The component sets min-height inline, so this needs !important. */
   .floating-chat #chat-message { min-height: 76px !important; }
+  /* Use the full phone height for the panel. The fixed 560px cap otherwise
+     cuts the last quick action out of view on a 360x800 screen. */
+  .floating-chat > div[role="dialog"] { height: calc(100dvh - 160px) !important; }
 }
 
 /* Short viewports (landscape phones, small tablets in the 641-767 band): the
@@ -822,6 +826,20 @@ padding: 6px 16px; border-radius: 6px; font-size: 11px; font-weight: 600;
 .fh__login:hover {
 background: var(--brand-500);
   border-color: var(--brand-500);
+}
+/* Small outlined admin entry. The solid red block was too heavy next to the
+   quiet Home navigation. */
+.fh__admin-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 34px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid rgba(244,238,224,0.18);
+  color: #E8E1D4; font-size: 11px; font-weight: 600;
+  text-decoration: none; white-space: nowrap;
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+.fh__admin-link:hover {
+  color: #fff; border-color: rgba(192,57,43,0.55);
+  background: rgba(192,57,43,0.12);
 }
 .fh__avatar-btn {
   display: flex; align-items: center; background: none; border: none;

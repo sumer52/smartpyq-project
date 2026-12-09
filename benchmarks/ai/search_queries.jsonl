@@ -1,0 +1,21 @@
+{"query_id": "s01", "query": "significance of the statue in Lawley Road", "category": "exact wording", "gains": {"ou_ge_2025:q001": 3}}
+{"query_id": "s02", "query": "squirrel humanlike actions Curious Mishaps", "category": "exact wording", "gains": {"ou_ge_2025:q002": 3}}
+{"query_id": "s03", "query": "main idea Romance of a Busy Broker", "category": "exact wording", "gains": {"ou_ge_2025:q003": 3, "ou_ge_2025:q011": 2}}
+{"query_id": "s04", "query": "idiotic thing in the poem Television", "category": "exact wording", "gains": {"ou_ge_2025:q004": 3}}
+{"query_id": "s05", "query": "consonant sounds", "category": "exact wording", "gains": {"ou_ge_2025:q005": 3}}
+{"query_id": "s06", "query": "effective presentation skills", "category": "exact wording", "gains": {"ou_ge_2025:q006": 3}}
+{"query_id": "s07", "query": "commonly confused words", "category": "exact wording", "gains": {"ou_ge_2025:q007": 3}}
+{"query_id": "s08", "query": "relationship between Swami and his grandmother", "category": "exact wording", "gains": {"ou_ge_2025:q008": 3}}
+{"query_id": "s09", "query": "Narayan satire newly independent Indian society", "category": "paraphrased wording", "gains": {"ou_ge_2025:q009": 3}}
+{"query_id": "s10", "query": "Bird Sanctuary Sarojini Naidu nature freedom", "category": "exact wording", "gains": {"ou_ge_2025:q010": 3}}
+{"query_id": "s11", "query": "themes in Romance of a Busy Broker", "category": "exact wording", "gains": {"ou_ge_2025:q011": 3, "ou_ge_2025:q003": 2}}
+{"query_id": "s12", "query": "Ode to Clothes society and identity", "category": "exact wording", "gains": {"ou_ge_2025:q012": 3}}
+{"query_id": "s13", "query": "human values in the thief story", "category": "exact wording", "gains": {"ou_ge_2025:q013": 3}}
+{"query_id": "s14", "query": "television versus reading books Roald Dahl", "category": "paraphrased wording", "gains": {"ou_ge_2025:q014": 3, "ou_ge_2025:q004": 1}}
+{"query_id": "s15", "query": "organs of speech", "category": "exact wording", "gains": {"ou_ge_2025:q015": 3}}
+{"query_id": "s16", "query": "vowel sounds in English", "category": "exact wording", "gains": {"ou_ge_2025:q016": 3, "ou_ge_2025:q005": 1}}
+{"query_id": "s17", "query": "friendship in Swami and Friends", "category": "exact wording", "gains": {"ou_ge_2025:q017": 3, "ou_ge_2025:q008": 1}}
+{"query_id": "s18", "query": "colonialism in Malgudi", "category": "paraphrased wording", "gains": {"ou_ge_2025:q018": 3}}
+{"query_id": "s19", "query": "how the writer criticises society in Lawley Road", "category": "paraphrased wording", "gains": {"ou_ge_2025:q009": 3, "ou_ge_2025:q001": 1}}
+{"query_id": "s20", "query": "symbolic role of the statue", "category": "vague topic", "gains": {"ou_ge_2025:q001": 3}}
+{"query_id": "s21", "query": "photosynthesis in plants", "category": "out of corpus", "out_of_corpus": true, "gains": {}}

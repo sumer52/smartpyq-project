@@ -141,6 +141,7 @@ TOPIC_KEYWORDS = [
     ("matrices & algebra", ["matrix", "determinant", "eigen", "algebra", "equation", "polynomial", "logarithm"]),
     ("calculus", ["integral", "derivative", "differentiation", "integration", "limit", "continuity", "differential"]),
     ("sets & functions", ["set", "relation", "function", "group", "ring", "permutation", "combination"]),
+    ("phonetics & speech sounds", ["vowel", "consonant", "phoneme", "organs of speech", "speech sound", "pronunciation"]),
     ("mechanics", ["force", "motion", "velocity", "acceleration", "newton", "energy", "momentum"]),
     ("optics & waves", ["light", "lens", "mirror", "wave", "sound", "interference", "diffraction", "optics"]),
     ("electricity & magnetism", ["current", "voltage", "circuit", "magnetic", "electric", "resistance", "capacitor"]),
@@ -152,19 +153,27 @@ TOPIC_KEYWORDS = [
     ("animal sciences", ["animal", "zoology", "respiration", "circulation", "digestive", "nervous system"]),
     ("ecology & environment", ["ecosystem", "environment", "pollution", "biodiversity", "ecology", "conservation"]),
     ("english language & communication", ["essay", "grammar", "comprehension", "letter", "communication", "vocabulary", "tense"]),
+    ("english literature", ["lawley road", "swami", "malgudi", "busy broker", "television", "ode to clothes", "bird sanctuary", "thief", "curious mishaps", "r.k. narayan", "roald dahl", "o' henry", "sarojini naidu"]),
 ]
 
 
 def guess_topic(text: str):
     """Map a question to a syllabus topic by keyword. Returns None when no
-    keyword matches — callers must show 'Not detected' rather than guess."""
+    keyword matches — callers must show 'Not detected' rather than guess.
+
+    Longer phrases win ties so "organs of speech" is not beaten by a generic
+    word, and the earliest (most specific) topic wins on equal hit counts.
+    """
     t = text.lower()
     best = None
-    best_hits = 0
+    best_score = 0
     for topic, kws in TOPIC_KEYWORDS:
         hits = sum(1 for kw in kws if kw in t)
-        if hits > best_hits:
-            best, best_hits = topic, hits
+        if not hits:
+            continue
+        score = hits * 10 + max(len(kw) for kw in kws if kw in t)
+        if score > best_score:
+            best, best_score = topic, score
     return best
 
 

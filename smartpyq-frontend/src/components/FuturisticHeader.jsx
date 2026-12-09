@@ -1,9 +1,10 @@
 import { useState, useEffect, useCallback, memo } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CloudArrowUpIcon, UserIcon, ArrowRightOnRectangleIcon, Cog6ToothIcon, FireIcon, ShieldCheckIcon } from '@heroicons/react/24/outline';
+import { CloudArrowUpIcon, UserIcon, ArrowRightOnRectangleIcon, Cog6ToothIcon, FireIcon, ShieldCheckIcon, BookmarkIcon } from '@heroicons/react/24/outline';
 import { buildNavItems } from '../lib/navItems';
 import { useAuth } from '../contexts/AuthContext';
+import { useChatOpen, requestChatToggle } from '../lib/chatLauncher';
 const FuturisticHeader = memo(() => {
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [entered, setEntered] = useState(false);
@@ -11,6 +12,7 @@ const FuturisticHeader = memo(() => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, isAuthenticated, logout, isDemoUser, isAdmin } = useAuth();
+  const chatOpen = useChatOpen();
   
   const handleHomeClick = useCallback(
     (e) => {
@@ -57,6 +59,7 @@ const FuturisticHeader = memo(() => {
   // Signed-in admins work from the Dashboard: the header swaps the Home link
   // for a prominent Dashboard button instead.
   // Shared with the mobile tab bar so the two navigations can't drift apart.
+  // One navigation for the whole site, Home included.
   const navItems = buildNavItems(isAdmin);
 
   // Only highlight the item whose href exactly matches the current path
@@ -75,6 +78,20 @@ const FuturisticHeader = memo(() => {
           {navItems.map((item, index) => {
             const Icon = item.icon;
             const active = isActive(item, index);
+            if (item.action === 'chat') {
+              return (
+                <button
+                  key={item.name}
+                  type='button'
+                  onClick={requestChatToggle}
+                  className={'fh__nav-item' + (chatOpen ? ' fh__nav-item--active' : '')}
+                  aria-expanded={chatOpen}
+                  aria-label={chatOpen ? 'Close the AI assistant' : 'Open the AI assistant'}>
+                  <Icon className='fh__nav-icon' />
+                  <span className='fh__nav-label'>{item.name}</span>
+                </button>
+              );
+            }
             return (
               <Link key={item.name} to={item.href} viewTransition
                 onClick={item.name === 'Home' ? handleHomeClick : undefined}
@@ -113,14 +130,31 @@ const FuturisticHeader = memo(() => {
                 )}
               </AnimatePresence>
             </div>
-          ) : isAuthenticated && !isAdmin ? (
-            /* Legacy signed-in student session: offer sign-out, no student
-               dashboard/profile destinations exist anymore. */
-            <button onClick={handleLogout} className='fh__login' aria-label='Sign out legacy session'>SIGN&nbsp;OUT</button>
+          ) : isAuthenticated ? (
+            <div className='relative flex items-center gap-2'>
+              <button onClick={() => setShowUserMenu(!showUserMenu)} className='fh__avatar-btn' aria-label='Profile menu' aria-expanded={showUserMenu}>
+                <div className='fh__avatar'>{user?.name?.charAt(0)?.toUpperCase() || 'S'}</div>
+              </button>
+              <AnimatePresence>
+                {showUserMenu && (
+                  <motion.div className='fh__dropdown' initial={{ opacity: 0, y: -8, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8, scale: 0.95 }} transition={{ duration: 0.15 }}>
+                    <div className='fh__dd-head'>
+                      <p className='fh__dd-name'>{user?.name}</p>
+                      <p className='fh__dd-course'>{user?.email || 'Student'}</p>
+                    </div>
+                    <Link to='/profile' viewTransition className='fh__dd-item' onClick={() => setShowUserMenu(false)}><UserIcon className='h-4 w-4' /> Profile</Link>
+                    <Link to='/profile?tab=saved' viewTransition className='fh__dd-item' onClick={() => setShowUserMenu(false)}><BookmarkIcon className='h-4 w-4' /> Saved papers</Link>
+                    <Link to='/profile?tab=settings' viewTransition className='fh__dd-item' onClick={() => setShowUserMenu(false)}><Cog6ToothIcon className='h-4 w-4' /> Settings</Link>
+                    <hr className='border-white/[0.06] my-1' />
+                    <button onClick={handleLogout} className='fh__dd-item text-red-400 hover:bg-red-500/10'><ArrowRightOnRectangleIcon className='h-4 w-4' /> Logout</button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           ) : (
-            /* Public visitors see no login chrome at all. Admin entry lives
-               in the footer (Admin Login) and behind Upload. */
-            <Link to='/admin/login' viewTransition className='fh__login' aria-label='Admin login'>ADMIN</Link>
+            <Link to='/profile' viewTransition className='fh__avatar-btn' aria-label='Open profile and saved papers' title='Profile'>
+              <span className='fh__avatar'><UserIcon className='h-4 w-4' aria-hidden='true' /></span>
+            </Link>
           )}
         </div>
       </div>

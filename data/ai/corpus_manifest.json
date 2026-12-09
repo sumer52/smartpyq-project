@@ -1,0 +1,43 @@
+{
+  "dataset_version": "2026-12-09.1",
+  "note": "Only permitted, publicly published question papers are listed. The reviewed slice is one Osmania University paper; it is not a representative sample of the syllabus.",
+  "papers": [
+    {
+      "paper_key": "ou_ge_2025",
+      "title": "B.A. / B.Com. / B.B.A. I-Year (CDE) Examination, May/June 2025 - General English Paper I",
+      "university": "Osmania University",
+      "subject": "General English",
+      "course": "B.A. / B.Com. / B.B.A. (CDE)",
+      "semester": "1",
+      "exam_year": 2025,
+      "session": "May/June",
+      "paper_code": "G-17382/CDE",
+      "pages": 1,
+      "source": "https://www.osmaniaonline.com/papers/ba-bcom-bba-1-year-general-english-g-17382-jun-2025.pdf",
+      "local_copy": "tmp/real-paper/ou.pdf",
+      "text_layer_chars": 0,
+      "extraction_path": "image OCR (scanned page)",
+      "reviewed_questions": 18,
+      "review_status": "transcribed once by the project author from the page image; not double-annotated",
+      "known_defects": [
+        "section label is dropped for Part A items by the current extractor",
+        "per-question marks are missing except the Part B total that bleeds into item 8",
+        "item 8 text includes the Part B header and note",
+        "front-matter metadata (university, duration, semester) is not detected"
+      ]
+    }
+  ],
+  "evaluation_inputs": {
+    "extraction_run": "tmp/real-paper/analyze0.json",
+    "reviewed_questions": "benchmarks/ai/reviewed_questions.jsonl",
+    "question_pairs": "benchmarks/ai/question_pairs.csv",
+    "search_queries": "benchmarks/ai/search_queries.jsonl",
+    "rag_prompts": "benchmarks/ai/rag_prompts.jsonl"
+  },
+  "limitations": [
+    "One paper and 18 questions is far below the roadmap's 10-20 paper target.",
+    "Question variants in the pair benchmark are author-written paraphrases of real questions, not independently collected papers.",
+    "No double annotation, so no inter-annotator agreement is reported.",
+    "The demo database corpus is not a verified academic slice and is not used for benchmark scores."
+  ]
+}

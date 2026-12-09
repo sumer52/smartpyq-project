@@ -17,6 +17,7 @@ from app.models.question import (
 )
 from app.models.bookmark import Bookmark
 from app.models.intro_analytics import IntroEventAggregate, INTRO_EVENT_TYPES
+from app.models.ai import AIExperimentRun
 
 # Export all models for easy importing
 __all__ = [
@@ -61,4 +62,5 @@ __all__ = [
     # Intro analytics
     "IntroEventAggregate",
     "INTRO_EVENT_TYPES",
+    "AIExperimentRun",
 ]

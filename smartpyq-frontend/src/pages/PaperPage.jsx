@@ -2,10 +2,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link, useParams } from 'react-router-dom';
 import {
-  ArrowLeft, BookOpen, Calendar, CheckCircle2, ChevronRight, Download,
-  ExternalLink, FileText, Flame, GraduationCap, Loader2, Search,
+  ArrowLeft, BookOpen, Bookmark, BookmarkCheck, Calendar, CheckCircle2,
+  ChevronRight, Download, ExternalLink, FileText, Flame, Flag,
+  GraduationCap, Loader2, Search, Target,
 } from 'lucide-react';
 import api from '../lib/api';
+import { isPaperSaved, toggleSavedPaper } from '../lib/savedPapers';
 import { BACKEND_URL } from '../lib/backendUrl';
 import { usePageMeta } from '../lib/seo';
 import GlowEffect from '../components/ui/GlowEffect';
@@ -33,6 +35,7 @@ const PaperPage = () => {
   const [status, setStatus] = useState('loading'); // loading | ready | missing | error
   const [downloading, setDownloading] = useState(false);
   const [actionError, setActionError] = useState('');
+  const [saved, setSaved] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -58,6 +61,15 @@ const PaperPage = () => {
   }, [id]);
 
   const paper = data?.paper;
+
+  useEffect(() => {
+    setSaved(paper ? isPaperSaved(paper.id) : false);
+  }, [paper]);
+
+  const handleSave = () => {
+    if (!paper) return;
+    setSaved(toggleSavedPaper(paper));
+  };
   const questions = data?.questions || [];
   const related = data?.related_papers || [];
 
@@ -130,9 +142,9 @@ const PaperPage = () => {
           <h1 className="text-2xl font-bold text-white mb-2">That paper isn&apos;t available</h1>
           <p className="text-gray-400 mb-6">
             It may have been removed, or it hasn&apos;t been published yet. Every published paper is
-            listed in the PYQ Hub.
+            listed in the paper library.
           </p>
-          <Link to="/pyq" className="btn btn-primary">Browse the PYQ Hub</Link>
+          <Link to="/pyq" className="btn btn-primary">Browse papers</Link>
         </main>
       </div>
     );
@@ -180,7 +192,7 @@ const PaperPage = () => {
       <main className="max-w-4xl mx-auto px-4 py-8">
         {/* Breadcrumb: the browsable path this paper sits on */}
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-gray-400 mb-5 flex-wrap">
-          <Link to="/pyq" className="hover:text-white transition-colors">PYQ Hub</Link>
+          <Link to="/pyq" className="hover:text-white transition-colors">Papers</Link>
           {paper.stream && (
             <>
               <ChevronRight className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -242,6 +254,12 @@ const PaperPage = () => {
               <a href={pdfUrl} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
                 <ExternalLink className="h-4 w-4" aria-hidden="true" /> Open PDF
               </a>
+              <button type="button" onClick={handleSave} className="btn btn-secondary" aria-pressed={saved}>
+                {saved
+                  ? <BookmarkCheck className="h-4 w-4" aria-hidden="true" />
+                  : <Bookmark className="h-4 w-4" aria-hidden="true" />}
+                {saved ? 'Saved' : 'Save paper'}
+              </button>
             </div>
           </div>
           {actionError && (
@@ -252,7 +270,14 @@ const PaperPage = () => {
         </GlowEffect>
 
         {/* Actions that turn this paper into study material */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-10">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-10">
+          <Link to={`/practice?papers=${paper.id}`} className="bg-white/5 border border-white/10 rounded-xl p-4 hover:border-brand-500/40 transition-colors flex items-start gap-3">
+            <Target className="h-5 w-5 text-green-400 mt-0.5 shrink-0" aria-hidden="true" />
+            <span>
+              <span className="block text-white font-medium">Practise this paper</span>
+              <span className="block text-xs text-gray-400">Answer its extracted questions.</span>
+            </span>
+          </Link>
           <Link to={analyzeUrl} className="bg-white/5 border border-white/10 rounded-xl p-4 hover:border-brand-500/40 transition-colors flex items-start gap-3">
             <Flame className="h-5 w-5 text-orange-400 mt-0.5 shrink-0" aria-hidden="true" />
             <span>
@@ -266,6 +291,12 @@ const PaperPage = () => {
               <span className="block text-white font-medium">More {paper.subject} papers</span>
               <span className="block text-xs text-gray-400">Search this subject across every year.</span>
             </span>
+          </Link>
+        </div>
+
+        <div className="mb-8 -mt-6">
+          <Link to={`/report-issue?paper=${paper.id}`} className="inline-flex items-center gap-2 text-sm text-gray-400 hover:text-white min-h-[40px]">
+            <Flag className="h-4 w-4" aria-hidden="true" /> Report a problem with this paper
           </Link>
         </div>
 
@@ -357,7 +388,7 @@ const PaperPage = () => {
 
         <div className="pt-4 border-t border-white/10">
           <Link to="/pyq" className="inline-flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-colors">
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to the PYQ Hub
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to papers
           </Link>
         </div>
       </main>

@@ -1,33 +1,24 @@
-// Single source of truth for the primary destinations, shared by the header
-// nav (tablet/desktop) and the mobile tab bar (phones). Keeping one list is
-// what stops the two navigations from drifting apart.
+// One list for the header and the mobile bar. The student destinations are
+// Home, Papers, Practice and AI Analysis. Contribute is the community upload
+// entry. Search lives inside Papers so the two can never show different
+// results. Profile is a separate action in the header.
 import {
   HomeIcon,
   BookOpenIcon,
   AcademicCapIcon,
-  MagnifyingGlassIcon,
-  ChatBubbleLeftRightIcon,
+  SparklesIcon,
   CloudArrowUpIcon,
+  ChatBubbleLeftRightIcon,
 } from '@heroicons/react/24/outline';
 
-/**
- * Primary navigation for the signed-out public platform or a signed-in admin.
- * Home is omitted for admins (the header swaps it for a Dashboard button); the
- * Upload entry points at the admin wizard for admins and the public submission
- * page for everyone else.
- */
 export const buildNavItems = (isAdmin) =>
   [
     { name: 'Home', href: '/', icon: HomeIcon, hiddenForAdmin: true },
-    { name: 'PYQ', href: '/pyq', icon: BookOpenIcon },
+    { name: 'Papers', href: '/pyq', icon: BookOpenIcon },
     { name: 'Practice', href: '/practice', icon: AcademicCapIcon },
-    { name: 'Search', href: '/search', icon: MagnifyingGlassIcon },
-    { name: 'AI', href: '/ai', icon: ChatBubbleLeftRightIcon },
-    {
-      name: 'Upload',
-      href: isAdmin ? '/upload' : '/my-papers',
-      icon: CloudArrowUpIcon,
-    },
+    { name: 'AI Analysis', href: '/intelligence', icon: SparklesIcon },
+    { name: 'AI Assistant', href: '#ai-assistant', icon: ChatBubbleLeftRightIcon, action: 'chat' },
+    { name: 'Contribute', href: '/my-papers', icon: CloudArrowUpIcon },
   ].filter((item) => !item.hiddenForAdmin || !isAdmin);
 
 export default buildNavItems;

@@ -20,7 +20,8 @@ from typing import List, Optional
 
 # "SECTION A", "Section - B", "PART I", "PART – II", "PART-A"
 SECTION_RE = re.compile(
-    r"^\s*(?P<kind>section|part)\s*[-–—:.]?\s*(?P<label>[A-Za-z]|I{1,3}V?|IV|V)\b[^\w]*$",
+    r"^\s*(?P<kind>section|part)\s*[-–—:.]?\s*(?P<label>[A-Za-z]|I{1,3}V?|IV|V)\b"
+    r"(?:\s*[\(\[]\s*[\dx×*=+\s]+(?:marks?|mks?)?\s*[\)\]])?\s*$",
     re.I,
 )
 
@@ -240,6 +241,13 @@ def parse_question_paper(text: str) -> StructureResult:
 
         if OR_RE.match(line):
             pending_or = True
+            current = None
+            continue
+
+        # Section instructions are not question content. Without this guard a
+        # missing section header made "Note: Answer the following questions"
+        # join the previous question and contaminate its text.
+        if re.match(r"^\s*(?:note|instructions?)\b", line, re.I):
             current = None
             continue
 

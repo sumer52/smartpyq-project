@@ -53,6 +53,7 @@ CANONICAL_SUBJECTS = [
 CANONICAL_STREAMS = {
     'bsc': ['B.Sc', 'BSC', 'b.sc', 'b sc'],
     'bcom': ['B.Com', 'BCOM', 'b.com', 'b com'],
+    'ba': ['B.A', 'BA', 'b.a', 'b a', 'Bachelor of Arts'],
     'bca': ['BCA', 'bca'],
     'bba': ['BBA', 'bba'],
 }
@@ -103,7 +104,12 @@ def find_best_match(input_val: str, candidates: List[str], threshold: float = 0.
             best_score = score
             best = c
 
-    if best_score >= threshold:
+    # Short programme names are one or two characters apart: "B.A" and "BCA"
+    # score 0.67, which is enough for a long subject name but not for a degree.
+    # Require a near-exact match for these, so B.A stays B.A.
+    compact = re.sub(r'[^a-z0-9]', '', normalized.lower())
+    required = max(threshold, 0.9) if len(compact) <= 8 else threshold
+    if best_score >= required:
         return best
 
     return None
@@ -199,6 +205,11 @@ def normalize_metadata(metadata: Dict) -> Tuple[Dict, List[Dict]]:
     # Normalize Subject
     if metadata.get('subject'):
         match = find_best_match(metadata['subject'], CANONICAL_SUBJECTS, threshold=0.55)
+        # "General English" is more specific than "English". Do not shorten a
+        # correct, longer subject name just because the short one is a fuzzy
+        # match.
+        if match and match.lower() in metadata['subject'].strip().lower():
+            match = None
         if match and match.lower() != metadata['subject'].strip().lower():
             corrections.append({
                 'field': 'subject',

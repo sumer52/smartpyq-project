@@ -42,7 +42,7 @@ const Footer = ({ className = "" }) => {
     { name: 'My Uploaded Papers', to: '/my-papers' },
     { name: 'AI Assistant', to: '/ai' },
     { name: 'Search', to: '/search' },
-    { name: 'PYQ Hub', to: '/pyq' },
+    { name: 'Papers', to: '/pyq' },
     { name: 'Practice', to: '/practice' },
     { name: 'Admin Login', to: '/admin/login' }
   ];

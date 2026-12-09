@@ -1,0 +1,45 @@
+label,split,q_a,q_b,note
+EXACT,dev,"Significance of the statue in 'Lawley Road'","Significance of the statue in Lawley Road.",quote-only difference
+EXACT,test,Consonant sounds,Consonant sounds.,trailing punctuation
+EXACT,dev,Effective presentation skills,EFFECTIVE PRESENTATION SKILLS,case change
+EXACT,test,Commonly confused words,Commonly confused words.,trailing punctuation
+EXACT,dev,"Explain the themes in 'Romance of a Busy Broker' by O' Henry.","Explain the themes in “Romance of a Busy Broker” by O’ Henry.",unicode quotes
+EXACT,test,What are the different organs of speech? Explain.,What are the different organs of speech? Explain,trailing punctuation
+EXACT,dev,Explain the different vowel sounds in English.,Explain the different vowel sounds in English,trailing punctuation
+EXACT,test,The 'idiotic thing' in the poem 'Television',The idiotic thing in the poem Television,quote-only difference
+NEAR_DUPLICATE,dev,"Significance of the statue in 'Lawley Road'","Discuss the significance of the statue in the story 'Lawley Road'.",same statue question
+NEAR_DUPLICATE,test,"Humanlike actions of the squirrel in 'Curious Mishaps'","Describe the human-like actions of the squirrel in 'Curious Mishaps'.",same required answer
+NEAR_DUPLICATE,dev,"Main idea in the 'Romance of a Busy Broker'","What is the main idea of the story 'Romance of a Busy Broker'?",same main idea
+NEAR_DUPLICATE,test,"The 'idiotic thing' in the poem 'Television'","What is the 'idiotic thing' mentioned in the poem 'Television'?",same idiotic thing
+NEAR_DUPLICATE,dev,Relationship between Swami and his grandmother,Describe the relationship between Swami and his grandmother.,same relationship
+NEAR_DUPLICATE,test,"How does R.K. Narayan use satire to highlight the flaws in the newly independent Indian society in 'Lawley Road'?","Explain how R.K. Narayan uses satire to expose the flaws of newly independent Indian society in 'Lawley Road'.",same satire question
+NEAR_DUPLICATE,dev,Discuss the human values and relationships in the thief's story.,What human values and relationships does the thief's story show?,same human values
+NEAR_DUPLICATE,test,Compare and contrast the benefits and drawbacks of watching television and reading books according to Roald Dahl.,Compare the advantages and disadvantages of watching television and reading books as described by Roald Dahl.,same comparison
+NEAR_DUPLICATE,dev,What impact does colonialism have on the characters' lives and the setting of Malgudi in "Swami and Friends"?,How does colonialism affect the characters and the Malgudi setting in "Swami and Friends"?,same colonialism question
+NEAR_DUPLICATE,test,How does R.K. Narayan depict the theme of friendship in "Swami and Friends"?,Discuss the theme of friendship in "Swami and Friends" by R.K. Narayan.,same friendship question
+NEAR_DUPLICATE,dev,"Explain the themes in 'Romance of a Busy Broker' by O' Henry.","What themes does 'Romance of a Busy Broker' by O. Henry explore?",same themes
+NEAR_DUPLICATE,test,Effective presentation skills,Skills needed for an effective presentation,same skill set
+SAME_TOPIC,dev,"How does R.K. Narayan use satire to highlight the flaws in the newly independent Indian society in 'Lawley Road'?","Significance of the statue in 'Lawley Road'",same text different task
+SAME_TOPIC,test,Explain the different vowel sounds in English.,Consonant sounds,same phonetics chapter
+SAME_TOPIC,dev,Explain the different vowel sounds in English.,What are the different organs of speech? Explain.,same phonetics chapter
+SAME_TOPIC,test,"Explain the themes in 'Romance of a Busy Broker' by O' Henry.","Explain how ""Ode to Clothes"" is not just a celebration of personal ritual, but also a subtle commentary on society and identity.",different texts same paper
+SAME_TOPIC,dev,How does R.K. Narayan depict the theme of friendship in "Swami and Friends"?,What impact does colonialism have on the characters' lives and the setting of Malgudi in "Swami and Friends"?,same novel different theme
+SAME_TOPIC,test,Explain quicksort.,Explain mergesort.,same sorting topic different algorithm
+SAME_TOPIC,dev,Define a binary search tree.,Explain insertion in a binary search tree.,same structure different task
+SAME_TOPIC,test,Differentiate x^2.,Integrate x^2.,same expression different operation
+SAME_TOPIC,dev,Explain insertion in a binary search tree.,Explain deletion in a binary search tree.,same structure different operation
+SAME_TOPIC,test,Differentiate x^2.,Differentiate x^3.,same task different exponent
+SAME_TOPIC,dev,Solve x + 2 = 5.,Solve x - 2 = 5.,same task different operator
+SAME_TOPIC,test,Define a binary tree.,Define a binary search tree.,related but different structure
+UNRELATED,dev,"Significance of the statue in 'Lawley Road'",Consonant sounds,literature vs phonetics
+UNRELATED,test,Explain the different vowel sounds in English.,"Explain the themes in 'Romance of a Busy Broker' by O' Henry.",phonetics vs literature
+UNRELATED,dev,Effective presentation skills,Main idea in the 'Romance of a Busy Broker',communication vs literature
+UNRELATED,test,Commonly confused words,The 'idiotic thing' in the poem 'Television',language practice vs literature
+UNRELATED,dev,"How does R.K. Narayan use satire to highlight the flaws in the newly independent Indian society in 'Lawley Road'?",What are the different organs of speech? Explain.,literature vs phonetics
+UNRELATED,test,Consonant sounds,"Humanlike actions of the squirrel in 'Curious Mishaps'",phonetics vs literature
+UNRELATED,dev,Explain quicksort.,"Significance of the statue in 'Lawley Road'",sorting vs literature
+UNRELATED,test,Define a binary search tree.,Explain the different vowel sounds in English.,trees vs phonetics
+UNRELATED,dev,Integrate x^2.,"Explain the themes in 'Romance of a Busy Broker' by O' Henry.",mathematics vs literature
+UNRELATED,test,Effective presentation skills,Explain quicksort.,communication vs sorting
+UNRELATED,dev,What impact does colonialism have on the characters' lives and the setting of Malgudi in "Swami and Friends"?,Define a binary search tree.,literature vs trees
+UNRELATED,test,"Significance of the statue in 'Lawley Road'",Explain the different vowel sounds in English.,literature vs phonetics

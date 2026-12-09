@@ -1,6 +1,7 @@
 import React, { Suspense } from 'react';
 import { Outlet, RouterProvider, Navigate, useLocation, createBrowserRouter } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { AcademicProvider } from './contexts/AcademicContext';
 import { IntroExperienceProvider } from './components/intro/IntroExperienceContext';
 
 import FuturisticHeader from './components/FuturisticHeader';
@@ -21,6 +22,7 @@ const PYQPage = lazyWithRetry(() => import('./pages/PYQPage'));
 const PaperPage = lazyWithRetry(() => import('./pages/PaperPage'));
 const UploadPage = lazyWithRetry(() => import('./pages/UploadPage'));
 const AIPage = lazyWithRetry(() => import('./pages/AIPage'));
+const QuestionIntelligencePage = lazyWithRetry(() => import('./pages/QuestionIntelligencePage'));
 const ContactPage = lazyWithRetry(() => import('./pages/ContactPage'));
 const FAQPage = lazyWithRetry(() => import('./pages/FAQPage'));
 const PrivacyPage = lazyWithRetry(() => import('./pages/PrivacyPage'));
@@ -40,6 +42,7 @@ const AdminLoginPage = lazyWithRetry(() => import('./pages/admin/AdminLoginPage'
 const AdminDashboardPage = lazyWithRetry(() => import('./pages/admin/AdminDashboardPage'));
 const AdminAnswersPage = lazyWithRetry(() => import('./pages/admin/AdminAnswersPage'));
 const MySubmissionsPage = lazyWithRetry(() => import('./pages/MySubmissionsPage'));
+const ProfilePage = lazyWithRetry(() => import('./pages/ProfilePage'));
 
 // Loading component with skeleton
 const SpinLoader = () => (
@@ -95,7 +98,7 @@ function pageElement(Guard, Page) {
   );
 }
 
-const REDIRECTS_TO_HOME = ['/login', '/register', '/signup', '/forgot-password', '/dashboard', '/profile'];
+const REDIRECTS_TO_HOME = ['/login', '/register', '/signup', '/forgot-password'];
 
 const router = createBrowserRouter([
   {
@@ -119,6 +122,7 @@ const router = createBrowserRouter([
       // routed to the admin login ("Upload PDF -> Admin Login").
       { path: '/upload', element: pageElement(AdminRoute, UploadPage) },
       { path: '/ai', element: pageElement(null, AIPage) },
+      { path: '/intelligence', element: pageElement(null, QuestionIntelligencePage) },
       { path: '/contact', element: pageElement(null, ContactPage) },
       { path: '/faq', element: pageElement(null, FAQPage) },
       { path: '/privacy', element: pageElement(null, PrivacyPage) },
@@ -135,6 +139,11 @@ const router = createBrowserRouter([
       // Public: community uploads need no account; the page
       // tracks anonymous contributions via a stored token.
       { path: '/my-papers', element: pageElement(null, MySubmissionsPage) },
+      { path: '/profile', element: pageElement(null, ProfilePage) },
+      { path: '/saved-papers', element: <Navigate to="/profile?tab=saved" replace /> },
+      { path: '/activity', element: <Navigate to="/profile?tab=activity" replace /> },
+      { path: '/settings', element: <Navigate to="/profile?tab=settings" replace /> },
+      { path: '/dashboard', element: <Navigate to="/profile" replace /> },
       { path: '*', element: pageElement(null, NotFoundPage) },
     ],
   },
@@ -143,6 +152,7 @@ const router = createBrowserRouter([
 function AppLayout() {
   return (
     <AuthProvider>
+      <AcademicProvider>
       <IntroExperienceProvider>
       <div className="App min-h-screen" style={{position:"relative",zIndex:10}}>
         <SkipLink />
@@ -185,6 +195,7 @@ function AppLayout() {
         ></div>
       </div>
       </IntroExperienceProvider>
+      </AcademicProvider>
     </AuthProvider>
   );
 }

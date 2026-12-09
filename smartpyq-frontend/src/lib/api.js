@@ -681,6 +681,66 @@ class ApiClient {
     }
     return res.blob();
   }
+
+  // ------------------------------------------------------------------
+  // AI Question Intelligence (roadmap /api/v1/ai)
+  // ------------------------------------------------------------------
+
+  async getAICorpus(filters = {}) {
+    const params = new URLSearchParams();
+    if (filters.subject) params.set('subject', filters.subject);
+    if (filters.semester) params.set('semester', filters.semester);
+    const qs = params.toString();
+    return this.request('/api/v1/ai/corpus/coverage' + (qs ? '?' + qs : ''));
+  }
+
+  async aiSearch(query, options = {}) {
+    const params = new URLSearchParams({ q: query });
+    if (options.subject) params.set('subject', options.subject);
+    if (options.semester) params.set('semester', options.semester);
+    if (options.strategy) params.set('strategy', options.strategy);
+    params.set('k', String(options.k || 10));
+    return this.request('/api/v1/ai/questions/search?' + params.toString());
+  }
+
+  async aiSimilar(questionId, limit = 6) {
+    return this.request(`/api/v1/ai/questions/${questionId}/similar?limit=${limit}`);
+  }
+
+  async aiRepeats(filters = {}) {
+    const params = new URLSearchParams();
+    if (filters.subject) params.set('subject', filters.subject);
+    if (filters.semester) params.set('semester', filters.semester);
+    if (filters.years) params.set('years', filters.years);
+    const qs = params.toString();
+    return this.request('/api/v1/ai/repeats' + (qs ? '?' + qs : ''));
+  }
+
+  async aiTopics(filters = {}) {
+    const params = new URLSearchParams();
+    if (filters.subject) params.set('subject', filters.subject);
+    if (filters.semester) params.set('semester', filters.semester);
+    const qs = params.toString();
+    return this.request('/api/v1/ai/topics/coverage' + (qs ? '?' + qs : ''));
+  }
+
+  async aiSummary(body) {
+    return this.request('/api/v1/ai/analysis/summary', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+  }
+
+  async aiAsk(body) {
+    return this.request('/api/v1/ai/ask', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+  }
+
+  async getAIEvaluation() {
+    return this.request('/api/v1/ai/evaluation/latest');
+  }
 }
 
 

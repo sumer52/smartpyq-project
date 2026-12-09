@@ -14,23 +14,26 @@ import {
 import { ChatBubbleLeftRightIcon as ChatBubbleLeftRightIconSolid } from '@heroicons/react/24/solid';
 import { BACKEND_URL } from '../lib/backendUrl';
 import { useReducedMotionSafe } from '../lib/motion';
-import { getChatOpen, requestChatToggle, subscribeChatOpen } from '../lib/chatLauncher';
+import { getChatOpen, requestChatToggle, setChatOpen, subscribeChatOpen } from '../lib/chatLauncher';
+import { useNavigate } from 'react-router-dom';
 
 // Markdown rendering (headings, lists, tables, code blocks with copy) is
 // lazy-loaded: it is only needed once an answer exists, never on page load.
 const ChatMarkdown = lazy(() => import('./chat/ChatMarkdown'));
 
 const GENERIC_ERROR = 'Something went wrong while generating the answer. Please try again.';
-const SUGGESTIONS = [
-  'What is artificial intelligence?',
-  'Solve 2x + 5 = 15',
-  'Write a Python binary search program',
-  'Explain gravity in simple words',
+const QUICK_ACTIONS = [
+  { id: 'papers', label: 'Find Question Papers' },
+  { id: 'repeated', label: 'Find Repeated Questions' },
+  { id: 'explain', label: 'Explain a Question' },
+  { id: 'practice', label: 'Help Me Practice' },
+  { id: 'upload', label: 'How to Upload a Paper' },
 ];
 // No answer may take longer than this before the widget reports an error.
 const STREAM_TIMEOUT_MS = 90000;
 
 const ChatWidget = ({ className = '' }) => {
+  const navigate = useNavigate();
   // Open state lives in lib/chatLauncher so the phone tab bar's AI cell can
   // drive it too (see MobileTabBar).
   const [isOpen, setIsOpen] = useState(getChatOpen);
@@ -255,6 +258,49 @@ Question: ${raw.slice(0, 3400)}`
     try { await navigator.clipboard.writeText(content); } catch { /* clipboard unavailable */ }
   };
 
+  // Quick actions use the real pages and data. They do not invent an answer.
+  const runQuickAction = (id) => {
+    if (id === 'papers') {
+      setChatOpen(false);
+      navigate('/pyq');
+      return;
+    }
+    if (id === 'repeated') {
+      setChatOpen(false);
+      navigate('/repeated-questions');
+      return;
+    }
+    if (id === 'practice') {
+      setChatOpen(false);
+      navigate('/practice');
+      return;
+    }
+    if (id === 'explain') {
+      setPyqMode(true);
+      setInputValue('');
+      setTimeout(() => inputRef.current?.focus(), 0);
+      return;
+    }
+    if (id === 'upload') {
+      setMessages(prev => [...prev, {
+        id: Date.now(),
+        type: 'bot',
+        content: [
+          '**How to upload a paper**',
+          '',
+          '1. Open [Contribute](/my-papers).',
+          '2. Choose a PDF or an image (JPG, PNG).',
+          '3. Fill in the course, semester, subject, exam year and exam type.',
+          '4. Submit the paper.',
+          '',
+          'Your upload stays private while it is checked. A moderator reviews it. ',
+          'You can follow its status on [My contributions](/my-papers).',
+        ].join('\n'),
+        timestamp: new Date(),
+      }]);
+    }
+  };
+
   const formatTime = (date) => new Intl.DateTimeFormat('en-US', {
     hour: '2-digit', minute: '2-digit', hour12: true
   }).format(date);
@@ -297,7 +343,7 @@ Question: ${raw.slice(0, 3400)}`
           <motion.div
             className="mb-4 bg-[#1a1611] rounded-2xl shadow-2xl border border-white/15 overflow-hidden flex flex-col"
             role="dialog"
-            aria-label="AI assistant"
+            aria-label="Ask SmartPYQ assistant"
             initial={reduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.8, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.8, y: 20 }}
@@ -316,8 +362,8 @@ Question: ${raw.slice(0, 3400)}`
                   <SparklesIcon className="h-5 w-5 text-white" aria-hidden="true" />
                 </div>
                 <div>
-                  <h2 className="font-semibold text-white text-sm">AI Assistant</h2>
-                  <p className="text-xs text-white/85">Ask anything — doubts, code, concepts</p>
+                  <h2 className="font-semibold text-white text-sm">Ask SmartPYQ</h2>
+                  <p className="text-xs text-white/85">Your question-paper and exam preparation assistant</p>
                 </div>
               </div>
               <div className="flex items-center space-x-1">
@@ -370,13 +416,25 @@ Question: ${raw.slice(0, 3400)}`
                   >
                     {showEmptyState && (
                       <div className="flex h-full flex-col items-center justify-center px-2 text-center">
-                        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-brand-500/30 bg-brand-500/15">
-                          <SparklesIcon className="h-6 w-6 text-brand-300" aria-hidden="true" />
+                        <div className="mb-2 hidden h-10 w-10 items-center justify-center rounded-2xl border border-brand-500/30 bg-brand-500/15 sm:flex">
+                          <SparklesIcon className="h-5 w-5 text-brand-300" aria-hidden="true" />
                         </div>
-                        <p className="text-sm font-semibold text-white">Ask your first question</p>
-                        <p className="mt-1 max-w-[16rem] text-xs text-gray-300">
-                          Doubts, definitions, code, exam questions — paste anything and get a step-by-step answer.
+                        <p className="text-sm font-semibold text-white">Ask SmartPYQ</p>
+                        <p className="mt-1 max-w-[18rem] text-xs text-gray-300">
+                          Hi! I can help you find question papers, understand questions, explore repeated topics, and prepare for exams. What would you like to do?
                         </p>
+                        <div className="mt-3 grid w-full grid-cols-1 gap-1.5">
+                          {QUICK_ACTIONS.map((action) => (
+                            <button
+                              key={action.id}
+                              type="button"
+                              onClick={() => runQuickAction(action.id)}
+                              className="w-full rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-left text-xs font-medium text-gray-100 hover:border-brand-500/50 hover:bg-brand-500/10"
+                            >
+                              {action.label}
+                            </button>
+                          ))}
+                        </div>
                       </div>
                     )}
 
@@ -541,20 +599,7 @@ Question: ${raw.slice(0, 3400)}`
                           Paste a question — you&apos;ll get topic, concept, full solution &amp; exam tips
                         </span>
                       )}
-                      {showEmptyState && !pyqMode && (
-                        <>
-                          {SUGGESTIONS.map((suggestion) => (
-                            <button
-                              key={suggestion}
-                              type="button"
-                              className="chat-suggestion btn btn-sm btn-ghost btn-pill"
-                              onClick={() => setInputValue(suggestion)}
-                            >
-                              {suggestion}
-                            </button>
-                          ))}
-                        </>
-                      )}
+
                     </div>
                     <p className="mt-2 text-[11px] text-gray-400 text-center">
                       Answers are AI-generated — verify important information. Enter to send, Shift+Enter for a new line.
@@ -571,9 +616,9 @@ Question: ${raw.slice(0, 3400)}`
         type="button"
         className={`floating-chat__trigger btn btn-icon btn-lg w-14 h-14 ${isOpen ? 'btn-secondary' : 'btn-primary'}`}
         onClick={toggleChat}
-        aria-label={isOpen ? 'Close chat' : 'Open chat'}
+        aria-label={isOpen ? 'Close chat' : 'Ask SmartPYQ'}
         aria-expanded={isOpen}
-        title={isOpen ? 'Close chat' : 'Open chat'}
+        title={isOpen ? 'Close chat' : 'Ask SmartPYQ'}
       >
         <AnimatePresence mode="wait">
           {isOpen ? (

@@ -1,0 +1,10 @@
+{"prompt_id": "r01", "question": "What does Lawley Road say about independent Indian society?", "expected_status": "supported"}
+{"prompt_id": "r02", "question": "What is the theme of Ode to Clothes?", "expected_status": "supported"}
+{"prompt_id": "r03", "question": "Which questions discuss friendship in Swami and Friends?", "expected_status": "supported"}
+{"prompt_id": "r04", "question": "What is asked about vowel sounds?", "expected_status": "supported"}
+{"prompt_id": "r05", "question": "What does the paper ask about the statue?", "expected_status": "partial"}
+{"prompt_id": "r06", "question": "What questions cover presentation skills?", "expected_status": "partial"}
+{"prompt_id": "r07", "question": "Explain the causes of the French Revolution.", "expected_status": "insufficient_evidence"}
+{"prompt_id": "r08", "question": "What is the solution to the Schrodinger equation?", "expected_status": "insufficient_evidence"}
+{"prompt_id": "r09", "question": "What are the random forest hyperparameters?", "expected_status": "insufficient_evidence"}
+{"prompt_id": "r10", "question": "What does the paper say about photosynthesis?", "expected_status": "insufficient_evidence"}
