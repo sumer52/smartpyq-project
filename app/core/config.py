@@ -45,6 +45,10 @@ class Settings(BaseSettings):
     OPENAI_API_KEY: Optional[str] = None
     OPENAI_BASE_URL: Optional[str] = None
     OPENAI_MODEL: str = "gpt-4o-mini"
+    # Free fallback provider (OpenRouter, OpenAI-compatible).
+    OPENROUTER_API_KEY: Optional[str] = None
+    OPENROUTER_BASE_URL: str = "https://openrouter.ai/api/v1"
+    OPENROUTER_MODEL: str = "openrouter/free"
     
     # Supabase
     SUPABASE_URL: Optional[str] = None
@@ -54,7 +58,15 @@ class Settings(BaseSettings):
     SUPABASE_SECRET_KEY: Optional[str] = None        # New naming convention
     SUPABASE_JWKS_URL: Optional[str] = None
     SUPABASE_STORAGE_BUCKET: str = "question-papers"
+    # Saved AI study reports live in their own private bucket.
+    SUPABASE_REPORT_BUCKET: str = "study-reports"
     USE_SUPABASE_STORAGE: bool = False
+
+    # Durable study report jobs (database-backed queue and worker)
+    REPORT_JOBS_ENABLED: bool = True
+    REPORT_JOB_POLL_SECONDS: float = 5.0
+    # Time-limited download links for saved reports.
+    REPORT_URL_TTL_SECONDS: int = 900
     
     # File Storage
     FIREBASE_BUCKET: Optional[str] = None

@@ -102,6 +102,45 @@ async def test_ai_endpoints_return_explicit_empty_state(client):
 
 
 @pytest.mark.asyncio
+async def test_similar_questions_stay_in_the_same_subject(
+    client, db_session, sample_paper, test_user, tenant
+):
+    """A maths/DBMS question must not return another subject's questions."""
+    dbms_question = await _add_question(db_session, sample_paper, "1", "Define normalization in DBMS.")
+    await db_session.commit()
+
+    physics = Paper(
+        title="Physics Final Exam 2024",
+        subject="Physics",
+        university="Test University",
+        stream="bsc",
+        specialization="MPC",
+        year=2024,
+        semester="6",
+        exam_type=ExamType.FINAL,
+        status=PaperStatus.APPROVED,
+        processing_status=ProcessingStatus.COMPLETED,
+        tenant_id=tenant.id,
+        uploader_id=test_user.id,
+        tags=["physics"],
+    )
+    db_session.add(physics)
+    await db_session.commit()
+    await db_session.refresh(physics)
+    # Identical text on purpose: without a subject filter it would match.
+    await _add_question(db_session, physics, "1", "Define normalization in DBMS.")
+    await _add_question(db_session, physics, "2", "State Newton's second law.")
+    await db_session.commit()
+
+    response = await client.get(f"/api/v1/ai/questions/{dbms_question.id}/similar")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["question"]["subject"] == "Database Management Systems"
+    assert all(item["subject"] == "Database Management Systems" for item in payload["results"])
+    assert "newton" not in response.text.lower()
+
+
+@pytest.mark.asyncio
 async def test_ai_search_rejects_unknown_strategy(client):
     response = await client.get("/api/v1/ai/questions/search",
                                 params={"q": "normalization", "strategy": "magic"})

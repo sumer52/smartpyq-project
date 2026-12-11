@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import api from '../lib/api';
+import { useAcademicContext } from '../contexts/AcademicContext';
+import { getStreams, getSpecializations } from '../data/pyqData';
 
 const card = 'bg-white/5 rounded-2xl border border-white/10 p-5';
 const label = 'text-gray-500 text-xs uppercase tracking-wide mb-1';
@@ -41,9 +43,12 @@ const ErrorNote = ({ message }) => (
 );
 
 const QuestionIntelligencePage = () => {
+  const { selection, hasContext } = useAcademicContext();
   const [coverage, setCoverage] = useState(null);
-  const [subject, setSubject] = useState('');
-  const [semester, setSemester] = useState('');
+  // Start from the saved Profile course, so AI Analysis opens on the same
+  // selection as Papers and Practice.
+  const [subject, setSubject] = useState(selection.subject || '');
+  const [semester, setSemester] = useState(selection.semester || '');
   const [insights, setInsights] = useState({ repeats: null, topics: null, summary: null });
   const [loadingInsights, setLoadingInsights] = useState(false);
   const [insightsError, setInsightsError] = useState('');
@@ -180,6 +185,22 @@ const QuestionIntelligencePage = () => {
             </div>
           )}
         </motion.header>
+
+        {hasContext && (
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-500/25 bg-brand-500/10 px-4 py-3 text-sm text-brand-100">
+            <span>
+              Using your saved course:{" "}
+              <strong className="text-white">
+                {[
+                  getStreams()[selection.stream]?.displayName || selection.stream,
+                  getSpecializations(selection.stream)[selection.specialization]?.displayName || selection.specialization,
+                  selection.semester ? selection.semester.replace('sem', 'Semester ') : '',
+                ].filter(Boolean).join(' · ')}
+              </strong>
+            </span>
+            <Link to="/profile?tab=academic" className="text-brand-200 underline underline-offset-2 hover:text-white">Change</Link>
+          </div>
+        )}
 
         <div className={card + ' mb-6'}>
           <div className="flex flex-wrap items-end gap-3">

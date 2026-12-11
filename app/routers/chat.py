@@ -142,7 +142,8 @@ async def ask_once(payload: AskRequest, request: Request):
                 yield json.dumps({"type": "done", "content": ""})
                 return
 
-        if ai_service.gemini_client is None and ai_service.openai_client is None:
+        if (ai_service.gemini_client is None and ai_service.openai_client is None
+                and getattr(ai_service, "openrouter_client", None) is None):
             yield json.dumps({
                 "type": "error",
                 "message": "The AI service is not configured right now. Please try again later.",
@@ -186,7 +187,8 @@ async def simple_chat(payload: SimpleChatRequest, request: Request):
     """Simple chat endpoint - no authentication required"""
     try:
         from app.utils.ai import get_ai_response, ai_service
-        has_ai = (ai_service.gemini_client is not None) or (ai_service.openai_client is not None)
+        has_ai = ((ai_service.gemini_client is not None) or (ai_service.openai_client is not None)
+                  or (getattr(ai_service, "openrouter_client", None) is not None))
 
         if not has_ai:
             prompt_lower = payload.prompt.lower()

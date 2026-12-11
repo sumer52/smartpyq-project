@@ -39,6 +39,7 @@ from .routers.intro_analytics import router as intro_analytics_router
 from .routers.support import router as support_router
 from .routers.search import router as search_router
 from .routers.ai import router as ai_router
+from .routers.assistant import router as assistant_router
 
 # Setup logging
 setup_logging()
@@ -86,12 +87,28 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         logger.warning(f"Demo paper seed skipped: {e}")
 
+    # Durable report worker: picks queued study-report jobs from the
+    # database, writes answers and stores the PDF. Restarts requeue
+    # interrupted jobs (see app/services/report_jobs.py).
+    report_worker = None
+    try:
+        from app.services.report_jobs import start_report_worker
+        report_worker = start_report_worker()
+    except Exception as e:
+        logger.warning(f"Report job worker not started: {e}")
+
     logger.info("Smart PYQ application started successfully")
     
     yield
     
     # Graceful shutdown
     logger.info("Initiating graceful shutdown...")
+
+    try:
+        from app.services.report_jobs import stop_report_worker
+        await stop_report_worker(report_worker)
+    except Exception as e:
+        logger.warning(f"Report job worker shutdown issue: {e}")
     
     # Set shutdown timeout
     shutdown_timeout = 30  # seconds
@@ -216,6 +233,7 @@ app.include_router(intro_analytics_router, prefix="/api/v1")
 app.include_router(support_router, prefix="/api/v1")
 app.include_router(search_router, prefix="/api/v1")
 app.include_router(ai_router, prefix="/api/v1")
+app.include_router(assistant_router, prefix="/api/v1")
 
 # Health check endpoint (liveness)
 @app.get("/health")

@@ -60,6 +60,7 @@ async def test_ask_without_ai_provider_emits_clean_error(client, monkeypatch):
     from app.utils.ai import ai_service
     monkeypatch.setattr(ai_service, "gemini_client", None)
     monkeypatch.setattr(ai_service, "openai_client", None)
+    monkeypatch.setattr(ai_service, "openrouter_client", None)
 
     response = await client.post("/api/v1/chat/ask", json={"message": "Explain binary search in simple terms"})
     assert response.status_code == 200

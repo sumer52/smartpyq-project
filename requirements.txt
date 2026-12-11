@@ -37,7 +37,9 @@ aiohttp==3.11.14
 
 # AI/ML Libraries (app/utils/ai.py imports google.generativeai + openai)
 google-generativeai==0.3.2
-openai>=1.55.3
+# Pinned to 1.x: openai 3.x pulls httpx2, whose decoder raises
+# "process() takes no keyword arguments" on Python 3.13 (local runs).
+openai==1.58.1
 
 # Cloud Storage (Supabase - private file storage, service-role key server-side only)
 # 2.31.0 pulls realtime 2.31.0 which needs pydantic>=2.11.7 (conflicts with the
@@ -84,7 +86,9 @@ prometheus-client==0.19.0
 
 # Development and Testing
 pytest==7.4.3
-pytest-asyncio==0.21.1
+# 0.23.8: 0.21.1 accesses pytest's removed FixtureDef.unittest and errors
+# every async test under pytest 8.x. 0.23.x supports pytest 7 and 8.
+pytest-asyncio==0.23.8
 pytest-cov==4.1.0
 pytest-mock==3.12.0
 

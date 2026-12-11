@@ -7,7 +7,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { useAuth } from '../contexts/AuthContext';
 import { buildNavItems } from '../lib/navItems';
-import { useChatOpen, requestChatToggle } from '../lib/chatLauncher';
+import { requestChatToggle } from '../lib/chatLauncher';
 
 /**
  * Primary navigation for phones (<768px). Four destinations plus More, which
@@ -18,13 +18,12 @@ const MobileTabBar = () => {
   const { isAdmin, isAuthenticated, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
-  const chatOpen = useChatOpen();
   const [moreOpen, setMoreOpen] = useState(false);
 
   // One mobile bar on every page: Home, Papers, Practice, AI assistant, More.
   // The AI cell opens the chat panel instead of the analysis page.
   const allItems = buildNavItems(isAdmin);
-  const aiAssistant = allItems.find((item) => item.action === 'chat');
+  const aiAssistant = allItems.find((item) => item.href === '/ai-assistant');
   const navItems = [...allItems.slice(0, 3), aiAssistant].filter(Boolean);
 
   useEffect(() => setMoreOpen(false), [location.pathname, location.search]);
@@ -139,21 +138,6 @@ const MobileTabBar = () => {
       <nav className="mtb" aria-label="Primary navigation">
         {navItems.map((item) => {
           const Icon = item.icon;
-          if (item.action === 'chat') {
-            return (
-              <button
-                key={item.name}
-                type="button"
-                onClick={requestChatToggle}
-                className={'mtb__item' + (chatOpen ? ' mtb__item--active' : '')}
-                aria-expanded={chatOpen}
-                aria-label={chatOpen ? 'Close the AI assistant' : 'Open the AI assistant'}
-              >
-                <Icon className="mtb__icon" aria-hidden="true" />
-                <span className="mtb__label">AI</span>
-              </button>
-            );
-          }
           const active = item.name === 'Home'
             ? location.pathname === '/'
             : location.pathname === item.href || location.pathname.startsWith(`${item.href}/`);

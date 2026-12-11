@@ -10,6 +10,7 @@ import {
   ClipboardDocumentIcon,
   DocumentTextIcon,
   ExclamationTriangleIcon,
+  ArrowTopRightOnSquareIcon,
 } from '@heroicons/react/24/outline';
 import { ChatBubbleLeftRightIcon as ChatBubbleLeftRightIconSolid } from '@heroicons/react/24/solid';
 import { BACKEND_URL } from '../lib/backendUrl';
@@ -375,6 +376,15 @@ Question: ${raw.slice(0, 3400)}`
                   title="Clear chat"
                 >
                   <ArrowPathIcon className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-icon btn-sm btn-ghost"
+                  onClick={() => { setChatOpen(false); navigate('/ai-assistant'); }}
+                  aria-label="Open the full AI assistant page"
+                  title="Open full page"
+                >
+                  <ArrowTopRightOnSquareIcon className="h-4 w-4" aria-hidden="true" />
                 </button>
                 <button
                   type="button"

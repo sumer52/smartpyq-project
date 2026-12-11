@@ -12,6 +12,7 @@ export const STREAM_ICONS = {
   bsc: FlaskConical,
   bcom: Banknote,
   bca: Code2,
+  'b.a': Briefcase,
   bba: Briefcase,
 };
 

@@ -47,6 +47,11 @@ services:
         sync: false
       - key: SUPABASE_STORAGE_BUCKET
         value: question-papers
+      # Saved AI study reports (private bucket, created on first use)
+      - key: SUPABASE_REPORT_BUCKET
+        value: study-reports
+      - key: REPORT_URL_TTL_SECONDS
+        value: "900"
       # Uploads persist to Supabase Storage (Render disk is ephemeral).
       # Requires SUPABASE_URL + service-role key in the dashboard.
       - key: USE_SUPABASE_STORAGE

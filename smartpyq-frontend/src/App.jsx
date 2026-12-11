@@ -21,8 +21,8 @@ const HomePage = lazyWithRetry(() => import('./pages/HomePage'));
 const PYQPage = lazyWithRetry(() => import('./pages/PYQPage'));
 const PaperPage = lazyWithRetry(() => import('./pages/PaperPage'));
 const UploadPage = lazyWithRetry(() => import('./pages/UploadPage'));
-const AIPage = lazyWithRetry(() => import('./pages/AIPage'));
 const QuestionIntelligencePage = lazyWithRetry(() => import('./pages/QuestionIntelligencePage'));
+const AIAssistantPage = lazyWithRetry(() => import('./pages/AIAssistantPage'));
 const ContactPage = lazyWithRetry(() => import('./pages/ContactPage'));
 const FAQPage = lazyWithRetry(() => import('./pages/FAQPage'));
 const PrivacyPage = lazyWithRetry(() => import('./pages/PrivacyPage'));
@@ -121,7 +121,8 @@ const router = createBrowserRouter([
       // Upload: admin-only content management. Non-admins are
       // routed to the admin login ("Upload PDF -> Admin Login").
       { path: '/upload', element: pageElement(AdminRoute, UploadPage) },
-      { path: '/ai', element: pageElement(null, AIPage) },
+      { path: '/ai-assistant', element: pageElement(null, AIAssistantPage) },
+      { path: '/ai', element: pageElement(null, QuestionIntelligencePage) },
       { path: '/intelligence', element: pageElement(null, QuestionIntelligencePage) },
       { path: '/contact', element: pageElement(null, ContactPage) },
       { path: '/faq', element: pageElement(null, FAQPage) },

@@ -70,9 +70,11 @@ const ProfilePage = () => {
     () => (selection.stream ? Object.values(getSpecializations(selection.stream)) : []),
     [selection.stream],
   );
+  // getSemesters returns an object keyed by semester id (sem1..sem6), not a
+  // list of items, so read the keys. Object.values gave empty options.
   const semesters = useMemo(
     () => (selection.stream && selection.specialization
-      ? Object.values(getSemesters(selection.stream, selection.specialization))
+      ? Object.keys(getSemesters(selection.stream, selection.specialization))
       : []),
     [selection.stream, selection.specialization],
   );
@@ -222,7 +224,7 @@ const ProfilePage = () => {
                 >
                   <option value="">Select semester</option>
                   {semesters.map((sem) => (
-                    <option key={sem.id} value={sem.id}>{prettySemester(sem.id)}</option>
+                    <option key={sem} value={sem}>{prettySemester(sem)}</option>
                   ))}
                 </select>
               </label>

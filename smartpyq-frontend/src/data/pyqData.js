@@ -115,7 +115,7 @@ export const pyqData = {
             sem4: ['DBMS using Python', 'Artificial Intelligence', 'Network Security'],
             sem5: ['.NET Programming', 'UNIX Programming', 'Software Testing'],
             sem6: ['Advanced Programming', 'Information Security', 'Project'],
-          },
+          }
         },
         datasci: {
           id: 'datasci', name: 'Data Science & Analytics', displayName: 'Data Science',
@@ -148,6 +148,22 @@ export const pyqData = {
             sem4: ['Ethical Hacking', 'Digital Forensics', 'Malware Analysis'],
             sem5: ['Incident Response', 'Security Auditing', 'Cloud Security'],
             sem6: ['Cyber Law', 'Penetration Testing', 'Project'],
+          }
+        }
+      }
+    },
+    'b.a':  {
+      id: 'b.a', name: 'B.A', displayName: 'B.A', icon: '📜',
+      specializations: {
+        general: {
+          id: 'general', name: 'General', displayName: 'General',
+          semesters: {
+            sem1: ['English', 'History', 'Political Science', 'Sociology', 'Economics', 'Commerce'],
+            sem2: ['English', 'History', 'Political Science', 'Sociology', 'Economics', 'Commerce'],
+            sem3: ['English', 'History', 'Political Science', 'Sociology', 'Economics', 'Commerce'],
+            sem4: ['English', 'History', 'Political Science', 'Sociology', 'Economics', 'Commerce'],
+            sem5: ['English', 'History', 'Political Science', 'Sociology', 'Economics', 'Commerce'],
+            sem6: ['English', 'History', 'Political Science', 'Sociology', 'Economics', 'Commerce'],
           }
         }
       }

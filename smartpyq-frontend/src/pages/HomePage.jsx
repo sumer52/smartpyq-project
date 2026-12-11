@@ -553,8 +553,13 @@ const HomePage = () => {
                   whileHover={{ y: -3 }}
                   transition={{ duration: 0.3 }}
                   onClick={() => navigate(mode.href)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === "Space") {
+                      navigate(mode.href);
+                    }
+                  }}
                 >
-                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-4 ${mode.bg}`}>
+                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-4 ${mode.bg} h-full`}>
                     <mode.icon className={`h-5 w-5 ${mode.color}`} />
                   </div>
                   <h3 className="text-base font-semibold text-white mb-2">{mode.title}</h3>

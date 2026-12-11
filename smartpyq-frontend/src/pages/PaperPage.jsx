@@ -81,6 +81,7 @@ const PaperPage = () => {
     paper?.year ? `${paper.year}` : '',
     examLabel(paper?.exam_type),
     formatFileSize(paper?.file_size),
+    paper?.duration_minutes ? `${paper.duration_minutes} min` : '',
   ].filter(Boolean);
 
   const description = paper

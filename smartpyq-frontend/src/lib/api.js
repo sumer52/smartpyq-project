@@ -35,6 +35,11 @@ export const UPLOAD_TIMEOUT_MS = (() => {
 // longer than a normal request; it gets its own budget instead of 20s.
 export const ANALYZE_TIMEOUT_MS = 90000;
 
+// A study report writes one AI answer per question before it builds the PDF.
+// Eleven questions took about 60s, so the old 90s limit aborted the download
+// before it arrived. The assistant sends at most 12 questions per report.
+export const REPORT_TIMEOUT_MS = 300000;
+
 // A sleeping free-tier instance answers its first request only after 30-60s of
 // cold start, and a deploy in progress answers 502/503 for a few seconds. Public
 // reads get one extra attempt with this budget, so the first visitor of the day
@@ -343,6 +348,71 @@ class ApiClient {
   async getPapers(params = {}) {
     const queryString = new URLSearchParams(params).toString();
     return this.request(`/api/v1/papers/?${queryString}`);
+  }
+
+  // AI Assistant tools: real approved papers by academic context.
+  async getAssistantPapers(params = {}) {
+    const queryString = new URLSearchParams(params).toString();
+    return this.request('/api/v1/assistant/papers' + (queryString ? `?${queryString}` : ''));
+  }
+
+  // Write marks-aware exam answers for up to 12 questions (3 at a time).
+  async generateAssistantAnswers(payload) {
+    return this.request('/api/v1/assistant/answers', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      timeoutMs: ANALYZE_TIMEOUT_MS,
+    });
+  }
+
+  // Queue a durable report job (answers are written in the background).
+  async createAssistantReportJob(payload) {
+    return this.request('/api/v1/assistant/reports/jobs', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  }
+
+  // Job status; a completed job returns a fresh time-limited download link.
+  async getAssistantReportJob(jobId) {
+    return this.request(`/api/v1/assistant/reports/jobs/${encodeURIComponent(jobId)}`);
+  }
+
+  // Build and download a real A4 PDF report from questions/answers.
+  async downloadAssistantReport(payload) {
+    ensureBackendConfigured();
+    const url = `${this.baseURL}/api/v1/assistant/report`;
+    const guard = abortAfter(REPORT_TIMEOUT_MS);
+    let response;
+    try {
+      response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: guard.signal,
+      });
+    } catch (error) {
+      if (error?.name === 'AbortError') throw timeoutError(this.baseURL, REPORT_TIMEOUT_MS);
+      throw new ApiError('Could not build the PDF report — the server could not be reached.', 0, null, 'NETWORK');
+    } finally {
+      guard.cancel();
+    }
+    if (!response.ok) {
+      throw new ApiError('Could not build the PDF report. Please try again.', response.status);
+    }
+    const blob = await response.blob();
+    const disposition = response.headers.get('content-disposition') || '';
+    let filename = 'smartpyq_report.pdf';
+    const match = disposition.match(/filename[^;=]*="?([^"]+)/i);
+    if (match) filename = match[1].trim();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(a.href);
+    return { success: true, filename };
   }
 
   async searchPapers(query = '', filters = {}) {

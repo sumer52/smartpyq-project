@@ -23,6 +23,7 @@ class AIProvider(str, Enum):
     """AI provider enumeration."""
     GEMINI = "gemini"
     OPENAI = "openai"
+    OPENROUTER = "openrouter"
 
 
 @dataclass
@@ -52,6 +53,7 @@ class AIService:
         """Initialize AI service with API clients."""
         self.gemini_client = None
         self.openai_client = None
+        self.openrouter_client = None
         
         # Initialize Gemini
         if settings.GEMINI_API_KEY:
@@ -89,7 +91,24 @@ class AIService:
             except Exception as e:
                 logger.error(f"Failed to initialize OpenAI client: {e}")
         
-        if not self.gemini_client and not self.openai_client:
+        # Free fallback: OpenRouter serves OpenAI-compatible free models.
+        if getattr(settings, "OPENROUTER_API_KEY", None):
+            try:
+                self.openrouter_client = AsyncOpenAI(
+                    api_key=settings.OPENROUTER_API_KEY,
+                    base_url=settings.OPENROUTER_BASE_URL,
+                    timeout=60.0,
+                    max_retries=1,
+                    default_headers={
+                        "HTTP-Referer": settings.FRONTEND_URL or "https://smartpyq-project.vercel.app",
+                        "X-Title": "SmartPYQ",
+                    },
+                )
+                logger.info(f"OpenRouter client initialized (model: {settings.OPENROUTER_MODEL})")
+            except Exception as e:
+                logger.error(f"Failed to initialize OpenRouter client: {e}")
+
+        if not self.gemini_client and not self.openai_client and not self.openrouter_client:
             logger.warning("No AI providers configured")
     
     async def chat_completion(
@@ -123,6 +142,8 @@ class AIService:
             providers_to_try.append(AIProvider.GEMINI)
         if AIProvider.OPENAI not in providers_to_try and self.openai_client:
             providers_to_try.append(AIProvider.OPENAI)
+        if AIProvider.OPENROUTER not in providers_to_try and self.openrouter_client:
+            providers_to_try.append(AIProvider.OPENROUTER)
         
         if not providers_to_try:
             raise ServiceError("No AI providers available")
@@ -185,6 +206,8 @@ class AIService:
             return await self._gemini_completion(messages, **kwargs)
         elif provider == AIProvider.OPENAI:
             return await self._openai_completion(messages, **kwargs)
+        elif provider == AIProvider.OPENROUTER:
+            return await self._openrouter_completion(messages, **kwargs)
         else:
             raise ServiceError(f"Unsupported provider: {provider}")
     
@@ -200,6 +223,9 @@ class AIService:
                 yield chunk
         elif provider == AIProvider.OPENAI:
             async for chunk in self._openai_stream(messages, **kwargs):
+                yield chunk
+        elif provider == AIProvider.OPENROUTER:
+            async for chunk in self._openrouter_stream(messages, **kwargs):
                 yield chunk
         else:
             raise ServiceError(f"Unsupported provider: {provider}")
@@ -355,6 +381,58 @@ class AIService:
                 raise RateLimitError("OpenAI API rate limit exceeded")
             raise ServiceError(f"OpenAI streaming error: {e}")
     
+    async def _openrouter_completion(self, messages: List[AIMessage], **kwargs) -> AIResponse:
+        """Generate a completion using OpenRouter's free model."""
+        if not self.openrouter_client:
+            raise ServiceError("OpenRouter client not initialized")
+        try:
+            openai_messages = self._format_messages_for_openai(messages)
+            response = await self.openrouter_client.chat.completions.create(
+                model=kwargs.get('model', settings.OPENROUTER_MODEL),
+                messages=openai_messages,
+                temperature=kwargs.get('temperature', 0.7),
+                max_tokens=kwargs.get('max_tokens', 1200),
+                top_p=kwargs.get('top_p', 1.0),
+            )
+            content = response.choices[0].message.content
+            if not content and response.choices[0].message.reasoning:
+                # Reasoning models may put everything in `reasoning` when the
+                # output budget is small; the answer is not empty, so use it.
+                content = response.choices[0].message.reasoning
+            usage = response.usage
+            return AIResponse(
+                content=content or "",
+                provider=AIProvider.OPENROUTER,
+                model=response.model,
+                tokens_used=(usage.total_tokens if usage else 0),
+                finish_reason=response.choices[0].finish_reason,
+            )
+        except Exception as e:
+            logger.error(f"OpenRouter API error: {e}")
+            raise ServiceError(f"OpenRouter API error: {e}")
+
+    async def _openrouter_stream(self, messages: List[AIMessage], **kwargs) -> AsyncGenerator[str, None]:
+        """Stream a completion using OpenRouter's free model."""
+        if not self.openrouter_client:
+            raise ServiceError("OpenRouter client not initialized")
+        try:
+            openai_messages = self._format_messages_for_openai(messages)
+            stream = await self.openrouter_client.chat.completions.create(
+                model=kwargs.get('model', settings.OPENROUTER_MODEL),
+                messages=openai_messages,
+                temperature=kwargs.get('temperature', 0.7),
+                max_tokens=kwargs.get('max_tokens', 1200),
+                stream=True,
+            )
+            async for chunk in stream:
+                delta = chunk.choices[0].delta
+                piece = getattr(delta, 'content', None) or getattr(delta, 'reasoning', None)
+                if piece:
+                    yield piece
+        except Exception as e:
+            logger.error(f"OpenRouter streaming error: {e}")
+            raise ServiceError(f"OpenRouter streaming error: {e}")
+
     def _format_messages_for_gemini(self, messages: List[AIMessage]) -> str:
         """Format messages for Gemini API."""
         formatted_parts = []

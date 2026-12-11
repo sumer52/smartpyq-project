@@ -119,17 +119,11 @@ class ErrorHandlerMiddleware(BaseHTTPMiddleware):
                 extra={"traceback": traceback.format_exc()}
             )
             
-            # Don't expose internal errors in production
-            from app.core.config import settings
-            if settings.ENV == "production":
-                message = "An internal error occurred"
-                details = {}
-            else:
-                message = str(exc)
-                details = {
-                    "exception_type": type(exc).__name__,
-                    "traceback": traceback.format_exc().split('\n')
-                }
+            # Never put a stack trace or exception text in a response. The
+            # traceback is logged above; the client gets a stable message.
+            # Even in development the server may be reachable from the network.
+            message = "An internal error occurred"
+            details = {}
             
             return JSONResponse(
                 status_code=500,

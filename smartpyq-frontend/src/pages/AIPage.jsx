@@ -12,13 +12,14 @@ const AIPage = () => {
     {
       id: 1,
       type: 'ai',
-      content: 'Hi! I\'m your AI study assistant. I can help you with questions about previous year papers, study tips, and academic guidance. How can I help you today?',
+      content: 'Hi! I\'m your AI study assistant. I can help you find previous year papers, answer study questions, and give academic guidance. What would you like to know?',
       timestamp: new Date().toISOString(),
       suggestions: [
         "Explain recursion with examples",
         "What are the best study techniques?",
         "Help me with a Python program",
-        "How to prepare for semester exams?"
+        "How to prepare for semester exams?",
+        "Show me Mathematics papers for Semester 3"
       ]
     }
   ]);
@@ -48,6 +49,15 @@ const AIPage = () => {
     // Focus input on mount, without scrolling the page to it.
     inputRef.current?.focus({ preventScroll: true });
   }, []);
+  const extractSubjectAndSemester = (text) => {
+    const subjectMatch = text.match(/(?:mathematics|physics|chemistry|commerce|english|history|political science|sociology|economics|commerce)/i);
+    const semMatch = text.match(/(?:semester [1-6]|sem [1-6])/i);
+    return {
+      subject: subjectMatch ? subjectMatch[0] : null,
+      semester: semMatch ? semMatch[0] : null
+    };
+  };
+
   const handleSendMessage = async (message = inputMessage) => {
     const text = message.trim();
     if (!text || isLoading) return;
@@ -64,6 +74,50 @@ const AIPage = () => {
     setIsLoading(true);
     setIsTyping(true);
     try {
+      // Check if this is a paper request: asking for papers by subject and semester
+      const lowerText = text.toLowerCase();
+      const isPaperQuery = lowerText.includes('papers') &&
+        (lowerText.includes('semester') || lowerText.includes('subject'));
+      
+      if (isPaperQuery) {
+        const { subject, semester } = extractSubjectAndSemester(text);
+        let params = { per_page: 20, paper_status: 'approved' };
+        if (subject) params.subject = subject;
+        if (semester) params.semester = semester;
+        
+        const data = await api.getPapers(params);
+        const papers = data?.papers || [];
+        
+        if (requestId !== lastRequestRef.current) return; // a newer send superseded this one
+        
+        setMessages(prev => [...prev, {
+          id: Date.now() + 1,
+          type: 'ai',
+          content: '',
+          timestamp: new Date().toISOString(),
+          isPaperResults: true,
+          papers: papers,
+          searchText: text
+        }]);
+        
+        // Continue to normal AI response if no papers found or also add AI analysis
+        if (papers.length === 0) {
+          const reason = subject && semester
+            ? `No papers found for ${subject} ${semester}. Try a different subject or semester.`
+            : 'No papers match your search. Try different subjects or semesters.';
+          setMessages(prev => [...prev, {
+            id: Date.now() + 2,
+            type: 'ai',
+            content: reason,
+            timestamp: new Date().toISOString(),
+            isError: false
+          }]);
+        }
+        setIsLoading(false);
+        setIsTyping(false);
+        return;
+      }
+      
       // apiClient (not a bare fetch) so the request has a deadline: the old
       // fetch had none, so a stalled backend left the spinner running forever.
       const data = await apiClient.simpleChat(text, sessionId);
@@ -295,6 +349,59 @@ const AIPage = () => {
                     </motion.div>
                   )}
                 </AnimatePresence>
+                {messages.some(m => m.isPaperResults) && (
+                  <AnimatePresence>
+                    {messages.filter(m => m.isPaperResults).map((message) => (
+                      <motion.div
+                        key={message.id}
+                        className="flex items-start mb-6"
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -20 }}
+                        transition={{ duration: 0.4 }}
+                      >
+                        <div className="flex-1 min-w-0">
+                          <h3 className="text-lg font-semibold text-white mb-3">
+                            Papers Found
+                          </h3>
+                          {message.papers.length > 0 ? (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                              {message.papers.map((paper) => (
+                                <div key={paper.id} className="bg-white/5 border border-white/10 rounded-xl p-4 hover:border-brand-500/40 transition-colors">
+                                  <div className="flex items-center justify-between mb-2">
+                                    <h4 className="font-medium truncate">{paper.title}</h4>
+                                    <span className="text-xs text-gray-400">{paper.year || ''}</span>
+                                  </div>
+                                  <p className="text-sm text-gray-400 line-clamp-2">
+                                    {paper.stream ? paper.stream + ' ' : ''}
+                                    {prettySemester(paper.semester)}
+                                  </p>
+                                  <a
+                                    href={`/paper/${paper.id}`}
+                                    className="btn btn-sm btn-primary w-full mt-2"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                  >
+                                    View Paper
+                                  </a>
+                                </div>
+                              ))
+                            </div>
+                          ) : (
+                            <div className="bg-white/5 border border-white/10 rounded-xl p-6 text-center">
+                              <p className="text-gray-400 mb-4">
+                                No papers match your search for {message.searchText}.
+                              </p>
+                              <p className="text-sm text-gray-500">
+                                Try different subjects or semesters.
+                              </p>
+                            </div>
+                          )}
+                        </div>
+                      </motion.div>
+                    ))
+                  </AnimatePresence>
+                )}
                 <div ref={messagesEndRef} />
               </div>
               {/* Input Area */}

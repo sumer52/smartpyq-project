@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Search, BookOpen, Calendar, GraduationCap, FileText, Download, Eye, Flame, CheckSquare, Loader2, X } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -187,6 +187,25 @@ const PYQNavigator = () => {
   const semParam = searchParams.get('semester') || '';
   const subjectParam = searchParams.get('subject') || '';
   const yearParam = searchParams.get('year') || '';
+
+  // Apply the saved Profile course when the page opens without filters, so a
+  // refresh or a Back from a paper keeps the same selection. It runs once:
+  // Reset must be able to show the full library without being overridden.
+  const appliedContextRef = useRef(false);
+  useEffect(() => {
+    if (appliedContextRef.current) return;
+    if (q || streamParam || semParam || subjectParam) { appliedContextRef.current = true; return; }
+    if (!hasContext) return;
+    const params = new URLSearchParams();
+    if (selection.stream) params.set('stream', selection.stream);
+    if (selection.specialization) params.set('specialization', selection.specialization);
+    if (selection.semester) params.set('semester', selection.semester);
+    if (selection.subject) params.set('subject', selection.subject);
+    if ([...params.keys()].length) {
+      appliedContextRef.current = true;
+      setSearchParams(params, { replace: true });
+    }
+  }, [q, streamParam, semParam, subjectParam, hasContext, selection, setSearchParams]);
 
   // --- load the backend-built tree ----------------------------------------
   useEffect(() => {

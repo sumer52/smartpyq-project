@@ -1,7 +1,9 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import api from '../lib/api';
+import { useAcademicContext } from '../contexts/AcademicContext';
+import { getStreams, getSpecializations } from '../data/pyqData';
 import practiceQuestions from '../data/practiceQuestions.json';
 import { Counter } from '../components/ui/Loaders';
 import { Button } from '@/components/ui/button';
@@ -19,8 +21,12 @@ const PracticePage = () => {
   const [history, setHistory] = useState([]);
   const [searchParams] = useSearchParams();
   const subjectParam = searchParams.get('subject') || '';
-  const [subjectFilter, setSubjectFilter] = useState(subjectParam);
-  const [semesterFilter, setSemesterFilter] = useState('');
+  const { selection, hasContext } = useAcademicContext();
+  // A subject in the URL wins. Otherwise use the saved Profile subject.
+  const [subjectFilter, setSubjectFilter] = useState(subjectParam || selection.subject || '');
+  // null means no semester scope. A Set limits practice to papers in the
+  // saved course and semester.
+  const [semPaperIds, setSemPaperIds] = useState(null);
   // Teacher answer (Exam Practice Mode): fetched from the question detail API
   // when the answer is revealed. Local fallback questions keep their built-in
   // answer string; backend questions render via <AnswerView> in the teacher's
@@ -128,8 +134,36 @@ const PracticePage = () => {
     return () => { cancelled = true; };
   }, [papersParam, focusQuestionId, reloadKey]);
 
-  // Build filter options
-  const subjects = [...new Set(allQuestions.map(q => q.subject).filter(Boolean))];
+  // Limit questions to the saved course and semester, so Practice shows the
+  // same selection as Papers and AI Analysis.
+  useEffect(() => {
+    if (papersParam || !selection.stream || !selection.semester) {
+      setSemPaperIds(null);
+      return undefined;
+    }
+    const streamName = getStreams()[selection.stream]?.displayName;
+    if (!streamName) {
+      setSemPaperIds(null);
+      return undefined;
+    }
+    let cancelled = false;
+    api.getPapers({ stream: streamName, semester: selection.semester, per_page: 100 })
+      .then((data) => {
+        if (cancelled) return;
+        const rows = Array.isArray(data) ? data : (data?.papers || []);
+        setSemPaperIds(new Set(rows.map((paper) => paper.id)));
+      })
+      .catch(() => { if (!cancelled) setSemPaperIds(null); });
+    return () => { cancelled = true; };
+  }, [selection.stream, selection.semester, papersParam, reloadKey]);
+
+  const semesterScoped = useMemo(
+    () => allQuestions.filter((q) => !semPaperIds || semPaperIds.has(q.paper_id)),
+    [allQuestions, semPaperIds],
+  );
+
+  // Build filter options from the current scope only.
+  const subjects = [...new Set(semesterScoped.map(q => q.subject).filter(Boolean))];
 
   // Get semester from paper mapping (questions have paper_id, papers have semester)
   const [semesterMap, setSemesterMap] = useState({});
@@ -145,20 +179,14 @@ const PracticePage = () => {
     setCurrentIdx(0);
     setShowAnswer(false);
     setUserAnswer('');
-    if (subject) {
-      setQuestions(allQuestions.filter(q => q.subject === subject));
-    } else {
-      setQuestions(allQuestions);
-    }
   };
 
-  // A ?subject= link from Home, Papers or AI Analysis opens that subject first.
+  // The visible list always follows both filters. This also applies a
+  // ?subject= link and the saved Profile subject.
   useEffect(() => {
-    if (!subjectParam || allQuestions.length === 0) return;
-    setSubjectFilter(subjectParam);
-    setQuestions(allQuestions.filter((q) => q.subject === subjectParam));
+    setQuestions(semesterScoped.filter((q) => !subjectFilter || q.subject === subjectFilter));
     setCurrentIdx(0);
-  }, [subjectParam, allQuestions]);
+  }, [semesterScoped, subjectFilter]);
 
   const current = questions[currentIdx];
   const currentId = current ? current.id : null;
@@ -213,7 +241,7 @@ const PracticePage = () => {
   };
 
   const stats = {
-    total: allQuestions.length,
+    total: questions.length,
     reviewed: history.filter(h => h.status === 'reviewed').length,
     needsPractice: history.filter(h => h.status === 'attempted').length,
   };
@@ -263,6 +291,22 @@ const PracticePage = () => {
           </div>
         )}
 
+        {hasContext && !papersParam && (
+          <div className="bg-white/5 border border-white/10 text-gray-300 rounded-xl p-4 text-sm mb-6 flex flex-wrap items-center justify-between gap-2">
+            <span>
+              Using your saved course:{" "}
+              <strong className="text-white">
+                {[
+                  getStreams()[selection.stream]?.displayName || selection.stream,
+                  getSpecializations(selection.stream)[selection.specialization]?.displayName || selection.specialization,
+                  selection.semester ? selection.semester.replace('sem', 'Semester ') : '',
+                ].filter(Boolean).join(' · ')}
+              </strong>
+            </span>
+            <Link to="/profile?tab=academic" className="text-brand-300 underline underline-offset-2 hover:text-white">Change</Link>
+          </div>
+        )}
+
         {usingFallback && (
           <div role="status" className="bg-amber-500/10 border border-amber-500/30 text-amber-200 rounded-xl p-4 text-sm mb-6">
             Showing the built-in practice set — the live question library could not be reached.
@@ -294,10 +338,10 @@ const PracticePage = () => {
             <div className="flex flex-wrap gap-2 mb-6">
               <button onClick={() => handleFilter('')}
                 className={`text-xs px-3 py-1.5 rounded-full border transition-all ${!subjectFilter ? 'bg-brand-600 text-white border-brand-500' : 'bg-white/5 text-gray-400 border-white/10 hover:bg-white/10'}`}>
-                All ({allQuestions.length})
+                All ({semesterScoped.length})
               </button>
               {subjects.map(s => {
-                const count = allQuestions.filter(q => q.subject === s).length;
+                const count = semesterScoped.filter(q => q.subject === s).length;
                 return (
                   <button key={s} onClick={() => handleFilter(s)}
                     className={`text-xs px-3 py-1.5 rounded-full border transition-all ${subjectFilter === s ? 'bg-brand-600 text-white border-brand-500' : 'bg-white/5 text-gray-400 border-white/10 hover:bg-white/10'}`}>

@@ -17,7 +17,7 @@ export const buildNavItems = (isAdmin) =>
     { name: 'Papers', href: '/pyq', icon: BookOpenIcon },
     { name: 'Practice', href: '/practice', icon: AcademicCapIcon },
     { name: 'AI Analysis', href: '/intelligence', icon: SparklesIcon },
-    { name: 'AI Assistant', href: '#ai-assistant', icon: ChatBubbleLeftRightIcon, action: 'chat' },
+    { name: 'AI Assistant', href: '/ai-assistant', icon: ChatBubbleLeftRightIcon },
     { name: 'Contribute', href: '/my-papers', icon: CloudArrowUpIcon },
   ].filter((item) => !item.hiddenForAdmin || !isAdmin);
 

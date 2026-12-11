@@ -142,8 +142,27 @@ async def similar_questions(
     limit: int = Query(8, ge=1, le=30),
     db: AsyncSession = Depends(get_db),
 ):
-    """Related questions with relation labels, explanations and sources."""
-    corpus = await load_corpus(db)
+    """Related questions with relation labels, explanations and sources.
+
+    Similar questions stay inside the source question's subject. Searching the
+    whole library returned Computer Science questions under a Physics question.
+    """
+    from sqlalchemy import select as _select
+
+    from app.models.paper import Paper
+    from app.models.question import Question
+
+    source = (await db.execute(
+        _select(Question, Paper)
+        .join(Paper, Question.paper_id == Paper.id)
+        .where(Question.id == question_id)
+    )).first()
+    if source is None:
+        raise HTTPException(status_code=404, detail="Question not found in the reviewed corpus")
+
+    source_question, source_paper = source
+    subject = (source_paper.subject or source_question.subject or "").strip()
+    corpus = await load_corpus(db, subject=subject) if subject else await load_corpus(db)
     target = next((q for q in corpus.questions if q.db_id == question_id), None)
     if target is None:
         raise HTTPException(status_code=404, detail="Question not found in the reviewed corpus")
