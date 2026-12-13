@@ -17,6 +17,9 @@ import { BACKEND_URL } from '../lib/backendUrl';
 const ChatMarkdown = React.lazy(() => import('../components/chat/ChatMarkdown'));
 
 const STREAM_TIMEOUT_MS = 120000;
+// Conversation history is kept on this device so a reload or back-navigation
+// restores the chat. It is not shared between users or devices.
+const SESSION_KEY = 'smartpyq.assistant.session.v1';
 
 const QUICK_ACTIONS = [
   { id: 'papers', label: 'Find Question Papers', prompt: 'Find question papers for my current academic context.' },
@@ -45,9 +48,23 @@ const formatTime = (stamp) => {
 
 const uid = () => `${Date.now()}_${Math.floor(Math.random() * 100000)}`;
 
+const loadSession = () => {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    return {
+      messages: Array.isArray(parsed?.messages) ? parsed.messages : [],
+      context: parsed?.context && typeof parsed.context === 'object' ? parsed.context : {},
+    };
+  } catch {
+    return { messages: [], context: {} };
+  }
+};
+
 const AssistantPage = () => {
-  const [messages, setMessages] = useState([]);
-  const [context, setContext] = useState({});
+  const initial = loadSession();
+  const [messages, setMessages] = useState(initial.messages);
+  const [context, setContext] = useState(initial.context);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [answersBusyId, setAnswersBusyId] = useState(null);
@@ -65,6 +82,16 @@ const AssistantPage = () => {
     const list = listRef.current;
     if (list) list.scrollTop = list.scrollHeight;
   }, [messages]);
+
+  // Persist the session after each settled update. The stream itself is
+  // throttled, so this does not write on every token.
+  useEffect(() => {
+    try {
+      localStorage.setItem(SESSION_KEY, JSON.stringify({ messages, context }));
+    } catch {
+      // Storage full or blocked: the chat still works in memory.
+    }
+  }, [messages, context]);
 
   useEffect(() => {
     inputRef.current?.focus({ preventScroll: true });
@@ -250,6 +277,11 @@ const AssistantPage = () => {
     setMessages([]);
     setContext({});
     setReportError('');
+    try {
+      localStorage.removeItem(SESSION_KEY);
+    } catch {
+      // Ignore a blocked storage API.
+    }
   };
 
   const handleQuickAction = (action) => {
@@ -310,7 +342,7 @@ const AssistantPage = () => {
     }
   };
 
-  const downloadQuestionBank = async () => {
+  const downloadQuestionBank = async (mode = 'answers') => {
     const source = [...messages].reverse().find((m) => m.analysis?.groups?.length);
     if (!source) {
       setReportError('Ask for repeated questions first, then create the study PDF.');
@@ -318,9 +350,15 @@ const AssistantPage = () => {
     }
     setReportBusy(true);
     setReportError('');
+    const titles = {
+      answers: 'SmartPYQ Repeated Questions Report',
+      questions: 'SmartPYQ Questions Only',
+      analysis: 'SmartPYQ Previous-Year Analysis',
+    };
     try {
       await apiClient.downloadAssistantReport({
-        title: 'SmartPYQ Repeated Questions Report',
+        title: titles[mode] || titles.answers,
+        mode,
         context,
         questions: source.analysis.groups.map((group) => {
           const written = (source.answers || []).find((a) => a.question === group.question);
@@ -431,16 +469,32 @@ const AssistantPage = () => {
             </div>
             <div className="flex items-center gap-2">
               <button type="button" onClick={clearChat} className="btn btn-sm btn-ghost">
-                <TrashIcon className="h-4 w-4" aria-hidden="true" /> Clear chat
+                <TrashIcon className="h-4 w-4" aria-hidden="true" /> New chat
               </button>
               <button
                 type="button"
-                onClick={downloadQuestionBank}
+                onClick={() => downloadQuestionBank('answers')}
                 disabled={reportBusy}
                 className="btn btn-sm btn-secondary disabled:opacity-50"
               >
                 <DocumentArrowDownIcon className="h-4 w-4" aria-hidden="true" />
                 {reportBusy ? 'Building PDF…' : 'Study PDF'}
+              </button>
+              <button
+                type="button"
+                onClick={() => downloadQuestionBank('questions')}
+                disabled={reportBusy}
+                className="btn btn-sm btn-ghost disabled:opacity-50"
+              >
+                Questions only
+              </button>
+              <button
+                type="button"
+                onClick={() => downloadQuestionBank('analysis')}
+                disabled={reportBusy}
+                className="btn btn-sm btn-ghost disabled:opacity-50"
+              >
+                Analysis PDF
               </button>
               <button
                 type="button"

@@ -637,6 +637,29 @@ class ApiClient {
   }
 
   // ------------------------------------------------------------------
+  // Video study notes: upload a video/audio lecture, get questions,
+  // answers and a PDF. Processing runs in the background.
+  // ------------------------------------------------------------------
+
+  async createVideoJob(formData) {
+    return this.request('/api/v1/video/jobs', {
+      method: 'POST',
+      body: formData,
+      timeoutMs: UPLOAD_TIMEOUT_MS,
+    });
+  }
+
+  async getVideoJob(jobId) {
+    return this.request(`/api/v1/video/jobs/${encodeURIComponent(jobId)}`);
+  }
+
+  async retryVideoJob(jobId) {
+    return this.request(`/api/v1/video/jobs/${encodeURIComponent(jobId)}/retry`, {
+      method: 'POST',
+    });
+  }
+
+  // ------------------------------------------------------------------
   // Teacher answers (Exam Practice Mode)
   // ------------------------------------------------------------------
 

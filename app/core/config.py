@@ -8,7 +8,7 @@ import os
 from typing import List, Optional
 
 from pydantic import validator
-from dotenv import load_dotenv
+from dotenv import load_dotenv, dotenv_values
 # Production-safe precedence: real environment variables (Render) win over
 # the local .env file. Never override live environment variables.
 load_dotenv(override=False)
@@ -42,6 +42,9 @@ class Settings(BaseSettings):
     
     # AI APIs
     GEMINI_API_KEY: Optional[str] = None
+    # Pin a Gemini model explicitly; when unset the service picks the first
+    # model this key can actually use (new keys reject 2.x/1.5 models).
+    GEMINI_MODEL: Optional[str] = None
     OPENAI_API_KEY: Optional[str] = None
     OPENAI_BASE_URL: Optional[str] = None
     OPENAI_MODEL: str = "gpt-4o-mini"
@@ -141,6 +144,18 @@ class Settings(BaseSettings):
     DEFAULT_PAGE_SIZE: int = 20
     MAX_PAGE_SIZE: int = 100
     
+    @validator("GEMINI_API_KEY", pre=True)
+    def clean_gemini_key(cls, v):
+        return _pick_api_key(v, "GEMINI_API_KEY")
+
+    @validator("OPENAI_API_KEY", pre=True)
+    def clean_openai_key(cls, v):
+        return _pick_api_key(v, "OPENAI_API_KEY")
+
+    @validator("OPENROUTER_API_KEY", pre=True)
+    def clean_openrouter_key(cls, v):
+        return _pick_api_key(v, "OPENROUTER_API_KEY")
+
     @validator("DEBUG", pre=True)
     def parse_debug(cls, v):
         """Parse DEBUG from string to boolean."""
@@ -168,6 +183,33 @@ class Settings(BaseSettings):
         env_file_encoding = "utf-8"
         extra = "allow"
         case_sensitive = True
+
+
+def _pick_api_key(value, name: str):
+    """Ignore placeholder API keys (for example a stale shell variable).
+
+    A real environment variable wins over ``.env`` by design. When that
+    variable is only a placeholder, fall back to the value in ``.env``. A
+    placeholder with no real fallback becomes None, so provider availability
+    is reported honestly instead of trying a dead credential on every call.
+    """
+    if not isinstance(value, str):
+        return value
+    cleaned = value.strip().strip('"').strip("'")
+    placeholders = ("your", "change", "placeholder", "sk-your", "example")
+    if len(cleaned) >= 20 and not any(cleaned.lower().startswith(p) for p in placeholders):
+        return cleaned
+    try:
+        file_value = (dotenv_values(".env").get(name) or "").strip().strip('"').strip("'")
+    except Exception:
+        file_value = ""
+    if (
+        file_value
+        and len(file_value) >= 20
+        and not any(file_value.lower().startswith(p) for p in placeholders)
+    ):
+        return file_value
+    return None
 
 
 # Global settings instance

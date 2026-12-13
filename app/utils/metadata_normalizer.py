@@ -339,7 +339,9 @@ def normalize_stream(value: Optional[str]) -> Optional[str]:
     """
     if not value:
         return value
-    v = str(value).strip()
+    # "B.A." and "B.A" are the same degree. Trim the trailing dot so the
+    # alias lookup matches and the stored value stays canonical.
+    v = str(value).strip().rstrip(".")
     key = v.lower()
     for canonical_key, aliases in CANONICAL_STREAMS.items():
         if key == canonical_key or key in [a.lower() for a in aliases]:

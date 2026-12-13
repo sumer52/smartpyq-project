@@ -109,6 +109,9 @@ def availability() -> Dict[str, Any]:
         "provider": provider or "none",
         "model": _model_for(provider) if provider else None,
         "local_ocr": bool(getattr(settings, "ENABLE_OCR", False)),
+        # Explain the common deployment mistake: a text-only OpenAI-compatible
+        # model behind OPENAI_BASE_URL cannot read images.
+        "ready": bool(provider) or bool(getattr(settings, "ENABLE_OCR", False)),
     }
 
 
@@ -117,8 +120,8 @@ def _model_for(provider: Optional[str]) -> str:
     if override:
         return override
     if provider == "gemini":
-        return getattr(settings, "GEMINI_MODEL", None) or "gemini-2.0-flash"
-    return getattr(settings, "OPENAI_MODEL", None) or "gpt-4o-mini"
+        return getattr(settings, "GEMINI_MODEL", None) or "gemini-3.5-flash-lite"
+    return getattr(settings, "VISION_OCR_MODEL", None) or getattr(settings, "OPENAI_MODEL", None) or "gpt-4o-mini"
 
 
 def _encode_image(image_bytes: bytes) -> Optional[tuple[str, str]]:
@@ -160,7 +163,13 @@ def _clean_model_output(text: str) -> str:
     return cleaned.strip()
 
 
-GEMINI_FALLBACK_MODELS = ("gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash")
+GEMINI_FALLBACK_MODELS = (
+    "gemini-3.5-flash-lite",
+    "gemini-3.5-flash",
+    "gemini-2.5-flash",
+    "gemini-2.0-flash",
+    "gemini-1.5-flash",
+)
 
 
 def _gemini_request(image_b64: str, mime: str, timeout: float, model: str | None = None) -> tuple[str, str]:

@@ -84,7 +84,19 @@ def _ocr_image_file(path: str) -> Union[str, object, None]:
     """
     engine = _get_ocr_engine()
     if engine is None:
-        return OCR_UNAVAILABLE
+        # No local model: use the vision provider (Gemini/OpenAI) when it is
+        # configured. This keeps the readability gate working on hosts where
+        # RapidOCR cannot load.
+        from app.services import vision_ocr
+        if not vision_ocr.is_available():
+            return OCR_UNAVAILABLE
+        try:
+            from pathlib import Path
+            result = vision_ocr.extract_text(Path(path).read_bytes())
+            return result.text if result.ok else ""
+        except Exception as exc:  # noqa: BLE001 - transport boundary
+            logger.warning(f"Upload text check: vision OCR failed for {path}: {exc}")
+            return OCR_UNAVAILABLE
     try:
         import numpy as np
         from PIL import Image, ImageOps
@@ -111,7 +123,20 @@ def _pdf_page_pixmap_to_text(path: str, page_index: int) -> Union[str, object, N
     """
     engine = _get_ocr_engine()
     if engine is None:
-        return OCR_UNAVAILABLE
+        from app.services import vision_ocr
+        if not vision_ocr.is_available():
+            return OCR_UNAVAILABLE
+        try:
+            import fitz
+            with fitz.open(path) as doc:
+                if page_index >= doc.page_count:
+                    return ""
+                pix = doc.load_page(page_index).get_pixmap(dpi=150)
+                result = vision_ocr.extract_text(pix.tobytes("png"))
+                return result.text if result.ok else ""
+        except Exception as exc:  # noqa: BLE001 - transport boundary
+            logger.warning(f"Upload text check: vision OCR failed for {path}: {exc}")
+            return OCR_UNAVAILABLE
     import fitz
     import numpy as np
 

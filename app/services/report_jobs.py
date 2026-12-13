@@ -66,15 +66,26 @@ async def enqueue_report(
     context: Dict[str, Any],
     questions: List[Dict[str, Any]],
     notes: List[str],
+    mode: str = "answers",
+    sections: Optional[List[str]] = None,
 ) -> StudyReportJob:
-    """Write a new queued job and return it."""
+    """Write a new queued job and return it.
+
+    ``mode`` is stored in the job context (no schema change): one of
+    ``answers``, ``questions`` or ``analysis``. The worker must not write
+    answers for the last two.
+    """
+    stored_context = dict(context or {})
+    stored_context["_mode"] = mode if mode in ("answers", "questions", "analysis") else "answers"
+    if sections:
+        stored_context["_sections"] = sections
     job = StudyReportJob(
         job_id=str(uuid.uuid4()),
         status=JOB_QUEUED,
         progress=0,
         message="Waiting for the worker.",
         title=title or "SmartPYQ Study Report",
-        context={k: v for k, v in (context or {}).items() if v not in (None, "")},
+        context={k: v for k, v in stored_context.items() if v not in (None, "")},
         questions=questions or [],
         notes=notes or [],
     )
@@ -143,15 +154,18 @@ async def process_job(db: AsyncSession, job: StudyReportJob) -> None:
         # do not detect in-place changes to the loaded dicts.
         questions = [dict(q) for q in (job.questions or [])]
         notes = list(job.notes or [])
+        context = dict(job.context or {})
+        mode = context.get("_mode") or "answers"
+        sections = context.get("_sections") or []
 
         missing = [q for q in questions if not (q.get("answer") or "").strip()]
-        if missing and _has_ai():
-            written = await write_answers(missing, job.context or {})
+        if mode == "answers" and missing and _has_ai():
+            written = await write_answers(missing, context)
             by_question = {w["question"]: w.get("answer", "") for w in written}
             for q in questions:
                 if not (q.get("answer") or "").strip():
                     q["answer"] = by_question.get(q.get("question"), "")
-        elif missing:
+        elif mode == "answers" and missing:
             notes.append("The AI answer service was not configured, so some answers are empty.")
 
         job.questions = questions
@@ -160,7 +174,7 @@ async def process_job(db: AsyncSession, job: StudyReportJob) -> None:
         job.message = "Building the PDF."
         await db.commit()
 
-        pdf = build_report_pdf(job.title, job.context or {}, questions, notes)
+        pdf = build_report_pdf(job.title, context, questions, notes, mode, sections)
 
         job.progress = 85
         job.message = "Saving the PDF."

@@ -33,6 +33,8 @@ from sse_starlette import EventSourceResponse
 
 from app.ai.analytics.repetition import load_corpus, repeat_groups, topic_coverage
 from app.core.database import get_db
+from app.core.dependencies import get_current_user_optional
+from app.models.user import User
 from app.utils.cache import app_cache
 from app.core.limiter import RATE_LIMITED, limiter
 from app.models.paper import Paper, PaperStatus
@@ -52,8 +54,10 @@ router = APIRouter(prefix="/assistant", tags=["assistant"])
 
 MAX_MESSAGE = 4000
 DEFAULT_PAPER_LIMIT = 12
-MAX_REPEAT_GROUPS = 12
-MAX_ANSWER_QUESTIONS = 12
+MAX_REPEAT_GROUPS = 100
+# Requests for 20/74/75/100 questions are valid. The cap only protects the
+# process from unbounded payloads; answers are still written a few at a time.
+MAX_ANSWER_QUESTIONS = 100
 ANSWER_CONCURRENCY = 3
 # A study PDF writes every missing answer before it can finish. Five at a time
 # kept an eleven-question report near 65s; three at a time took much longer.
@@ -74,6 +78,9 @@ class AssistantContext(BaseModel):
     year: Optional[int] = None
     marks: Optional[int] = None
     count: Optional[int] = None
+    # "Question 75" (a specific item) is different from "75 questions" (a count).
+    question_number: Optional[int] = None
+    exam_type: Optional[str] = None
 
 
 class AssistantRequest(BaseModel):
@@ -97,6 +104,10 @@ class ReportAnswer(BaseModel):
     question: str
     answer: str = ""
     marks: Optional[int] = None
+    section: Optional[str] = None
+    # Analysis-mode evidence. Ignored in answers/questions mode.
+    years: List[int] = Field(default_factory=list)
+    distinct_papers: Optional[int] = None
 
 
 class ReportRequest(BaseModel):
@@ -104,6 +115,10 @@ class ReportRequest(BaseModel):
     context: AssistantContext = Field(default_factory=AssistantContext)
     questions: List[ReportAnswer] = Field(default_factory=list)
     notes: List[str] = Field(default_factory=list)
+    # answers (default) | questions (no answers) | analysis (repeat evidence)
+    mode: str = Field("answers", pattern=r"^(answers|questions|analysis)$")
+    # Optional section filter, e.g. ["A"] or ["Part B"].
+    sections: List[str] = Field(default_factory=list)
 
 
 # ---------------------------------------------------------------------------
@@ -148,7 +163,18 @@ _SUBJECT_ALIASES = [
 _SEM_RE = re.compile(r"(?:semester|sem)\.?\s*([1-8])|([1-8])(?:st|nd|rd|th)\s+semester", re.I)
 _YEAR_RE = re.compile(r"\b(20[0-2]\d)\b")
 _MARKS_RE = re.compile(r"\b(\d{1,2})\s*[- ]?\s*marks?\b", re.I)
-_COUNT_RE = re.compile(r"\b(\d{1,3})\s+(?:important\s+|repeated\s+|more\s+)?questions?\b", re.I)
+# "75 questions", "100 Computer Science questions", "20 important questions".
+# The lookahead allows a few words between the number and the word
+# "questions"; "question 75" has no following "questions" and is parsed
+# separately as a specific item.
+_COUNT_RE = re.compile(r"\b(\d{1,3})\b(?=[^.!?\n]{0,48}\bquestions?\b)", re.I)
+# "question 75", "q. 75", "question number 75" — but not "75 questions".
+_QUESTION_NUMBER_RE = re.compile(
+    r"\b(?:question|ques|q)\s*(?:number|no|#|\.)?\s*(\d{1,3})\b(?!\s*questions?)",
+    re.I,
+)
+_UNIVERSITY_RE = re.compile(r"\b([A-Za-z][A-Za-z .&'-]{2,40}?\s+university)\b", re.I)
+_EXAM_TYPE_RE = re.compile(r"\b(final|end\s*sem|mid\s*sem|internal|quiz|practical)s?\b", re.I)
 
 
 def _clean(value: Optional[str]) -> Optional[str]:
@@ -179,6 +205,27 @@ def parse_marks(text: str) -> Optional[int]:
 def parse_count(text: str) -> Optional[int]:
     match = _COUNT_RE.search(text or "")
     return int(match.group(1)) if match else None
+
+
+def parse_question_number(text: str) -> Optional[int]:
+    """A specific question number, never a count (\"answer question 75\")."""
+    match = _QUESTION_NUMBER_RE.search(text or "")
+    return int(match.group(1)) if match else None
+
+
+def parse_university(text: str) -> Optional[str]:
+    match = _UNIVERSITY_RE.search(text or "")
+    if not match:
+        return None
+    value = " ".join(match.group(1).split())
+    return value[:80]
+
+
+def parse_exam_type(text: str) -> Optional[str]:
+    match = _EXAM_TYPE_RE.search(text or "")
+    if not match:
+        return None
+    return " ".join(match.group(1).lower().split())
 
 
 # Words that are never a subject on their own (fillers around a subject name).
@@ -272,6 +319,8 @@ def merge_context(message: str, provided: AssistantContext, subject_names: List[
         "year": provided.year,
         "marks": provided.marks,
         "count": provided.count,
+        "question_number": provided.question_number,
+        "exam_type": _clean(provided.exam_type),
     }
     lowered = (message or "").lower()
     for name in subject_names:
@@ -299,6 +348,15 @@ def merge_context(message: str, provided: AssistantContext, subject_names: List[
     count = parse_count(message)
     if count:
         merged["count"] = count
+    question_number = parse_question_number(message)
+    if question_number:
+        merged["question_number"] = question_number
+    university = parse_university(message)
+    if university:
+        merged["university"] = university
+    exam_type = parse_exam_type(message)
+    if exam_type:
+        merged["exam_type"] = exam_type
     return merged
 
 
@@ -425,7 +483,9 @@ async def search_repeats(db: AsyncSession, context: Dict[str, Any]) -> Dict[str,
     )
     if corpus.empty:
         return {"papers_analyzed": 0, "groups": [], "empty": True}
-    groups = repeat_groups(corpus)[:MAX_REPEAT_GROUPS]
+    requested = int(context.get("count") or MAX_REPEAT_GROUPS)
+    limit = max(1, min(requested, MAX_REPEAT_GROUPS))
+    groups = repeat_groups(corpus)[:limit]
     result = {
         "papers_analyzed": corpus.papers_total,
         "questions": len(corpus.questions),
@@ -455,6 +515,59 @@ async def search_repeats(db: AsyncSession, context: Dict[str, Any]) -> Dict[str,
     return result
 
 
+async def fetch_questions(
+    db: AsyncSession,
+    context: Dict[str, Any],
+    limit: int = 20,
+    question_number: Optional[int] = None,
+    text: Optional[str] = None,
+) -> List[Dict[str, Any]]:
+    """Real extracted questions from approved papers, for counts and item lookup."""
+    from app.models.question import Question
+
+    conditions = [Paper.status == PaperStatus.APPROVED]
+    if context.get("subject"):
+        conditions.append(Paper.subject.ilike(f"%{context['subject']}%"))
+    if context.get("semester"):
+        conditions.append(Paper.semester.ilike(f"%{context['semester']}%"))
+    if context.get("year"):
+        conditions.append(Paper.year == int(context["year"]))
+    if context.get("stream"):
+        conditions.append(Paper.stream.ilike(f"%{context['stream']}%"))
+    if context.get("university"):
+        conditions.append(Paper.university.ilike(f"%{context['university']}%"))
+
+    stmt = (
+        select(Question, Paper)
+        .join(Paper, Question.paper_id == Paper.id)
+        .where(*conditions)
+        .order_by(Paper.year.desc(), Question.id.asc())
+        .limit(max(1, min(limit, 100)))
+    )
+    if question_number is not None:
+        stmt = stmt.where(Question.question_number.ilike(f"%{question_number}%"))
+    if text and text.strip():
+        stmt = stmt.where(Question.question_text.ilike(f"%{text.strip()[:80]}%"))
+
+    rows = (await db.execute(stmt)).all()
+    return [
+        {
+            "id": q.id,
+            "question_number": q.question_number,
+            "question": (q.question_text or q.original_question_text or "").strip(),
+            "subject": q.subject or p.subject,
+            "paper_id": p.id,
+            "paper_title": p.title,
+            "year": p.year,
+            "semester": p.semester or "",
+            "section": q.section or "",
+            "marks": q.marks,
+        }
+        for q, p in rows
+        if (q.question_text or q.original_question_text)
+    ]
+
+
 async def tool_topics(db: AsyncSession, context: Dict[str, Any]) -> Dict[str, Any]:
     cache_key = _analysis_cache_key("topics", context)
     cached = app_cache.get(cache_key)
@@ -478,7 +591,12 @@ async def tool_topics(db: AsyncSession, context: Dict[str, Any]) -> Dict[str, An
 # Prompt construction
 # ---------------------------------------------------------------------------
 
-def _evidence_block(papers: List[dict], repeats: Optional[dict], topics: Optional[dict]) -> str:
+def _evidence_block(
+    papers: List[dict],
+    repeats: Optional[dict],
+    topics: Optional[dict],
+    questions: Optional[List[dict]] = None,
+) -> str:
     lines = []
     if papers:
         lines.append("LIBRARY PAPERS (approved):")
@@ -499,6 +617,14 @@ def _evidence_block(papers: List[dict], repeats: Optional[dict], topics: Optiona
         lines.append("OBSERVED TOPICS:")
         for t in topics["topics"]:
             lines.append(f"- {t.get('topic')}: {t.get('count')} questions, share {t.get('share')}%")
+    if questions:
+        lines.append(f"LIBRARY QUESTIONS ({len(questions)} found):")
+        for q in questions[:100]:
+            marks = f" ({q['marks']} marks)" if q.get("marks") else ""
+            lines.append(
+                f"- id={q['id']} | paper_id={q['paper_id']} | year={q['year']} | "
+                f"section={q.get('section') or 'not set'} | {q['question'][:220]}{marks}"
+            )
     return "\n".join(lines) if lines else "No library evidence matched this request."
 
 
@@ -538,6 +664,7 @@ async def _collect_tools(db, message, context, intents):
     papers: List[dict] = []
     repeats = None
     topics = None
+    questions: List[dict] = []
     wants_papers = "papers" in intents or any(
         context.get(k) for k in ("subject", "year", "semester")
     )
@@ -547,16 +674,34 @@ async def _collect_tools(db, message, context, intents):
         repeats = await search_repeats(db, context)
     if "topics" in intents:
         topics = await tool_topics(db, context)
-    return papers, repeats, topics
+    # Counts and "question N" need the actual extracted question list, not the
+    # repeated-group summary. Default to 20 so the model has real material.
+    requested = context.get("count") or (20 if ("answers" in intents or context.get("question_number")) else 0)
+    if requested:
+        questions = await fetch_questions(
+            db,
+            context,
+            limit=int(requested),
+            question_number=context.get("question_number"),
+        )
+    return papers, repeats, topics, questions
 
 
 @router.post("/stream", responses=RATE_LIMITED)
 @limiter.limit("20/minute;120/hour")
-async def assistant_stream(payload: AssistantRequest, request: Request, db: AsyncSession = Depends(get_db)):
+async def assistant_stream(
+    payload: AssistantRequest,
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+    user: Optional[User] = Depends(get_current_user_optional),
+):
     """Stream the assistant reply as SSE JSON frames.
 
-    Frames: ``context``, ``papers``, ``analysis``, ``topics``, ``content``,
-    ``done`` and ``error``. Nothing is written to the database.
+    Frames: ``context``, ``papers``, ``analysis``, ``topics``, ``questions``,
+    ``tool``, ``content``, ``done`` and ``error``. Chat rows are not written.
+
+    The model first gets a real tool-calling turn. When the provider cannot do
+    tool calling, the deterministic pipeline below still answers from the DB.
     """
 
     async def generate() -> AsyncGenerator[str, None]:
@@ -566,13 +711,86 @@ async def assistant_stream(payload: AssistantRequest, request: Request, db: Asyn
             intents = detect_intents(payload.message)
             yield json.dumps({"type": "context", "context": context, "intents": intents})
 
-            papers, repeats, topics = await _collect_tools(db, payload.message, context, intents)
+            # --- Native tool calling (model chooses tools) ------------------
+            from app.services.tool_calling import run_tool_loop
+
+            confirm_followup = bool(payload.history) and bool(
+                re.match(
+                    r"^\s*(yes|yeah|yep|ok|okay|sure|please do|go ahead|confirm|create it|generate it|download it)\b",
+                    payload.message,
+                    re.I,
+                )
+            )
+            wants_data = (
+                bool(intents)
+                or confirm_followup
+                or any(
+                    context.get(k) for k in ("subject", "semester", "year", "question_number", "count")
+                )
+            )
+            try:
+                outcome = await run_tool_loop(
+                    payload.message,
+                    payload.history,
+                    context,
+                    db,
+                    user_id=getattr(user, "id", None),
+                    force_first_tool=wants_data,
+                )
+            except Exception:
+                logger.warning("Native tool loop failed", exc_info=True)
+                outcome = None
+
+            grounded = bool(intents) or any(
+                context.get(k) for k in ("subject", "semester", "year", "question_number", "count")
+            )
+            accept_reply = (
+                outcome is not None
+                and bool(outcome.text)
+                and not outcome.error
+                and not outcome.fallback_reason
+                and (outcome.used_tools or not grounded)
+            )
+            if accept_reply:
+                for call in outcome.calls:
+                    yield json.dumps({"type": "tool", "tool": call})
+                if outcome.context and outcome.context != context:
+                    context = {**context, **outcome.context}
+                    yield json.dumps({"type": "context", "context": context, "intents": intents})
+                if outcome.papers:
+                    yield json.dumps({"type": "papers", "papers": outcome.papers})
+                if outcome.repeats is not None:
+                    yield json.dumps({"type": "analysis", "analysis": outcome.repeats})
+                if outcome.topics is not None:
+                    yield json.dumps({"type": "topics", "topics": outcome.topics})
+                if outcome.questions:
+                    yield json.dumps({"type": "questions", "questions": outcome.questions})
+                for start in range(0, len(outcome.text), 240):
+                    yield json.dumps({"type": "content", "content": outcome.text[start:start + 240]})
+                if outcome.needs_confirmation:
+                    yield json.dumps({
+                        "type": "notice",
+                        "message": "This step needs your confirmation before it runs.",
+                    })
+                if outcome.limit_reached:
+                    yield json.dumps({
+                        "type": "notice",
+                        "message": "The assistant stopped at its tool limit. Ask again for the next step.",
+                    })
+                yield json.dumps({"type": "done"})
+                return
+            if outcome is not None and outcome.fallback_reason:
+                logger.info("Assistant using deterministic fallback: %s", outcome.fallback_reason)
+
+            papers, repeats, topics, questions = await _collect_tools(db, payload.message, context, intents)
             if "papers" in intents or papers:
                 yield json.dumps({"type": "papers", "papers": papers})
             if repeats is not None:
                 yield json.dumps({"type": "analysis", "analysis": repeats})
             if topics is not None:
                 yield json.dumps({"type": "topics", "topics": topics})
+            if questions:
+                yield json.dumps({"type": "questions", "questions": questions})
 
             # Grounded model answer
             from app.utils.ai import AIMessage, ai_service
@@ -589,7 +807,23 @@ async def assistant_stream(payload: AssistantRequest, request: Request, db: Asyn
                 yield json.dumps({"type": "done"})
                 return
 
-            evidence = _evidence_block(papers, repeats, topics)
+            evidence = _evidence_block(papers, repeats, topics, questions)
+            requested_count = context.get("count")
+            if requested_count:
+                evidence += (
+                    f"\n\nCOUNT REQUEST: the student asked for {requested_count} questions. "
+                    f"Use only the {len(questions)} questions listed above. "
+                    "Never invent extra questions. If fewer than the requested count "
+                    f"exist, say the library has only {len(questions)} matching questions."
+                )
+            requested_number = context.get("question_number")
+            if requested_number:
+                evidence += (
+                    f"\n\nSPECIFIC QUESTION: the student asked for question number "
+                    f"{requested_number}, not a count. Answer that question if it is "
+                    f"listed above. If it is not listed, say question {requested_number} "
+                    "was not found in the library. Do not substitute a nearby number."
+                )
             # A subject the library does not have must not turn into an answer
             # about another subject.
             no_subject_papers = (
@@ -597,6 +831,7 @@ async def assistant_stream(payload: AssistantRequest, request: Request, db: Asyn
                 and not papers
                 and not (repeats or {}).get("groups")
                 and not (topics or {}).get("topics")
+                and not questions
             )
             if no_subject_papers:
                 available = ", ".join(subjects) if subjects else "none"
@@ -762,8 +997,33 @@ async def assistant_report(payload: ReportRequest):
         for item in questions:
             if not (item.get("answer") or "").strip():
                 item["answer"] = by_question.get(item.get("question"), "")
+        # Surface deterministic answer checks (missing sub-parts, too short,
+        # possible mismatch) instead of silently trusting every answer.
+        checks: List[str] = []
+        for w in written:
+            for flag in (w.get("verification") or {}).get("flags", []):
+                label = "Answer check: " + flag
+                if label not in checks:
+                    checks.append(label)
+        notes.extend(checks[:4])
     if any(not (q.get("answer") or "").strip() for q in questions):
         notes.append("Some answers could not be written. Ask again later to fill them.")
+
+    # Reuse an identical report for a short time. Long answer writing is the
+    # expensive part, so the same inputs must not pay for it twice.
+    cache_raw = json.dumps(
+        {"t": payload.title, "c": context, "q": questions, "n": notes,
+         "m": payload.mode, "s": payload.sections},
+        sort_keys=True,
+    )
+    cache_key = "assistant:report:" + hashlib.sha256(cache_raw.encode("utf-8")).hexdigest()[:24]
+    cached_pdf = app_cache.get(cache_key)
+    if isinstance(cached_pdf, bytes):
+        return StreamingResponse(
+            io.BytesIO(cached_pdf),
+            media_type="application/pdf",
+            headers={"Content-Disposition": f'attachment; filename="{report_filename(payload.title)}"'},
+        )
 
     pdf = await asyncio.to_thread(
         build_report_pdf,
@@ -771,7 +1031,10 @@ async def assistant_report(payload: ReportRequest):
         context,
         questions,
         notes,
+        payload.mode,
+        payload.sections,
     )
+    app_cache.set(cache_key, pdf, ttl=ANALYSIS_TTL_SECONDS)
     return StreamingResponse(
         io.BytesIO(pdf),
         media_type="application/pdf",
@@ -786,13 +1049,15 @@ async def create_report_job(
     request: Request,
     db: AsyncSession = Depends(get_db),
 ):
-    """Queue a long report. The worker writes answers and stores the PDF."""
+    """Queue a long report. The worker builds the requested PDF variant."""
     job = await enqueue_report(
         db,
         title=payload.title,
         context=payload.context.model_dump(),
         questions=[q.model_dump() for q in payload.questions],
         notes=payload.notes,
+        mode=payload.mode,
+        sections=payload.sections,
     )
     return job_public(job)
 

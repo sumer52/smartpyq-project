@@ -271,6 +271,10 @@ def ocr_pdf_page(pdf_path: str, page_num: int) -> str:
             return text
         finally:
             os.unlink(tmp_path)
+    except ValueError:
+        # Keep the real reason (no vision provider / no local OCR) so the
+        # caller can show a useful message instead of a blank result.
+        raise
     except Exception as e:
         logger.warning(f"OCR failed for PDF page {page_num}: {e}")
         return ""
@@ -463,7 +467,17 @@ def _ocr_prepared_page(img) -> Tuple[str, Dict[str, Any]]:
     else:
         if vision_reason:
             metrics.notes.append(f"vision OCR unavailable ({vision_reason})")
-        text = _ocr_pil_image(prepared)
+        try:
+            text = _ocr_pil_image(prepared)
+        except ValueError as local_err:
+            # Do not hide a vision failure behind "OCR is disabled": the upload
+            # screen needs the real reason (bad model, bad key, timeout).
+            raise ValueError(
+                "Could not read this image. Vision OCR failed "
+                f"({vision_reason or 'unknown error'}). Local OCR is not "
+                f"available ({local_err}). Set a working GEMINI_MODEL or "
+                "VISION_OCR_MODEL, or enable local OCR (ENABLE_OCR=true)."
+            ) from local_err
 
     # Enhancement can occasionally hurt (e.g. a page photographed through
     # glass). Compare against the untouched photo before keeping it. Skip the
@@ -1043,6 +1057,7 @@ def analyze_document(file_path: str, filename: str = "", source_url: str = "") -
         result.error = f"Unsupported file type: {ext}"
         return result
 
+    ocr_reason = ""
     try:
         # Extract text
         if result.file_type == "pdf":
@@ -1056,6 +1071,7 @@ def analyze_document(file_path: str, filename: str = "", source_url: str = "") -
                     ocr_text, _ = ocr_pdf(file_path)
                 except ValueError as ocr_err:
                     logger.info(f"OCR skipped: {ocr_err}")
+                    ocr_reason = str(ocr_err)
                     ocr_text = ""
                 if len(ocr_text.strip()) > len(raw_text.strip()):
                     raw_text = ocr_text
@@ -1075,7 +1091,10 @@ def analyze_document(file_path: str, filename: str = "", source_url: str = "") -
         result.raw_text = raw_text
 
         if not raw_text.strip():
-            result.error = "Could not extract any text from the document. The file may be corrupted or the image quality too low for OCR."
+            result.error = ocr_reason or (
+                "Could not extract any text from the document. The file may be "
+                "corrupted or the image quality too low for OCR."
+            )
             return result
 
         # Extract metadata

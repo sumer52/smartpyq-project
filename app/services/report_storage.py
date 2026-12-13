@@ -114,6 +114,15 @@ def _supabase_signed_url(key: str, ttl: int) -> str:
     raise RuntimeError("Supabase did not return a signed URL")
 
 
+def signed_url_for_key(key: str, ttl: int) -> str:
+    """Signed download URL for a stored object key (Supabase or local)."""
+    from app.utils.supabase_client import is_supabase_storage_enabled
+
+    if is_supabase_storage_enabled():
+        return _supabase_signed_url(key, ttl)
+    raise ValueError("local storage has no direct signed URL")
+
+
 def local_download_path(key: str) -> Path:
     """Resolve a local report key inside the storage root (no traversal)."""
     root = Path(settings.LOCAL_STORAGE_PATH or "./storage").resolve()

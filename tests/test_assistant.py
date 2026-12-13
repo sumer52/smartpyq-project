@@ -137,7 +137,7 @@ async def test_assistant_papers_endpoint(client):
 @pytest.mark.asyncio
 async def test_answers_requires_questions(client):
     assert (await client.post("/api/v1/assistant/answers", json={"questions": []})).status_code == 422
-    too_many = {"questions": [{"question": f"q{i}"} for i in range(13)]}
+    too_many = {"questions": [{"question": f"q{i}"} for i in range(101)]}
     assert (await client.post("/api/v1/assistant/answers", json=too_many)).status_code == 422
 
 
@@ -339,3 +339,83 @@ async def test_assistant_report_cleans_answer_text(client):
     assert r"\(" not in text
     assert r"\)" not in text
     assert r"\frac" not in text
+
+
+def test_question_number_is_not_a_count():
+    from app.routers.assistant import parse_question_number
+
+    assert parse_question_number("Answer question 75") == 75
+    assert parse_question_number("explain q. 12") == 12
+    assert parse_question_number("give me 75 questions") is None
+    assert parse_count("give me 75 questions") == 75
+    merged = merge_context("Answer question 75", AssistantContext(), ["Physics"])
+    assert merged["question_number"] == 75
+    assert merged["count"] is None
+
+
+def test_verify_answer_flags_missing_subpart_and_short_text():
+    from app.services.study_report import verify_answer
+
+    ok = verify_answer(
+        "Define DBMS and list two advantages.",
+        "A DBMS is software that stores and manages data. Advantages include security and backup.",
+        2,
+    )
+    assert ok["ok"] is True
+
+    bad = verify_answer("Explain (a) ACID and (b) normalization.", "ACID means atomicity.", 8)
+    assert bad["ok"] is False
+    assert any("sub-question" in flag for flag in bad["flags"])
+    assert any("short" in flag for flag in bad["flags"])
+
+
+@pytest.mark.asyncio
+async def test_report_modes_questions_and_analysis(client):
+    import fitz
+
+    payload = {
+        "title": "Mode Test",
+        "context": {"subject": "Computer Science", "semester": "sem5"},
+        "questions": [
+            {"question": "Define DBMS.", "answer": "SECRET ANSWER TEXT", "marks": 2, "section": "Part A"},
+            {"question": "Explain ACID.", "answer": "SECRET ANSWER TEXT", "marks": 8, "section": "Part B"},
+        ],
+        "notes": ["Historical frequency does not predict a future question."],
+    }
+
+    questions_only = await client.post("/api/v1/assistant/report", json={**payload, "mode": "questions"})
+    assert questions_only.status_code == 200
+    text = "".join(page.get_text() for page in fitz.open(stream=questions_only.content, filetype="pdf"))
+    assert "SmartPYQ" in text
+    assert "Define DBMS." in text
+    assert "SECRET ANSWER TEXT" not in text
+
+    analysis = await client.post("/api/v1/assistant/report", json={**payload, "mode": "analysis"})
+    assert analysis.status_code == 200
+    text = "".join(page.get_text() for page in fitz.open(stream=analysis.content, filetype="pdf"))
+    assert "Previous-year analysis" in text
+    assert "Historical frequency" in text
+    assert "SECRET ANSWER TEXT" not in text
+
+
+@pytest.mark.asyncio
+async def test_report_section_filter(client):
+    import fitz
+
+    response = await client.post(
+        "/api/v1/assistant/report",
+        json={
+            "title": "Section Test",
+            "context": {"subject": "Computer Science"},
+            "questions": [
+                {"question": "Part A question.", "answer": "A", "marks": 2, "section": "Part A"},
+                {"question": "Part B question.", "answer": "B", "marks": 8, "section": "Part B"},
+            ],
+            "mode": "questions",
+            "sections": ["Part B"],
+        },
+    )
+    assert response.status_code == 200
+    text = "".join(page.get_text() for page in fitz.open(stream=response.content, filetype="pdf"))
+    assert "Part B question." in text
+    assert "Part A question." not in text

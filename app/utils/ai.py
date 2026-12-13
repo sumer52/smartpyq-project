@@ -5,6 +5,7 @@ Provides unified interface for AI chat functionality with fallback support.
 
 import asyncio
 import logging
+import time
 from enum import Enum
 from typing import Dict, List, Optional, AsyncGenerator, Any, Union
 from dataclasses import dataclass
@@ -54,25 +55,35 @@ class AIService:
         self.gemini_client = None
         self.openai_client = None
         self.openrouter_client = None
+        # Provider cooldown after an auth/credential failure. Prevents every
+        # request from waiting on a dead key before the working fallback runs.
+        self._disabled_until: Dict[AIProvider, float] = {}
         
         # Initialize Gemini
         if settings.GEMINI_API_KEY:
             try:
                 genai.configure(api_key=settings.GEMINI_API_KEY)
-                # 'gemini-pro' was retired from the Gemini API; pick the first
-                # available modern model at runtime (config override > 2.0-flash >
-                # 2.5-flash > 1.5-flash) so a renamed/deprecated model never breaks chat.
+                # New Gemini keys reject the retired 2.x/1.5 models. Prefer the
+                # current free-tier model, then fall back to an older name only
+                # when this key actually lists it.
+                preferred_models = (
+                    "gemini-3.5-flash-lite",
+                    "gemini-3.5-flash",
+                    "gemini-2.5-flash",
+                    "gemini-2.0-flash",
+                    "gemini-1.5-flash",
+                )
                 self.gemini_model = getattr(settings, "GEMINI_MODEL", None) or None
                 if not self.gemini_model:
                     try:
                         available = [m.name.split("models/")[-1] for m in genai.list_models()]
-                        for candidate in ("gemini-2.0-flash", "gemini-2.5-flash", "gemini-1.5-flash"):
+                        for candidate in preferred_models:
                             if candidate in available:
                                 self.gemini_model = candidate
                                 break
                     except Exception as list_err:
                         logger.warning(f"Could not list Gemini models, using default: {list_err}")
-                self.gemini_model = self.gemini_model or "gemini-2.0-flash"
+                self.gemini_model = self.gemini_model or "gemini-3.5-flash-lite"
                 self.gemini_client = genai.GenerativeModel(self.gemini_model)
                 logger.info(f"Gemini AI client initialized (model: {self.gemini_model})")
             except Exception as e:
@@ -144,6 +155,11 @@ class AIService:
             providers_to_try.append(AIProvider.OPENAI)
         if AIProvider.OPENROUTER not in providers_to_try and self.openrouter_client:
             providers_to_try.append(AIProvider.OPENROUTER)
+
+        # A provider disabled after a credential failure is skipped until its
+        # cooldown ends, so a bad key does not slow every request.
+        now = time.time()
+        providers_to_try = [p for p in providers_to_try if now >= self._disabled_until.get(p, 0)]
         
         if not providers_to_try:
             raise ServiceError("No AI providers available")
@@ -162,6 +178,7 @@ class AIService:
                 return await self._complete_chat(messages, provider_type, **kwargs)
             except Exception as e:
                 logger.warning(f"Provider {provider_type} failed: {e}")
+                self._note_failure(provider_type, e)
                 last_error = e
                 continue
         
@@ -192,6 +209,7 @@ class AIService:
                 if emitted:
                     raise
                 logger.warning(f"Provider {provider_type} failed before any output: {e}")
+                self._note_failure(provider_type, e)
                 continue
         raise ServiceError(f"All AI providers failed. Last error: {last_error}")
     
@@ -457,11 +475,47 @@ class AIService:
             for message in messages
         ]
     
+    def _note_failure(self, provider: AIProvider, error: Exception) -> None:
+        """Disable a provider for 10 minutes after a credential failure."""
+        text = str(error).lower()
+        auth_markers = (
+            "401", "403", "invalid api key", "api key not valid",
+            "unauthorized", "permission denied", "invalid_api_key",
+        )
+        if any(marker in text for marker in auth_markers):
+            self._disabled_until[provider] = time.time() + 600
+            logger.warning(
+                "AI provider %s disabled for 10 minutes after a credential failure",
+                provider.value,
+            )
+
+    def provider_status(self) -> Dict[str, Any]:
+        """Safe, key-free provider availability for diagnostics."""
+        now = time.time()
+
+        def _entry(provider: AIProvider, client, model):
+            if client is None:
+                return {"configured": False, "available": False, "model": None}
+            disabled = self._disabled_until.get(provider, 0)
+            return {
+                "configured": True,
+                "available": now >= disabled,
+                "model": model,
+                "retry_in_seconds": max(0, int(disabled - now)),
+            }
+
+        return {
+            "gemini": _entry(AIProvider.GEMINI, self.gemini_client, getattr(self, "gemini_model", None)),
+            "openai": _entry(AIProvider.OPENAI, self.openai_client, settings.OPENAI_MODEL),
+            "openrouter": _entry(AIProvider.OPENROUTER, self.openrouter_client, settings.OPENROUTER_MODEL),
+        }
+
     async def health_check(self) -> Dict[str, Any]:
         """Check health of AI providers."""
         health = {
             "gemini": {"available": bool(self.gemini_client), "status": "unknown"},
-            "openai": {"available": bool(self.openai_client), "status": "unknown"}
+            "openai": {"available": bool(self.openai_client), "status": "unknown"},
+            "openrouter": {"available": bool(self.openrouter_client), "status": "unknown"},
         }
         
         # Test Gemini
@@ -476,17 +530,28 @@ class AIService:
             except Exception as e:
                 health["gemini"]["status"] = f"error: {str(e)[:100]}"
         
-        # Test OpenAI
+        # Test OpenAI-compatible endpoint with the configured model.
         if self.openai_client:
             try:
                 test_response = await self.openai_client.chat.completions.create(
-                    model="gpt-3.5-turbo",
+                    model=settings.OPENAI_MODEL,
                     messages=[{"role": "user", "content": "Hello"}],
                     max_tokens=10
                 )
                 health["openai"]["status"] = "healthy" if test_response.choices[0].message.content else "error"
             except Exception as e:
                 health["openai"]["status"] = f"error: {str(e)[:100]}"
+
+        if self.openrouter_client:
+            try:
+                test_response = await self.openrouter_client.chat.completions.create(
+                    model=settings.OPENROUTER_MODEL,
+                    messages=[{"role": "user", "content": "Hello"}],
+                    max_tokens=10
+                )
+                health["openrouter"]["status"] = "healthy" if test_response.choices[0].message.content else "error"
+            except Exception as e:
+                health["openrouter"]["status"] = f"error: {str(e)[:100]}"
         
         return health
 

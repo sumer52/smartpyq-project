@@ -9,6 +9,7 @@ import {
   SparklesIcon,
   CloudArrowUpIcon,
   ChatBubbleLeftRightIcon,
+  FilmIcon,
 } from '@heroicons/react/24/outline';
 
 export const buildNavItems = (isAdmin) =>
@@ -18,6 +19,7 @@ export const buildNavItems = (isAdmin) =>
     { name: 'Practice', href: '/practice', icon: AcademicCapIcon },
     { name: 'AI Analysis', href: '/intelligence', icon: SparklesIcon },
     { name: 'AI Assistant', href: '/ai-assistant', icon: ChatBubbleLeftRightIcon },
+    { name: 'Video Notes', href: '/video-notes', icon: FilmIcon },
     { name: 'Contribute', href: '/my-papers', icon: CloudArrowUpIcon },
   ].filter((item) => !item.hiddenForAdmin || !isAdmin);
 

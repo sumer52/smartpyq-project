@@ -42,6 +42,7 @@ flowchart TD
 - **Exam Practice Mode** — Practice with questions extracted from actual papers. Each question can carry a **teacher answer in its original format**: formatted text, an image (with zoom lightbox), or a PDF document (inline preview + open-in-new-tab). Answers are never converted to text — students study from exactly what the teacher provided. Read-only for students; managed by admins.
 - **Student Paper Upload + Verification** — Students upload their own PYQ papers through a guided wizard; submissions enter an admin verification queue (with automatic duplicate detection) and only become public after approval. Students track their submission status on a "My Submissions" page. A pre-upload gate rejects files with no readable text (photos of signatures, blank pages, or unreadable scans) with a clear error message; disable it with `UPLOAD_TEXT_CHECK=false`.
 - **Repeated Questions** — See which questions and topics recur across exam years, with per-year evidence.
+- **Video Study Notes** — Upload a recorded lecture (video or audio, up to 100 MB). Gemini transcribes the speech, the app checks that the transcript has enough teaching content, then writes exam questions in sections A–D with complete answers and builds a downloadable A4 PDF. Answers use fixed fields, are validated, and are repaired or rejected when malformed; partial output is marked as partial. Failed jobs can be retried. No account is needed.
 - **AI Study Assistant** — Chat assistant for concepts, programming, and exam strategy.
 - **Search** — Full-text search across papers and extracted questions.
 - **Admin Panel** — Admin-only: verify/reject student submissions, approve uploads, manage teacher answers per question.
@@ -142,7 +143,7 @@ cd smartpyq-frontend && npm run build
 
 Verified main flows (live UI): PYQ Hub drill-down to papers, multi-year paper analysis (priority tiers, repeated questions, question explorer), exam practice with text/image/PDF answers, student upload → admin verification, search, and AI chat.
 
-**Current result:** `393 passed, 4 skipped` (backend, including under CI's `ENV=test`), frontend `npm run build` succeeds.
+**Current result:** `589 passed, 1 skipped` (backend, 13 Dec 2026), frontend `npm run build` and `npm run lint` succeed (0 errors).
 
 ## Production Build
 
@@ -191,6 +192,7 @@ Names only — set real values in your host's environment, never in the repo.
 - `REDIS_URL` (optional cache/queue), `REDIS_*`
 - `JWT_SECRET`, `JWT_ALGORITHM`, `JWT_ACCESS_EXPIRE_SECONDS`, `JWT_REFRESH_EXPIRE_SECONDS`
 - AI: `GEMINI_API_KEY` **or** `OPENAI_API_KEY` + `OPENAI_BASE_URL` + `OPENAI_MODEL`; `AI_DEFAULT_MODEL`, `AI_MAX_TOKENS`, `AI_TEMPERATURE`, `AI_TIMEOUT_SECONDS`
+- Video transcription: uses `GEMINI_API_KEY` and `GEMINI_MODEL`. Files up to 12 MB are sent inline; larger files use the Gemini Files API. The 100 MB upload cap is enforced by the API.
 - Storage: `STORAGE_BACKEND`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWKS_URL`, `SUPABASE_STORAGE_BUCKET` (or Firebase/AWS equivalents)
 - Admin account: `ADMIN_EMAIL`, `ADMIN_PASSWORD` (used by the seed script only — the admin password is never stored in the repo)
 - Uploads: `UPLOAD_TEXT_CHECK` (default `true` — rejects files with no readable text, e.g. signature photos), `ENABLE_OCR` (default `false` — see below)

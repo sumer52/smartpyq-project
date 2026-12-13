@@ -40,13 +40,9 @@ app.middleware_stack = None
 # ---------------------------------------------------------------------------
 # Event loop
 # ---------------------------------------------------------------------------
-
-@pytest.fixture(scope="session")
-def event_loop():
-    loop = asyncio.new_event_loop()
-    yield loop
-    loop.close()
-
+# pytest-asyncio owns the event loop. A custom session-scoped ``event_loop``
+# fixture is deprecated in pytest-asyncio 0.23 and left later async tests with
+# "There is no current event loop in thread 'MainThread'". Do not add one.
 
 # ---------------------------------------------------------------------------
 # Database fixtures (in-memory SQLite)
