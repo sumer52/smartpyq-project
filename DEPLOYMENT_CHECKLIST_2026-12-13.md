@@ -1,17 +1,17 @@
 # Deployment Readiness — 13 December 2026
 
-Status: **ready to deploy, waiting for authorization. Nothing was pushed or deployed.**
+Status: **ready to deploy, waiting for authorization. The work is committed as `732fdf1`. Nothing was pushed or deployed.**
 
 ## Verified state
 
 | Check | Result |
 |---|---|
-| Branch | `main`, 1 commit ahead of `origin/main` (`fbb7341` is already local) |
-| Working tree | 17 changed/new files, all listed below |
-| Backend suite | 569 passed, 1 skipped, 0 failed (200 s) |
+| Branch | `main`, 2 commits ahead of `origin/main`; HEAD is `732fdf1` |
+| Working tree | clean |
+| Backend suite | 589 passed, 1 skipped, 0 failed (3 min 19 s) |
 | Frontend build | passes |
-| Frontend lint | 0 errors |
-| Alembic | head `010`, local DB at `010`; **no new migration in this change** |
+| Frontend lint | 0 errors, 116 warnings |
+| Alembic | head `011`, local DB at `011`; migration `011` adds `video_study_jobs` |
 | `.env` | git-ignored (`.gitignore:31`); no key material in the diff |
 | Render config | `autoDeploy: true`, health check `/health`, start runs `alembic upgrade head` |
 | Production `/health` | 200, `environment=production` |
@@ -21,9 +21,9 @@ Status: **ready to deploy, waiting for authorization. Nothing was pushed or depl
 
 ## Why production returns 404
 
-The Render service deploys `main` automatically, but the local `main` is one
-commit ahead and this work is uncommitted. The live service does not have the
-`assistant` router. A push to `main` is the deploy trigger.
+The Render service deploys `main` automatically, but the local `main` is two
+commits ahead and was not pushed. The live service does not have the
+`assistant` router or the video routes. A push to `main` is the deploy trigger.
 
 ## Required environment variables (names only)
 
@@ -50,24 +50,26 @@ Never commit these values. The `.env` file stays local.
 
 ## Deploy steps (only after authorization)
 
-1. `git add` the files below; do **not** add `.env`, `smartpyq.db`, `tmp/`.
-2. Commit with a message covering tool calling, PDF modes and reliability fixes.
-3. `git push origin main` (Render auto-deploys).
-4. Wait for the Render build. Check `https://smartpyq-backend.onrender.com/health` and `/ready`.
-5. Verify the new routes:
+1. Confirm the working tree is clean and HEAD is `732fdf1`; do **not** add `.env`, `smartpyq.db`, `tmp/`.
+2. `git push origin main` (Render auto-deploys). The start command runs `alembic upgrade head`, which applies `011`.
+3. Wait for the Render build. Check `https://smartpyq-backend.onrender.com/health` and `/ready`.
+4. Verify the new routes:
    - `GET /api/v1/assistant/papers?subject=Computer%20Science`
    - `POST /api/v1/assistant/report` (JSON) returns a PDF
    - `POST /api/v1/assistant/stream` returns frames and a `tool` frame
-6. Test Gemini: ask for Computer Science papers and confirm real titles/years.
-7. Test OCR: upload a scanned paper image to `/api/v1/papers/analyze`.
-8. Test PDF: queue a `questions` report and download the signed link.
+   - `POST /api/v1/video/jobs` accepts a small video or audio file and returns a job id
+   - `GET /api/v1/video/jobs/{job_id}` reaches `completed`
+5. Test Gemini: ask for Computer Science papers and confirm real titles/years.
+6. Test OCR: upload a scanned paper image to `/api/v1/papers/analyze`.
+7. Test PDF: queue a `questions` report and download the signed link.
+8. Test video notes: upload a short lecture clip, wait for `completed`, download the PDF, and check the questions, answers and formulas.
 9. Redeploy Vercel only if `VITE_BACKEND_URL` is missing or wrong.
-10. Record the live results in the tracker. Do not call deployment complete before steps 5–8 pass.
+10. Record the live results in the tracker. Do not call deployment complete before steps 4–8 pass.
 
 ## Rollback
 
 - Render keeps previous deploys: **Deploys → Rollback** to the last working commit.
-- The change adds no migration, so rollback has no schema step.
+- Migration `011` only adds the `video_study_jobs` table. An older build ignores it, so a code rollback does not need a schema change. Keep the table to avoid losing queued jobs.
 - Report jobs use the existing `study_report_jobs` table.
 
 ## Files in this change
@@ -78,12 +80,17 @@ Backend:
 - `app/routers/assistant.py`: optional auth, tool-loop frames, counts/question lookup, PDF modes, verification notes.
 - `app/services/report_jobs.py`: report mode and section support in the worker.
 - `app/services/study_report.py`: cover page, PDF modes, `verify_answer`.
+- `app/services/video_study.py` (new): transcription, question/answer generation, validation, PDF, worker.
+- `app/routers/video.py` (new): upload, status, retry, signed PDF download.
+- `app/models/video_study.py` (new), `alembic/versions/011_video_study_jobs.py` (new).
 - `app/core/config.py`, `app/utils/ai.py`, `app/services/vision_ocr.py`, `app/services/document_analyzer.py`, `app/utils/upload_text_check.py`, `app/utils/metadata_normalizer.py`.
-- `tests/conftest.py`, `tests/test_assistant.py`, `tests/test_assistant_tool_calling.py` (new).
+- `tests/conftest.py`, `tests/test_assistant.py`, `tests/test_assistant_tool_calling.py` (new), `tests/test_video_study.py` (new).
 - `README.md`, `docs/IMPLEMENTATION_TRACKER_2026-12-13.md`.
 
 Frontend:
 - `smartpyq-frontend/src/pages/AIAssistantPage.jsx` (session, New chat, PDF modes).
+- `smartpyq-frontend/src/pages/VideoNotesPage.jsx` (new): upload, status, Q&A, retry, download.
+- `smartpyq-frontend/src/App.jsx`, `src/lib/navItems.js`, `src/lib/api.js`, `src/components/Footer.jsx`: video route and links.
 - `smartpyq-frontend/src/pages/AIPage.jsx` (deleted; unused and broke lint).
 
 ## Known limits
@@ -91,3 +98,5 @@ Frontend:
 - The corpus has 9 approved papers; only Computer Science has 3 years.
 - AI practice mode and per-user server-side chat history are still missing.
 - The free Render instance sleeps; the first request can take 30–60 s.
+- Video notes need clear speech. The API accepts up to 100 MB and sends the whole file to Gemini; there is no local ffmpeg pass.
+- Video questions are capped at 12. Near-duplicate detection uses token similarity, not embeddings.
