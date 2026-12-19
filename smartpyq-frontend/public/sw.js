@@ -12,7 +12,7 @@
  */
 // Bump on a release that must not be served from an older cached shell: the
 // activate handler deletes every smartpyq-* cache that is not in `keep`.
-const VERSION = 'v2';
+const VERSION = 'v3-midnight-violet';
 const SHELL_CACHE = `smartpyq-shell-${VERSION}`;
 const RUNTIME_CACHE = `smartpyq-runtime-${VERSION}`;
 
@@ -127,3 +127,4 @@ self.addEventListener('fetch', (event) => {
   }
   event.respondWith(staleWhileRevalidate(request));
 });
+
