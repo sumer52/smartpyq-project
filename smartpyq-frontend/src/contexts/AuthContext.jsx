@@ -5,11 +5,8 @@ import {
   DEMO_SESSION_KEY,
   attachDemoBackendSession,
   clearDemoSession,
-  attachAdminBackendSession,
   clearDemoAdminSession,
-  isDemoAdminCredentials,
   isDemoAdminSessionActive,
-  startDemoAdminSession,
 } from '../lib/demoSession';
 import { BACKEND_URL } from '../lib/backendUrl';
 
@@ -32,19 +29,6 @@ const DEMO_USER = {
   academic_year: '3rd Year',
   onboarding_completed: true,
   stats: { papersDownloaded: 47, studyStreak: 12 }
-};
-
-// Local admin identity used by the backend-free demo admin login.
-const DEMO_ADMIN_USER = {
-  id: 'demo-admin-001',
-  name: 'Demo Admin',
-  email: 'admin@smartpyq.com',
-  avatar: null,
-  role: 'admin',
-  course: null,
-  semester: null,
-  onboarding_completed: true,
-  stats: { papersDownloaded: 0, studyStreak: 0 },
 };
 
 export const useAuth = () => {
@@ -102,21 +86,8 @@ export const AuthProvider = ({ children }) => {
         localStorage.removeItem(DEMO_SESSION_KEY);
       }
 
-      // 1b. Local demo-admin session. Created by the demo admin login, which
-      // never touches the backend, so it must survive reloads without a token.
-      // When the login also got a real backend session, prefer that profile so
-      // the dashboard greets the actual admin account.
-      if (isDemoAdminSessionActive()) {
-        let adminUser = DEMO_ADMIN_USER;
-        try {
-          const stored = localStorage.getItem('userData') || localStorage.getItem('user');
-          if (stored) adminUser = JSON.parse(stored) || DEMO_ADMIN_USER;
-        } catch {}
-        setUser(adminUser);
-        setIsAuthenticated(true);
-        setIsLoading(false);
-        return;
-      }
+      // Remove obsolete client-side admin sessions.
+      clearDemoAdminSession();
 
       // 2. Check for real token-based session
       const token = localStorage.getItem('auth_token') || localStorage.getItem('authToken');
@@ -171,24 +142,7 @@ export const AuthProvider = ({ children }) => {
   // Admin authentication — hits the admin-only endpoint which REFUSES to
   // issue a token to non-admin roles (403). Never accepts demo credentials.
   const adminLogin = useCallback(async (email, password) => {
-    // The documented demo credentials are a front-end session: sign in at once
-    // and never wait on the API, so /admin/login opens with no backend at all
-    // (Render asleep, API down, offline). The pair is also a real admin account,
-    // so its token is attached in the background when the backend happens to
-    // answer — data pages then load real rows instead of showing their own
-    // error state. A failure there changes nothing about being signed in; the
-    // global 401 handler already spares demo admin sessions.
-    if (isDemoAdminCredentials(email, password)) {
-      startDemoAdminSession();
-      setUser(DEMO_ADMIN_USER);
-      setIsAuthenticated(true);
-      setIsLoading(false);
-      attachAdminBackendSession(email, password)
-        .then((remoteUser) => { if (remoteUser) setUser(remoteUser); })
-        .catch(() => {});
-      return { success: true, user: DEMO_ADMIN_USER, offline: true };
-    }
-
+    clearDemoAdminSession();
     setIsLoading(true);
     // A hosted backend (Render free tier) sleeps when idle and can take ~30s
     // to answer the first request. Without a deadline the button sits on
@@ -213,6 +167,7 @@ export const AuthProvider = ({ children }) => {
       }
 
       const data = await response.json();
+      if (!data.access_token || !isAdminRole(data.user?.role)) throw new Error('Administrator access required.');
 
       // Store tokens exactly like a normal login — same storage keys so
       // api.js and the interceptor work unchanged.
@@ -248,7 +203,7 @@ export const AuthProvider = ({ children }) => {
       if (error?.name === 'AbortError') {
         return {
           success: false,
-          error: 'The server is waking up and did not answer within 20 seconds. Try again in a moment, or use the demo admin credentials shown below.',
+          error: 'The server is waking up and did not answer within 20 seconds. Try again in a moment.',
         };
       }
       // A blocked/offline fetch throws a bare "Failed to fetch" — name the

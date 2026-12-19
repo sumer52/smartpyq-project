@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Bot, Sparkles } from 'lucide-react';
 import { apiClient } from '../lib/api';
+import { contextualPrompt } from '../lib/contextualPrompt';
+import { useSearchParams } from 'react-router-dom';
 import GlowEffect from '../components/ui/GlowEffect';
 import MagneticButton from '../components/ui/MagneticButton';
 import CursorGlow from '../components/ui/CursorGlow';
@@ -22,7 +24,8 @@ const AIPage = () => {
       ]
     }
   ]);
-  const [inputMessage, setInputMessage] = useState('');
+  const [params] = useSearchParams();
+  const [inputMessage, setInputMessage] = useState(() => (params.get('prompt') || '').slice(0, 3500));
   const [isLoading, setIsLoading] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
   const [sessionId] = useState(() => `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`);
@@ -66,7 +69,7 @@ const AIPage = () => {
     try {
       // apiClient (not a bare fetch) so the request has a deadline: the old
       // fetch had none, so a stalled backend left the spinner running forever.
-      const data = await apiClient.simpleChat(text, sessionId);
+      const data = await apiClient.simpleChat(contextualPrompt(text, messages), sessionId);
       if (requestId !== lastRequestRef.current) return; // a newer send superseded this one
       const answer = typeof data?.response === 'string' ? data.response.trim() : '';
       if (!answer) {
@@ -128,6 +131,9 @@ const AIPage = () => {
     handleSendMessage(suggestion);
   };
   const clearChat = () => {
+    lastRequestRef.current += 1;
+    setIsLoading(false);
+    setIsTyping(false);
     setMessages([
       {
         id: 1,
@@ -159,15 +165,29 @@ const AIPage = () => {
                   <Sparkles className="h-6 w-6 text-brand-400" /> <TextScramble text="SmartPYQ" delay={100} /> <span className="text-brand-gradient">AI</span>
                 </h1>
                 <p className="text-lg text-gray-400">
-                  Ask anything — academics, programming, concepts, study tips, or any question you have.
+                  Get exam-ready explanations, step-by-step solutions and study notes. Follow up without repeating your question.
                 </p>
               </div>
+              <div className="flex flex-wrap gap-2">
+              <button type="button" className="btn btn-sm btn-secondary" disabled={!messages.some(m => m.type === 'user')} onClick={() => {
+                const w = window.open('', '_blank');
+                if (!w) return;
+                w.opener = null;
+                w.document.title = 'SmartPYQ Study Notes';
+                const heading = w.document.createElement('h1'); heading.textContent = 'SmartPYQ Study Notes'; w.document.body.appendChild(heading);
+                for (const m of messages.filter(m => m.id !== 1 && !m.isError)) {
+                  const h = w.document.createElement('h2'); h.textContent = m.type === 'user' ? 'Question' : 'AI-generated answer'; w.document.body.appendChild(h);
+                  const p = w.document.createElement('p'); p.style.whiteSpace = 'pre-wrap'; p.textContent = m.content; w.document.body.appendChild(p);
+                }
+                w.print();
+              }}>Print / Save PDF</button>
               <motion.button
                 onClick={clearChat}
                 className="btn btn-sm btn-ghost"
               >
                 Clear Chat
               </motion.button>
+              </div>
             </div>
           </motion.div>
         </div>

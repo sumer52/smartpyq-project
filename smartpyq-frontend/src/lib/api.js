@@ -462,7 +462,8 @@ class ApiClient {
   async analyzePapersPublic(paperIds) {
     return this.request('/api/v1/analysis/analyze-public', {
       method: 'POST',
-      body: JSON.stringify({ paper_ids: paperIds })
+      body: JSON.stringify({ paper_ids: paperIds }),
+      timeoutMs: 90000
     });
   }
 

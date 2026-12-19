@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   EllipsisHorizontalIcon, XMarkIcon, UserIcon, BookmarkIcon,
   ClockIcon, Cog6ToothIcon, ArrowRightOnRectangleIcon,
-  ChatBubbleLeftRightIcon, ShieldCheckIcon, CloudArrowUpIcon, SparklesIcon,
+  ChatBubbleLeftRightIcon, ShieldCheckIcon, CloudArrowUpIcon, SparklesIcon, AcademicCapIcon,
 } from '@heroicons/react/24/outline';
 import { useAuth } from '../contexts/AuthContext';
 import { buildNavItems } from '../lib/navItems';
@@ -24,8 +24,7 @@ const MobileTabBar = () => {
   // One mobile bar on every page: Home, Papers, Practice, AI assistant, More.
   // The AI cell opens the chat panel instead of the analysis page.
   const allItems = buildNavItems(isAdmin);
-  const aiAssistant = allItems.find((item) => item.action === 'chat');
-  const navItems = [...allItems.slice(0, 3), aiAssistant].filter(Boolean);
+  const navItems = ['/', '/pyq', '/intelligence', '/ai'].map(href => allItems.find(item => item.href === href)).filter(Boolean);
 
   useEffect(() => setMoreOpen(false), [location.pathname, location.search]);
 
@@ -47,13 +46,13 @@ const MobileTabBar = () => {
     navigate('/', { viewTransition: true });
   };
 
-  const moreActive = moreOpen || ['/profile', '/my-papers', '/analysis-history', '/admin', '/saved-papers'].some(
+  const moreActive = moreOpen || ['/practice', '/profile', '/my-papers', '/analysis-history', '/admin', '/saved-papers'].some(
     (path) => location.pathname === path || location.pathname.startsWith(`${path}/`),
   );
 
   const moreLinks = [
     { to: '/my-papers', label: 'Contribute', icon: CloudArrowUpIcon },
-    { to: '/intelligence', label: 'AI Analysis', icon: SparklesIcon },
+    { to: '/practice', label: 'Practice', icon: AcademicCapIcon },
     { to: '/profile?tab=saved', label: 'Saved papers', icon: BookmarkIcon },
     { to: '/profile?tab=activity', label: 'My activity', icon: ClockIcon },
     { to: '/profile', label: 'Profile', icon: UserIcon },
@@ -167,7 +166,7 @@ const MobileTabBar = () => {
               aria-current={active ? 'page' : undefined}
             >
               <Icon className="mtb__icon" aria-hidden="true" />
-              <span className="mtb__label">{item.name === 'AI Analysis' ? 'AI' : item.name}</span>
+              <span className="mtb__label">{item.href === '/intelligence' ? 'Analysis' : item.href === '/ai' ? 'AI' : item.href === '/pyq' ? 'Papers' : item.name}</span>
             </Link>
           );
         })}

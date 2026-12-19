@@ -3,28 +3,10 @@ import { motion } from 'framer-motion';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { EyeIcon, EyeSlashIcon, ShieldCheckIcon, ExclamationCircleIcon } from '@heroicons/react/24/outline';
 import { useAuth } from '../../contexts/AuthContext';
-import { DEMO_ADMIN_ID, DEMO_ADMIN_PASSWORD } from '../../lib/demoSession';
 
-/**
- * Separate admin authentication page — /admin/login.
- *
- * POSTs to /api/v1/auth/admin-login which REFUSES to issue a token to any
- * non-admin role (403), so a student password can never unlock this area.
- *
- * The demo admin credentials are documented on this page on purpose (it is a
- * demo deployment). They are handled entirely in the browser by
- * AuthContext.adminLogin — no request is made — so this portal opens with no
- * backend at all. Only non-demo credentials (a real admin account) go to
- * /api/v1/auth/admin-login.
- */
+// Production admin authentication requires a server-verified account.
 const AdminLoginPage = () => {
-  // Auto-filled: the demo admin credentials are prefilled on load so the admin
-  // portal can be entered in one click. Editing either field overrides them;
-  // the "Fill demo credentials" button puts them back.
-  const [formData, setFormData] = useState({
-    email: DEMO_ADMIN_ID,
-    password: DEMO_ADMIN_PASSWORD,
-  });
+  const [formData, setFormData] = useState({ email: '', password: '' });
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -120,7 +102,7 @@ const AdminLoginPage = () => {
                   value={formData.email}
                   onChange={(e) => setFormData((f) => ({ ...f, email: e.target.value }))}
                   className="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-2.5 text-white placeholder-gray-500 outline-hidden focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/20"
-                  placeholder="admin"
+                  placeholder="Admin email"
                   required
                 />
               </div>
@@ -160,31 +142,7 @@ const AdminLoginPage = () => {
               </button>
             </form>
 
-            {/* Public demo credentials — the demo admin is intentionally
-                documented on the login page (the seed script keeps the
-                password working for exactly this purpose). */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.2 }}
-              className="mt-6 rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-4 py-3"
-            >
-              <p className="text-xs font-semibold text-emerald-300 mb-1.5 tracking-wide">DEMO ADMIN LOGIN</p>
-              <div className="text-xs text-gray-300 space-y-0.5 font-mono">
-                <p>Admin ID: <span className="text-emerald-300">{DEMO_ADMIN_ID}</span></p>
-                <p>Password: <span className="text-emerald-300">{DEMO_ADMIN_PASSWORD}</span></p>
-              </div>
-              <p className="mt-2 text-[11px] text-gray-400">
-                Signs in locally — works even when the backend is unreachable.
-              </p>
-              <button
-                type="button"
-                onClick={() => setFormData({ email: DEMO_ADMIN_ID, password: DEMO_ADMIN_PASSWORD })}
-                className="mt-2 text-xs text-emerald-400 hover:text-emerald-300 underline"
-              >
-                Fill demo credentials
-              </button>
-            </motion.div>
+            
 
             <div className="mt-6 text-center">
               <Link to="/" className="text-sm text-gray-400 hover:text-gray-200">

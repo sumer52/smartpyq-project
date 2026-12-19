@@ -45,38 +45,15 @@ export const clearDemoSession = () => {
 
 export const DEMO_ADMIN_ID = 'admin';
 export const DEMO_ADMIN_EMAIL = 'admin@smartpyq.com';
-export const DEMO_ADMIN_PASSWORD = 'smartpyq@admin';
+export const DEMO_ADMIN_PASSWORD = null; // Local demo admin disabled.
 export const DEMO_ADMIN_SESSION_KEY = 'demo_admin_session';
 
-export const isDemoAdminSessionActive = () => {
-  try {
-    const session = localStorage.getItem(DEMO_ADMIN_SESSION_KEY);
-    if (!session) return false;
-    const parsed = JSON.parse(session);
-    return !!parsed && typeof parsed.ts === 'number';
-  } catch {
-    return false;
-  }
-};
+export const isDemoAdminSessionActive = () => false;
 
 // True for the documented demo pair, whether typed as the bare ID or the email.
-export const isDemoAdminCredentials = (id, password) => {
-  const normalized = String(id || '').trim().toLowerCase();
-  const matchesId = normalized === DEMO_ADMIN_ID || normalized === DEMO_ADMIN_EMAIL;
-  return matchesId && password === DEMO_ADMIN_PASSWORD;
-};
+export const isDemoAdminCredentials = () => false;
 
-export const startDemoAdminSession = () => {
-  try {
-    localStorage.setItem(
-      DEMO_ADMIN_SESSION_KEY,
-      JSON.stringify({ id: DEMO_ADMIN_ID, ts: Date.now() })
-    );
-    return true;
-  } catch {
-    return false;
-  }
-};
+export const startDemoAdminSession = () => false;
 
 export const clearDemoAdminSession = () => {
   try {

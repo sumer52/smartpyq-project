@@ -1,3 +1,4 @@
+import { contextualPrompt } from '../lib/contextualPrompt';
 import React, { useState, useRef, useEffect, Suspense, lazy } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -77,7 +78,7 @@ const ChatWidget = ({ className = '' }) => {
   // ---------------- Streaming (stateless) ----------------
   // Each question is independent: POST /api/v1/chat/ask returns an SSE
   // stream. Nothing is persisted server-side and nothing is saved here.
-  const streamAnswer = (question) => {
+  const streamAnswer = (question, history = messages) => {
     const controller = new AbortController();
     chatAbortRef.current = controller;
     stopRequestedRef.current = false;
@@ -118,7 +119,7 @@ const ChatWidget = ({ className = '' }) => {
     fetch(`${BACKEND_URL}/api/v1/chat/ask`, {
       method: 'POST',
       headers,
-      body: JSON.stringify({ message: question }),
+      body: JSON.stringify({ message: contextualPrompt(question, history) }),
       signal: controller.signal,
     })
       .then(async (response) => {
@@ -222,7 +223,7 @@ Question: ${raw.slice(0, 3400)}`
       while (copy.length && copy[copy.length - 1].type === 'bot') copy.pop();
       return copy;
     });
-    streamAnswer(lastUser.content);
+    streamAnswer(lastUser.content, messages.slice(0, messages.lastIndexOf(lastUser)));
   };
 
   const handleStop = () => {
