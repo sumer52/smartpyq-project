@@ -352,7 +352,7 @@ Question: ${raw.slice(0, 3400)}`
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            className="mb-4 bg-[#1a1611] rounded-2xl shadow-2xl border border-white/15 overflow-hidden flex flex-col"
+            className="mb-4 bg-[#221E28] rounded-2xl shadow-2xl border border-white/15 overflow-hidden flex flex-col"
             role="dialog"
             aria-label="Ask SmartPYQ assistant"
             initial={reduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.8, y: 20 }}
@@ -559,7 +559,7 @@ Question: ${raw.slice(0, 3400)}`
                   </div>
 
                   {/* Composer */}
-                  <div className="shrink-0 p-3 bg-[#1a1611] border-t border-white/10">
+                  <div className="shrink-0 p-3 bg-[#221E28] border-t border-white/10">
                     <div className="flex items-end space-x-2">
                       <div className="flex-1">
                         <label htmlFor="chat-message" className="sr-only">Message the AI assistant</label>
@@ -680,3 +680,4 @@ Question: ${raw.slice(0, 3400)}`
 };
 
 export default ChatWidget;
+
