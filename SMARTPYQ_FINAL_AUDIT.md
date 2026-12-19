@@ -14,7 +14,7 @@ This report covers the audit pass that fixed the streaming test bug, audited the
 | --- | --- | --- |
 | Backend test suite | **651 passed, 1 skipped, 0 failed** (293.77 s, exit code 0) | `tmp/full_pytest_final.log`; 652 tests collected |
 | Frontend production build | **Passed** (`vite build`, 13.07 s, exit code 0) | `tmp/frontend_build_final.log` |
-| Live chatbot audit | **55 / 55 pass**, median reply 2.65 s | `reports/chatbot_audit_results.md`, `.json` |
+| Live chatbot audit | **55 / 55 pass**, median reply 2.52 s | `reports/chatbot_audit_results.md`, `.json` |
 | PDF generation + rendered-page audit | **17 / 17 pass**, 60 pages, 17 PDFs | `reports/pdf_audit_results.md`, `.json`, `reports/pdf_samples/` |
 | Database migration 012 | Applied cleanly on local SQLite (011 → 012) | `alembic current` / `alembic upgrade head` output |
 | AI providers (live) | Gemini `gemini-3.5-flash-lite` answered in 0.83 s; Groq key returned `GROQ_OK` in 2.43 s | live calls on 19 Dec 2026 |
@@ -96,7 +96,7 @@ Context extraction the bot uses: course, stream, semester, subject, year, marks,
 
 - Script: `scripts/chatbot_audit.py` (55 live cases, run against `127.0.0.1:8000`).
 - Full per-case table with input, expected result, actual reply excerpt, latency and PASS/FAIL: `reports/chatbot_audit_results.md`.
-- **Final: 55 / 55 PASS. Median response time 2.65 s.**
+- **Final: 55 / 55 PASS. Median response time 2.52 s.**
 
 | Category | Passed / Total | Examples of what was verified |
 | --- | --- | --- |
@@ -211,7 +211,7 @@ No optimisation work was done in this pass and no before/after speed-up is claim
 | --- | --- |
 | Generic chatbot reply (Gemini `gemini-3.5-flash-lite`, simple question) | 0.83 s |
 | Groq direct call | 2.43 s |
-| Assistant/PDF chatbot audit (55 live cases) | median 2.65 s |
+| Assistant/PDF chatbot audit (55 live cases) | median 2.52 s |
 | PDF generation (answers through AI) | 8–27 s per report (12-question report: 25.6 s) |
 | Frontend build | 13.07 s |
 
