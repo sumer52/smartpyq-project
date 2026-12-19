@@ -1830,34 +1830,64 @@ display: block;
    AMBIENT BACKGROUND EFFECTS
    ============================================================ */
 
-/* Subtle floating ambient orbs */
+/* Global Midnight Violet background — one persistent layer behind every route.
+   The three gradient textures are static; only compositor-friendly transforms
+   animate. They never intercept input or alter page layout. */
+.App > div:has(> .ambient-orb) {
+  z-index: 0;
+  isolation: isolate;
+  contain: strict;
+}
+.App > div:has(> .ambient-orb)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle, rgba(210,187,255,.20) .75px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse at center, transparent 15%, #000 100%);
+  opacity: .22;
+}
 .ambient-orb {
-position: fixed;
+  position: fixed;
   border-radius: 50%;
-  filter: blur(120px);
   pointer-events: none;
   z-index: 0;
-  opacity: 0.07;
   max-width: 100vw;
-  max-height: 100vh;
+  max-height: 100dvh;
+  filter: none;
+  will-change: transform;
 }
 .ambient-orb--purple {
-  background: radial-gradient(circle, rgba(124,58,237,0.9), transparent);
-  animation: none;
+  background: radial-gradient(ellipse at center, rgba(124,58,237,.48), rgba(124,58,237,.16) 42%, transparent 72%);
+  opacity: .84;
+  animation: floatOrb 26s ease-in-out -8s infinite alternate;
 }
 .ambient-orb--blue {
-  background: radial-gradient(circle, rgba(124,58,237,0.7), transparent);
-  animation: none;
+  background: radial-gradient(ellipse at center, rgba(82,55,135,.58), rgba(124,58,237,.16) 40%, transparent 72%);
+  opacity: .68;
+  animation: floatOrb 32s ease-in-out -16s infinite alternate-reverse;
 }
 .ambient-orb--pink {
-  background: radial-gradient(circle, rgba(124,58,237,0.6), transparent);
-  animation: none;
+  background: radial-gradient(ellipse at center, rgba(196,167,255,.23), rgba(124,58,237,.09) 42%, transparent 73%);
+  opacity: .72;
+  animation: floatOrb 38s ease-in-out -22s infinite alternate;
 }
 @keyframes floatOrb {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  25% { transform: translate(30px, -20px) scale(1.05); }
-  50% { transform: translate(-20px, 30px) scale(0.95); }
-  75% { transform: translate(20px, 15px) scale(1.02); }
+  0% { transform: translate3d(-24px, -14px, 0) scale(1); }
+  50% { transform: translate3d(12vw, 8vh, 0) scale(1.14); }
+  100% { transform: translate3d(-8vw, 13vh, 0) scale(1.28); }
+}
+@media (max-width: 767px) {
+  .ambient-orb { max-width: 92vw; max-height: 58vh; opacity: .50; }
+  .ambient-orb--pink { display: none; }
+  .App > div:has(> .ambient-orb)::before { opacity: .14; background-size: 32px 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ambient-orb { animation: none !important; transform: none; will-change: auto; }
+}
+@media print {
+  .App > div:has(> .ambient-orb) { display: none !important; }
 }
 
 /* Beam slide animations for AnimatedBeam component */
@@ -1977,4 +2007,5 @@ height: 1px;
   --color-red-500: #FFB4AB;
   --color-red-900: #93000A;
 }
+
 
