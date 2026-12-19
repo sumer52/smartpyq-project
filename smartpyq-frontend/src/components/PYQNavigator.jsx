@@ -678,7 +678,7 @@ const PYQNavigator = () => {
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
             {papers.map((paper) => (
-              <SpotlightCard key={paper.id} className="group bg-white/5 border border-white/10 rounded-xl p-4" spotlightColor="rgba(241,136,99,0.1)">
+              <SpotlightCard key={paper.id} className="group bg-white/5 border border-white/10 rounded-xl p-4" spotlightColor="rgba(210,187,255,0.1)">
                 <motion.div variants={card}>
                   <h4 className="font-semibold mb-2 line-clamp-2">
                     <Link
@@ -882,3 +882,4 @@ const PYQNavigator = () => {
 };
 
 export default PYQNavigator;
+

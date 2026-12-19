@@ -82,14 +82,14 @@ export default function IntroTypingText({ step = 0, reducedMotion = false }) {
       </div>
       <motion.p
         className="sp-intro__typing-support"
-        style={{ maxWidth: 560, fontSize: 'clamp(.94rem, 1.5vw, 1.12rem)', lineHeight: 1.6, color: '#f6e6dc' }}
+        style={{ maxWidth: 560, fontSize: 'clamp(.94rem, 1.5vw, 1.12rem)', lineHeight: 1.6, color: '#E8DFEE' }}
         initial={reducedMotion ? false : { opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: reducedMotion ? 0.18 : 0.5, delay: supportDelay, ease: [0.22, 1, 0.36, 1] }}
       >
         {line.support}
       </motion.p>
-      {step === 0 && <p style={{ marginTop: 18, fontSize: '0.85rem', color: '#ffbd92' }}>Tap or click anywhere to continue →</p>}
+      {step === 0 && <p style={{ marginTop: 18, fontSize: '0.85rem', color: '#D2BBFF' }}>Tap or click anywhere to continue →</p>}
       {step > 0 && (
         <div className="sp-intro__processing" aria-hidden="true">
           {(step === 1 ? ['COURSE', 'SEMESTER', 'SUBJECT', 'YEAR'] : ['PAST PAPERS', 'REPEATED TOPICS', 'PATTERNS']).map((item, index) => (
@@ -103,3 +103,4 @@ export default function IntroTypingText({ step = 0, reducedMotion = false }) {
     </motion.section>
   );
 }
+

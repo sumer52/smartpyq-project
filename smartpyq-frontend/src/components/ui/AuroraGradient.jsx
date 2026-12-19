@@ -26,7 +26,7 @@ const AuroraGradient = ({ className = '' }) => {
       <motion.div
         className="absolute w-[600px] h-[600px] rounded-full"
         style={{
-          background: 'radial-gradient(circle, rgba(192,57,43,0.25) 0%, rgba(135,81,28,0.1) 50%, transparent 70%)',
+          background: 'radial-gradient(circle, rgba(124,58,237,0.25) 0%, rgba(82,55,135,0.1) 50%, transparent 70%)',
           top: '10%',
           left: '20%',
           filter: 'blur(80px)',
@@ -47,7 +47,7 @@ const AuroraGradient = ({ className = '' }) => {
       <motion.div
         className="absolute w-[500px] h-[500px] rounded-full"
         style={{
-          background: 'radial-gradient(circle, rgba(217,166,60,0.15) 0%, rgba(217,166,60,0.08) 50%, transparent 70%)',
+          background: 'radial-gradient(circle, rgba(196,167,255,0.15) 0%, rgba(196,167,255,0.08) 50%, transparent 70%)',
           top: '30%',
           right: '15%',
           filter: 'blur(90px)',
@@ -68,7 +68,7 @@ const AuroraGradient = ({ className = '' }) => {
       <motion.div
         className="absolute w-[400px] h-[400px] rounded-full"
         style={{
-          background: 'radial-gradient(circle, rgba(217,166,60,0.18) 0%, rgba(217,166,60,0.08) 50%, transparent 70%)',
+          background: 'radial-gradient(circle, rgba(196,167,255,0.18) 0%, rgba(196,167,255,0.08) 50%, transparent 70%)',
           bottom: '20%',
           left: '40%',
           filter: 'blur(70px)',
@@ -111,7 +111,7 @@ const AuroraGradient = ({ className = '' }) => {
       <div
         className="absolute inset-0"
         style={{
-          background: `linear-gradient(180deg, transparent 0%, rgba(10,6,24,${0.1 + scrollProgress * 0.3}) 100%)`,
+          background: `linear-gradient(180deg, transparent 0%, rgba(16,13,22,${0.1 + scrollProgress * 0.3}) 100%)`,
           transition: 'background 0.3s ease',
         }}
       />
@@ -120,3 +120,4 @@ const AuroraGradient = ({ className = '' }) => {
 };
 
 export default AuroraGradient;
+

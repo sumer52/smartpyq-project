@@ -20,13 +20,13 @@ const BorderBeam = ({
   ...props
 }) => (
   <div
-    className={`relative overflow-hidden border border-[rgba(244,238,224,0.12)] ${className}`}
+    className={`relative overflow-hidden border border-[rgba(232,223,238,0.12)] ${className}`}
     {...props}
   >
     <div
       className="relative z-10 rounded-2xl"
       style={{
-        background: 'rgba(22,19,14,0.97)',
+        background: 'rgba(34,30,40,0.97)',
         margin: `${thickness}px`,
         borderRadius: 'calc(0.75rem - 1px)',
       }}
@@ -37,3 +37,4 @@ const BorderBeam = ({
 );
 
 export default BorderBeam;
+

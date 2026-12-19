@@ -197,11 +197,11 @@ const AIPage = () => {
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
           {/* Chat Interface */}
           <div className="lg:col-span-3">
-            <BorderBeam className="rounded-xl" colorFrom="rgba(246,152,92,0.2)" colorTo="rgba(246,80,59,0.15)">
+            <BorderBeam className="rounded-xl" colorFrom="rgba(124,58,237,0.2)" colorTo="rgba(246,80,59,0.15)">
             <CursorGlow
               className="bg-white/5 rounded-xl shadow-xs border border-white/10 h-[600px]"
               contentClassName="flex h-full min-h-0 flex-col"
-              glowColor="rgba(246,152,92,0.06)"
+              glowColor="rgba(124,58,237,0.06)"
             >
               {/* Chat Messages */}
               <div
@@ -425,3 +425,4 @@ const AIPage = () => {
   );
 };
 export default AIPage;
+

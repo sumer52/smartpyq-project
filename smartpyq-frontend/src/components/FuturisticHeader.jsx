@@ -109,7 +109,7 @@ const FuturisticHeader = memo(() => {
         <div className='fh__right'>
           {isAuthenticated && isAdmin ? (
             <div className='relative flex items-center gap-2'>
-              <Link to='/admin' viewTransition className='fh__login' aria-label='Admin Dashboard' style={{ background: 'linear-gradient(135deg, rgba(16,185,129,0.25), rgba(5,150,105,0.2))', borderColor: 'rgba(16,185,129,0.4)', color: '#6ee7b7' }}>
+              <Link to='/admin' viewTransition className='fh__login' aria-label='Admin Dashboard' style={{ background: 'linear-gradient(135deg, rgba(16,185,129,0.25), rgba(5,150,105,0.2))', borderColor: 'rgba(16,185,129,0.4)', color: '#34D399' }}>
                 DASHBOARD
               </Link>
               <button onClick={() => setShowUserMenu(!showUserMenu)} className='fh__avatar-btn' aria-label='Admin menu' aria-expanded={showUserMenu}>
@@ -187,3 +187,4 @@ const HeaderWithDemoBadge = (props) => (
 );
 
 export default HeaderWithDemoBadge;
+

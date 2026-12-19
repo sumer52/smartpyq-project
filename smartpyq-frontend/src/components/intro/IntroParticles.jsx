@@ -4,7 +4,7 @@ const DESKTOP_COUNT = 54;
 const MOBILE_COUNT = 25;
 // Alpha buckets for link segments: one stroke call per bucket instead of one
 // per segment (software rasterizers choke on hundreds of stroke state changes).
-const LINK_ALPHAS = ['rgba(246,147,86,0.018)', 'rgba(246,147,86,0.038)', 'rgba(246,147,86,0.062)', 'rgba(246,147,86,0.09)'];
+const LINK_ALPHAS = ['rgba(124,58,237,0.018)', 'rgba(124,58,237,0.038)', 'rgba(124,58,237,0.062)', 'rgba(124,58,237,0.09)'];
 
 export default function IntroParticles({ exiting = false, converging = false, reducedMotion = false }) {
   const canvasRef = useRef(null);
@@ -124,7 +124,7 @@ export default function IntroParticles({ exiting = false, converging = false, re
         const glow = particle.alpha * (0.74 + Math.sin(time * 0.0013 + particle.phase) * 0.26);
         context.beginPath();
         context.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
-        context.fillStyle = `rgba(195, 161, 255, ${glow})`;
+        context.fillStyle = `rgba(210,187,255, ${glow})`;
         context.fill();
       }
 
@@ -158,3 +158,4 @@ export default function IntroParticles({ exiting = false, converging = false, re
   if (reducedMotion) return null;
   return <canvas ref={canvasRef} className="sp-intro__particles" aria-hidden="true" />;
 }
+

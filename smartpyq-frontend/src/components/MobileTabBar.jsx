@@ -69,7 +69,7 @@ const MobileTabBar = () => {
             aria-label="Close menu"
             onClick={() => setMoreOpen(false)}
           />
-          <div className="absolute left-3 right-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] rounded-2xl bg-[#141018] border border-white/10 shadow-2xl p-2">
+          <div className="absolute left-3 right-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] rounded-2xl bg-[#15121B] border border-white/10 shadow-2xl p-2">
             <div className="flex items-center justify-between px-2 py-2">
               <span className="text-sm font-semibold text-white">More</span>
               <button
@@ -188,3 +188,4 @@ const MobileTabBar = () => {
 };
 
 export default MobileTabBar;
+
