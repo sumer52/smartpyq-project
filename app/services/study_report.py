@@ -355,13 +355,13 @@ def build_report_pdf(
 
     # ---- cover page -----------------------------------------------------
     new_page()
-    cy = 170
+    cy = 164
     draw(MARGIN, cy, "SmartPYQ", 13, bold=True, color=(0.35, 0.35, 0.35))
-    cy += 20
+    cy += 36
     for line in _wrap_line((title or "Study Report").strip() or "Study Report", 24, width, bold=True):
         draw(MARGIN, cy, line, 24, bold=True, color=(0.08, 0.08, 0.08))
-        cy += 30
-    cy += 12
+        cy += 34
+    cy += 14
     draw(MARGIN, cy, "AI Study Report", 12, color=(0.45, 0.45, 0.45))
     cy += 44
 
@@ -416,8 +416,12 @@ def build_report_pdf(
         if section and section.lower() != (last_section or "").lower():
             page, y = write_block(page, y, f"Section {section}", size=12, bold=True, leading=18)
             last_section = section
+        question_text = str(item.get("question", "") or "").rstrip()
         marks = f" ({item.get('marks')} marks)" if item.get("marks") else ""
-        page, y = write_block(page, y, f"{index}. {item.get('question', '')}{marks}", size=11, bold=True, leading=16)
+        if marks and re.search(r"\(\s*\d+(?:\.\d+)?\s*marks?\s*\)\s*$", question_text, re.I):
+            # Library questions often store "(4 marks)" inside the question text.
+            marks = ""
+        page, y = write_block(page, y, f"{index}. {question_text}{marks}", size=11, bold=True, leading=16)
         if mode == "answers":
             if item.get("answer"):
                 cleaned = clean_answer_text(item["answer"])
@@ -442,6 +446,53 @@ def build_report_pdf(
     doc.save(buffer)
     doc.close()
     return buffer.getvalue()
+
+
+def _convert_markdown_tables(text: str) -> str:
+    """Turn markdown table rows into one readable bullet per row.
+
+    The PDF draws plain text without table borders, so a raw ``| a | b |`` grid
+    reads badly on paper. Header cells become labels ("Feature: Indexing;
+    Hashing: ..."). Tables without a header separator line are left alone.
+    """
+    lines = text.split("\n")
+    separator = re.compile(r"^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?\s*$")
+    plain_header = {"#", "no", "no.", "s.no", "s. no", "s.no.", "sr", "sr.", "sr.no"}
+
+    def is_row(line: str) -> bool:
+        stripped = line.strip()
+        return stripped.startswith("|") and stripped.endswith("|") and stripped.count("|") >= 2
+
+    def cells(line: str) -> List[str]:
+        return [cell.strip() for cell in line.strip().strip("|").split("|")]
+
+    out: List[str] = []
+    index = 0
+    while index < len(lines):
+        if is_row(lines[index]) and index + 1 < len(lines) and separator.match(lines[index + 1]):
+            header = cells(lines[index])
+            index += 2
+            rows: List[List[str]] = []
+            while index < len(lines) and is_row(lines[index]):
+                rows.append(cells(lines[index]))
+                index += 1
+            for row in rows:
+                parts: List[str] = []
+                for column, cell in enumerate(row):
+                    if not cell:
+                        continue
+                    label = header[column] if column < len(header) else ""
+                    if label and label.lower() not in plain_header and label != cell:
+                        parts.append(f"{label}: {cell}")
+                    else:
+                        parts.append(cell)
+                if parts:
+                    out.append("• " + "; ".join(parts))
+            out.append("")
+            continue
+        out.append(lines[index])
+        index += 1
+    return "\n".join(out)
 
 
 def clean_answer_text(text: Any) -> str:
@@ -472,6 +523,9 @@ def clean_answer_text(text: Any) -> str:
 
     # Inline code.
     text = re.sub(r"`([^`]*)`", r"\1", text)
+
+    # Markdown tables become bullet rows (the PDF has no table grid).
+    text = _convert_markdown_tables(text)
 
     # Headings and horizontal rules.
     text = re.sub(r"(?m)^#{1,6}\s*", "", text)

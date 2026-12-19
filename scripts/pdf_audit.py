@@ -180,6 +180,7 @@ def sample_defs() -> List[Dict[str, Any]]:
             "context": cs,
             "questions": [{"question": "Explain indexing in databases.", "marks": 8, "answer": ""}],
             "mode": "answers",
+            "allow_missing_answers": True,
             "notes": ["Some answers could not be written. Ask again later to fill them."],
             "expect_all": ["Answer not generated in this session.", "Notes and limitations"],
             "expect_any": [],
@@ -260,33 +261,69 @@ def generate(sample: Dict[str, Any]) -> tuple:
     return response.content, int((time.time() - started) * 1000), "http"
 
 
+def _norm(text: Any) -> str:
+    return " ".join(str(text or "").split())
+
+
 def inspect_pdf(sample: Dict[str, Any], data: bytes, path: Path) -> Dict[str, Any]:
     doc = fitz.open(stream=data, filetype="pdf")
     pages = []
     issues: List[str] = []
     all_text_parts = []
+    mode = sample.get("mode", "answers")
     for index, page in enumerate(doc, start=1):
         rect = page.rect
         if round(rect.width) != A4_W or round(rect.height) != A4_H:
             issues.append(f"page {index} is {rect.width}x{rect.height}, not A4")
         text = page.get_text()
         all_text_parts.append(text)
-        spans_out = []
+        span_list = []
         for block in page.get_text("dict").get("blocks", []):
             for line in block.get("lines", []):
                 for span in line.get("spans", []):
-                    x0, y0, x1, y1 = span["bbox"]
-                    if x0 < MARGIN - 3 or x1 > A4_W - MARGIN + 3 or y1 > A4_H - 8 or y0 < 18:
-                        spans_out.append({"text": span["text"][:40], "bbox": [round(v, 1) for v in span["bbox"]]})
+                    if (span.get("text") or "").strip():
+                        span_list.append((span["bbox"], span["text"]))
+        spans_out = []
+        for bbox, span_text in span_list:
+            x0, y0, x1, y1 = bbox
+            if x0 < MARGIN - 3 or x1 > A4_W - MARGIN + 3 or y1 > A4_H - 8 or y0 < 18:
+                spans_out.append({"text": span_text[:40], "bbox": [round(v, 1) for v in bbox]})
         if spans_out:
             issues.append(f"page {index}: {len(spans_out)} span(s) outside margins: {spans_out[:2]}")
+
+        # Overlap check: two written spans must not cover the same area.
+        overlaps = []
+        for a in range(len(span_list)):
+            ax0, ay0, ax1, ay1 = span_list[a][0]
+            for b in range(a + 1, len(span_list)):
+                bx0, by0, bx1, by1 = span_list[b][0]
+                overlap_w = min(ax1, bx1) - max(ax0, bx0)
+                overlap_h = min(ay1, by1) - max(ay0, by0)
+                if overlap_w > 1.5 and overlap_h > 1.5:
+                    overlaps.append((span_list[a][1][:24], span_list[b][1][:24]))
+        if overlaps:
+            issues.append(f"page {index}: overlapping text: {overlaps[:2]}")
+
+        # Blank page check: after removing header and page number, real content must exist.
+        content = text.replace("SmartPYQ Study Report", "")
+        content = re.sub(rf"Page {index}\b", "", content).strip()
+        if len(content) < 20:
+            issues.append(f"page {index} has no real content (blank page after removing header/footer)")
+
         if f"Page {index}" not in text:
             issues.append(f"page {index}: page number missing")
         if "SmartPYQ Study Report" not in text:
             issues.append(f"page {index}: header missing")
-        pages.append({"page": index, "chars": len(text), "lines": len(text.splitlines())})
+        pages.append({
+            "page": index,
+            "chars": len(text),
+            "lines": len(text.splitlines()),
+            "content_chars": len(content),
+            "last_line": (text.strip().splitlines() or [""])[-1][:80],
+        })
     doc.close()
     full = "\n".join(all_text_parts)
+    full_norm = _norm(full)
     lower = full.lower()
 
     for word in sample.get("expect_all", []):
@@ -309,20 +346,25 @@ def inspect_pdf(sample: Dict[str, Any], data: bytes, path: Path) -> Dict[str, An
 
     # Markup that should never survive clean_answer_text on the rendered page.
     leftovers = {}
-    for marker in ["**", "```", "\\frac", "\\sqrt", "$"]:
+    for marker in ["**", "```", "\\frac", "\\sqrt"]:
         count = full.count(marker)
         if count:
             leftovers[marker] = count
+    if re.search(r"\$[^$\n]{1,80}\$", full) or "$$" in full:
+        leftovers["$...$"] = 1
     if leftovers:
         issues.append(f"markup leftovers: {leftovers}")
     if "\ufffd" in full:
         issues.append("replacement character found (missing glyph)")
 
-    if sample.get("mode") == "questions" and "Questions and answers" in full:
+    if mode == "questions" and "Questions and answers" in full:
         issues.append("questions-only report shows the answers heading")
-    if sample.get("mode") == "analysis":
+    if mode == "analysis":
         if "Answer not generated" in full:
             issues.append("analysis report shows answer placeholders")
+        seen_count = full.count("Seen in ")
+        if seen_count < len(sample.get("questions", [])):
+            issues.append(f"analysis evidence missing for some groups: {seen_count} 'Seen in' lines for {len(sample.get('questions', []))} questions")
 
     long_lines = []
     for index, page_text in enumerate(all_text_parts, start=1):
@@ -332,15 +374,65 @@ def inspect_pdf(sample: Dict[str, Any], data: bytes, path: Path) -> Dict[str, An
     if long_lines:
         issues.append(f"very long un-wrapped lines: {long_lines[:2]}")
 
+    # Content coverage: every question must appear in full (nothing dropped/truncated).
+    questions = sample.get("questions", [])
+    section_filter = [x.strip().lower() for x in (sample.get("sections") or []) if x and x.strip()]
+    included = [
+        item for item in questions
+        if not section_filter or any(s in (item.get("section") or "").lower() for s in section_filter)
+    ]
+    missing_questions = 0
+    for item in included:
+        q = _norm(item.get("question", ""))
+        if len(q) >= 12 and q not in full_norm and q[:40] not in full_norm:
+            missing_questions += 1
+    if missing_questions:
+        issues.append(f"{missing_questions} of {len(included)} included questions are missing from the PDF text")
+
+    # Answer completeness: written answers must be present in full and not cut off.
+    answer_checks = {"checked": 0, "missing_tail": 0, "too_short": 0}
+    if mode == "answers" and not sample.get("allow_missing_answers"):
+        sections = [s.strip().lower() for s in (sample.get("sections") or []) if s and s.strip()]
+        for item in questions:
+            if sections and not any(s in (item.get("section") or "").lower() for s in sections):
+                continue
+            answer = _norm(item.get("answer", ""))
+            if answer:
+                answer_checks["checked"] += 1
+                tail = answer[-25:]
+                if tail not in full_norm:
+                    answer_checks["missing_tail"] += 1
+        # Each question that made it into the PDF must be followed by answer text.
+        positions = []
+        for item in questions:
+            q = _norm(item.get("question", ""))
+            if sections and not any(s in (item.get("section") or "").lower() for s in sections):
+                continue
+            pos = full_norm.find(q[:40]) if q else -1
+            if pos >= 0:
+                positions.append((pos, q[:40]))
+        positions.sort()
+        for i, (pos, label) in enumerate(positions):
+            end = positions[i + 1][0] if i + 1 < len(positions) else len(full_norm)
+            segment = full_norm[pos + len(label):end]
+            segment = segment.replace("SmartPYQ Study Report", "").strip()
+            if len(segment) < 40:
+                answer_checks["too_short"] += 1
+    if answer_checks["missing_tail"]:
+        issues.append(f"{answer_checks['missing_tail']} supplied answer(s) are incomplete in the PDF (tail text missing)")
+    if answer_checks["too_short"]:
+        issues.append(f"{answer_checks['too_short']} question(s) have no answer text after them")
+
     return {
         "id": sample["id"],
         "slug": sample["slug"],
         "title": sample["title"],
-        "mode": sample.get("mode", "answers"),
+        "mode": mode,
         "pages": len(pages),
         "bytes": len(data),
         "file": str(path),
         "script_checked": script_checked,
+        "answer_checks": answer_checks,
         "page_stats": pages,
         "text_sample": full[:600],
         "issues": issues,

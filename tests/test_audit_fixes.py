@@ -72,3 +72,24 @@ def test_pdf_keeps_line_breaks_in_answers():
     text = "\n".join(page.get_text() for page in doc)
     assert "Step 1: write the formula\nStep 2: put the values" in text
     assert "Final answer: 42" in text
+
+def test_markdown_table_becomes_readable_bullets():
+    from app.services.study_report import clean_answer_text
+
+    raw = "| # | Feature | Indexing |\n| --- | --- | --- |\n| 1 | Speed | Fast |\n| 2 | Storage | Extra |"
+    cleaned = clean_answer_text(raw)
+    assert "|" not in cleaned
+    assert "• 1; Feature: Speed; Indexing: Fast" in cleaned
+    assert "• 2; Feature: Storage; Indexing: Extra" in cleaned
+
+def test_pdf_does_not_repeat_marks_in_question():
+    pdf = build_report_pdf(
+        "Marks check",
+        {},
+        [{"question": "Define DBMS. (4 marks)", "marks": 4, "answer": "A DBMS is software that stores data."}],
+        mode="questions",
+    )
+    doc = fitz.open(stream=pdf, filetype="pdf")
+    text = "\n".join(page.get_text() for page in doc)
+    assert "(4 marks) (4 marks)" not in text
+    assert "Define DBMS. (4 marks)" in text

@@ -4,7 +4,7 @@ Date: 19 December 2026
 Repository: `C:\Users\sumer\Desktop\smartpyq-copy` (branch `main`, work moved to branch `audit/production-fixes`)
 Live site: https://smartpyq-project.vercel.app/
 
-This report covers the audit pass that fixed the streaming test bug, audited the chatbot with 55 live test cases, generated and visually inspected 17 sample PDFs (60 pages), and verified the YouTube API key and Groq key locally. Only checks that actually ran are marked as passed. Everything that could not be run here is clearly marked as not verified.
+This report covers the audit pass that fixed the streaming test bug, audited the chatbot with 55 live test cases, generated and visually inspected 17 sample PDFs (57 pages), and verified the YouTube API key and Groq key locally. Only checks that actually ran are marked as passed. Everything that could not be run here is clearly marked as not verified.
 
 ---
 
@@ -12,10 +12,10 @@ This report covers the audit pass that fixed the streaming test bug, audited the
 
 | Area | Result | Evidence |
 | --- | --- | --- |
-| Backend test suite | **651 passed, 1 skipped, 0 failed** (293.77 s, exit code 0) | `tmp/full_pytest_final.log`; 652 tests collected |
+| Backend test suite | **653 passed, 1 skipped, 0 failed** (306.11 s, exit code 0) | `tmp/full_pytest_final.log`; 654 tests collected |
 | Frontend production build | **Passed** (`vite build`, 13.07 s, exit code 0) | `tmp/frontend_build_final.log` |
 | Live chatbot audit | **55 / 55 pass**, median reply 2.52 s | `reports/chatbot_audit_results.md`, `.json` |
-| PDF generation + rendered-page audit | **17 / 17 pass**, 60 pages, 17 PDFs | `reports/pdf_audit_results.md`, `.json`, `reports/pdf_samples/` |
+| PDF generation + rendered-page audit | **17 / 17 pass**, 57 pages, 17 PDFs | `reports/pdf_audit_results.md`, `.json`, `reports/pdf_samples/` |
 | Database migration 012 | Applied cleanly on local SQLite (011 → 012) | `alembic current` / `alembic upgrade head` output |
 | AI providers (live) | Gemini `gemini-3.5-flash-lite` answered in 0.83 s; Groq key returned `GROQ_OK` in 2.43 s | live calls on 19 Dec 2026 |
 | YouTube Data API key | Works: metadata now comes from the Data API (title, duration 4113 s, language `en`) | live call |
@@ -52,7 +52,7 @@ The local code is in good shape: tests are green, the chatbot is grounded in the
 
 | # | Bug | Root cause | Fix | Verification |
 | --- | --- | --- | --- | --- |
-| 1 | 12 test failures + 5 errors in streaming tests | `sse-starlette` keeps one global `anyio.Event` (`AppStatus.should_exit_event`) bound to the first event loop; every later loop/test failed, leaking a half-closed SQLite connection | New `app/utils/sse.py` (`sse_response`) using plain Starlette `StreamingResponse` with the same `data: <json>\n\n` frames; used in `app/routers/assistant.py` and `app/routers/chat.py` (3 endpoints). Frontend parser already splits on `\n\n`. | 63 assistant/chat tests pass; full suite **651 passed, 1 skipped** |
+| 1 | 12 test failures + 5 errors in streaming tests | `sse-starlette` keeps one global `anyio.Event` (`AppStatus.should_exit_event`) bound to the first event loop; every later loop/test failed, leaking a half-closed SQLite connection | New `app/utils/sse.py` (`sse_response`) using plain Starlette `StreamingResponse` with the same `data: <json>\n\n` frames; used in `app/routers/assistant.py` and `app/routers/chat.py` (3 endpoints). Frontend parser already splits on `\n\n`. | 63 assistant/chat tests pass; full suite **653 passed, 1 skipped** |
 | 2 | Chatbot did not ground answers in the library for subjects with no papers | The tool-calling system prompt lacked the rule "list the subjects the library does have" and did not give the model the list of available subjects | `TOOL_SYSTEM_PROMPT` updated; `_system_prompt(context, subjects)` now appends "Subjects with approved papers in the library: …" | Cases #29, #30 now list the real subjects and return no papers |
 | 3 | Follow-up "repeated questions from those papers" was read as subject **"Repeated"** | Subject parser treated intent words as a subject name, and `merge_context` ignored chat history | Added intent/filler words to `_SUBJECT_FILLER`; `merge_context(..., history)` reuses the subject, semester and year from the last user turn that named one, only for back-references ("those/these/that/them/it/same") and only when the client sent no context | Case #40 (history = Computer Science) passes; regression tests in `tests/test_audit_fixes.py` |
 | 4 | Hindi exam answer came back in English | Study-report prompts said "Use simple English" even for a Hindi question | `SYSTEM_PROMPT` and per-answer prompt now say "Reply in the language of the question" | Case #13 passes on re-run; PDF samples 8 and 9 render correct Hindi and Telugu |
@@ -61,6 +61,9 @@ The local code is in good shape: tests are green, the chatbot is grounded in the
 | 7 | PDF answers collapsed line breaks and list/code indentation; long URLs overflowed; LaTeX symbols like `\propto` leaked | The wrapper split all whitespace into one paragraph and had no hard-break | `_layout()` keeps newlines and up to 10 spaces of indent; `_wrap_line()` hard-breaks over-long tokens; added `\propto → ∝`, `\Rightarrow`, `\rightarrow`, `\leftarrow`, `\equiv`, `\ldots`, `\dots`, `\quad`, `\,` etc. to `clean_answer_text` | PDF samples 6, 8, 16, 17 pass; sample 8 visually checked before/after |
 | 8 | Migration 012 not applied locally | Local DB was at revision 011 | Ran `alembic upgrade head`: 011 → 012 applied cleanly | Local SQLite now at 012; video tables exist |
 | 9 | YouTube metadata only used oEmbed | `YOUTUBE_API_KEY` was not set | Key added to local `.env` only | Metadata now reports `source: data_api`, duration and language |
+| 10 | PDF cover: the "SmartPYQ" label touched the first title line and wrapped title lines were too tight | Cover spacing used a 20 pt gap under a 13 pt label and 30 pt leading for 24 pt bold title text | Cover layout: label at y=164, title starts 36 pt lower, title line height 34 pt | Overlap check finds 0 overlapping spans in all 17 PDFs; covers of samples 04 and 14 viewed |
+| 11 | Markdown tables in an answer printed as raw pipe text (`| RollNo | StudentName | ... |`) | `clean_answer_text` had no table handling | New `_convert_markdown_tables()` turns each data row into one bullet with header labels ("StudentID: 1; StudentName: Alice; ...") | Samples 2 and 15 regenerated: 0 pipe table rows left; page 3 of sample 2 viewed; regression test added |
+| 12 | Questions-only report printed marks twice: "(4 marks) (4 marks)" | PDF appended the marks field even when the stored question text already ended with "(4 marks)" | Appended marks are skipped when the question text already ends with "(N marks)" | Samples 10 and 15 regenerated: 0 doubled marks; regression test added |
 
 ### Audit test calibration (not app bugs)
 
@@ -124,49 +127,53 @@ Bugs fixed during this audit and re-verified by re-running the affected cases: #
 ## 7. PDF generation and rendered-page audit (Phase 7, FIXED AND VERIFIED locally)
 
 - Script: `scripts/pdf_audit.py`; PDFs in `reports/pdf_samples/`; rendered page images in `reports/pdf_samples/pages/` (96 dpi PNG, every page); checks and page counts in `reports/pdf_audit_results.md` / `.json`.
-- **17 PDFs, 60 pages, 17/17 pass.** All PDFs are A4 (595×842 pt), every page has the header "SmartPYQ Study Report" and "Page N", no span lies outside the margins, no replacement characters, no leftover `**`, triple backticks, `$` or `\frac` markup, and no line longer than 125 characters.
+- **17 PDFs, 57 pages, 17/17 pass** (latest run 19 Dec 2026, `reports/pdf_audit_results.json`).
+- Checks run on every page of every PDF: A4 size (595×842 pt); header "SmartPYQ Study Report" and "Page N" on each page; no text span outside the margins; **no overlapping text spans**; **no blank pages** (real content after removing header/footer); no replacement characters; no `**`, triple backticks, `\frac`, `\sqrt` or paired `$...$` markup left (a currency symbol like `$1000` is allowed); no line longer than 125 characters.
+- Content checks: every included question appears in the PDF text (nothing dropped); supplied answers appear in full including their ending; every question in answers mode has answer text after it; section filter keeps only the requested section; questions-only report has no answers heading; analysis report has evidence line ("Seen in") for every group; all 7 ACID words / all 7 OSI layers present in the long samples.
+- Page-break check: no bold question, "Section X" or "Notes" heading sits alone at the bottom of a page with its content on the next page (0 of 17 PDFs). Long answers continue onto the next page mid-paragraph, as normal.
+- After the fixes, a scan of all 17 PDFs found **0 overlapping span pairs**.
 
 | # | Sample | Mode | Pages | Size | Checked / visual |
 | --- | --- | --- | --- | --- | --- |
 | 1 | DBMS — Define DBMS and advantages (4 marks) | answers | 2 | 1288 KB | cover + answer page viewed: clean, bullet points, correct content |
-| 2 | DBMS — Normalization and normal forms (8 marks) | answers | 4 | 1300 KB | long answer spans pages, headings |
-| 3 | DBMS — Transaction and ACID properties (8 marks) | answers | 4 | 1303 KB | atomicity, consistency, isolation, durability present |
+| 2 | DBMS — Normalization and normal forms (8 marks) | answers | 4 | 1591 KB | long answer spans pages; page 3 viewed: markdown tables now print as readable header: value bullets |
+| 3 | DBMS — Transaction and ACID properties (8 marks) | answers | 3 | 1299 KB | atomicity, consistency, isolation, durability present; `$1000` currency renders as written |
 | 4 | Mathematics — x²−7x+12=0 step by step | answers | 3 | 1581 KB | page viewed: factorisation steps, roots 3 and 4, bullets |
 | 5 | Statistics — mean, median, mode | answers | 3 | 1289 KB | all three words and answer |
-| 6 | Python bubble sort + time complexity | answers | 4 | 1593 KB | page viewed: sections, pseudocode, complexity — see limitation below |
-| 7 | OSI model, seven layers (8 marks) | answers | 3 | 1297 KB | all seven layer names present |
-| 8 | Hindi — न्यूटन का दूसरा नियम (4 marks) | answers | 2 | 1803 KB | page viewed after fix: correct Devanagari shaping, `F = m × a`, no "propto" leftover |
-| 9 | Telugu — DBMS ప్రయోజనాలు (4 marks) | answers | 2 | 1780 KB | page viewed: correct Telugu script, bullets, headings |
-| 10 | CS Semester V questions only (10 real DB questions) | questions | 2 | 1285 KB | "Questions" heading, no answers heading |
+| 6 | Python bubble sort + time complexity | answers | 3 | 1296 KB | page viewed: sections, pseudocode, complexity — code indentation limitation below |
+| 7 | OSI model, seven layers (8 marks) | answers | 3 | 1301 KB | all seven layer names present |
+| 8 | Hindi — न्यूटन का दूसरा नियम (4 marks) | answers | 2 | 2093 KB | page viewed after fix: correct Devanagari shaping, `F = m × a`, no "propto" leftover |
+| 9 | Telugu — DBMS ప్రయోజనాలు (4 marks) | answers | 2 | 1815 KB | page viewed: correct Telugu script, bullets, headings |
+| 10 | CS Semester V questions only (10 real DB questions) | questions | 2 | 1285 KB | page viewed: "Questions" heading, no answers heading, marks shown once (`(4 marks)`) after fix |
 | 11 | CS repeated questions analysis (8 real DB groups) | analysis | 2 | 1288 KB | page viewed: "Previous-year analysis", "Seen in 2 papers: years 2024, 2025" |
-| 12 | Section filter B only | answers | 2 | 1283 KB | only Section B content, Section A text absent |
+| 12 | Section filter B only | answers | 2 | 1283 KB | page viewed: only Section B content, Section A text absent |
 | 13 | Missing answer fallback (direct builder, no AI) | answers | 2 | 1284 KB | page viewed: "Answer not generated in this session." + notes block |
 | 14 | Special title `DBMS — Important Questions (2023–25) & Answers: 100% …` | answers | 2 | 1283 KB | cover viewed: title wraps on 3 lines, em dash, en dash and `%` render |
-| 15 | 12 questions with answers (full booklet) | answers | **18** | 1723 KB | many pages, sections A and B, page numbers continue |
-| 16 | Formula/derivation answer (markdown + LaTeX cleanup) | answers | 3 | 1291 KB | no LaTeX leftovers |
+| 15 | 12 questions with answers (full booklet) | answers | **17** | 1698 KB | pages viewed: many pages, sections A and B, page numbers continue, markdown tables as bullets, marks shown once; remaining pipe lines are an ASCII diagram inside a code block |
+| 16 | Formula/derivation answer (markdown + LaTeX cleanup) | answers | 3 | 1584 KB | no LaTeX leftovers |
 | 17 | Very long question + URL wrapping | answers | 2 | 1285 KB | page viewed: question and URL wrap inside margins |
 
-Generation time per PDF: 8–27 s. File size: 1.28–1.80 MB because the Noto fonts are embedded; acceptable for download but larger than before (~1.3 MB vs a few hundred KB).
+Generation time per PDF: 8–27 s. File size: 1.28–2.09 MB because the Noto fonts are embedded; acceptable for download but larger than before (a few hundred KB).
 
-Profiles checked visually: `01` p1–2, `04` p2, `06` p2, `08` p2 (before and after the font/LaTeX fix), `09` p2, `11` p2, `13` p2, `14` p1, `17` p2. Other pages were checked automatically (text, margins, page number, header).
+Pages checked visually as rendered images: `01` p1–2, `02` p3, `04` p1–2, `06` p2, `08` p2 (before and after the font/LaTeX fix), `09` p2, `10` p2, `11` p2, `12` p2, `13` p2, `14` p1, `15` p4, `17` p2. Other pages were checked automatically (text, margins, overlaps, page number, header, question coverage, answer completeness).
 
 **Known cosmetic limitations (remaining):**
 
-- Markdown tables in an AI answer are not converted into a drawn table. Sample 6 shows a raw pipe header row (`| Case | Number of Comparisons | Reason |`).
-- An isolated asterisk used by the model (for example `n*` or `Let *n be`) can remain in the answer text; the cleaner only removes paired italics.
+- Markdown tables are converted to bullet rows, not to a drawn table with cell borders. Pipe characters that are part of an ASCII diagram inside a code block stay as they are.
+- An isolated asterisk used by the model (for example `n*` or `Let *n be`) can remain in the answer text; the cleaner only removes paired italics. It is not stripped blindly because `*` is valid in C/Python code.
 - Code indentation is kept only as supplied by the model; if the model sends the code block without leading spaces, the PDF prints it without indentation.
 - Bundled fonts cover Latin, Devanagari and Telugu. Other scripts (for example Chinese or Arabic) fall back to the Latin font and are not guaranteed.
-- Embedded fonts make each PDF about 1.3–1.8 MB.
+- Embedded fonts make each PDF about 1.3–2.1 MB.
 
 ---
 
 ## 8. Backend test results (Phase 8, local)
 
-- Full suite: `.venv/Scripts/python.exe -m pytest -q --tb=line -p no:warnings` → **651 passed, 1 skipped in 293.77 s, exit 0** (`tmp/full_pytest_final.log`).
-- Collected tests: **652**.
+- Full suite: `.venv/Scripts/python.exe -m pytest -q --tb=line -p no:warnings` → **653 passed, 1 skipped in 306.11 s, exit 0** (`tmp/full_pytest_final.log`).
+- Collected tests: **654**.
 - Focused runs during this pass:
   - Assistant + tool-calling + security + chat ask + report jobs + video study: **92 passed** (96.85 s).
-  - New regression tests `tests/test_audit_fixes.py`: **6 passed** (follow-up subject parsing and history inheritance; explicit subject wins; no invented subject; PDF keeps Devanagari/Telugu; PDF keeps line breaks).
+  - New regression tests `tests/test_audit_fixes.py`: **8 passed** (follow-up subject parsing and history inheritance; explicit subject wins; no invented subject; PDF keeps Devanagari/Telugu; PDF keeps line breaks; markdown table becomes bullet rows; marks are not repeated in questions).
   - Video feature: `tests/test_video_analysis.py` (55 tests) runs inside the full suite.
 - Rate limits observed in code: chat/ask 10/min & 120/h; assistant/stream 20/min & 120/h; answers 10/min & 60/h; report jobs 5/min & 20/h. The audit scripts pace requests to respect them; no 429 responses occurred.
 - Migration check: local DB at `alembic current` = `012` after upgrade.
@@ -223,9 +230,9 @@ Cold-start behaviour on Render was not measured.
 
 | Component | Weight | Score | Reason |
 | --- | --- | --- | --- |
-| Local backend test suite green | 20 | 20 | 651 passed, 1 skipped, exit 0 |
+| Local backend test suite green | 20 | 20 | 653 passed, 1 skipped, exit 0 |
 | Live chatbot audit | 15 | 15 | 55/55 pass on the real backend with real AI keys |
-| PDF generation and rendered quality | 15 | 15 | 17/17 pass, 60 pages, visual checks done, scripts/languages fixed |
+| PDF generation and rendered quality | 15 | 15 | 17/17 pass, 57 pages, visual checks done, scripts/languages fixed |
 | Database and migrations | 10 | 7 | SQLite verified, migration 012 applied; PostgreSQL not verified |
 | Frontend build | 5 | 5 | Build exit 0 |
 | Security hygiene | 10 | 6 | No tracked secrets, `.env` ignored, prompt injection blocked; full pentest and dependency scan not done |
@@ -267,9 +274,10 @@ Cold-start behaviour on Render was not measured.
 | Multilingual answers (Hindi, Telugu, Hinglish) | FIXED AND VERIFIED (local) | Cases #13, #43–#45; PDF samples 8, 9 |
 | Prompt injection resistance | WORKING (local) | Cases #52, #53; security tests |
 | Hallucination handling (missing papers/years) | WORKING (local) | Cases #04, #49, #50, #55 |
-| PDF generation (answers, questions, analysis, sections) | FIXED AND VERIFIED (local) | 17/17 PDF audit, 60 pages |
+| PDF generation (answers, questions, analysis, sections) | FIXED AND VERIFIED (local) | 17/17 PDF audit, 57 pages |
 | PDF Hindi/Telugu rendering | FIXED AND VERIFIED (local) | Fonts bundled; visual check; extracted Unicode text |
-| PDF markdown tables / isolated asterisks / code indentation | PARTIALLY WORKING | Cosmetic leftovers from model markdown (see section 7) |
+| PDF markdown tables | FIXED AND VERIFIED (local) | Converted to bullet rows; samples 02, 15 regenerated and viewed; 0 pipe table rows left |
+| PDF isolated asterisks / code indentation | PARTIALLY WORKING | Cosmetic leftovers from model markdown (see section 7) |
 | Streaming endpoints (assistant, chat) | FIXED AND VERIFIED (local) | `app/utils/sse.py`; full suite green |
 | YouTube video learning (paste/SRT/VTT/auto captions flow) | WORKING (local) | `tests/test_video_analysis.py` (55 tests); earlier real E2E with Gemini and PDF validation |
 | YouTube metadata via Data API | FIXED AND VERIFIED (local) | Live call: source `data_api`, duration, language |
@@ -288,7 +296,7 @@ Cold-start behaviour on Render was not measured.
 
 1. **No production verification.** Deploy, Render/Vercel environment variables, PostgreSQL state, production chatbot/PDF and production auth flows were not checked. This is the main blocker for a higher readiness score.
 2. **Keys exposed in chat.** Groq and YouTube keys were pasted in the conversation. Rotate them after moving them to the deployment environment variables.
-3. **PDF cosmetics.** Raw markdown tables, isolated asterisks, and model-supplied code indentation are not fully handled. PDFs are also larger (1.3–1.8 MB) because fonts are embedded.
+3. **PDF cosmetics.** Tables are now readable bullet rows, but isolated asterisks and model-supplied code indentation are not fully handled. PDFs are also larger (1.3–2.1 MB) because fonts are embedded.
 4. **Semantic similarity / unit-wise analysis / exam pattern** were not re-verified against real papers in this pass.
 5. **Official YouTube captions** for videos not owned by the API project remain unavailable by YouTube policy; users must paste the transcript or upload SRT/VTT, or the analysis pauses at `needs_transcript`.
 6. **Frontend/browser E2E and mobile layouts** were not re-run in this pass.
