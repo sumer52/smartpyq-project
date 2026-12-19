@@ -1,0 +1,377 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+      color: #D9FAF6;
+    }
+    .s3-layer {
+      position: absolute;
+      inset: 0;
+      padding: 84px 140px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .s3-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 34px;
+      gap: 24px;
+    }
+    .s3-h1 {
+      font-size: 56px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: #D9FAF6;
+    }
+    .s3-h1 span {
+      color: #82ECE4;
+    }
+    .s3-crumb {
+      font-size: 28px;
+      color: #B5EDE8;
+      margin-top: 8px;
+    }
+    .s3-practice-btn {
+      padding: 18px 34px;
+      border-radius: 14px;
+      background: #0FA3A8;
+      border: 2px solid #2ED4C7;
+      color: #04262A;
+      font-size: 28px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .s3-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 36px;
+    }
+    .s3-card {
+      background: #0A363A;
+      border: 1.5px solid #14595C;
+      border-radius: 20px;
+      padding: 36px 40px;
+    }
+    .s3-card-title {
+      font-size: 34px;
+      font-weight: 700;
+      color: #D9FAF6;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .s3-badge-a {
+      display: inline-block;
+      padding: 8px 20px;
+      border-radius: 999px;
+      background: #7F1D1D;
+      border: 1.5px solid #FCA5A5;
+      color: #FEE2E2;
+      font-size: 28px;
+      font-weight: 700;
+    }
+    .s3-repeat-box {
+      background: #0C3B3F;
+      border: 1.5px solid #14595C;
+      border-radius: 16px;
+      padding: 28px;
+    }
+    .s3-repeat-q {
+      font-size: 32px;
+      font-weight: 600;
+      color: #D9FAF6;
+      line-height: 1.38;
+      margin-bottom: 18px;
+    }
+    .s3-repeat-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      color: #82ECE4;
+    }
+    .s3-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .s3-bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 28px;
+      font-weight: 600;
+      color: #D9FAF6;
+      margin-bottom: 10px;
+    }
+    .s3-bar-pct {
+      font-family: 'JetBrains Mono', monospace;
+      color: #82ECE4;
+    }
+    .s3-bar-track {
+      width: 100%;
+      height: 18px;
+      border-radius: 999px;
+      background: #082F33;
+      border: 1px solid #14595C;
+      overflow: hidden;
+    }
+    .s3-bar-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: #2ED4C7;
+    }
+    #s3-cursor {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 34px;
+      height: 34px;
+      z-index: 30;
+      pointer-events: none;
+    }
+    /* Phase B: Exam Practice Mode */
+    .s3-practice-shell {
+      max-width: 1460px;
+      width: 100%;
+      margin: 0 auto;
+      background: #0A363A;
+      border: 2px solid #14595C;
+      border-radius: 24px;
+      padding: 48px 56px;
+      box-shadow: 0 32px 84px rgba(2, 16, 18, 0.72);
+    }
+    .s3-prac-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+    .s3-prac-pill {
+      padding: 10px 22px;
+      border-radius: 999px;
+      background: #0E4347;
+      border: 1.5px solid #2ED4C7;
+      color: #82ECE4;
+      font-size: 28px;
+      font-weight: 700;
+    }
+    .s3-prac-q {
+      font-family: 'EB Garamond', serif;
+      font-size: 42px;
+      font-weight: 700;
+      color: #D9FAF6;
+      line-height: 1.3;
+      margin-bottom: 32px;
+    }
+    .s3-answer-box {
+      background: #0C3B3F;
+      border: 2px solid #2ED4C7;
+      border-radius: 18px;
+      padding: 34px 40px;
+    }
+    .s3-answer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      gap: 20px;
+    }
+    .s3-answer-title {
+      font-size: 30px;
+      font-weight: 700;
+      color: #82ECE4;
+    }
+    .s3-format-tags {
+      display: flex;
+      gap: 12px;
+    }
+    .s3-fmt {
+      padding: 6px 16px;
+      border-radius: 8px;
+      background: #062C30;
+      border: 1px solid #14595C;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      color: #D9FAF6;
+    }
+    .s3-answer-body {
+      font-size: 30px;
+      line-height: 1.5;
+      color: #D9FAF6;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-3" data-width="1920" data-height="1080">
+    <div id="s3-clip" class="clip" data-start="0" data-duration="6" data-track-index="0">
+      <!-- Phase A: PYQ Analysis Dashboard -->
+      <div id="s3-dash" class="s3-layer">
+        <div class="s3-head">
+          <div>
+            <h2 class="s3-h1">PYQ <span>Analysis Dashboard</span></h2>
+            <p class="s3-crumb">3 selected papers · 2023 • 2024 • 2025</p>
+          </div>
+          <div id="s3-practice-btn" class="s3-practice-btn">Practice These Questions</div>
+        </div>
+
+        <div class="s3-grid">
+          <div id="s3-card-left" class="s3-card">
+            <div class="s3-card-title">
+              <span>Frequently Repeated</span>
+              <span id="s3-badge-a" class="s3-badge-a">A · Very High Priority</span>
+            </div>
+            <div class="s3-repeat-box">
+              <div class="s3-repeat-q">
+                Explain normalization in DBMS with suitable examples.
+              </div>
+              <div class="s3-repeat-meta">Frequency: 3× · Appeared in 2023 • 2024 • 2025</div>
+            </div>
+          </div>
+
+          <div id="s3-card-right" class="s3-card">
+            <div class="s3-card-title">
+              <span>Topic Frequency</span>
+            </div>
+            <div class="s3-bars">
+              <div id="s3-bar-row-1">
+                <div class="s3-bar-head"><span>SQL Queries</span><span class="s3-bar-pct">85%</span></div>
+                <div class="s3-bar-track"><div id="s3-bar-1" class="s3-bar-fill"></div></div>
+              </div>
+              <div id="s3-bar-row-2">
+                <div class="s3-bar-head"><span>Normalization</span><span class="s3-bar-pct">72%</span></div>
+                <div class="s3-bar-track"><div id="s3-bar-2" class="s3-bar-fill"></div></div>
+              </div>
+              <div id="s3-bar-row-3">
+                <div class="s3-bar-head"><span>ER Model</span><span class="s3-bar-pct">58%</span></div>
+                <div class="s3-bar-track"><div id="s3-bar-3" class="s3-bar-fill"></div></div>
+              </div>
+              <div id="s3-bar-row-4">
+                <div class="s3-bar-head"><span>Transactions</span><span class="s3-bar-pct">42%</span></div>
+                <div class="s3-bar-track"><div id="s3-bar-4" class="s3-bar-fill"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <svg id="s3-cursor" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path
+            d="M4 3L12 27L16.5 17.5L26 13L4 3Z"
+            fill="#D9FAF6"
+            stroke="#062C30"
+            stroke-width="2.5"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
+
+      <!-- Phase B: Exam Practice Mode -->
+      <div id="s3-practice" class="s3-layer">
+        <div class="s3-practice-shell">
+          <div class="s3-prac-top">
+            <span class="s3-prac-pill">Exam Practice Mode</span>
+            <span class="s3-badge-a">A · Very High Priority</span>
+          </div>
+          <div class="s3-prac-q">
+            9. Explain normalization in DBMS with suitable examples. (8 marks)
+          </div>
+          <div id="s3-answer-box" class="s3-answer-box">
+            <div class="s3-answer-head">
+              <span class="s3-answer-title">Teacher Answer · Original Format</span>
+              <div class="s3-format-tags">
+                <span class="s3-fmt">Text</span>
+                <span class="s3-fmt">Image</span>
+                <span class="s3-fmt">PDF</span>
+              </div>
+            </div>
+            <p class="s3-answer-body">
+              1NF → 2NF → 3NF → BCNF with worked table decomposition. Kept in the exact format the teacher provided.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+
+    // Hide Phase B initially outside the timeline
+    gsap.set("#s3-practice", { autoAlpha: 0, y: 24 });
+
+    // Phase A Dashboard entrance
+    tl.fromTo(
+      "#s3-dash",
+      { opacity: 0, y: 20, filter: "blur(6px)" },
+      { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: "expo.out" },
+      0,
+    );
+    tl.fromTo(
+      "#s3-badge-a",
+      { opacity: 0, scale: 0.9 },
+      { opacity: 1, scale: 1, duration: 0.35, ease: "power4.out" },
+      0.4,
+    );
+
+    // // beat-grid: 4 Topic Frequency bars on consecutive beats (10.37s, 10.93s, 11.46s, 12.02s => local 0.87s, 1.43s, 1.96s, 2.52s)
+    tl.fromTo("#s3-bar-1", { scaleX: 0, transformOrigin: "left center" }, { scaleX: 0.85, duration: 0.45, ease: "power3.out" }, 0.87);
+    tl.fromTo("#s3-bar-2", { scaleX: 0, transformOrigin: "left center" }, { scaleX: 0.72, duration: 0.45, ease: "power3.out" }, 1.43);
+    tl.fromTo("#s3-bar-3", { scaleX: 0, transformOrigin: "left center" }, { scaleX: 0.58, duration: 0.45, ease: "power3.out" }, 1.96);
+    tl.fromTo("#s3-bar-4", { scaleX: 0, transformOrigin: "left center" }, { scaleX: 0.42, duration: 0.45, ease: "power3.out" }, 2.52);
+
+    // Cursor glides to "Practice These Questions" and clicks at local 3.61s (global 13.11s strongCue)
+    tl.fromTo(
+      "#s3-cursor",
+      { opacity: 0, x: 1220, y: 420 },
+      { opacity: 1, x: 1580, y: 195, duration: 0.55, ease: "power2.inOut" },
+      2.98,
+    );
+    // // beat-locked: 13.11s (local 3.61s)
+    tl.fromTo(
+      "#s3-practice-btn",
+      { scale: 1, backgroundColor: "#0FA3A8" },
+      { scale: 0.94, backgroundColor: "#2ED4C7", duration: 0.12, ease: "power2.in" },
+      3.56,
+    );
+    tl.fromTo(
+      "#s3-practice-btn",
+      { scale: 0.94 },
+      { scale: 1, duration: 0.15, ease: "power3.out", immediateRender: false },
+      3.68,
+    );
+
+    // Blur swap from Dashboard (Phase A) to Exam Practice Mode (Phase B)
+    tl.to(
+      "#s3-dash",
+      { autoAlpha: 0, filter: "blur(8px)", scale: 0.97, duration: 0.25, ease: "power3.in" },
+      3.78,
+    );
+    tl.fromTo(
+      "#s3-practice",
+      { autoAlpha: 0, y: 20, scale: 1.03, filter: "blur(6px)" },
+      { autoAlpha: 1, y: 0, scale: 1, filter: "blur(0px)", duration: 0.4, ease: "expo.out" },
+      3.92,
+    );
+    tl.fromTo(
+      "#s3-answer-box",
+      { opacity: 0, y: 14 },
+      { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" },
+      4.15,
+    );
+
+    // Exit to Scene 4
+    tl.to(
+      "#s3-practice",
+      { autoAlpha: 0, filter: "blur(8px)", duration: 0.3, ease: "power3.in" },
+      5.68,
+    );
+
+    window.__timelines["scene-3"] = tl;
+  </script>
+</template>

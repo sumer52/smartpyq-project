@@ -1,0 +1,112 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+      color: #D9FAF6;
+    }
+    .s4-stage {
+      position: absolute;
+      inset: 0;
+      padding: 96px 180px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .s4-logo {
+      width: 310px;
+      height: auto;
+      margin-bottom: 24px;
+    }
+    .s4-wordmark {
+      font-size: 72px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: #D9FAF6;
+      margin-bottom: 12px;
+    }
+    .s4-tagline {
+      font-size: 34px;
+      font-weight: 600;
+      color: #82ECE4;
+      margin-bottom: 36px;
+    }
+    .s4-honesty {
+      max-width: 1180px;
+      padding: 24px 36px;
+      border-radius: 16px;
+      background: #0A363A;
+      border: 1.5px solid #14595C;
+      font-size: 30px;
+      line-height: 1.45;
+      color: #B5EDE8;
+      margin-bottom: 28px;
+    }
+    .s4-url {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      color: #82ECE4;
+      letter-spacing: 0.04em;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-4" data-width="1920" data-height="1080">
+    <div id="s4-clip" class="clip" data-start="0" data-duration="4.5" data-track-index="0">
+      <div class="s4-stage">
+        <img id="s4-logo" class="s4-logo" src="assets/logo.webp" alt="SmartPYQ logo" />
+        <div id="s4-wordmark" class="s4-wordmark">SmartPYQ</div>
+        <div id="s4-tagline" class="s4-tagline">Learn Smarter • Score Better</div>
+        <div id="s4-honesty" class="s4-honesty">
+          AI Analysis finds patterns in past papers. It cannot guarantee what the next exam asks.
+        </div>
+        <div id="s4-url" class="s4-url">OSMANIA UNIVERSITY · SMARTPYQ.COM</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo(
+      "#s4-logo",
+      { opacity: 0, scale: 0.88, y: 18 },
+      { opacity: 1, scale: 1, y: 0, duration: 0.55, ease: "expo.out" },
+      0,
+    );
+    tl.fromTo(
+      "#s4-wordmark",
+      { opacity: 0, y: 16, filter: "blur(8px)" },
+      { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: "power4.out" },
+      0.32,
+    );
+    tl.fromTo(
+      "#s4-tagline",
+      { opacity: 0, y: 12 },
+      { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" },
+      0.58,
+    );
+    tl.fromTo(
+      "#s4-honesty",
+      { opacity: 0, y: 14 },
+      { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" },
+      0.95,
+    );
+    // // beat-locked: 17.47s (local 1.97s) — final URL seal settles and holds dead still ≥ 2.5s
+    tl.fromTo(
+      "#s4-url",
+      { opacity: 0, y: 8 },
+      { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" },
+      1.97,
+    );
+
+    window.__timelines["scene-4"] = tl;
+  </script>
+</template>

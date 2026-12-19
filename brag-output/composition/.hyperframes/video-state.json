@@ -1,0 +1,267 @@
+{
+  "version": 1,
+  "historyId": "0f6df607-42fd-4a27-906f-4321078d2044",
+  "currentRevision": "7cbae02e-f048-4f30-b02d-71c30da34bac",
+  "pendingChanges": false,
+  "files": {
+    "assets/audio-data.json": {
+      "hash": "febd8cd1e19a189f00a5c6148c489a1cc3079655af903c4c41f5d70ff6f85b31",
+      "content": "C:\\Users\\sumer\\.cache\\hyperframes\\history\\0f6df607-42fd-4a27-906f-4321078d2044\\blobs\\fe\\febd8cd1e19a189f00a5c6148c489a1cc3079655af903c4c41f5d70ff6f85b31"
+    },
+    "assets/audio-rms.js": {
+      "hash": "41e24e81e5b72451d1a3fc726f306ee73d71f607fcef296fc2bf8ba8ccac40f4",
+      "content": "C:\\Users\\sumer\\.cache\\hyperframes\\history\\0f6df607-42fd-4a27-906f-4321078d2044\\blobs\\41\\41e24e81e5b72451d1a3fc726f306ee73d71f607fcef296fc2bf8ba8ccac40f4"
+    },
+    "assets/logo.webp": {
+      "hash": "8c218ccc6c1f110fbc8f60677d4e13ce034e091a61f041934129fd22865a0fd3",
+      "content": "C:\\Users\\sumer\\.cache\\hyperframes\\history\\0f6df607-42fd-4a27-906f-4321078d2044\\blobs\\8c\\8c218ccc6c1f110fbc8f60677d4e13ce034e091a61f041934129fd22865a0fd3"
+    },
+    "assets/sfx/impact/impactSoft_medium_001.ogg": {
+      "hash": "7642a4fd43e547afe4f7adfadb3dabb681c0ff512f52c1674bae30a726841faf",
+      "content": "C:\\Users\\sumer\\.cache\\hyperframes\\history\\0f6df607-42fd-4a27-906f-4321078d2044\\blobs\\76\\7642a4fd43e547afe4f7adfadb3dabb681c0ff512f52c1674bae30a726841faf"
+    },
+    "assets/sfx/interface/bong_001.ogg": {
+      "hash": "d21d0f0b782445db579d11e2506b24cd1ac9d664ee33aeaf807761aa7b6fd710",
+      "content": "C:\\Users\\sumer\\.cache\\hyperframes\\history\\0f6df607-42fd-4a27-906f-4321078d2044\\blobs\\d2\\d21d0f0b782445db579d11e2506b24cd1ac9d664ee33aeaf807761aa7b6fd710"
+    },
+    "assets/sfx/interface/click_003.ogg": {
+      "hash": "2fa929138bc3a0f432696588f66eac94b8f6d463905ec8808c6461ce4b054292",
+      "content": "C:\\Users\\sumer\\.cache\\hyperframes\\history\\0f6df607-42fd-4a27-906f-4321078d2044\\blobs\\2f\\2fa929138bc3a0f432696588f66eac94b8f6d463905ec8808c6461ce4b054292"
+    },
+    "assets/sfx/interface/drop_001.ogg": {
+      "hash": "692ee3a6f1821402ca649ff735bee9591dc4846c8098fc7d6a90fd15fa57c1af",
+      "content": "C:\\Users\\sumer\\.cache\\hyperframes\\history\\0f6df607-42fd-4a27-906f-4321078d2044\\blobs\\69\\692ee3a6f1821402ca649ff735bee9591dc4846c8098fc7d6a90fd15fa57c1af"
+    },
+    "compositions/scene-1-hook.html": {
+      "hash": "d03316201112a7bfe717f8d48164eab19bf13ec6ed12a1a0ff7defc836ad0b45",
+      "content": "C:\\Users\\sumer\\.cache\\hyperframes\\history\\0f6df607-42fd-4a27-906f-4321078d2044\\blobs\\d0\\d03316201112a7bfe717f8d48164eab19bf13ec6ed12a1a0ff7defc836ad0b45"
+    },
+    "compositions/scene-2-paper.html": {
+      "hash": "7127faecaa7e4af292176be4165c442948b851e92a35efdaba5c2bd6c48e275f",
+      "content": "C:\\Users\\sumer\\.cache\\hyperframes\\history\\0f6df607-42fd-4a27-906f-4321078d2044\\blobs\\71\\7127faecaa7e4af292176be4165c442948b851e92a35efdaba5c2bd6c48e275f"
+    },
+    "compositions/scene-3-flow.html": {
+      "hash": "81a6a17d0046e60f54df0003035ac1076b177c002a63f8d5b8beccd991a1ce78",
+      "content": "C:\\Users\\sumer\\.cache\\hyperframes\\history\\0f6df607-42fd-4a27-906f-4321078d2044\\blobs\\81\\81a6a17d0046e60f54df0003035ac1076b177c002a63f8d5b8beccd991a1ce78"
+    },
+    "compositions/scene-4-outro.html": {
+      "hash": "d2801657ce2c13761b83ec5c76bbe462ce5d140858ea9575f1f6919640640b44",
+      "content": "C:\\Users\\sumer\\.cache\\hyperframes\\history\\0f6df607-42fd-4a27-906f-4321078d2044\\blobs\\d2\\d2801657ce2c13761b83ec5c76bbe462ce5d140858ea9575f1f6919640640b44"
+    },
+    "index.html": {
+      "hash": "c9c7bfbd4495014160dec6a11fd3c39bd7691b1acc51d6b3c05029000715965d",
+      "content": "C:\\Users\\sumer\\.cache\\hyperframes\\history\\0f6df607-42fd-4a27-906f-4321078d2044\\blobs\\c9\\c9c7bfbd4495014160dec6a11fd3c39bd7691b1acc51d6b3c05029000715965d"
+    },
+    "index.motion.json": {
+      "hash": "86130cced399082b9fdcd53d4b91555c27db0d06732d0b54aaa256b723c20f51",
+      "content": "C:\\Users\\sumer\\.cache\\hyperframes\\history\\0f6df607-42fd-4a27-906f-4321078d2044\\blobs\\86\\86130cced399082b9fdcd53d4b91555c27db0d06732d0b54aaa256b723c20f51"
+    },
+    "assets/music/happy-beats-business-moves-vol-12-by-ende-dot-app.mp3": {
+      "hash": "5888d4bd2ba0119b87a94e502ae2cc401c08192945cc5e5c2f8e8a33aa47a0a1",
+      "content": "C:\\Users\\sumer\\.cache\\hyperframes\\history\\0f6df607-42fd-4a27-906f-4321078d2044\\blobs\\58\\5888d4bd2ba0119b87a94e502ae2cc401c08192945cc5e5c2f8e8a33aa47a0a1"
+    }
+  },
+  "revisions": {
+    "7cbae02e-f048-4f30-b02d-71c30da34bac": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1797589933999,
+      "endedAt": 1797589934033,
+      "files": {
+        "compositions/scene-2-paper.html": {
+          "before": "C:\\Users\\sumer\\.cache\\hyperframes\\history\\0f6df607-42fd-4a27-906f-4321078d2044\\blobs\\af\\aff09597648267f2c53af3a1dc768c10937d5fe53e3b2c9ee4429b56906e6d01",
+          "after": "C:\\Users\\sumer\\.cache\\hyperframes\\history\\0f6df607-42fd-4a27-906f-4321078d2044\\blobs\\71\\7127faecaa7e4af292176be4165c442948b851e92a35efdaba5c2bd6c48e275f"
+        },
+        "compositions/scene-3-flow.html": {
+          "before": "C:\\Users\\sumer\\.cache\\hyperframes\\history\\0f6df607-42fd-4a27-906f-4321078d2044\\blobs\\64\\644de045846712b3976aa9f0c9bdedad72a205a3eb09d2db719f43e1969ea26e",
+          "after": "C:\\Users\\sumer\\.cache\\hyperframes\\history\\0f6df607-42fd-4a27-906f-4321078d2044\\blobs\\81\\81a6a17d0046e60f54df0003035ac1076b177c002a63f8d5b8beccd991a1ce78"
+        },
+        "index.html": {
+          "before": "C:\\Users\\sumer\\.cache\\hyperframes\\history\\0f6df607-42fd-4a27-906f-4321078d2044\\blobs\\32\\321331344a3d7ffc4a0dc0aa81ebcdb3c69178a4c50ebbc8994dc0a36f08b1eb",
+          "after": "C:\\Users\\sumer\\.cache\\hyperframes\\history\\0f6df607-42fd-4a27-906f-4321078d2044\\blobs\\c9\\c9c7bfbd4495014160dec6a11fd3c39bd7691b1acc51d6b3c05029000715965d"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": {
+      "revision": "7cbae02e-f048-4f30-b02d-71c30da34bac",
+      "id": "6a0147a2-746d-4257-9dee-75fbb1cb40f7"
+    },
+    "revisions": {
+      "7cbae02e-f048-4f30-b02d-71c30da34bac": [
+        {
+          "id": "6a0147a2-746d-4257-9dee-75fbb1cb40f7",
+          "scope": "project",
+          "report": "C:\\Users\\sumer\\Desktop\\smartpyq-copy\\brag-output\\composition\\.hyperframes\\artifacts\\checks\\6a0147a2-746d-4257-9dee-75fbb1cb40f7.json",
+          "metadata": {
+            "ok": true,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 45000,
+              "cache": true,
+              "contrast": true,
+              "craft": true,
+              "strict": false,
+              "snapshots": true,
+              "safeZones": [
+                "tiktok",
+                "reels",
+                "shorts"
+              ],
+              "browserGpuMode": "auto",
+              "includeUnmounted": false
+            }
+          },
+          "createdAt": 1797589986991,
+          "contentHash": "c5982cac386f56f8c97455c0c00d24ebbd2a95ba1709081de4f6aeabdfa9b6bf",
+          "revision": "7cbae02e-f048-4f30-b02d-71c30da34bac",
+          "inputFingerprint": "a28fc81ee3d0f4855997a7adae818a2563047877550dba50d6c644ae17d2bc3e",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ]
+    },
+    "unversioned": [
+      {
+        "id": "deeeb04a-ccf9-4f26-8b0a-dea3651e72fa",
+        "scope": "project",
+        "report": "C:\\Users\\sumer\\Desktop\\smartpyq-copy\\brag-output\\composition\\.hyperframes\\artifacts\\checks\\deeeb04a-ccf9-4f26-8b0a-dea3651e72fa.json",
+        "metadata": {
+          "ok": false,
+          "browserSkipped": true,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 45000,
+            "cache": true,
+            "contrast": true,
+            "craft": true,
+            "strict": false,
+            "snapshots": true,
+            "safeZones": [
+              "tiktok",
+              "reels",
+              "shorts"
+            ],
+            "browserGpuMode": "auto",
+            "includeUnmounted": false
+          }
+        },
+        "createdAt": 1797589827568,
+        "contentHash": "1dcccf635c8d261c0b44f6d92f0f1be84e197f551b03a18333756bd33c8446b3",
+        "revision": null,
+        "inputFingerprint": "0a355a6f9502f13506ac05c9e1ab5e2171cacc3d91735efe306caf7d247d05df",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": {
+      "revision": "7cbae02e-f048-4f30-b02d-71c30da34bac",
+      "id": "6a0147a2-746d-4257-9dee-75fbb1cb40f7-4"
+    },
+    "revisions": {
+      "7cbae02e-f048-4f30-b02d-71c30da34bac": [
+        {
+          "id": "6a0147a2-746d-4257-9dee-75fbb1cb40f7-0",
+          "scope": "full",
+          "image": "C:\\Users\\sumer\\Desktop\\smartpyq-copy\\brag-output\\composition\\.hyperframes\\artifacts\\snapshots\\c236e548-7ad4-42ab-966c-aed29e803d3c\\frame-00-at-1.1s.png",
+          "time": 1.111,
+          "metadata": {
+            "checkId": "6a0147a2-746d-4257-9dee-75fbb1cb40f7",
+            "width": 1920,
+            "height": 1080
+          },
+          "createdAt": 1797589986992,
+          "contentHash": "a72f46e8340021be291f4a5c998d7fb64a04bdcd9aee5759b63032b9fc8c173b",
+          "revision": "7cbae02e-f048-4f30-b02d-71c30da34bac",
+          "inputFingerprint": "a28fc81ee3d0f4855997a7adae818a2563047877550dba50d6c644ae17d2bc3e",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "id": "6a0147a2-746d-4257-9dee-75fbb1cb40f7-1",
+          "scope": "full",
+          "image": "C:\\Users\\sumer\\Desktop\\smartpyq-copy\\brag-output\\composition\\.hyperframes\\artifacts\\snapshots\\c236e548-7ad4-42ab-966c-aed29e803d3c\\frame-01-at-5.6s.png",
+          "time": 5.556,
+          "metadata": {
+            "checkId": "6a0147a2-746d-4257-9dee-75fbb1cb40f7",
+            "width": 1920,
+            "height": 1080
+          },
+          "createdAt": 1797589986992,
+          "contentHash": "d1bbc4c7792690e10111c9ea7029c4b90bf5cb140963a59becd74bcd0a48b375",
+          "revision": "7cbae02e-f048-4f30-b02d-71c30da34bac",
+          "inputFingerprint": "a28fc81ee3d0f4855997a7adae818a2563047877550dba50d6c644ae17d2bc3e",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "id": "6a0147a2-746d-4257-9dee-75fbb1cb40f7-2",
+          "scope": "full",
+          "image": "C:\\Users\\sumer\\Desktop\\smartpyq-copy\\brag-output\\composition\\.hyperframes\\artifacts\\snapshots\\c236e548-7ad4-42ab-966c-aed29e803d3c\\frame-02-at-10.0s.png",
+          "time": 10,
+          "metadata": {
+            "checkId": "6a0147a2-746d-4257-9dee-75fbb1cb40f7",
+            "width": 1920,
+            "height": 1080
+          },
+          "createdAt": 1797589986992,
+          "contentHash": "fac6fda321939633411aa73e93664f7a6306d4f6ab704682215960ce9ca02f34",
+          "revision": "7cbae02e-f048-4f30-b02d-71c30da34bac",
+          "inputFingerprint": "a28fc81ee3d0f4855997a7adae818a2563047877550dba50d6c644ae17d2bc3e",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "id": "6a0147a2-746d-4257-9dee-75fbb1cb40f7-3",
+          "scope": "full",
+          "image": "C:\\Users\\sumer\\Desktop\\smartpyq-copy\\brag-output\\composition\\.hyperframes\\artifacts\\snapshots\\c236e548-7ad4-42ab-966c-aed29e803d3c\\frame-03-at-14.4s.png",
+          "time": 14.444,
+          "metadata": {
+            "checkId": "6a0147a2-746d-4257-9dee-75fbb1cb40f7",
+            "width": 1920,
+            "height": 1080
+          },
+          "createdAt": 1797589986993,
+          "contentHash": "9b797fca1503d55f987dad049ea49233d71badf3a171d2230571ef15a920a207",
+          "revision": "7cbae02e-f048-4f30-b02d-71c30da34bac",
+          "inputFingerprint": "a28fc81ee3d0f4855997a7adae818a2563047877550dba50d6c644ae17d2bc3e",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "id": "6a0147a2-746d-4257-9dee-75fbb1cb40f7-4",
+          "scope": "full",
+          "image": "C:\\Users\\sumer\\Desktop\\smartpyq-copy\\brag-output\\composition\\.hyperframes\\artifacts\\snapshots\\c236e548-7ad4-42ab-966c-aed29e803d3c\\frame-04-at-18.9s.png",
+          "time": 18.889,
+          "metadata": {
+            "checkId": "6a0147a2-746d-4257-9dee-75fbb1cb40f7",
+            "width": 1920,
+            "height": 1080
+          },
+          "createdAt": 1797589986994,
+          "contentHash": "e1b9e387a0a8f48fd4b7438dce2e5c544578464d484783cb2bfac36b35077c96",
+          "revision": "7cbae02e-f048-4f30-b02d-71c30da34bac",
+          "inputFingerprint": "a28fc81ee3d0f4855997a7adae818a2563047877550dba50d6c644ae17d2bc3e",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ]
+    },
+    "unversioned": []
+  }
+}

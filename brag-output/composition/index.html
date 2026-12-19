@@ -1,0 +1,255 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-variables='[
+    {"id":"color-ground","type":"color","label":"Background","default":"#062C30"},
+    {"id":"color-surface","type":"color","label":"Surface","default":"#0A363A"},
+    {"id":"color-ink","type":"color","label":"Text","default":"#D9FAF6"},
+    {"id":"color-accent","type":"color","label":"Accent","default":"#2ED4C7"},
+    {"id":"font-display","type":"string","label":"Display font","default":"Inter"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>SmartPYQ — Launch Video</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/audio-rms.js"></script>
+    <style>
+      :root {
+        --color-ground: #062C30;
+        --color-surface: #0A363A;
+        --color-ink: #D9FAF6;
+        --color-accent: #2ED4C7;
+        --font-display: 'Inter', sans-serif;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--color-ground);
+        font-family: var(--font-display);
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--color-ground);
+      }
+      .stage-bg {
+        position: absolute;
+        inset: 0;
+        background: #062C30;
+        pointer-events: none;
+        z-index: 0;
+      }
+      .stage-grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(to right, rgba(130, 236, 228, 0.04) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(130, 236, 228, 0.04) 1px, transparent 1px);
+        background-size: 72px 72px;
+        opacity: 0.7;
+        pointer-events: none;
+        z-index: 1;
+      }
+      #bg-glow {
+        position: absolute;
+        left: 50%;
+        top: 46%;
+        width: 1500px;
+        height: 920px;
+        margin-left: -750px;
+        margin-top: -460px;
+        border-radius: 50%;
+        background: radial-gradient(
+          ellipse at center,
+          rgba(15, 163, 168, 0.24) 0%,
+          rgba(46, 212, 199, 0.10) 40%,
+          rgba(6, 44, 48, 0) 72%
+        );
+        pointer-events: none;
+        z-index: 2;
+      }
+      .scene-host {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        z-index: 10;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="20"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div class="stage-bg"></div>
+      <div class="stage-grid"></div>
+      <div id="bg-glow"></div>
+
+      <div
+        id="scene-1"
+        class="scene-host clip"
+        data-composition-id="scene-1"
+        data-composition-src="compositions/scene-1-hook.html"
+        data-start="0"
+        data-duration="4"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+
+      <div
+        id="scene-2"
+        class="scene-host clip"
+        data-composition-id="scene-2"
+        data-composition-src="compositions/scene-2-paper.html"
+        data-start="4"
+        data-duration="5.5"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+
+      <div
+        id="scene-3"
+        class="scene-host clip"
+        data-composition-id="scene-3"
+        data-composition-src="compositions/scene-3-flow.html"
+        data-start="9.5"
+        data-duration="6"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+
+      <div
+        id="scene-4"
+        class="scene-host clip"
+        data-composition-id="scene-4"
+        data-composition-src="compositions/scene-4-outro.html"
+        data-start="15.5"
+        data-duration="4.5"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+
+      <audio
+        id="bg-music"
+        data-start="0"
+        data-duration="20"
+        data-track-index="10"
+        data-volume="0.26"
+        data-fade-in="0.4"
+        data-fade-out="1.5"
+        src="assets/music/happy-beats-business-moves-vol-12-by-ende-dot-app.mp3"
+      ></audio>
+
+      <audio
+        id="sfx-hook-settle"
+        data-start="0.35"
+        data-duration="0.4"
+        data-track-index="11"
+        data-volume="0.50"
+        src="assets/sfx/impact/impactSoft_medium_001.ogg"
+      ></audio>
+
+      <audio
+        id="sfx-click-analyze"
+        data-start="4.91"
+        data-duration="0.3"
+        data-track-index="11"
+        data-volume="0.65"
+        src="assets/sfx/interface/click_003.ogg"
+      ></audio>
+
+      <audio
+        id="sfx-pill-verdict"
+        data-start="7.09"
+        data-duration="0.4"
+        data-track-index="11"
+        data-volume="0.60"
+        src="assets/sfx/interface/drop_001.ogg"
+      ></audio>
+
+      <audio
+        id="sfx-transition-dash"
+        data-start="8.74"
+        data-duration="0.4"
+        data-track-index="11"
+        data-volume="0.52"
+        src="assets/sfx/impact/impactSoft_medium_001.ogg"
+      ></audio>
+
+      <audio
+        id="sfx-click-practice"
+        data-start="13.11"
+        data-duration="0.3"
+        data-track-index="11"
+        data-volume="0.65"
+        src="assets/sfx/interface/click_003.ogg"
+      ></audio>
+
+      <audio
+        id="sfx-outro-mark"
+        data-start="17.47"
+        data-duration="0.5"
+        data-track-index="11"
+        data-volume="0.55"
+        src="assets/sfx/interface/bong_001.ogg"
+      ></audio>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // Subtle audio-reactive modulation of the Deep Ocean radial aura (build-time keyframes)
+      const audio = window.__SMARTPYQ_AUDIO;
+      if (audio && Array.isArray(audio.frames) && audio.frames.length > 0) {
+        const stepSec = 0.25;
+        for (let t = 0; t < 20; t += stepSec) {
+          const idx = Math.min(Math.floor(t * audio.fps), audio.frames.length - 1);
+          const f = audio.frames[idx] || { rms: 0.4, bass: 0.4 };
+          const glowScale = 1 + f.bass * 0.05;
+          const glowOpacity = 0.65 + f.rms * 0.35;
+          tl.to(
+            "#bg-glow",
+            {
+              scale: glowScale,
+              opacity: glowOpacity,
+              duration: 0.24,
+              ease: "none",
+              overwrite: "auto",
+            },
+            t,
+          );
+        }
+      } else {
+        tl.fromTo("#bg-glow", { opacity: 0.75, scale: 1 }, { opacity: 0.95, scale: 1.03, duration: 20, ease: "none" }, 0);
+      }
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

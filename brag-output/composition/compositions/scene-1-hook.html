@@ -1,0 +1,256 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+      color: #D9FAF6;
+    }
+    .s1-wrap {
+      position: absolute;
+      inset: 0;
+      padding: 110px 140px;
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 72px;
+      align-items: center;
+    }
+    .s1-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 24px;
+      border-radius: 999px;
+      background: #0A363A;
+      border: 1.5px solid #14595C;
+      color: #82ECE4;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      margin-bottom: 34px;
+    }
+    .s1-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #2ED4C7;
+      display: inline-block;
+    }
+    .s1-title {
+      font-family: 'Inter', sans-serif;
+      font-size: 86px;
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      color: #D9FAF6;
+      margin-bottom: 28px;
+    }
+    .s1-title-accent {
+      color: #82ECE4;
+      display: block;
+      margin-top: 8px;
+    }
+    .s1-sub {
+      font-size: 34px;
+      font-weight: 400;
+      line-height: 1.45;
+      color: #B5EDE8;
+      max-width: 780px;
+      margin-bottom: 34px;
+    }
+    .s1-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 28px;
+      font-weight: 500;
+      color: #82ECE4;
+    }
+    .s1-paper-stage {
+      position: relative;
+      width: 100%;
+      height: 760px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .s1-paper-ghost-1,
+    .s1-paper-ghost-2 {
+      position: absolute;
+      inset: 28px 18px;
+      border-radius: 10px;
+      background: rgba(130, 236, 228, 0.20);
+      border: 1px solid rgba(130, 236, 228, 0.25);
+    }
+    .s1-paper-sheet {
+      position: relative;
+      width: 100%;
+      background: #D9FAF6;
+      color: #062C30;
+      border-radius: 10px;
+      box-shadow: 0 32px 80px rgba(2, 16, 18, 0.65);
+      overflow: hidden;
+    }
+    .s1-paper-head {
+      padding: 36px 44px 24px;
+      border-bottom: 2px solid rgba(6, 44, 48, 0.22);
+      font-family: 'EB Garamond', serif;
+    }
+    .s1-univ {
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #062C30;
+    }
+    .s1-course {
+      font-size: 28px;
+      color: #095558;
+      margin-top: 6px;
+    }
+    .s1-paper-body {
+      padding: 32px 44px 36px;
+      font-family: 'EB Garamond', serif;
+      font-size: 30px;
+      line-height: 1.45;
+      color: #062C30;
+    }
+    .s1-part {
+      font-weight: 700;
+      font-size: 28px;
+      color: #062C30;
+      margin-bottom: 14px;
+    }
+    .s1-q {
+      margin-bottom: 16px;
+      color: #083F42;
+    }
+    .s1-paper-foot {
+      padding: 20px 44px;
+      border-top: 2px dashed rgba(6, 44, 48, 0.25);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      color: #095558;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-1" data-width="1920" data-height="1080">
+    <div id="s1-clip" class="clip" data-start="0" data-duration="4" data-track-index="0">
+      <div class="s1-wrap">
+        <div id="s1-copy">
+          <div id="s1-eyebrow" class="s1-eyebrow">
+            <span class="s1-dot"></span>
+            <span>OSMANIA UNIVERSITY · B.COM · B.SC · BCA · BBA</span>
+          </div>
+          <h1 id="s1-headline" class="s1-title">
+            <span id="s1-line-1">Analyze PYQs.</span>
+            <span id="s1-line-2"> Find Patterns.</span>
+            <span id="s1-line-3" class="s1-title-accent">Predict Exam Trends.</span>
+          </h1>
+          <p id="s1-sub" class="s1-sub">
+            Browse past papers, see which questions repeat across years, and practice with real teacher answers.
+          </p>
+          <div id="s1-meta" class="s1-meta-row">
+            <span>Public &amp; Free</span>
+            <span>·</span>
+            <span>No Login Required</span>
+          </div>
+        </div>
+
+        <div id="s1-paper-stage" class="s1-paper-stage">
+          <div id="s1-ghost-1" class="s1-paper-ghost-1"></div>
+          <div id="s1-ghost-2" class="s1-paper-ghost-2"></div>
+          <div id="s1-paper" class="s1-paper-sheet">
+            <div class="s1-paper-head">
+              <div class="s1-univ">OSMANIA UNIVERSITY</div>
+              <div class="s1-course">B.Sc MSCS · Semester V · Database Systems</div>
+            </div>
+            <div class="s1-paper-body">
+              <div class="s1-part">PART A — 8 × 4 = 32 marks</div>
+              <div class="s1-q">1. Define DBMS and list its advantages. (4 marks)</div>
+              <div class="s1-q">2. Differentiate primary key and foreign key. (4 marks)</div>
+              <div class="s1-part" style="margin-top: 22px;">PART B — 6 × 8 = 48 marks</div>
+              <div class="s1-q">9. Explain normalization in DBMS with suitable examples. (8 marks)</div>
+            </div>
+            <div class="s1-paper-foot">
+              <span>SMARTPYQ</span>
+              <span>80 MARKS</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+
+    // Frame 0 already shows #s1-eyebrow and #s1-line-1 cleanly so frame 0 is never empty
+    tl.fromTo(
+      "#s1-line-2",
+      { opacity: 0, filter: "blur(8px)" },
+      { opacity: 1, filter: "blur(0px)", duration: 0.25, ease: "power4.out" },
+      0.15,
+    );
+    tl.fromTo(
+      "#s1-line-3",
+      { opacity: 0, y: 22, filter: "blur(8px)" },
+      { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: "expo.out" },
+      0.38,
+    );
+    tl.fromTo(
+      "#s1-sub",
+      { opacity: 0, y: 18 },
+      { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" },
+      0.65,
+    );
+    tl.fromTo(
+      "#s1-meta",
+      { opacity: 0, y: 12 },
+      { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" },
+      0.85,
+    );
+
+    tl.fromTo(
+      "#s1-ghost-1",
+      { opacity: 0, rotation: 0 },
+      { opacity: 1, rotation: 2.2, x: 14, y: 14, duration: 0.65, ease: "expo.out" },
+      0.1,
+    );
+    tl.fromTo(
+      "#s1-ghost-2",
+      { opacity: 0, rotation: 0 },
+      { opacity: 1, rotation: -1.6, x: -12, y: 8, duration: 0.65, ease: "expo.out" },
+      0.1,
+    );
+    tl.fromTo(
+      "#s1-paper",
+      { y: 24, rotation: 2, opacity: 0.85 },
+      { y: 0, rotation: 0, opacity: 1, duration: 0.65, ease: "expo.out" },
+      0.05,
+    );
+
+    // Clean exit push before Scene 2
+    tl.fromTo(
+      "#s1-copy",
+      { opacity: 1, filter: "blur(0px)", y: 0 },
+      { opacity: 0, filter: "blur(8px)", y: -16, duration: 0.35, ease: "power3.in" },
+      3.62,
+    );
+    tl.fromTo(
+      "#s1-paper-stage",
+      { opacity: 1, scale: 1 },
+      { opacity: 0, scale: 0.96, duration: 0.35, ease: "power3.in" },
+      3.62,
+    );
+
+    window.__timelines["scene-1"] = tl;
+  </script>
+</template>
