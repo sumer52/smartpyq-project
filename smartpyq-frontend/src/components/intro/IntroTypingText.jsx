@@ -8,38 +8,33 @@ const LINES = [
       { text: 'WELCOME TO ', tone: 'primary' },
       { text: 'SMARTPYQ', tone: 'violet' },
     ],
-    support: 'AI-powered PYQ analysis for smarter exam preparation.',
+    support: 'Your AI-powered exam preparation platform for Osmania University students. Find previous-year question papers (PYQs), explore repeated topics and practise - all in one place.',
   },
   {
-    label: 'Analyze PYQ question papers',
+    label: 'Find previous-year question papers',
     segments: [
-      { text: 'ANALYZE ', tone: 'primary' },
-      { text: 'PYQ QUESTION PAPERS.', tone: 'lavender' },
+      { text: 'FIND ', tone: 'primary' },
+      { text: 'PAST PAPERS.', tone: 'lavender' },
     ],
-    support: 'Question papers become structured exam data.',
+    support: 'Stop searching through scattered files. Choose your course, semester, subject and exam year to find available papers.',
   },
   {
-    label: 'Predict exam patterns',
+    label: 'Find exam patterns',
     segments: [
-      { text: 'PREDICT ', tone: 'primary' },
+      { text: 'FIND ', tone: 'primary' },
       { text: 'EXAM ', tone: 'lavender' },
       { text: 'PATTERNS.', tone: 'gradient-strong' },
     ],
-    support: 'Turn past-paper evidence into clear preparation priorities.',
+    support: 'Use AI to find repeated questions, similar topics and past exam patterns. Past papers cannot guarantee future exam questions.',
   },
 ];
 
-// Kinetic title card: "Stacked Reveal" — every segment rises out of its own
-// overflow mask, one line after another, instead of being typed character by
-// character. A mask per segment (rather than per word) keeps the tone colours,
-// the trailing word spaces and the line's measured width exactly as before.
-const RISE_MS = 0.72; // one segment's rise
-const STAGGER_S = 0.11; // delay between stacked segments
+const RISE_MS = 0.72;
+const STAGGER_S = 0.11;
 
 export default function IntroTypingText({ step = 0, reducedMotion = false }) {
   const line = LINES[Math.min(step, LINES.length - 1)];
   const fullText = line.segments.map((segment) => segment.text).join('');
-  // The support line waits until the last segment has mostly landed.
   const supportDelay = reducedMotion ? 0 : line.segments.length * STAGGER_S + RISE_MS * 0.55;
 
   return (
@@ -51,16 +46,16 @@ export default function IntroTypingText({ step = 0, reducedMotion = false }) {
       exit={{ opacity: 0, y: -12 }}
       transition={{ duration: reducedMotion ? 0.18 : 0.38, ease: [0.22, 1, 0.36, 1] }}
     >
-      <p className="sp-intro__system-label">SMARTPYQ ANALYSIS ENGINE</p>
+      <p className="sp-intro__system-label">{step === 0 ? 'OSMANIA UNIVERSITY · EXAM PREPARATION' : step === 1 ? 'QUESTION PAPER LIBRARY' : 'AI QUESTION INTELLIGENCE'}</p>
       {step === 0 && (
         <motion.div
           className="sp-intro__hub-path"
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: reducedMotion ? 0.2 : 0.55, ease: [0.22, 1, 0.36, 1] }}
-          aria-label="PYQ Hub: Year, Stream, Subject, PYQ"
+          aria-label="Find papers, analyze patterns, practice questions"
         >
-          {['PYQ HUB', 'YEAR', 'STREAM', 'SUBJECT', 'PYQ'].map((item, index) => (
+          {['FIND PAPERS', 'AI ANALYSIS', 'PRACTICE'].map((item, index) => (
             <React.Fragment key={item}>
               {index > 0 && <i aria-hidden="true">→</i>}
               <span>{item}</span>
@@ -69,7 +64,6 @@ export default function IntroTypingText({ step = 0, reducedMotion = false }) {
         </motion.div>
       )}
       <div className="sp-intro__typing-line">
-        {/* Reserves the exact final size so the reveal cannot shift the layout. */}
         <span className="sp-intro__typing-ghost" aria-hidden="true">{fullText}</span>
         <span className="sp-intro__typing-visible">
           {line.segments.map((segment, index) => (
@@ -78,11 +72,7 @@ export default function IntroTypingText({ step = 0, reducedMotion = false }) {
                 className={`sp-intro__typed-segment sp-intro__typed-segment--${segment.tone}`}
                 initial={reducedMotion ? false : { y: '112%' }}
                 animate={{ y: '0%' }}
-                transition={{
-                  duration: reducedMotion ? 0 : RISE_MS,
-                  delay: index * STAGGER_S,
-                  ease: [0.16, 1, 0.3, 1],
-                }}
+                transition={{ duration: reducedMotion ? 0 : RISE_MS, delay: index * STAGGER_S, ease: [0.16, 1, 0.3, 1] }}
               >
                 {segment.text}
               </motion.span>
@@ -92,20 +82,23 @@ export default function IntroTypingText({ step = 0, reducedMotion = false }) {
       </div>
       <motion.p
         className="sp-intro__typing-support"
+        style={{ maxWidth: 560, fontSize: 'clamp(.94rem, 1.5vw, 1.12rem)', lineHeight: 1.6, color: '#f6e6dc' }}
         initial={reducedMotion ? false : { opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: reducedMotion ? 0.18 : 0.5, delay: supportDelay, ease: [0.22, 1, 0.36, 1] }}
       >
         {line.support}
       </motion.p>
-      <div className="sp-intro__processing" aria-hidden="true">
-        {['PYQ PAPER', 'SUBJECT', 'TOPIC', 'FREQUENCY', 'PATTERN'].map((item, index) => (
-          <React.Fragment key={item}>
-            {index > 0 && <i>→</i>}
-            <span>{item}</span>
-          </React.Fragment>
-        ))}
-      </div>
+      {step > 0 && (
+        <div className="sp-intro__processing" aria-hidden="true">
+          {(step === 1 ? ['COURSE', 'SEMESTER', 'SUBJECT', 'YEAR'] : ['PAST PAPERS', 'REPEATED TOPICS', 'PATTERNS']).map((item, index) => (
+            <React.Fragment key={item}>
+              {index > 0 && <i>→</i>}
+              <span>{item}</span>
+            </React.Fragment>
+          ))}
+        </div>
+      )}
     </motion.section>
   );
 }
