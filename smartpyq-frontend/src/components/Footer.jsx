@@ -38,8 +38,7 @@ const Footer = ({ className = "" }) => {
     }
   ];
   const quickLinks = [
-    { name: 'Upload Paper', to: '/upload' },
-    { name: 'My Uploaded Papers', to: '/my-papers' },
+    { name: 'Contribute papers', to: '/my-papers' },
     { name: 'AI Assistant', to: '/ai' },
     { name: 'Search', to: '/search' },
     { name: 'Papers', to: '/pyq' },
