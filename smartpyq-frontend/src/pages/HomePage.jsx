@@ -1,1051 +1,124 @@
-import React, { useEffect, useState, useMemo, useRef } from 'react';
-import { motion, useInView, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import React, { useEffect, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  FileText, Bot, Search, BookOpen, Upload, TrendingUp,
-  ArrowRight, Repeat, ChevronRight,
-  BarChart3, Zap, CheckCircle, Target, Flame, Lightbulb, GraduationCap, Play
-} from 'lucide-react';
+import { Search, BookOpen, Zap, Target, Bot, Upload, ArrowRight, Play, CheckCircle } from 'lucide-react';
 import { apiClient } from '../lib/api';
-import { useAuth } from '../contexts/AuthContext';
-import { useSmartPYQIntroSafe } from '../components/intro/IntroExperienceContext';
-import { getStreams, getAllSubjectsForStreamSemester, getAvailableSemesters, getPyqYears } from '../data/pyqData';
+import { getStreams } from '../data/pyqData';
 import { getStreamIcon } from '../data/streamIcons';
-import MagneticButton from '../components/ui/MagneticButton';
-import ThumbnailCarousel from '../components/ui/ThumbnailCarousel';
-import SpotlightCard from '../components/ui/SpotlightCard';
-import AnimatedBeam from '../components/ui/AnimatedBeam';
-import Typewriter from '../components/ui/Typewriter';
+import { useSmartPYQIntroSafe } from '../components/intro/IntroExperienceContext';
 import AuroraGradient from '../components/ui/AuroraGradient';
-import BorderBeam from '../components/ui/BorderBeam';
-import CursorGlow from '../components/ui/CursorGlow';
-import PerspectiveGrid from '../components/ui/PerspectiveGrid';
-import TextScramble from '../components/ui/TextScramble';
-import { EASE_OUT, useReducedMotionSafe } from '../lib/motion';
 import { requestChatToggle } from '../lib/chatLauncher';
 
-/* ---- Animation Variants ---- */
-const stagger = { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.08 } } };
-const cardUp = { hidden: { opacity: 0, y: 24 }, visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.22,1,0.36,1] } } };
+const courses = Object.entries(getStreams()).map(([key, course]) => ({ key, ...course }));
+const wrap = 'relative mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8';
+const card = 'rounded-2xl border border-white/10 bg-white/[0.04]';
+const focus = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#17110e]';
 
-/* ---- Hero artifact: an analyzed question-paper excerpt ----
-
-   The one bold element on the page. A paper-white excerpt of a real
-   question paper, annotated the way the analysis engine annotates:
-   a highlight sweep over a repeated question, the exam officer's year
-   stamps, and the engine's verdict chip. The reveal sequence plays once
-   on load: the paper arrives blank, then "receives its analysis".
-   Question text mirrors the real seeded DBMS papers (2023–2025). */
-const AnnotatedPaper = () => {
-  const reduced = useReducedMotion();
-  const quiet = useReducedMotionSafe();
-  const D = (d) => (quiet ? 0 : d);
-
-  return (
-    <div className="relative" aria-hidden="true">
-      {/* ghost sheet behind, like a pile of past papers */}
-      <div className="absolute inset-0 translate-x-4 translate-y-4 rotate-[1.6deg] rounded-xs bg-[#efece4]/25" />
-      <div className="absolute inset-0 -translate-x-3 translate-y-2 -rotate-[1.2deg] rounded-xs bg-[#efece4]/40" />
-
-      <motion.div
-        className="relative rounded-xs bg-[#f7f4ec] text-[#231f18] shadow-[0_24px_60px_-18px_rgba(0,0,0,0.65)]"
-        initial={reduced ? false : { opacity: 0, y: 28, rotate: 2.5 }}
-        animate={{ opacity: 1, y: 0, rotate: 0 }}
-        transition={{ duration: D(0.7), ease: EASE_OUT }}
-      >
-        {/* paper header — university question-paper furniture */}
-        <div className="border-b border-[#231f18]/20 px-6 pt-5 pb-3 sm:px-8">
-          <div className="font-serif text-[13px] sm:text-sm tracking-wide text-[#231f18]">OSMANIA UNIVERSITY</div>
-          <div className="font-serif text-[11px] sm:text-xs text-[#231f18]/60">B.Sc MSCS · Semester V · Database Systems</div>
-          <div className="mt-2 flex items-center justify-between font-serif text-[11px] text-[#231f18]/50">
-            <span>Time: 3 hours</span>
-            <span>Max marks: 80</span>
-          </div>
-        </div>
-
-        <div className="px-6 py-4 sm:px-8 space-y-3 font-serif text-[13px] sm:text-[15px] leading-snug">
-          {/* PART A — short answers */}
-          <div className="font-semibold tracking-wide text-[12px] sm:text-[13px]">PART A — Answer all questions. 8 × 4 = 32 marks</div>
-          <ol className="space-y-1.5 text-[#231f18]/85">
-            <li><span className="font-semibold">1.</span> Define DBMS and list its advantages. <span className="italic text-[#231f18]/55">(4 marks)</span></li>
-            <li><span className="font-semibold">2.</span> Differentiate between primary key and foreign key. <span className="italic text-[#231f18]/55">(4 marks)</span></li>
-            <li><span className="font-semibold">3.</span> What is a view in SQL? <span className="italic text-[#231f18]/55">(4 marks)</span></li>
-          </ol>
-          {/* PART B — long answers, where the analysis happens */}
-          <div className="pt-1 font-semibold tracking-wide text-[12px] sm:text-[13px]">PART B — Answer all questions. 6 × 8 = 48 marks</div>
-          <ol className="space-y-2.5">
-            {/* Q9 — the repeated one: highlight + stamps + chip */}
-            <li className="relative">
-              <motion.span
-                className="absolute -inset-x-2 -inset-y-1 -z-0 rounded-xs bg-[#ffe34d]"
-                style={{ transformOrigin: 'left center' }}
-                initial={reduced ? false : { scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{ duration: D(0.55), delay: D(1.15), ease: EASE_OUT }}
-              />
-              <span className="relative z-10">
-                <span className="font-semibold">9.</span> Explain normalization in DBMS with suitable examples.
-                <span className="italic text-[#231f18]/55"> (8 marks)</span>
-              </span>
-              <motion.span
-                className="absolute right-0 -top-4 font-serif text-[10px] tracking-wider text-[#b3261e]"
-                initial={reduced ? false : { opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: D(0.3), delay: D(1.7) }}
-              >'23 '24 '25</motion.span>
-              <motion.span
-                className="absolute left-1/2 -translate-x-1/2 -bottom-6 whitespace-nowrap rounded-full bg-[#14110C] px-3 py-1 text-[11px] font-medium text-accent-200 shadow-lg"
-                initial={reduced ? false : { opacity: 0, y: 8, scale: 0.9 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ duration: D(0.4), delay: D(2.0), ease: EASE_OUT }}
-              >Asked 3 years in a row</motion.span>
-            </li>
-            <li className="text-[#231f18]/85">
-              <span className="font-semibold">10.</span> What is a transaction? Explain ACID properties with examples.
-              <span className="italic text-[#231f18]/55"> (8 marks)</span>
-              <span className="ml-2 font-serif text-[10px] tracking-wider text-[#b3261e]/80">'23 '25</span>
-            </li>
-          </ol>
-        </div>
-
-        {/* engine signature strip */}
-        <motion.div
-          className="flex items-center justify-between border-t border-dashed border-[#231f18]/25 px-6 py-2.5 sm:px-8"
-          initial={reduced ? false : { opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: D(0.4), delay: D(2.35) }}
-        >
-          <span className="font-sans text-[10px] uppercase tracking-[0.18em] text-[#231f18]/50">Analyzed by SmartPYQ</span>
-          <span className="font-serif text-[11px] italic text-[#231f18]/55">Example paper · 14 questions · 80 marks</span>
-        </motion.div>
-      </motion.div>
-    </div>
-  );
-};
-
-/* ---- Reusable Animation Components ---- */
-
-const WordReveal = ({ text, className, delay = 0 }) => {
-  // Never leave the words at opacity 0. The entrance runs on requestAnimationFrame,
-  // which does not fire in a background tab, so a page opened in the background
-  // (or with reduced motion on) kept the first line invisible and the headline
-  // read only its static second line, "Predict Exam Trends." In both cases render
-  // plain text — the animation is decorative, the sentence is not.
-  const prefersReduced = useReducedMotion();
-  const [openedInBackground] = useState(() => typeof document !== 'undefined' && document.hidden);
-  if (prefersReduced || openedInBackground) return <span className={className}>{text}</span>;
-  const words = text.split(/\s+/);
-  return (
-    <span className={className}>
-      {words.map((word, i) => (
-        <motion.span
-          key={i}
-          style={{ display: 'inline-block', marginRight: '0.35em' }}
-          initial={{ opacity: 0, y: 20, filter: 'blur(8px)' }}
-          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-          transition={{ duration: 0.45, delay: delay + i * 0.05, ease: [0.22,1,0.36,1] }}
-        >
-          {word}
-        </motion.span>
-      ))}
-    </span>
-  );
-};
-
-const GradientText = ({ children, className = '' }) => (
-  <span className={`text-brand-300 ${className}`}>{children}</span>
-);
-
-const FloatingParticles = () => {
-  const particles = useMemo(() =>
-    Array.from({ length: 15 }, (_, i) => ({
-      id: i,
-      x: Math.random() * 100,
-      y: Math.random() * 100,
-      size: Math.random() * 3 + 1,
-      duration: Math.random() * 20 + 15,
-      delay: Math.random() * 10,
-    })), []);
-
-  return (
-    <div className="fixed inset-0 pointer-events-none z-[1] overflow-hidden" aria-hidden="true">
-      {particles.map(p => (
-        <motion.div
-          key={p.id}
-          className="absolute rounded-full bg-brand-400/20"
-          style={{ width: p.size, height: p.size, left: `${p.x}%`, top: `${p.y}%` }}
-          animate={{ y: [0, -30, 0, 20, 0], x: [0, 15, -10, 5, 0], opacity: [0.15, 0.35, 0.15] }}
-          transition={{ duration: p.duration, repeat: Infinity, delay: p.delay, ease: 'easeInOut' }}
-        />
-      ))}
-    </div>
-  );
-};
-
-const AnimatedUnderline = ({ children, className = '' }) => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true });
-  return (
-    <span ref={ref} className={`relative inline-block ${className}`}>
-      {children}
-      <motion.span
-        className="absolute -bottom-1 left-0 h-[2px] bg-linear-to-r from-brand-400 to-accent-400 rounded-full"
-        initial={{ width: 0 }}
-        animate={isInView ? { width: '100%' } : { width: 0 }}
-        transition={{ duration: 0.6, delay: 0.3, ease: [0.22,1,0.36,1] }}
-      />
-    </span>
-  );
-};
-
-const ShimmerButton = ({ children, className = '', ...props }) => (
-  <motion.button
-    className={`relative overflow-hidden ${className}`}
-    whileHover={{ scale: 1.02 }}
-    whileTap={{ scale: 0.98 }}
-    {...props}
-  >
-    <span className="relative z-10 flex items-center gap-2">{children}</span>
-    <motion.span
-      className="absolute inset-0 bg-linear-to-r from-transparent via-white/10 to-transparent"
-      initial={{ x: '-100%' }}
-      whileHover={{ x: '100%' }}
-      transition={{ duration: 0.6, ease: 'easeInOut' }}
-    />
-  </motion.button>
-);
-
-/* ---- AI Analysis Showcase Data (demo) ---- */
-const demoRepeatedQuestions = [
-  { question: 'Normalization in DBMS', times: 4, priority: 'high' },
-  { question: 'ER Diagram Design', times: 3, priority: 'medium' },
-  { question: 'SQL Joins & Queries', times: 5, priority: 'high' },
-  { question: 'Transactions & ACID', times: 3, priority: 'medium' },
-  { question: 'Indexing in Databases', times: 2, priority: 'low' },
-];
-
-const demoTopicFrequency = [
-  { topic: 'SQL Queries', percent: 85, color: 'bg-brand-500' },
-  { topic: 'Normalization', percent: 72, color: 'bg-accent-500' },
-  { topic: 'ER Model', percent: 58, color: 'bg-brand-500' },
-  { topic: 'Transactions', percent: 42, color: 'bg-accent-500' },
-  { topic: 'Indexing', percent: 31, color: 'bg-accent-500' },
-];
-
-const demoTrendingTopics = [
-  { stream: 'Database Management', topics: [
-    { name: 'Normalization', priority: 'high' },
-    { name: 'SQL Queries', priority: 'high' },
-    { name: 'Transactions', priority: 'medium' },
-  ]},
-  { stream: 'Data Structures', topics: [
-    { name: 'Tree Traversal', priority: 'high' },
-    { name: 'Graph Algorithms', priority: 'medium' },
-    { name: 'Hashing', priority: 'medium' },
-  ]},
-  { stream: 'Computer Networks', topics: [
-    { name: 'OSI Model', priority: 'high' },
-    { name: 'TCP/IP Protocol', priority: 'medium' },
-    { name: 'Subnetting', priority: 'low' },
-  ]},
-];
-
-/* ================================================================
-   MAIN COMPONENT
-   ================================================================ */
-const HomePage = () => {
+export default function HomePage() {
   const navigate = useNavigate();
-  // Replay the cinematic intro on demand (same handler as the footer link;
-  // replays never count toward intro analytics).
   const replayIntro = useSmartPYQIntroSafe()?.replayIntro ?? null;
-  const { isAuthenticated } = useAuth();
-  const [library, setLibrary] = useState({ papers: 0, subjects: 0 });
-  // loading | ready | empty | error — the counts are never rendered as a
-  // placeholder zero, because "0 papers" reads as a fact when it is not.
-  const [libraryState, setLibraryState] = useState('loading');
-  const [libraryReload, setLibraryReload] = useState(0);
-  // Approved paper count per course, straight from the public catalog.
-  const [streamCounts, setStreamCounts] = useState({});
-  const [searchQuery, setSearchQuery] = useState('');
-  const [searchFocused, setSearchFocused] = useState(false);
+  const reducedMotion = useReducedMotion();
+  const [query, setQuery] = useState('');
+  const [library, setLibrary] = useState({ papers: 0, subjects: 0, counts: {} });
+  const [status, setStatus] = useState('loading');
+  const [reload, setReload] = useState(0);
 
-  // Paper finder state
-  const [pfStream, setPfStream] = useState('');
-  const [pfSem, setPfSem] = useState('');
-  const [pfSubject, setPfSubject] = useState('');
-  const [pfYear, setPfYear] = useState('');
-
-  const streamsData = useMemo(() => getStreams(), []);
-  const streamEntries = useMemo(() => Object.entries(streamsData).map(([k, v]) => ({ key: k, ...v })), [streamsData]);
-  const pfSems = useMemo(() => pfStream ? getAvailableSemesters(pfStream) : [], [pfStream]);
-  const pfSubjects = useMemo(() => (pfStream && pfSem) ? getAllSubjectsForStreamSemester(pfStream, pfSem) : [], [pfStream, pfSem]);
-
-  // Parallax for hero
-  const heroRef = useRef(null);
-  const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
-  const heroY = useTransform(scrollYProgress, [0, 1], [0, 80]);
-  const heroOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
-
-  // Library pulse: counts come from the public catalog endpoint, which is
-  // derived from the papers actually in the database. (The old code counted
-  // subjects in the first 50 rows of /papers and printed 0 on any failure.)
   useEffect(() => {
     let active = true;
-    setLibraryState('loading');
+    setStatus('loading');
     (async () => {
       try {
         const catalog = await apiClient.getPaperCatalog();
         if (!active) return;
         const streams = Array.isArray(catalog?.streams) ? catalog.streams : [];
         const counts = {};
-        streams.forEach((s) => { counts[s.name] = Number(s.paper_count) || 0; });
-        setStreamCounts(counts);
         const subjects = new Set();
-        streams.forEach((s) => (s.specializations || []).forEach((sp) => (sp.semesters || []).forEach((se) => {
-          (se.subjects || []).forEach((sub) => { if (sub?.name) subjects.add(sub.name); });
-        })));
-        const paperCount = Number.isFinite(catalog?.paper_count)
-          ? catalog.paper_count
-          : streams.reduce((sum, s) => sum + (Number(s.paper_count) || 0), 0);
-        setLibrary({ papers: paperCount, subjects: subjects.size });
-        setLibraryState(paperCount > 0 ? 'ready' : 'empty');
+        streams.forEach(s => {
+          counts[s.name] = Number(s.paper_count) || 0;
+          (s.specializations || []).forEach(sp => (sp.semesters || []).forEach(se =>
+            (se.subjects || []).forEach(sub => { if (sub?.name) subjects.add(sub.name); })));
+        });
+        const papers = Number.isFinite(catalog?.paper_count) ? catalog.paper_count :
+          streams.reduce((sum, s) => sum + (Number(s.paper_count) || 0), 0);
+        setLibrary({ papers, subjects: subjects.size, counts });
+        setStatus(papers > 0 ? 'ready' : 'empty');
       } catch (error) {
-        if (!active) return;
-        if (import.meta.env.DEV) console.error('Could not load library counts:', error);
-        setLibraryState('error');
+        if (active) setStatus('error');
       }
     })();
     return () => { active = false; };
-  }, [libraryReload]);
+  }, [reload]);
 
-  const handleSearch = (e) => {
-    e.preventDefault();
-    if (searchQuery.trim()) navigate('/pyq?q=' + encodeURIComponent(searchQuery.trim()));
-  };
-
-  const handleFindPapers = () => {
-    const params = new URLSearchParams();
-    if (pfStream) params.set('stream', pfStream);
-    if (pfSem) params.set('semester', pfSem);
-    if (pfSubject) params.set('subject', pfSubject);
-    if (pfYear) params.set('year', pfYear);
-    navigate('/pyq?' + params.toString());
-  };
-
-  const streamDisplayName = (key) => streamEntries.find(s => s.key === key)?.displayName || key;
-
-  /* ---- Four clear student actions ---- */
-  const prepModes = [
-    { icon: BookOpen, title: 'Find Papers', desc: 'Browse previous-year question papers by course, semester, subject and exam year. Preview or download the papers you need.', action: 'Browse Papers', color: 'text-accent-400', bg: 'bg-accent-500/10', href: '/pyq' },
-    { icon: Target, title: 'Practice Questions', desc: 'Practice questions from available previous-year papers, review your answers and track your preparation.', action: 'Start Practicing', color: 'text-green-400', bg: 'bg-green-500/10', href: '/practice' },
-    { icon: Zap, title: 'Analyze Exam Patterns', desc: 'Explore repeated questions, similar topics and past examination patterns using available paper evidence.', action: 'Explore AI Analysis', color: 'text-brand-400', bg: 'bg-brand-500/10', href: '/intelligence' },
-    { icon: Upload, title: 'Contribute Papers', desc: 'Share a question paper with the student community. Track its review status and help others prepare.', action: 'Contribute a Paper', color: 'text-orange-400', bg: 'bg-orange-500/10', href: '/my-papers' },
-  ];
+  function search(event) {
+    event.preventDefault();
+    navigate(query.trim() ? '/pyq?q=' + encodeURIComponent(query.trim()) : '/pyq');
+  }
 
   return (
     <div className="min-h-screen">
-      <FloatingParticles />
-
-      {/* ================================================================
-          1. HERO — AI Value Proposition
-          ================================================================ */}
-      <section ref={heroRef} className="relative min-h-[85vh] flex items-center overflow-hidden">
+      <section className="relative overflow-hidden border-b border-white/10">
         <AuroraGradient />
-
-        <motion.div
-          className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-16"
-          style={{ y: heroY, opacity: heroOpacity }}
-        >
-          <div className="grid lg:grid-cols-[1.1fr_0.9fr] gap-12 lg:gap-16 items-center">
-            {/* ---- Pitch column ---- */}
-            <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE_OUT }}>
-              {/* Headline — spec: Analyze PYQs. Find Patterns. / Predict Exam Trends. */}
-              {/* aria-label restores the word spacing the per-word spans drop:
-                  without it the accessible name reads "AnalyzePYQs.FindPatterns." */}
-              <motion.h1
-                aria-label="Analyze PYQs. Find Patterns. Predict Exam Trends."
-                className="text-4xl sm:text-5xl lg:text-[3.4rem] font-bold text-white mb-5 leading-[1.08] [text-wrap:balance]"
-              >
-                <WordReveal text="Analyze PYQs. Find Patterns." delay={0} />
-                <br />
-                <GradientText className="text-4xl sm:text-5xl lg:text-[3.4rem]">
-                  Predict Exam Trends.
-                </GradientText>
-              </motion.h1>
-
-              {/* Above-the-fold copy is the largest-contentful element: it
-                  must paint as soon as the page mounts. Its entrance keeps a
-                  short fade but no long stagger, which used to hold the LCP
-                  ~0.9s after mount (≈5s on a 4G phone). */}
-              <motion.p
-                className="text-lg text-gray-400 mb-3 max-w-xl"
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.05 }}
-              >
-                Find previous-year question papers, see which questions appeared in past exams,
-                practice important topics, and prepare for your exams in one place.
-              </motion.p>
-              <motion.p
-                className="text-sm text-gray-500 mb-8 max-w-xl"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.4, delay: 0.08 }}
-              >
-                AI Analysis finds patterns in past papers. It cannot guarantee what the next exam asks.
-              </motion.p>
-
-              {/* Primary action + search: one clear hierarchy */}
-              <motion.div
-                className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 max-w-xl"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.15 }}
-              >
-                <MagneticButton className="btn btn-primary btn-lg whitespace-nowrap" onClick={() => navigate('/pyq')}>
-                  <Search className="h-4 w-4" /> Find Question Papers
-                </MagneticButton>
-                <form onSubmit={handleSearch} className="relative flex-1">
-                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 z-10 pointer-events-none" />
-                  <input
-                    type="search"
-                    name="pyq-hero-search"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    aria-label="Search papers, subjects, and courses"
-                    placeholder="Search by subject or course…"
-                    className="w-full pl-11 pr-4 py-3.5 bg-white/5 border border-white/10 rounded-xl text-sm text-white placeholder-gray-400 focus:outline-hidden focus:border-brand-500/50 transition-[border-color]"
-                  />
-                </form>
-              </motion.div>
-
-              {/* Quiet secondary paths — text links, not more pills */}
-              <motion.div
-                className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.4, delay: 0.25 }}
-              >
-                <button onClick={() => navigate('/intelligence')} className="inline-flex items-center gap-1.5 text-brand-300 hover:text-brand-200 transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-400/60 rounded">
-                  <Zap className="h-3.5 w-3.5" /> Explore AI Analysis
-                </button>
-                {replayIntro && (
-                  <button onClick={replayIntro} className="inline-flex items-center gap-1.5 text-gray-400 hover:text-white transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-400/60 rounded">
-                    <Play className="h-3.5 w-3.5" /> Replay intro
-                  </button>
-                )}
-              </motion.div>
-
-              {/* Live library pulse — real numbers from the database */}
-              <motion.div
-                className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-gray-400"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.4, delay: 0.35 }}
-              >
-                {libraryState === 'loading' && (
-                  <span role="status" className="text-gray-400">Checking the paper library…</span>
-                )}
-                {libraryState === 'ready' && (
-                  <>
-                    <span className="relative inline-flex h-2 w-2" aria-hidden="true">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60" />
-                      <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-                    </span>
-                    <span><span className="text-white font-semibold">{library.papers}</span> approved paper{library.papers === 1 ? '' : 's'} in the library</span>
-                    <span aria-hidden="true" className="text-gray-700">|</span>
-                    <span><span className="text-white font-semibold">{library.subjects}</span> subject{library.subjects === 1 ? '' : 's'} covered</span>
-                    <span className="text-gray-500">Counted live; pending and rejected uploads are not included.</span>
-                  </>
-                )}
-                {libraryState === 'empty' && (
-                  <span className="inline-flex flex-wrap items-center gap-2">
-                    <span>No papers have been published yet — the library is empty.</span>
-                    <Link to="/my-papers" className="font-medium text-brand-300 underline underline-offset-2 hover:text-brand-200">
-                      Upload the first paper
-                    </Link>
-                  </span>
-                )}
-                {libraryState === 'error' && (
-                  <span role="alert" className="inline-flex flex-wrap items-center gap-2 text-amber-200">
-                    <span>We couldn't load the paper library counts just now.</span>
-                    <button
-                      type="button"
-                      onClick={() => setLibraryReload((n) => n + 1)}
-                      className="font-medium underline underline-offset-2 hover:text-amber-100"
-                    >
-                      Retry
-                    </button>
-                  </span>
-                )}
-              </motion.div>
-            </motion.div>
-
-            {/* ---- Artifact column: the analyzed paper ---- */}
-            <div className="relative mx-auto w-full max-w-md lg:max-w-none lg:justify-self-end">
-              <AnnotatedPaper />
+        <div className={`${wrap} py-9 sm:py-14 lg:py-20 grid lg:grid-cols-[1.15fr_0.85fr] gap-10 items-center`}>
+          <motion.div initial={reducedMotion ? false : { y: 12 }} animate={{ y: 0 }} transition={{ duration: 0.45 }}>
+            <p className="text-sm text-[#f3c696] font-medium mb-4">Built for Osmania University students</p>
+            <h1 className="text-4xl sm:text-5xl lg:text-[3.65rem] font-bold leading-[1.1] tracking-tight text-white mb-4">
+              Learn smarter.<br /><span className="text-brand-300">Prepare better.</span>
+            </h1>
+            <p className="text-base sm:text-lg leading-relaxed text-[#e5ded5] max-w-xl mb-6">
+              Find previous-year question papers (PYQs), explore past exam patterns, practise questions and get AI-powered study assistance — all in one place.
+            </p>
+            <form onSubmit={search} className="flex items-center gap-2 max-w-xl mb-4">
+              <label className="relative flex-1 min-w-0">
+                <Search aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#d5c8bb]" />
+                <input type="search" value={query} onChange={e => setQuery(e.target.value)} aria-label="Search papers, subjects, and courses" placeholder="Search subject or course" className={`w-full rounded-xl bg-white/[0.06] border border-white/20 py-3.5 pl-10 pr-3 text-white placeholder:text-[#c8bcb0] ${focus}`} />
+              </label>
+              <button type="submit" className={`btn btn-primary whitespace-nowrap ${focus}`}><Search className="h-4 w-4" aria-hidden="true" /> Search</button>
+            </form>
+            <div className="flex flex-wrap gap-x-5 gap-y-3 items-center text-sm">
+              <Link to="/pyq" className={`btn btn-secondary ${focus}`}><BookOpen className="h-4 w-4" /> Browse Papers</Link>
+              {replayIntro && <button onClick={replayIntro} className={`inline-flex items-center gap-2 text-[#f3c696] hover:text-white rounded ${focus}`}><Play className="h-4 w-4" /> Replay Intro</button>}
             </div>
-          </div>
-        </motion.div>
+            <div className="mt-6 flex flex-wrap items-center gap-3 text-sm text-[#d5c8bb]" aria-live="polite">
+              {status === 'loading' && <span>Checking paper library…</span>}
+              {status === 'ready' && <><CheckCircle className="h-4 w-4 text-green-400" aria-hidden="true" /><span><strong className="text-white">{library.papers}</strong> approved paper{library.papers === 1 ? '' : 's'}</span><span aria-hidden="true">·</span><span><strong className="text-white">{library.subjects}</strong> subject{library.subjects === 1 ? '' : 's'}</span></>}
+              {status === 'empty' && <span>No approved papers yet. <Link to="/my-papers" className="underline text-[#f3c696]">Contribute a paper</Link>.</span>}
+              {status === 'error' && <span>Library availability could not be loaded. <button onClick={() => setReload(n => n + 1)} className="underline text-[#f3c696]">Retry</button></span>}
+            </div>
+          </motion.div>
+          <motion.div className={`hidden lg:block ${card} p-7`} initial={reducedMotion ? false : { y: 16 }} animate={{ y: 0 }} transition={{ duration: 0.55 }}>
+            <h2 className="font-semibold text-white text-xl mb-5">Your exam preparation</h2>
+            {[{Icon: BookOpen, name: 'Find papers', desc: 'Choose a course, semester and subject.'}, {Icon: Zap, name: 'Explore exam patterns', desc: 'Review available past-paper evidence.'}, {Icon: Target, name: 'Practise questions', desc: 'Build confidence in your topics.'}].map(({Icon, name, desc}) => <div key={name} className="flex gap-4 items-start border-t border-white/10 py-5"><div className="rounded-xl bg-brand-500/15 p-3 text-brand-300"><Icon className="h-5 w-5" /></div><div><h3 className="font-semibold text-white mb-1">{name}</h3><p className="text-sm text-[#d5c8bb]">{desc}</p></div></div>)}
+          </motion.div>
+        </div>
       </section>
 
-      {/* ================================================================
-          2. TRUST INDICATORS
-          ================================================================ */}
-      <motion.section
-        className="py-6 border-y border-white/5"
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.5 }}
-      >
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-gray-400">
-            {[
-              'Organized by Course & Semester',
-              'Community-Contributed Papers',
-              'AI-Powered Pattern Analysis',
-              'Free Student Access',
-              'Built for Osmania University',
-            ].map((item, i) => (
-              <span key={i} className="flex items-center gap-1.5">
-                <CheckCircle className="h-3.5 w-3.5 text-green-400" />
-                {item}
-              </span>
-            ))}
-          </div>
+      <section className={`${wrap} py-9 sm:py-12`} aria-labelledby="course-title">
+        <div className="flex items-center justify-between gap-3 mb-5"><h2 id="course-title" className="text-2xl sm:text-3xl font-bold text-white">Browse by Course</h2><Link to="/pyq" className={`text-sm text-[#f3c696] inline-flex items-center gap-1 ${focus}`}>All papers <ArrowRight className="h-4 w-4" /></Link></div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+          {courses.map(course => {
+            const count = library.counts[course.displayName] || 0;
+            const available = status === 'ready' && count > 0;
+            const Icon = getStreamIcon(course.key);
+            return <motion.button key={course.key} type="button" disabled={!available} onClick={() => navigate('/pyq?stream=' + encodeURIComponent(course.key))} whileHover={available && !reducedMotion ? { y: -3 } : undefined} className={`${card} p-4 sm:p-5 text-left ${focus} ${available ? 'hover:border-brand-400/60 cursor-pointer' : 'cursor-default'}`}><span className="inline-flex p-3 rounded-xl bg-brand-500/15 text-brand-300 mb-3"><Icon className="h-5 w-5" /></span><strong className="block text-lg text-white">{course.displayName}</strong><span className="block mt-1 text-sm text-[#d5c8bb]">{status === 'loading' ? 'Checking…' : status === 'error' ? 'Unavailable' : available ? `${count} paper${count === 1 ? '' : 's'} available` : 'Coming soon'}</span></motion.button>;
+          })}
         </div>
-      </motion.section>
+      </section>
 
-      {/* ================================================================
-          3. CHOOSE YOUR PREPARATION MODE
-          ================================================================ */}
-      <motion.section
-        className="py-16"
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true, margin: '-60px' }}
-        transition={{ duration: 0.5 }}
-      >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            className="text-center mb-12"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-          >
-            <h2 className="text-3xl font-bold text-white mb-1">
-              <AnimatedUnderline><TextScramble text="What You Can Do on SmartPYQ" className="text-3xl font-bold text-white" delay={200} /></AnimatedUnderline>
-            </h2>
-            <span className="section-accent" aria-hidden="true" />
-            <p className="text-gray-400 mt-3">Four ways to start. Pick the one that matches your need.</p>
-          </motion.div>
-          <motion.div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" variants={stagger} initial="hidden" whileInView="visible" viewport={{ once: true }}>
-            {prepModes.map((mode, i) => (
-              <SpotlightCard
-                key={i}
-                className="group p-6 rounded-2xl bg-white/[0.03] border border-white/10 cursor-pointer"
-                spotlightColor="rgba(192,57,43,0.12)"
-              >
-                <motion.div
-                  variants={cardUp}
-                  whileHover={{ y: -3 }}
-                  transition={{ duration: 0.3 }}
-                  onClick={() => navigate(mode.href)}
-                >
-                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-4 ${mode.bg}`}>
-                    <mode.icon className={`h-5 w-5 ${mode.color}`} />
-                  </div>
-                  <h3 className="text-base font-semibold text-white mb-2">{mode.title}</h3>
-                  <p className="text-sm text-gray-400 leading-relaxed">{mode.desc}</p>
-                  <div className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-brand-300 group-hover:text-brand-200 transition-colors">
-                    {mode.action} <ArrowRight className="h-3 w-3" />
-                  </div>
-                </motion.div>
-              </SpotlightCard>
-            ))}
-          </motion.div>
+      <section className={`${wrap} pb-10 sm:pb-14`} aria-labelledby="tools-title">
+        <h2 id="tools-title" className="text-2xl sm:text-3xl font-bold text-white mb-5">Study Tools</h2>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <Link to="/intelligence" className={`${card} p-5 sm:p-6 group hover:border-brand-400/60 ${focus}`}><Zap className="h-6 w-6 text-brand-300 mb-4" /><h3 className="text-lg font-semibold text-white mb-2">AI Question Analysis</h3><p className="text-[#d5c8bb] text-sm leading-relaxed mb-4">Find repeated questions, related topics and historical patterns when reviewed papers are available. Past patterns do not guarantee future questions.</p><span className="inline-flex items-center gap-2 text-sm text-[#f3c696]">Explore AI Analysis <ArrowRight className="h-4 w-4" /></span></Link>
+          <Link to="/practice" className={`${card} p-5 sm:p-6 group hover:border-brand-400/60 ${focus}`}><Target className="h-6 w-6 text-brand-300 mb-4" /><h3 className="text-lg font-semibold text-white mb-2">Practice Questions</h3><p className="text-[#d5c8bb] text-sm leading-relaxed mb-4">Use available questions to revise important concepts and track your preparation.</p><span className="inline-flex items-center gap-2 text-sm text-[#f3c696]">Start Practising <ArrowRight className="h-4 w-4" /></span></Link>
+          <button type="button" onClick={requestChatToggle} className={`${card} p-5 sm:p-6 text-left hover:border-brand-400/60 ${focus}`}><Bot className="h-6 w-6 text-brand-300 mb-4" /><h3 className="text-lg font-semibold text-white mb-2">AI Study Assistant</h3><p className="text-[#d5c8bb] text-sm leading-relaxed mb-4">Ask for explanations, study guidance and help understanding difficult topics.</p><span className="inline-flex items-center gap-2 text-sm text-[#f3c696]">Ask SmartPYQ <ArrowRight className="h-4 w-4" /></span></button>
         </div>
-      </motion.section>
+      </section>
 
-      {/* ================================================================
-          4. BROWSE BY COURSE
-          ================================================================ */}
-      <motion.section
-        className="py-16 bg-white/[0.02]"
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true, margin: '-60px' }}
-        transition={{ duration: 0.5 }}
-      >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            className="text-center mb-12"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-          >
-            <h2 className="text-3xl font-bold text-white mb-1">
-              <AnimatedUnderline>Browse by Course</AnimatedUnderline>
-            </h2>
-            <span className="section-accent" aria-hidden="true" />
-            <p className="text-gray-400 mt-3">Select your course to explore available question papers</p>
-          </motion.div>
-          <motion.div className="grid grid-cols-2 sm:grid-cols-4 gap-4" variants={stagger} initial="hidden" whileInView="visible" viewport={{ once: true }}>
-            {streamEntries.map((s) => {
-              const StreamIcon = getStreamIcon(s.key);
-              const count = streamCounts[s.displayName];
-              const checking = count === undefined && libraryState === 'loading';
-              const available = Number.isFinite(count) && count > 0;
-              return (
-              <motion.button key={s.key} variants={cardUp}
-                disabled={!checking && !available}
-                className={`group relative p-6 rounded-2xl bg-white/[0.03] border border-white/10 text-left overflow-hidden transition-all duration-300 ${available ? 'hover:border-brand-500/40 cursor-pointer' : 'opacity-70 cursor-default'}`}
-                whileHover={available ? { y: -4, boxShadow: '0 8px 32px rgba(192,57,43,0.15)' } : undefined}
-                onClick={() => { if (available) navigate('/pyq?stream=' + s.key); }}>
-                <div className="absolute inset-0 bg-linear-to-br from-brand-500/0 to-brand-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                <span className="relative inline-flex w-12 h-12 items-center justify-center rounded-xl bg-brand-500/10 border border-brand-500/20 mb-3 group-hover:bg-brand-500/20 transition-colors">
-                  <StreamIcon className="h-6 w-6 text-brand-300" />
-                </span>
-                <h3 className={`relative text-lg font-semibold text-white mb-1 transition-colors ${available ? 'group-hover:text-brand-300' : ''}`}>{s.displayName}</h3>
-                <p className={`relative text-sm ${available ? 'text-gray-400' : 'text-gray-500'}`}>
-                  {checking ? 'Checking availability…' : available ? `${count} paper${count === 1 ? '' : 's'} available` : 'Coming soon'}
-                </p>
-                <ArrowRight className="relative h-4 w-4 text-gray-600 group-hover:text-brand-400 group-hover:translate-x-1 transition-all mt-3" />
-              </motion.button>
-              );
-            })}
-          </motion.div>
+      <section className={`${wrap} pb-12 sm:pb-16`}>
+        <div className={`${card} border-brand-500/25 p-6 sm:p-8 flex flex-col sm:flex-row gap-5 sm:items-center sm:justify-between`}>
+          <div className="flex items-start gap-4"><span className="p-3 rounded-xl bg-brand-500/15 text-brand-300"><Upload className="h-6 w-6" /></span><div><h2 className="text-xl sm:text-2xl font-bold text-white mb-2">Help grow the paper library</h2><p className="text-[#d5c8bb] max-w-xl leading-relaxed text-sm sm:text-base">Have an Osmania University question paper? Share a PDF or image for review and help other students prepare.</p></div></div>
+          <Link to="/my-papers" className={`btn btn-primary whitespace-nowrap shrink-0 ${focus}`}><Upload className="h-4 w-4" /> Contribute a Paper</Link>
         </div>
-      </motion.section>
-
-      {/* ================================================================
-          5. AI ANALYSIS SHOWCASE — The Wow Factor
-          ================================================================ */}
-      <motion.section
-        className="py-16"
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true, margin: '-60px' }}
-        transition={{ duration: 0.5 }}
-      >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            className="text-center mb-12"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-          >
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-orange-500/10 border border-orange-500/20 mb-4">
-              <Flame className="h-3.5 w-3.5 text-orange-400" />
-              <span className="text-xs font-medium text-orange-300">Illustrative Demo — Not Live Exam Data</span>
-            </div>
-            <h2 className="text-3xl font-bold text-white mb-1">
-              <AnimatedUnderline><TextScramble text="SmartPYQ AI Analysis" className="text-3xl font-bold text-white" delay={300} /></AnimatedUnderline>
-            </h2>
-            <span className="section-accent" aria-hidden="true" />
-            <p className="text-gray-400 mt-3 max-w-2xl mx-auto">A repeated question is counted only when it appears in more than one past paper. Topic frequency is the share of analysed papers that asked about a topic. The cards below use sample data, not live library data.</p>
-          </motion.div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Repeated Questions */}
-            <BorderBeam className="rounded-2xl" colorFrom="rgba(239,68,68,0.4)" colorTo="rgba(249,115,22,0.3)">
-              <CursorGlow className="p-6" glowColor="rgba(239,68,68,0.12)">
-              <motion.div variants={cardUp} initial="hidden" whileInView="visible" viewport={{ once: true }}>
-                <div className="flex items-center gap-2 mb-5">
-                  <div className="w-8 h-8 rounded-lg bg-orange-500/10 flex items-center justify-center">
-                    <Repeat className="h-4 w-4 text-orange-400" />
-                  </div>
-                  <h3 className="text-sm font-semibold text-white">Repeated Questions</h3>
-                </div>
-                <div className="space-y-3">
-                  {demoRepeatedQuestions.map((q, i) => (
-                    <div key={i} className="flex items-center justify-between p-3 bg-white/[0.03] rounded-xl border border-white/5">
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm text-white truncate">{q.question}</p>
-                        <p className="text-xs text-gray-500">Appeared {q.times} times</p>
-                      </div>
-                      <div className="flex gap-0.5 ml-3">
-                        {Array.from({ length: q.times }, (_, j) => (
-                          <span key={j} className="text-xs">🔥</span>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </motion.div>
-              </CursorGlow>
-            </BorderBeam>
-
-            {/* Topic Frequency */}
-            <BorderBeam className="rounded-2xl" colorFrom="rgba(192,57,43,0.4)" colorTo="rgba(217,166,60,0.3)">
-              <CursorGlow className="p-6" glowColor="rgba(192,57,43,0.12)">
-              <motion.div variants={cardUp} initial="hidden" whileInView="visible" viewport={{ once: true }} transition={{ delay: 0.1 }}>
-                <div className="flex items-center gap-2 mb-5">
-                  <div className="w-8 h-8 rounded-lg bg-brand-500/10 flex items-center justify-center">
-                    <BarChart3 className="h-4 w-4 text-brand-400" />
-                  </div>
-                  <h3 className="text-sm font-semibold text-white">Topic Frequency</h3>
-                </div>
-                <div className="space-y-4">
-                  {demoTopicFrequency.map((t, i) => (
-                    <div key={i}>
-                      <div className="flex justify-between text-sm mb-1.5">
-                        <span className="text-gray-300">{t.topic}</span>
-                        <span className="text-brand-400 font-medium">{t.percent}%</span>
-                      </div>
-                      <div className="h-2 bg-white/5 rounded-full overflow-hidden">
-                        {/* scaleX (transform-only) instead of width — GPU-composited */}
-                        <motion.div
-                          className={`h-full w-full origin-left rounded-full ${t.color}`}
-                          initial={{ scaleX: 0 }}
-                          whileInView={{ scaleX: t.percent / 100 }}
-                          viewport={{ once: true }}
-                          transition={{ duration: 1, delay: i * 0.1, ease: [0.22,1,0.36,1] }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </motion.div>
-              </CursorGlow>
-            </BorderBeam>
-
-            {/* Exam Pattern Insight */}
-            <BorderBeam className="rounded-2xl" colorFrom="rgba(217,166,60,0.4)" colorTo="rgba(217,166,60,0.3)">
-              <CursorGlow className="p-6" glowColor="rgba(217,166,60,0.12)">
-              <motion.div variants={cardUp} initial="hidden" whileInView="visible" viewport={{ once: true }} transition={{ delay: 0.2 }}>
-                <div className="flex items-center gap-2 mb-5">
-                  <div className="w-8 h-8 rounded-lg bg-accent-500/10 flex items-center justify-center">
-                    <Lightbulb className="h-4 w-4 text-accent-400" />
-                  </div>
-                  <h3 className="text-sm font-semibold text-white">Exam Pattern Insight</h3>
-                </div>
-                <div className="p-4 bg-linear-to-br from-accent-500/5 to-brand-500/5 rounded-xl border border-accent-500/10 mb-4">
-                  <p className="text-sm text-gray-300 leading-relaxed italic">
-                    "SQL and Normalization account for approximately <span className="text-white font-semibold">42% of questions</span> across the analyzed papers."
-                  </p>
-                </div>
-                <div className="space-y-3">
-                  <div className="flex items-center gap-3 p-3 bg-white/[0.03] rounded-xl border border-white/5">
-                    <div className="w-2 h-2 rounded-full bg-green-400" />
-                    <div>
-                      <p className="text-sm text-white">High frequency</p>
-                      <p className="text-xs text-gray-500">3 sample topics — seen most often in past papers</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3 p-3 bg-white/[0.03] rounded-xl border border-white/5">
-                    <div className="w-2 h-2 rounded-full bg-yellow-400" />
-                    <div>
-                      <p className="text-sm text-white">Medium frequency</p>
-                      <p className="text-xs text-gray-500">2 sample topics — seen in some past papers</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3 p-3 bg-white/[0.03] rounded-xl border border-white/5">
-                    <div className="w-2 h-2 rounded-full bg-gray-400" />
-                    <div>
-                      <p className="text-sm text-white">Low frequency</p>
-                      <p className="text-xs text-gray-500">1 sample topic — seen less often</p>
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-              </CursorGlow>
-            </BorderBeam>
-          </div>
-
-          {/* The cards above are invented sample data. Say so right under them,
-              where a reader who scrolled past the intro text will see it. */}
-          <p className="mt-6 text-center text-xs text-gray-500">
-            Sample figures — not live exam data. High frequency shows past patterns only; it does not guarantee a future question. Your own analysis uses the papers you select. Do not skip syllabus topics.
-          </p>
-        </div>
-      </motion.section>
-
-      {/* ================================================================
-          6. TRENDING SUBJECTS / TOPICS
-          ================================================================ */}
-      <motion.section
-        className="py-16 bg-white/[0.02] relative"
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true, margin: '-60px' }}
-        transition={{ duration: 0.5 }}
-      >
-        <PerspectiveGrid opacity={0.3} />
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <motion.div
-            className="text-center mb-12"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-          >
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-500/10 border border-brand-500/20 mb-4">
-              <TrendingUp className="h-3.5 w-3.5 text-brand-400" />
-              <span className="text-xs font-medium text-brand-300">Example Topics</span>
-            </div>
-            <h2 className="text-3xl font-bold text-white mb-1">
-              <AnimatedUnderline><TextScramble text="Repeated Topics — Example" className="text-3xl font-bold text-white" delay={200} /></AnimatedUnderline>
-            </h2>
-            <span className="section-accent" aria-hidden="true" />
-            <p className="text-gray-400 mt-3">This is a sample view. Your results come from the papers you analyse.</p>
-          </motion.div>
-
-          {/* Desktop: 3-up grid. Mobile (<640px): swipeable thumbnail carousel
-              — same content, thumb-friendly navigation instead of a long stack. */}
-          <div className="hidden sm:block">
-            <motion.div className="grid grid-cols-1 md:grid-cols-3 gap-6" variants={stagger} initial="hidden" whileInView="visible" viewport={{ once: true }}>
-              {demoTrendingTopics.map((stream, i) => (
-                <SpotlightCard key={i} className="p-6 rounded-2xl bg-white/[0.03] border border-white/10" spotlightColor="rgba(239,68,68,0.08)">
-                  <motion.div variants={cardUp}>
-                    <h3 className="text-base font-semibold text-white mb-4">{stream.stream}</h3>
-                    <div className="space-y-2.5">
-                      {stream.topics.map((topic, j) => (
-                        <div key={j} className="flex items-center justify-between p-2.5 bg-white/[0.03] rounded-lg border border-white/5">
-                          <span className="text-sm text-gray-300">{topic.name}</span>
-                          <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
-                            topic.priority === 'high' ? 'bg-brand-500/15 text-brand-300' :
-                            topic.priority === 'medium' ? 'bg-accent-500/15 text-accent-300' :
-                            'bg-white/5 text-muted-400'
-                          }`}>
-                            {topic.priority === 'high' ? '🔥 High' : topic.priority === 'medium' ? '⚡ Medium' : 'Low'}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </motion.div>
-                </SpotlightCard>
-              ))}
-            </motion.div>
-          </div>
-          <div className="mt-8 text-center">
-            <p className="text-xs text-gray-500 mb-4">Sample topics, not live library data. Counts are not shown here because this is an example.</p>
-            <button onClick={() => navigate('/intelligence')} className="btn btn-secondary btn-sm inline-flex items-center gap-2">
-              <Zap className="h-4 w-4" /> Explore AI Analysis
-            </button>
-          </div>
-          <div className="sm:hidden">
-            <ThumbnailCarousel
-              ariaLabel="Most repeated topics by stream"
-              interval={5200}
-              items={demoTrendingTopics.map((stream, i) => ({
-                id: `trend-${i}`,
-                label: stream.stream,
-                // One warm family for all three thumbnails. The active slide is
-                // marked by the ring, scale and full opacity, so a different
-                // hue here would read as a state instead of a subject.
-                thumbClass: i === 0 ? 'bg-linear-to-br from-brand-700/50 to-brand-800/50' : i === 1 ? 'bg-linear-to-br from-brand-600/50 to-brand-700/50' : 'bg-linear-to-br from-brand-500/45 to-brand-600/50',
-                render: () => (
-                  <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/10">
-                    <h3 className="text-base font-semibold text-white mb-4">{stream.stream}</h3>
-                    <div className="space-y-2.5">
-                      {stream.topics.map((topic, j) => (
-                        <div key={j} className="flex items-center justify-between p-2.5 bg-white/[0.03] rounded-lg border border-white/5">
-                          <span className="text-sm text-gray-300">{topic.name}</span>
-                          <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
-                            topic.priority === 'high' ? 'bg-brand-500/15 text-brand-300' :
-                            topic.priority === 'medium' ? 'bg-accent-500/15 text-accent-300' :
-                            'bg-white/5 text-muted-400'
-                          }`}>
-                            {topic.priority === 'high' ? '🔥 High' : topic.priority === 'medium' ? '⚡ Medium' : 'Low'}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ),
-              }))}
-            />
-          </div>
-        </div>
-      </motion.section>
-
-      {/* ================================================================
-          7. HOW SMARTPYQ WORKS — Updated
-          ================================================================ */}
-      <motion.section
-        className="py-16"
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true, margin: '-60px' }}
-        transition={{ duration: 0.5 }}
-      >
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            className="text-center mb-12"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-          >
-            <h2 className="text-3xl font-bold text-white mb-1">
-              <AnimatedUnderline><TextScramble text="How to Use SmartPYQ" className="text-3xl font-bold text-white" delay={200} /></AnimatedUnderline>
-            </h2>
-            <span className="section-accent" aria-hidden="true" />
-            <p className="text-gray-400 mt-3">Follow these four steps, from course selection to practice.</p>
-          </motion.div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 relative">
-            <div className="hidden lg:block absolute top-12 left-[12%] right-[12%]">
-              <AnimatedBeam direction="horizontal" />
-            </div>
-            {[
-              { step: 1, title: 'Choose Your Course', desc: 'Select your course, stream and semester to find relevant material.', icon: <BookOpen className="h-6 w-6" /> },
-              { step: 2, title: 'Find a Question Paper', desc: 'Search by subject or browse the papers available for your semester.', icon: <Search className="h-6 w-6" /> },
-              { step: 3, title: 'Study and Analyze', desc: 'Open or download a paper, then explore repeated questions and patterns.', icon: <TrendingUp className="h-6 w-6" /> },
-              { step: 4, title: 'Practice for Your Exam', desc: 'Use available questions to practice and focus on weaker topics.', icon: <Target className="h-6 w-6" /> },
-            ].map((item, i) => (
-              <motion.div
-                key={i}
-                className="text-center p-6 rounded-2xl bg-white/[0.03] border border-white/10 relative"
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: i * 0.1 }}
-                whileHover={{ y: -3 }}
-              >
-                <motion.div
-                  className="w-12 h-12 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center mx-auto mb-4 text-brand-400 relative z-10"
-                  whileHover={{ scale: 1.1, borderColor: 'rgba(192,57,43,0.5)' }}
-                >
-                  {item.icon}
-                </motion.div>
-                <div className="text-xs font-bold text-brand-400 mb-2">Step {item.step}</div>
-                <h3 className="text-sm font-semibold text-white mb-1">{item.title}</h3>
-                <p className="text-xs text-gray-500">{item.desc}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </motion.section>
-
-      {/* ================================================================
-          8. COMMUNITY UPLOAD — Improved messaging
-          ================================================================ */}
-      <motion.section
-        className="py-16 bg-white/[0.02]"
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true, margin: '-60px' }}
-        transition={{ duration: 0.5 }}
-      >
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <motion.div
-            className="relative p-10 rounded-2xl overflow-hidden"
-            whileHover={{ scale: 1.01 }}
-            transition={{ duration: 0.3 }}
-          >
-            <div className="absolute inset-0 rounded-2xl bg-linear-to-br from-brand-900/20 to-accent-900/20 border border-brand-500/15" />
-            <motion.div
-              className="absolute inset-0 rounded-2xl"
-              style={{ background: 'conic-gradient(from 0deg, transparent, rgba(192,57,43,0.15), transparent, rgba(217,166,60,0.15), transparent)' }}
-              animate={{ rotate: 360 }}
-              transition={{ duration: 10, repeat: Infinity, ease: 'linear' }}
-            />
-            <div className="relative z-10">
-              <motion.div animate={{ y: [0, -5, 0] }} transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}>
-                <Upload className="h-10 w-10 text-brand-400 mx-auto mb-4" />
-              </motion.div>
-              <h2 className="text-2xl font-bold text-white mb-3"><TextScramble text="Help Students Prepare Smarter" delay={200} /></h2>
-              <p className="text-gray-400 mb-4 max-w-lg mx-auto">
-                Have an Osmania University previous-year question paper? Upload it to SmartPYQ. Your contribution can help thousands of students access better study resources.
-              </p>
-              <div className="flex flex-wrap justify-center gap-4 text-xs text-gray-500 mb-6">
-                <span className="flex items-center gap-1"><CheckCircle className="h-3 w-3 text-green-400" /> PDF / Image</span>
-                <span className="flex items-center gap-1"><CheckCircle className="h-3 w-3 text-green-400" /> AI Verification</span>
-                <span className="flex items-center gap-1"><CheckCircle className="h-3 w-3 text-green-400" /> Community Contribution</span>
-              </div>
-              <ShimmerButton className="btn btn-primary btn-lg" onClick={() => navigate('/my-papers')}>
-                <Upload className="h-5 w-5" /> Contribute a Paper
-              </ShimmerButton>
-            </div>
-          </motion.div>
-        </div>
-      </motion.section>
-
-      {/* ================================================================
-          9. AI ASSISTANT CTA
-          ================================================================ */}
-      <motion.section
-        className="py-16"
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true, margin: '-60px' }}
-        transition={{ duration: 0.5 }}
-      >
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-          >
-            <motion.div
-              className="w-16 h-16 rounded-2xl bg-brand-500/15 border border-brand-500/25 flex items-center justify-center mx-auto mb-6"
-            >
-              <Bot className="h-8 w-8 text-brand-400" />
-            </motion.div>
-            <h2 className="text-3xl font-bold text-white mb-4">
-              <AnimatedUnderline><TextScramble text="Ask SmartPYQ Anything" className="text-3xl font-bold text-white" delay={200} /></AnimatedUnderline>
-            </h2>
-            <p className="text-lg text-gray-400 max-w-2xl mx-auto mb-8 leading-relaxed">
-              Have a question about your subject, exam preparation, programming, or concepts?
-              Ask the SmartPYQ AI assistant — it is here to help you learn and prepare smarter.
-            </p>
-            <ShimmerButton className="btn btn-lg btn-primary" onClick={requestChatToggle}>
-              <Bot className="h-5 w-5" /> Ask SmartPYQ
-            </ShimmerButton>
-          </motion.div>
-        </div>
-      </motion.section>
-
-      {/* ================================================================
-          11. FINAL CTA
-          ================================================================ */}
-      <motion.section
-        className="py-16"
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true, margin: '-60px' }}
-        transition={{ duration: 0.5 }}
-      >
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <motion.h2
-            className="text-3xl sm:text-4xl font-bold text-white mb-4"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-          >
-            <TextScramble text="Start Preparing" className="text-3xl sm:text-4xl font-bold text-white" delay={100} /> <GradientText className="text-3xl sm:text-4xl font-bold"><TextScramble text="Smarter" delay={400} /></GradientText> <TextScramble text="Today" className="text-3xl sm:text-4xl font-bold text-white" delay={500} />
-            <span className="section-accent" aria-hidden="true" />
-          </motion.h2>
-          <motion.p
-            className="text-lg text-gray-400 mb-8"
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-          >
-            Pick your course, open a past paper, or start practice. Each step takes only a minute.
-          </motion.p>
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-          >
-            <MagneticButton className="btn btn-lg btn-primary" onClick={() => navigate('/pyq')}>
-              <BookOpen className="h-5 w-5" /> Browse Question Papers
-            </MagneticButton>
-          </motion.div>
-        </div>
-      </motion.section>
+      </section>
     </div>
   );
-};
-
-export default HomePage;
+}
