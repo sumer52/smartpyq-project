@@ -20,6 +20,12 @@ from app.models.intro_analytics import IntroEventAggregate, INTRO_EVENT_TYPES
 from app.models.ai import AIExperimentRun
 from app.models.study_report import StudyReportJob
 from app.models.video_study import VideoStudyJob
+from app.models.video_analysis import (
+    VideoAnalysis,
+    VideoTranscriptSegment,
+    VideoGeneratedContent,
+    VideoChatMessage,
+)
 
 # Export all models for easy importing
 __all__ = [
@@ -69,4 +75,8 @@ __all__ = [
     # Durable study reports
     "StudyReportJob",
     "VideoStudyJob",
+    "VideoAnalysis",
+    "VideoTranscriptSegment",
+    "VideoGeneratedContent",
+    "VideoChatMessage",
 ]

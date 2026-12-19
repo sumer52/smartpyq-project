@@ -193,6 +193,16 @@ Names only — set real values in your host's environment, never in the repo.
 - `JWT_SECRET`, `JWT_ALGORITHM`, `JWT_ACCESS_EXPIRE_SECONDS`, `JWT_REFRESH_EXPIRE_SECONDS`
 - AI: `GEMINI_API_KEY` **or** `OPENAI_API_KEY` + `OPENAI_BASE_URL` + `OPENAI_MODEL`; `AI_DEFAULT_MODEL`, `AI_MAX_TOKENS`, `AI_TEMPERATURE`, `AI_TIMEOUT_SECONDS`
 - Video transcription: uses `GEMINI_API_KEY` and `GEMINI_MODEL`. Files up to 12 MB are sent inline; larger files use the Gemini Files API. The 100 MB upload cap is enforced by the API.
+- YouTube video learning: uses the same `GEMINI_API_KEY` / `GEMINI_MODEL`. `YOUTUBE_API_KEY` is optional: it adds duration and language from the YouTube Data API and allows official caption download for videos owned by that API project. It does not grant caption access to other public videos.
+
+### AI Video Learning (YouTube) — limits
+
+- `POST /api/v1/video/analyses` accepts a YouTube URL only. No MP4 upload is needed. Supported links: `watch?v=`, `youtu.be/`, `/shorts/`, `/live/`, `/embed/`, `m.youtube.com`. Other hosts and malformed links are rejected.
+- Metadata comes from YouTube oEmbed (always) and the Data API (when `YOUTUBE_API_KEY` is set).
+- Transcripts come only from a permitted source: pasted text, an uploaded SRT/VTT file, or the official YouTube captions API when YouTube allows it. SmartPYQ never downloads video/audio and never scrapes captions. When no permitted transcript is available the job stops in `needs_transcript` and asks the student for one.
+- Timestamps shown in topics, notes, questions and chat evidence are snapped to real transcript segments. Plain-text transcripts have no timing, so no timestamps are shown for them.
+- Output language (English, Hindi, Telugu, Hinglish) is separate from the transcript language. Generated questions are practice questions and are never labelled as verified previous-year questions. PYQ-database comparison is not implemented yet.
+- Migrations: apply Alembic revision `012` before deploying.
 - Storage: `STORAGE_BACKEND`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWKS_URL`, `SUPABASE_STORAGE_BUCKET` (or Firebase/AWS equivalents)
 - Admin account: `ADMIN_EMAIL`, `ADMIN_PASSWORD` (used by the seed script only — the admin password is never stored in the repo)
 - Uploads: `UPLOAD_TEXT_CHECK` (default `true` — rejects files with no readable text, e.g. signature photos), `ENABLE_OCR` (default `false` — see below)

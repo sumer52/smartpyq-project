@@ -545,7 +545,7 @@ const AssistantPage = () => {
 
       <div className="mx-auto max-w-5xl px-4 py-5 pb-24 sm:px-6 md:pb-5">
         <div className="grid gap-5 lg:grid-cols-[1fr_260px]">
-          <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#14100d]">
+          <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#082f33]">
             <div
               ref={listRef}
               className="h-[min(40vh,620px)] space-y-4 overflow-y-auto p-4 sm:h-[min(62vh,620px)] sm:p-5"

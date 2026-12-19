@@ -660,6 +660,73 @@ class ApiClient {
   }
 
   // ------------------------------------------------------------------
+  // AI Video Learning: YouTube URL analysis (no MP4 upload needed).
+  // ------------------------------------------------------------------
+
+  async previewYoutubeVideo(url) {
+    return this.request('/api/v1/video/youtube/preview', {
+      method: 'POST',
+      body: JSON.stringify({ url }),
+    });
+  }
+
+  async createVideoAnalysis(body) {
+    return this.request('/api/v1/video/analyses', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+  }
+
+  async getVideoAnalysis(analysisId) {
+    return this.request(`/api/v1/video/analyses/${encodeURIComponent(analysisId)}`);
+  }
+
+  async getVideoAnalysisTranscript(analysisId) {
+    return this.request(`/api/v1/video/analyses/${encodeURIComponent(analysisId)}/transcript`);
+  }
+
+  async submitVideoTranscript(analysisId, body) {
+    return this.request(`/api/v1/video/analyses/${encodeURIComponent(analysisId)}/transcript`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+  }
+
+  async retryVideoAnalysis(analysisId) {
+    return this.request(`/api/v1/video/analyses/${encodeURIComponent(analysisId)}/retry`, {
+      method: 'POST',
+    });
+  }
+
+  async askVideoAnalysis(analysisId, body) {
+    return this.request(`/api/v1/video/analyses/${encodeURIComponent(analysisId)}/ask`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+      timeoutMs: 90000,
+    });
+  }
+
+  async generateVideoQuestions(analysisId, body) {
+    return this.request(`/api/v1/video/analyses/${encodeURIComponent(analysisId)}/questions`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+      timeoutMs: REPORT_TIMEOUT_MS,
+    });
+  }
+
+  async exportVideoAnalysis(analysisId, kind) {
+    return this.request(`/api/v1/video/analyses/${encodeURIComponent(analysisId)}/export`, {
+      method: 'POST',
+      body: JSON.stringify({ kind }),
+      timeoutMs: REPORT_TIMEOUT_MS,
+    });
+  }
+
+  async getVideoAnalysisHistory() {
+    return this.request('/api/v1/video/history');
+  }
+
+  // ------------------------------------------------------------------
   // Teacher answers (Exam Practice Mode)
   // ------------------------------------------------------------------
 

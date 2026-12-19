@@ -324,6 +324,22 @@ def validate_transcript(transcript: str) -> None:
 # JSON parsing and validation
 # ---------------------------------------------------------------------------
 
+DEVANAGARI_RE = re.compile(r"[\u0900-\u097F]")
+
+
+def language_ok(text: str, language: str) -> bool:
+    """Check that the model used the selected output language."""
+    value = (text or "").strip()
+    target = (language or "").lower()
+    if not value or "mixed" in target:
+        return True
+    if "english" in target:
+        return not DEVANAGARI_RE.search(value)
+    if "hindi" in target:
+        return bool(DEVANAGARI_RE.search(value))
+    return True
+
+
 def parse_json_payload(text: str) -> Dict[str, Any]:
     """Parse model JSON, tolerating fences and leading commentary."""
     raw = (text or "").strip()
@@ -339,6 +355,9 @@ def parse_json_payload(text: str) -> Dict[str, Any]:
             value = json.loads(raw[start:end + 1])
         except ValueError as exc:
             raise VideoJobError("The AI returned malformed JSON.") from exc
+    if isinstance(value, list):
+        # Some models return the question list without the wrapper object.
+        return {"questions": value}
     if not isinstance(value, dict):
         raise VideoJobError("The AI returned an unexpected structure.")
     return value
@@ -474,6 +493,8 @@ QUESTION_SYSTEM = (
     "Section A = short answers (2 marks), Section B = long answers (8 marks), "
     "Section C = numerical problems (4 or 8 marks), Section D = conceptual "
     "questions (4 marks). Use clear grammar and no duplicates. "
+    "Write every question in the requested output language, even when the "
+    "transcript uses another language. Translate the content. "
 )
 
 ANSWER_SYSTEM = (
@@ -486,6 +507,13 @@ ANSWER_SYSTEM = (
     "Start with a direct answer. Never begin with 'In statistics', 'Today we will study', "
     "'When studying', or another generic lead-in. Do not repeat the same formula in "
     "every field. Match the length to the marks and stop when the answer is complete. "
+    "Write every field in the requested output language. Translate the source "
+    "content when the transcript uses another language. "
+    "For programming questions, put the complete code ONLY inside a fenced block "
+    "such as ```python ... ``` within the explanation array. Use real newlines "
+    "and exactly four spaces for each indentation level. Do not put code in the "
+    "example or steps fields. Never flatten code into one line. Example value: "
+    '"explanation": ["```python\\ndef add(a, b):\\n    return a + b\\n```"] '
     "Return only JSON with these keys: introduction, definition, explanation "
     "(array of paragraphs), formulas (array), steps (array), example, conclusion. "
 )
@@ -528,6 +556,8 @@ async def _request_questions(
         f"Subject: {subject or 'not given'}\n"
         f"Topic: {topic or 'infer from the transcript'}\n"
         f"Output language: {language or 'English'}\n"
+        "The transcript may use another language. Translate the questions into the "
+        "output language and do not copy the transcript language.\n"
         f"Create exactly {count} questions. Prefer a mix of sections, but do not "
         "invent filler questions. Use the transcript:\n\n"
         f"{transcript[:30000]}{avoid_text}"
@@ -577,6 +607,18 @@ async def generate_questions(
                 break
             raise
         before = len(unique)
+        target = (language or "").lower()
+        if "english" in target and batch:
+            # English output must not contain Hindi script at all.
+            keep = all(language_ok(str(item.get("question") or ""), language) for item in batch)
+        elif "hindi" in target and batch:
+            # Hindi output may keep English technical terms, but needs Hindi text.
+            keep = any(language_ok(str(item.get("question") or ""), language) for item in batch)
+        else:
+            keep = True
+        if not keep:
+            logger.warning("Question batch ignored: not written in %s", language)
+            continue
         collected.extend(batch)
         # No new unique question: stop instead of asking again forever.
         if len(normalize_questions(collected, total)) <= before:
@@ -586,7 +628,9 @@ async def generate_questions(
             break
     questions = normalize_questions(collected, total)
     if not questions:
-        raise VideoJobError("The AI did not return any valid questions. Try the video again.")
+        raise VideoJobError(
+            f"The AI did not return questions in {language or 'the selected language'}. Retry the video."
+        )
     return questions
 
 
@@ -630,6 +674,11 @@ async def generate_answer(
         "For 8 or 10 marks: introduction, definition, detailed explanation, "
         "properties, steps or derivation, formulas, a worked example and a "
         "conclusion (about 400 to 700 words). Do not pad with repetition. "
+        f"Write every field in {language or 'English'}, even if the transcript is in "
+        "another language. Translate the content. "
+        "For code, put only a ```python fenced block in the first explanation item. "
+        "Use real newlines and four spaces for each level. Do not put code in "
+        "example, formulas or steps. "
         "For a numerical question, put Given, Required, Formula and Calculation "
         "in the steps list."
     )
@@ -670,6 +719,13 @@ async def generate_answer(
                 conclusion=_clean_text(block.conclusion),
             )
             block = trim_answer(block, question.marks, question.section, question.question)
+            if not language_ok(compose_answer_text(block), language):
+                errors = [f"the answer must be written in {language}"]
+                prompt += (
+                    f"\n\nThe answer was not in {language}. Rewrite every field in "
+                    f"{language}. Translate the source content."
+                )
+                continue
             warnings = validate_answer(question.question, block, question.marks)
             hard = [w for w in warnings if w in ("answer is empty", "answer contained model control tokens")]
             if not hard:
@@ -855,6 +911,50 @@ BODY_CSS = (
     "ol, ul { margin: 2pt 0 6pt 0; padding-left: 16pt; }"
     "li { margin-bottom: 3pt; }"
 )
+
+
+CODE_LINE_RE = re.compile(r"(?m)^\s*(?:def|class|for|while|if|elif|else|return|import|from|print|#)\b")
+
+
+def _looks_like_code(value: str) -> bool:
+    text = value or ""
+    return "\n" in text and bool(CODE_LINE_RE.search(text))
+
+
+def _reindent_code(value: str) -> str:
+    """Repair missing Python indentation (one space per level) before drawing."""
+    import ast
+
+    code = (value or "").replace("\t", "    ").strip("\n")
+    lines = code.splitlines()
+    if len(lines) < 2:
+        return code
+    output: List[str] = []
+    depth = 0
+    previous_return = False
+    for line in lines:
+        stripped = line.strip()
+        if not stripped:
+            output.append("")
+            # A blank line usually closes a top-level block.
+            depth = 0
+            previous_return = False
+            continue
+        if stripped.startswith(("elif ", "else:", "except", "finally")):
+            depth = max(0, depth - 1)
+        if stripped.startswith(("return", "break", "continue", "raise")) and depth >= 2 and previous_return:
+            depth -= 1
+        output.append("    " * depth + stripped)
+        previous_return = stripped.startswith("return")
+        if stripped.endswith(":"):
+            depth += 1
+            previous_return = False
+    candidate = "\n".join(output)
+    try:
+        ast.parse(candidate)
+    except SyntaxError:
+        return code
+    return candidate
 
 
 def _split_code_fences(value: str) -> List[Tuple[str, str]]:
@@ -1047,8 +1147,11 @@ def build_video_pdf(job: VideoStudyJob, questions: List[Dict[str, Any]], generat
 
         def add_text(value: str, label: str = "") -> None:
             for index, (kind, chunk) in enumerate(_split_code_fences(value)):
-                if kind == "code":
-                    pieces.append(f"<pre class='code'>{html.escape(chunk, quote=False)}</pre>")
+                if kind == "code" or _looks_like_code(chunk):
+                    # The model sometimes returns code without fences or with
+                    # one-space indentation. Repair both before drawing.
+                    clean = _reindent_code(chunk)
+                    pieces.append(f"<pre class='code'>{html.escape(clean, quote=False)}</pre>")
                 else:
                     prefix = f"<span class='label'>{label}:</span> " if label and index == 0 else ""
                     pieces.append(f"<p>{prefix}{_math_html(chunk)}</p>")
@@ -1061,10 +1164,25 @@ def build_video_pdf(job: VideoStudyJob, questions: List[Dict[str, Any]], generat
             add_text(paragraph)
         if block.get("formulas"):
             for formula in block["formulas"]:
-                pieces.append(f"<p><span class='formula'>{_math_html(formula)}</span></p>")
+                if _looks_like_code(formula):
+                    clean = _reindent_code(formula)
+                    pieces.append(f"<pre class='code'>{html.escape(clean, quote=False)}</pre>")
+                else:
+                    pieces.append(f"<p><span class='formula'>{_math_html(formula)}</span></p>")
         if block.get("steps"):
-            steps_html = "".join(f"<li>{_math_html(step)}</li>" for step in block["steps"])
-            pieces.append(f"<ol>{steps_html}</ol>")
+            list_items: List[str] = []
+            for number, step in enumerate(block["steps"], start=1):
+                if _looks_like_code(step):
+                    if list_items:
+                        pieces.append(f"<ol>{''.join(list_items)}</ol>")
+                        list_items = []
+                    clean = _reindent_code(step)
+                    pieces.append(f"<p>{number}. Code:</p>")
+                    pieces.append(f"<pre class='code'>{html.escape(clean, quote=False)}</pre>")
+                else:
+                    list_items.append(f"<li>{_math_html(step)}</li>")
+            if list_items:
+                pieces.append(f"<ol>{''.join(list_items)}</ol>")
         if block.get("example"):
             add_text(block["example"], "Example")
         if block.get("conclusion"):
@@ -1130,7 +1248,12 @@ def validate_pdf(pdf: bytes, questions: List[Dict[str, Any]]) -> List[str]:
         if len(text) < 300:
             issues.append("PDF text is too short")
         for item in questions:
-            words = re.findall(r"\w+", (item.get("question") or "").lower())[:6]
+            question = item.get("question") or ""
+            # MuPDF's HTML text extraction corrupts Devanagari matras even when
+            # the page looks correct. Skip the text-match check for such scripts.
+            if DEVANAGARI_RE.search(question):
+                continue
+            words = re.findall(r"\w+", question.lower())[:6]
             if words and not all(word in text.lower() for word in words):
                 issues.append(f"question missing from PDF: {item.get('question_id')}")
                 break

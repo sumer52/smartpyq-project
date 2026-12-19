@@ -12,6 +12,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { apiClient } from '../lib/api';
 import { BACKEND_URL } from '../lib/backendUrl';
+import YouTubeLearning from '../components/YouTubeLearning';
 
 const STORAGE_KEY = 'smartpyq.videoJob.v1';
 const POLL_MS = 2500;
@@ -31,6 +32,7 @@ const fileNameTitle = (name) =>
     .slice(0, 120);
 
 const VideoNotesPage = () => {
+  const [inputMode, setInputMode] = useState('youtube');
   const [file, setFile] = useState(null);
   const [title, setTitle] = useState('');
   const [subject, setSubject] = useState('');
@@ -159,19 +161,45 @@ const VideoNotesPage = () => {
         <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8 text-center">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-500/10 border border-brand-500/20 text-brand-300 text-sm font-medium mb-5">
             <FilmIcon className="h-4 w-4" />
-            Video to Study Notes
+            AI Video Learning
           </div>
           <h1 className="text-4xl sm:text-5xl font-bold text-white mb-4 tracking-tight">
-            Turn a lecture into <span className="text-brand-gradient">questions and answers</span>
+            Turn a lecture into <span className="text-brand-gradient">notes, answers and a PDF</span>
           </h1>
           <p className="text-lg text-gray-400 max-w-2xl mx-auto leading-relaxed">
-            Upload a recorded class. SmartPYQ reads the speech, writes real questions and
-            answers, and gives you a printable PDF.
+            Paste a YouTube link, upload a recording, or paste a transcript. SmartPYQ reads the
+            spoken content, writes notes and questions with answers, and gives you a printable PDF.
           </p>
         </div>
       </div>
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 grid grid-cols-1 lg:grid-cols-5 gap-6">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+        <div role="tablist" aria-label="Video learning input" className="mb-6 grid grid-cols-3 gap-1 rounded-2xl border border-white/10 bg-white/[0.03] p-1">
+          {[
+            { key: 'youtube', label: 'YouTube URL' },
+            { key: 'upload', label: 'Upload Video' },
+            { key: 'transcript', label: 'Paste Transcript' },
+          ].map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              role="tab"
+              aria-selected={inputMode === tab.key}
+              onClick={() => setInputMode(tab.key)}
+              className={`rounded-xl px-3 py-2 text-sm font-medium transition ${
+                inputMode === tab.key
+                  ? 'bg-brand-500/20 text-brand-200 border border-brand-500/30'
+                  : 'text-gray-400 hover:text-gray-200 border border-transparent'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+        {inputMode !== 'upload' ? (
+          <YouTubeLearning initialMode={inputMode} />
+        ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
         <form onSubmit={submit} className="lg:col-span-2 bg-white/[0.03] rounded-2xl border border-white/10 p-5 sm:p-6 space-y-4">
           <label className="block">
             <span className="text-sm text-gray-300">Video or audio file</span>
@@ -380,6 +408,8 @@ const VideoNotesPage = () => {
             </div>
           )}
         </div>
+        </div>
+        )}
       </div>
     </motion.div>
   );

@@ -638,7 +638,7 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
             <React.Fragment key={step.id}>
               <div className="flex items-center gap-2">
                 <div className={'w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-300 ' +
-                  (currentStep > step.id ? 'bg-green-500 text-white' :
+                  (currentStep > step.id ? 'bg-emerald-700 text-white' :
                    currentStep === step.id ? 'bg-brand-500/20 border border-brand-500/40 text-brand-300' :
                    'bg-white/5 text-gray-500 border border-white/10')}>
                   {currentStep > step.id ? <CheckCircleIconSolid className="h-4 w-4" /> : step.id}
@@ -854,7 +854,7 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
                         {uploadData.title && <MagnifyingGlassIcon className="h-4 w-4 text-gray-500 absolute right-3 top-1/2 -translate-y-1/2" />}
                       </div>
                       {showTitleSuggestions && titleSuggestions.length > 0 && (
-                        <div className="absolute z-20 w-full mt-1 bg-[#2e1f1a] border border-white/10 rounded-xl shadow-xl max-h-48 overflow-y-auto">
+                        <div className="absolute z-20 w-full mt-1 bg-[#0b363a] border border-white/10 rounded-xl shadow-xl max-h-48 overflow-y-auto">
                           {titleSuggestions.map((title, i) => (
                             <button key={i} className="w-full text-left px-4 py-2.5 text-sm text-gray-300 hover:bg-white/5 hover:text-white transition-colors first:rounded-t-xl last:rounded-b-xl"
                               onMouseDown={(e) => { e.preventDefault(); handleInputChange('title', title); setShowTitleSuggestions(false); }}>

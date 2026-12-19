@@ -1,0 +1,598 @@
+{
+  "generated_at": "2026-12-19T01:21:39.976990+00:00",
+  "total": 17,
+  "passed": 17,
+  "failed": 0,
+  "total_pages": 60,
+  "results": [
+    {
+      "id": 1,
+      "slug": "01_dbms_4mark",
+      "title": "DBMS - Define DBMS and its advantages",
+      "mode": "answers",
+      "pages": 2,
+      "bytes": 1318700,
+      "file": "reports\\pdf_samples\\01_dbms_4mark.pdf",
+      "script_checked": "n/a",
+      "page_stats": [
+        {
+          "page": 1,
+          "chars": 372,
+          "lines": 13
+        },
+        {
+          "page": 2,
+          "chars": 1321,
+          "lines": 26
+        }
+      ],
+      "text_sample": "SmartPYQ Study Report\nPage 1\nSmartPYQ\nDBMS - Define DBMS and its advantages\nAI Study Report\nUniversity: Osmania University\nCourse / stream: B.Sc\nSemester: sem5\nSubject: Computer Science\nReport type: Questions with answers\nQuestions: 1\nAI-generated study help. This is not an official university answer key.\nVerify important facts against the source papers in the library.\n\nSmartPYQ Study Report\nPage 2\nQuestions and answers\n1. Define DBMS and list its advantages. (4 marks)\nNote: This is study help, not an official answer key.\nDefinition of DBMS\nA Database Management System (DBMS) is a software pro",
+      "issues": [],
+      "result": "PASS",
+      "latency_ms": 13200,
+      "via": "http"
+    },
+    {
+      "id": 2,
+      "slug": "02_normalization_8mark",
+      "title": "DBMS - Normalization and normal forms",
+      "mode": "answers",
+      "pages": 4,
+      "bytes": 1330896,
+      "file": "reports\\pdf_samples\\02_normalization_8mark.pdf",
+      "script_checked": "n/a",
+      "page_stats": [
+        {
+          "page": 1,
+          "chars": 372,
+          "lines": 13
+        },
+        {
+          "page": 2,
+          "chars": 1836,
+          "lines": 40
+        },
+        {
+          "page": 3,
+          "chars": 1600,
+          "lines": 40
+        },
+        {
+          "page": 4,
+          "chars": 473,
+          "lines": 14
+        }
+      ],
+      "text_sample": "SmartPYQ Study Report\nPage 1\nSmartPYQ\nDBMS - Normalization and normal forms\nAI Study Report\nUniversity: Osmania University\nCourse / stream: B.Sc\nSemester: sem5\nSubject: Computer Science\nReport type: Questions with answers\nQuestions: 1\nAI-generated study help. This is not an official university answer key.\nVerify important facts against the source papers in the library.\n\nSmartPYQ Study Report\nPage 2\nQuestions and answers\n1. Discuss the concept of normalization and the various normal forms in a database. (8\nmarks)\nNote: This is study help, not an official answer key.\n1. Introduction\nA database s",
+      "issues": [],
+      "result": "PASS",
+      "latency_ms": 18056,
+      "via": "http"
+    },
+    {
+      "id": 3,
+      "slug": "03_acid_8mark",
+      "title": "DBMS - Transaction and ACID properties",
+      "mode": "answers",
+      "pages": 4,
+      "bytes": 1334565,
+      "file": "reports\\pdf_samples\\03_acid_8mark.pdf",
+      "script_checked": "n/a",
+      "page_stats": [
+        {
+          "page": 1,
+          "chars": 373,
+          "lines": 13
+        },
+        {
+          "page": 2,
+          "chars": 1930,
+          "lines": 35
+        },
+        {
+          "page": 3,
+          "chars": 2486,
+          "lines": 41
+        },
+        {
+          "page": 4,
+          "chars": 439,
+          "lines": 8
+        }
+      ],
+      "text_sample": "SmartPYQ Study Report\nPage 1\nSmartPYQ\nDBMS - Transaction and ACID properties\nAI Study Report\nUniversity: Osmania University\nCourse / stream: B.Sc\nSemester: sem5\nSubject: Computer Science\nReport type: Questions with answers\nQuestions: 1\nAI-generated study help. This is not an official university answer key.\nVerify important facts against the source papers in the library.\n\nSmartPYQ Study Report\nPage 2\nQuestions and answers\n1. What is a transaction? Explain ACID properties with examples. (8 marks)\nNote: This is study help, not an official answer key.\nIntroduction\nIn computer science, we often dea",
+      "issues": [],
+      "result": "PASS",
+      "latency_ms": 26605,
+      "via": "http"
+    },
+    {
+      "id": 4,
+      "slug": "04_quadratic_math_4mark",
+      "title": "Mathematics - Quadratic equations (worked steps)",
+      "mode": "answers",
+      "pages": 3,
+      "bytes": 1619219,
+      "file": "reports\\pdf_samples\\04_quadratic_math_4mark.pdf",
+      "script_checked": "n/a",
+      "page_stats": [
+        {
+          "page": 1,
+          "chars": 325,
+          "lines": 12
+        },
+        {
+          "page": 2,
+          "chars": 1448,
+          "lines": 38
+        },
+        {
+          "page": 3,
+          "chars": 350,
+          "lines": 9
+        }
+      ],
+      "text_sample": "SmartPYQ Study Report\nPage 1\nSmartPYQ\nMathematics - Quadratic equations\n(worked steps)\nAI Study Report\nSemester: sem1\nSubject: Mathematics\nReport type: Questions with answers\nQuestions: 1\nAI-generated study help. This is not an official university answer key.\nVerify important facts against the source papers in the library.\n\nSmartPYQ Study Report\nPage 2\nQuestions and answers\n1. Find the roots of x^2 - 7x + 12 = 0 and show each step. (4 marks)\nNote: This is study help, not an official answer key.\nFinding the Roots of a Quadratic Equation\n1. Definition\nA quadratic equation is an equation of the s",
+      "issues": [],
+      "result": "PASS",
+      "latency_ms": 24920,
+      "via": "http"
+    },
+    {
+      "id": 5,
+      "slug": "05_statistics_4mark",
+      "title": "Statistics - Mean, median and mode",
+      "mode": "answers",
+      "pages": 3,
+      "bytes": 1320162,
+      "file": "reports\\pdf_samples\\05_statistics_4mark.pdf",
+      "script_checked": "n/a",
+      "page_stats": [
+        {
+          "page": 1,
+          "chars": 310,
+          "lines": 11
+        },
+        {
+          "page": 2,
+          "chars": 1195,
+          "lines": 36
+        },
+        {
+          "page": 3,
+          "chars": 377,
+          "lines": 8
+        }
+      ],
+      "text_sample": "SmartPYQ Study Report\nPage 1\nSmartPYQ\nStatistics - Mean, median and mode\nAI Study Report\nSemester: sem2\nSubject: Statistics\nReport type: Questions with answers\nQuestions: 1\nAI-generated study help. This is not an official university answer key.\nVerify important facts against the source papers in the library.\n\nSmartPYQ Study Report\nPage 2\nQuestions and answers\n1. Find the mean, median and mode of 2, 4, 4, 6, 9 and explain each. (4 marks)\nMean, Median and Mode – What They Mean\n1. Mean (Average)\n• The mean is the sum of all numbers divided by the number of numbers.\n• Formula:\ntextMean = fracΣ tex",
+      "issues": [],
+      "result": "PASS",
+      "latency_ms": 16303,
+      "via": "http"
+    },
+    {
+      "id": 6,
+      "slug": "06_code_bubble_sort_8mark",
+      "title": "Programming - Bubble sort with Python code",
+      "mode": "answers",
+      "pages": 4,
+      "bytes": 1631229,
+      "file": "reports\\pdf_samples\\06_code_bubble_sort_8mark.pdf",
+      "script_checked": "n/a",
+      "page_stats": [
+        {
+          "page": 1,
+          "chars": 377,
+          "lines": 14
+        },
+        {
+          "page": 2,
+          "chars": 1577,
+          "lines": 37
+        },
+        {
+          "page": 3,
+          "chars": 1225,
+          "lines": 36
+        },
+        {
+          "page": 4,
+          "chars": 1261,
+          "lines": 38
+        }
+      ],
+      "text_sample": "SmartPYQ Study Report\nPage 1\nSmartPYQ\nProgramming - Bubble sort with Python\ncode\nAI Study Report\nUniversity: Osmania University\nCourse / stream: B.Sc\nSemester: sem5\nSubject: Computer Science\nReport type: Questions with answers\nQuestions: 1\nAI-generated study help. This is not an official university answer key.\nVerify important facts against the source papers in the library.\n\nSmartPYQ Study Report\nPage 2\nQuestions and answers\n1. Write a Python program for bubble sort and explain its time complexity. (8 marks)\nBubble Sort – Python Program & Time‑Complexity (8 marks)\n(Study help – not an official",
+      "issues": [],
+      "result": "PASS",
+      "latency_ms": 19670,
+      "via": "http"
+    },
+    {
+      "id": 7,
+      "slug": "07_osi_model_8mark_long",
+      "title": "Computer Networks - OSI model (seven layers)",
+      "mode": "answers",
+      "pages": 3,
+      "bytes": 1328058,
+      "file": "reports\\pdf_samples\\07_osi_model_8mark_long.pdf",
+      "script_checked": "n/a",
+      "page_stats": [
+        {
+          "page": 1,
+          "chars": 327,
+          "lines": 12
+        },
+        {
+          "page": 2,
+          "chars": 1658,
+          "lines": 40
+        },
+        {
+          "page": 3,
+          "chars": 1775,
+          "lines": 35
+        }
+      ],
+      "text_sample": "SmartPYQ Study Report\nPage 1\nSmartPYQ\nComputer Networks - OSI model (seven\nlayers)\nAI Study Report\nSemester: sem5\nSubject: Computer Networks\nReport type: Questions with answers\nQuestions: 1\nAI-generated study help. This is not an official university answer key.\nVerify important facts against the source papers in the library.\n\nSmartPYQ Study Report\nPage 2\nQuestions and answers\n1. Explain the OSI model and describe all seven layers with examples. (8 marks)\nStudy Help (Not an official answer key)\nNote: The library evidence is empty for this query, so no specific past year papers, repetitions, or\n",
+      "issues": [],
+      "result": "PASS",
+      "latency_ms": 22049,
+      "via": "http"
+    },
+    {
+      "id": 8,
+      "slug": "08_hindi_newton_4mark",
+      "title": "भौतिक विज्ञान - न्यूटन का दूसरा नियम",
+      "mode": "answers",
+      "pages": 2,
+      "bytes": 1845865,
+      "file": "reports\\pdf_samples\\08_hindi_newton_4mark.pdf",
+      "script_checked": "devanagari",
+      "page_stats": [
+        {
+          "page": 1,
+          "chars": 309,
+          "lines": 11
+        },
+        {
+          "page": 2,
+          "chars": 1554,
+          "lines": 35
+        }
+      ],
+      "text_sample": "SmartPYQ Study Report\nPage 1\nSmartPYQ\nभौतिक विज्ञान - न्यूटन का दूसरा नियम\nAI Study Report\nSemester: sem1\nSubject: Physics\nReport type: Questions with answers\nQuestions: 1\nAI-generated study help. This is not an official university answer key.\nVerify important facts against the source papers in the library.\n\nSmartPYQ Study Report\nPage 2\nQuestions and answers\n1. न्यूटन के गति के दूसरे नियम को उदाहरण सहित समझाइए। (4 marks)\n(नोट: यह एआई अध्ययन सहायता है, कोई आधिकारिक उत्तर कुंजी नहीं।)\nन्यूटन का गति का दूसरा नियम (Newton's Second Law of Motion)\nपरिभाषा:\nन्यूटन का गति का दूसरा नियम कहता है कि किसी",
+      "issues": [],
+      "result": "PASS",
+      "latency_ms": 15526,
+      "via": "http"
+    },
+    {
+      "id": 9,
+      "slug": "09_telugu_dbms_4mark",
+      "title": "డేటాబేస్ - DBMS పరిచయం",
+      "mode": "answers",
+      "pages": 2,
+      "bytes": 1822790,
+      "file": "reports\\pdf_samples\\09_telugu_dbms_4mark.pdf",
+      "script_checked": "telugu",
+      "page_stats": [
+        {
+          "page": 1,
+          "chars": 304,
+          "lines": 11
+        },
+        {
+          "page": 2,
+          "chars": 1534,
+          "lines": 28
+        }
+      ],
+      "text_sample": "SmartPYQ Study Report\nPage 1\nSmartPYQ\nడేటాబేస్ - DBMS పరిచయం\nAI Study Report\nSemester: sem5\nSubject: Computer Science\nReport type: Questions with answers\nQuestions: 1\nAI-generated study help. This is not an official university answer key.\nVerify important facts against the source papers in the library.\n\nSmartPYQ Study Report\nPage 2\nQuestions and answers\n1. డేటాబేస్ మేనేజ్‌మెంట్ సిస్టమ్ (DBMS) అంటే ఏమిటి? దాని ప్రయోజనాలు రాయండి. (4 marks)\n(Note: This is study help, not an official answer key.)\nడేటాబేస్ మేనేజ్‌మెంట్ సిస్టమ్ (DBMS) అంటే ఏమిటి? దాని ప్రయోజనాలు\n1. పరిచయం (Definition):\nడేటాబేస్ మేనే",
+      "issues": [],
+      "result": "PASS",
+      "latency_ms": 13505,
+      "via": "http"
+    },
+    {
+      "id": 10,
+      "slug": "10_questions_only_sem5",
+      "title": "Computer Science - Semester V important questions (questions only)",
+      "mode": "questions",
+      "pages": 2,
+      "bytes": 1316305,
+      "file": "reports\\pdf_samples\\10_questions_only_sem5.pdf",
+      "script_checked": "n/a",
+      "page_stats": [
+        {
+          "page": 1,
+          "chars": 394,
+          "lines": 14
+        },
+        {
+          "page": 2,
+          "chars": 742,
+          "lines": 14
+        }
+      ],
+      "text_sample": "SmartPYQ Study Report\nPage 1\nSmartPYQ\nComputer Science - Semester V\nimportant questions (questions only)\nAI Study Report\nUniversity: Osmania University\nCourse / stream: B.Sc\nSemester: sem5\nSubject: Computer Science\nReport type: Questions only\nQuestions: 10\nAI-generated study help. This is not an official university answer key.\nVerify important facts against the source papers in the library.\n\nSmartPYQ Study Report\nPage 2\nQuestions\n1. Define DBMS and list its advantages. (4 marks) (4 marks)\n2. Differentiate between primary key and foreign key. (4 marks) (4 marks)\n3. What is a weak entity? Give a",
+      "issues": [],
+      "result": "PASS",
+      "latency_ms": 13134,
+      "via": "http"
+    },
+    {
+      "id": 11,
+      "slug": "11_analysis_repeats",
+      "title": "Computer Science - Repeated questions analysis",
+      "mode": "analysis",
+      "pages": 2,
+      "bytes": 1319331,
+      "file": "reports\\pdf_samples\\11_analysis_repeats.pdf",
+      "script_checked": "n/a",
+      "page_stats": [
+        {
+          "page": 1,
+          "chars": 381,
+          "lines": 14
+        },
+        {
+          "page": 2,
+          "chars": 840,
+          "lines": 21
+        }
+      ],
+      "text_sample": "SmartPYQ Study Report\nPage 1\nSmartPYQ\nComputer Science - Repeated questions\nanalysis\nAI Study Report\nUniversity: Osmania University\nCourse / stream: B.Sc\nSemester: sem5\nSubject: Computer Science\nReport type: Previous-year analysis\nQuestions: 8\nAI-generated study help. This is not an official university answer key.\nVerify important facts against the source papers in the library.\n\nSmartPYQ Study Report\nPage 2\nPrevious-year analysis\nRepeated questions with their source years. Historical frequency does not predict a future exam\nquestion.\n1. define candidate key with an example.\nSeen in 2 papers: y",
+      "issues": [],
+      "result": "PASS",
+      "latency_ms": 15677,
+      "via": "http"
+    },
+    {
+      "id": 12,
+      "slug": "12_sections_filter_B",
+      "title": "Computer Science - Section B only",
+      "mode": "answers",
+      "pages": 2,
+      "bytes": 1314106,
+      "file": "reports\\pdf_samples\\12_sections_filter_B.pdf",
+      "script_checked": "n/a",
+      "page_stats": [
+        {
+          "page": 1,
+          "chars": 368,
+          "lines": 13
+        },
+        {
+          "page": 2,
+          "chars": 228,
+          "lines": 7
+        }
+      ],
+      "text_sample": "SmartPYQ Study Report\nPage 1\nSmartPYQ\nComputer Science - Section B only\nAI Study Report\nUniversity: Osmania University\nCourse / stream: B.Sc\nSemester: sem5\nSubject: Computer Science\nReport type: Questions with answers\nQuestions: 2\nAI-generated study help. This is not an official university answer key.\nVerify important facts against the source papers in the library.\n\nSmartPYQ Study Report\nPage 2\nQuestions and answers\nSection B\n1. Differentiate between primary key and foreign key. (4 marks)\nSection B model answer. A primary key uniquely identifies a row. A foreign key links to another\ntable.\n",
+      "issues": [],
+      "result": "PASS",
+      "latency_ms": 8207,
+      "via": "http"
+    },
+    {
+      "id": 13,
+      "slug": "13_missing_answer_direct",
+      "title": "Computer Science - Missing answer fallback",
+      "mode": "answers",
+      "pages": 2,
+      "bytes": 1314536,
+      "file": "reports\\pdf_samples\\13_missing_answer_direct.pdf",
+      "script_checked": "n/a",
+      "page_stats": [
+        {
+          "page": 1,
+          "chars": 377,
+          "lines": 14
+        },
+        {
+          "page": 2,
+          "chars": 222,
+          "lines": 7
+        }
+      ],
+      "text_sample": "SmartPYQ Study Report\nPage 1\nSmartPYQ\nComputer Science - Missing answer\nfallback\nAI Study Report\nUniversity: Osmania University\nCourse / stream: B.Sc\nSemester: sem5\nSubject: Computer Science\nReport type: Questions with answers\nQuestions: 1\nAI-generated study help. This is not an official university answer key.\nVerify important facts against the source papers in the library.\n\nSmartPYQ Study Report\nPage 2\nQuestions and answers\n1. Explain indexing in databases. (8 marks)\nAnswer not generated in this session.\nNotes and limitations\n- Some answers could not be written. Ask again later to fill them.\n",
+      "issues": [],
+      "result": "PASS",
+      "latency_ms": 7941,
+      "via": "direct"
+    },
+    {
+      "id": 14,
+      "slug": "14_special_title_cover",
+      "title": "DBMS — Important Questions (2023–25) & Answers: 100% Guide for Osmania University Semester V Students",
+      "mode": "answers",
+      "pages": 2,
+      "bytes": 1314271,
+      "file": "reports\\pdf_samples\\14_special_title_cover.pdf",
+      "script_checked": "n/a",
+      "page_stats": [
+        {
+          "page": 1,
+          "chars": 436,
+          "lines": 15
+        },
+        {
+          "page": 2,
+          "chars": 204,
+          "lines": 6
+        }
+      ],
+      "text_sample": "SmartPYQ Study Report\nPage 1\nSmartPYQ\nDBMS — Important Questions (2023–25)\n& Answers: 100% Guide for Osmania\nUniversity Semester V Students\nAI Study Report\nUniversity: Osmania University\nCourse / stream: B.Sc\nSemester: sem5\nSubject: Computer Science\nReport type: Questions with answers\nQuestions: 1\nAI-generated study help. This is not an official university answer key.\nVerify important facts against the source papers in the library.\n\nSmartPYQ Study Report\nPage 2\nQuestions and answers\n1. What is a trigger in SQL? (4 marks)\nA trigger is a stored block of SQL that runs automatically when a table e",
+      "issues": [],
+      "result": "PASS",
+      "latency_ms": 8640,
+      "via": "http"
+    },
+    {
+      "id": 15,
+      "slug": "15_long_report_12_questions",
+      "title": "Computer Science - Semester V full study booklet",
+      "mode": "answers",
+      "pages": 18,
+      "bytes": 1764328,
+      "file": "reports\\pdf_samples\\15_long_report_12_questions.pdf",
+      "script_checked": "n/a",
+      "page_stats": [
+        {
+          "page": 1,
+          "chars": 384,
+          "lines": 14
+        },
+        {
+          "page": 2,
+          "chars": 2344,
+          "lines": 42
+        },
+        {
+          "page": 3,
+          "chars": 1783,
+          "lines": 41
+        },
+        {
+          "page": 4,
+          "chars": 2237,
+          "lines": 40
+        },
+        {
+          "page": 5,
+          "chars": 2361,
+          "lines": 43
+        },
+        {
+          "page": 6,
+          "chars": 1901,
+          "lines": 39
+        },
+        {
+          "page": 7,
+          "chars": 1675,
+          "lines": 37
+        },
+        {
+          "page": 8,
+          "chars": 2185,
+          "lines": 41
+        },
+        {
+          "page": 9,
+          "chars": 1724,
+          "lines": 43
+        },
+        {
+          "page": 10,
+          "chars": 2143,
+          "lines": 42
+        },
+        {
+          "page": 11,
+          "chars": 1457,
+          "lines": 40
+        },
+        {
+          "page": 12,
+          "chars": 1908,
+          "lines": 39
+        },
+        {
+          "page": 13,
+          "chars": 2106,
+          "lines": 42
+        },
+        {
+          "page": 14,
+          "chars": 2176,
+          "lines": 41
+        },
+        {
+          "page": 15,
+          "chars": 1454,
+          "lines": 40
+        },
+        {
+          "page": 16,
+          "chars": 1919,
+          "lines": 40
+        },
+        {
+          "page": 17,
+          "chars": 2313,
+          "lines": 43
+        },
+        {
+          "page": 18,
+          "chars": 853,
+          "lines": 17
+        }
+      ],
+      "text_sample": "SmartPYQ Study Report\nPage 1\nSmartPYQ\nComputer Science - Semester V full\nstudy booklet\nAI Study Report\nUniversity: Osmania University\nCourse / stream: B.Sc\nSemester: sem5\nSubject: Computer Science\nReport type: Questions with answers\nQuestions: 12\nAI-generated study help. This is not an official university answer key.\nVerify important facts against the source papers in the library.\n\nSmartPYQ Study Report\nPage 2\nQuestions and answers\nSection A\n1. Define DBMS and list its advantages. (4 marks) (4 marks)\nAnswer (study help – not an official answer key)\nDefinition of DBMS\nA Database Management Syst",
+      "issues": [],
+      "result": "PASS",
+      "latency_ms": 25599,
+      "via": "http"
+    },
+    {
+      "id": 16,
+      "slug": "16_markdown_latex_cleanup",
+      "title": "Mathematics - Formula and derivation (markdown cleanup)",
+      "mode": "answers",
+      "pages": 3,
+      "bytes": 1321847,
+      "file": "reports\\pdf_samples\\16_markdown_latex_cleanup.pdf",
+      "script_checked": "n/a",
+      "page_stats": [
+        {
+          "page": 1,
+          "chars": 332,
+          "lines": 12
+        },
+        {
+          "page": 2,
+          "chars": 1646,
+          "lines": 39
+        },
+        {
+          "page": 3,
+          "chars": 307,
+          "lines": 7
+        }
+      ],
+      "text_sample": "SmartPYQ Study Report\nPage 1\nSmartPYQ\nMathematics - Formula and derivation\n(markdown cleanup)\nAI Study Report\nSemester: sem2\nSubject: Mathematics\nReport type: Questions with answers\nQuestions: 1\nAI-generated study help. This is not an official university answer key.\nVerify important facts against the source papers in the library.\n\nSmartPYQ Study Report\nPage 2\nQuestions and answers\n1. Derive the formula for the area of a circle and show the steps using formulas. (4\nmarks)\nNote: This is study help, not an official answer key.\nDerivation of the Area of a Circle\n1. Definition\nThe area of a circle ",
+      "issues": [],
+      "result": "PASS",
+      "latency_ms": 11922,
+      "via": "http"
+    },
+    {
+      "id": 17,
+      "slug": "17_long_question_wrap",
+      "title": "Long question wrap check",
+      "mode": "answers",
+      "pages": 2,
+      "bytes": 1316172,
+      "file": "reports\\pdf_samples\\17_long_question_wrap.pdf",
+      "script_checked": "n/a",
+      "page_stats": [
+        {
+          "page": 1,
+          "chars": 359,
+          "lines": 13
+        },
+        {
+          "page": 2,
+          "chars": 741,
+          "lines": 13
+        }
+      ],
+      "text_sample": "SmartPYQ Study Report\nPage 1\nSmartPYQ\nLong question wrap check\nAI Study Report\nUniversity: Osmania University\nCourse / stream: B.Sc\nSemester: sem5\nSubject: Computer Science\nReport type: Questions with answers\nQuestions: 1\nAI-generated study help. This is not an official university answer key.\nVerify important facts against the source papers in the library.\n\nSmartPYQ Study Report\nPage 2\nQuestions and answers\n1. Read the following carefully and answer in detail: a university department stores\nprevious year question papers in an online library at\nhttps://example-university.edu/department/computer",
+      "issues": [],
+      "result": "PASS",
+      "latency_ms": 10625,
+      "via": "http"
+    }
+  ]
+}

@@ -15,7 +15,7 @@ const AnimatedBeam = ({ direction = 'horizontal', className = '', color = 'from-
       <div className={`absolute inset-0 bg-linear-to-r ${color}`} />
       {/* Animated pulse using CSS animation to avoid framer-motion keyframe type issues */}
       <div
-        className={`absolute ${isHorizontal ? 'h-full w-20' : 'w-full h-20'} bg-linear-to-r from-transparent via-[rgba(244,238,224,0.35)] to-transparent`}
+        className={`absolute ${isHorizontal ? 'h-full w-20' : 'w-full h-20'} bg-linear-to-r from-transparent via-[rgba(224,244,243,0.35)] to-transparent`}
         style={isHorizontal
           ? { animation: 'beam-slide-h 3s linear infinite' }
           : { animation: 'beam-slide-v 3s linear infinite' }

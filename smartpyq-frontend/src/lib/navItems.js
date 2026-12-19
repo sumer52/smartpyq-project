@@ -19,7 +19,7 @@ export const buildNavItems = (isAdmin) =>
     { name: 'Practice', href: '/practice', icon: AcademicCapIcon },
     { name: 'AI Analysis', href: '/intelligence', icon: SparklesIcon },
     { name: 'AI Assistant', href: '/ai-assistant', icon: ChatBubbleLeftRightIcon },
-    { name: 'Video Notes', href: '/video-notes', icon: FilmIcon },
+    { name: 'AI Video Learning', href: '/video-notes', icon: FilmIcon },
     { name: 'Contribute', href: '/my-papers', icon: CloudArrowUpIcon },
   ].filter((item) => !item.hiddenForAdmin || !isAdmin);
 

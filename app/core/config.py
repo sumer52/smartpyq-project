@@ -53,6 +53,11 @@ class Settings(BaseSettings):
     OPENROUTER_BASE_URL: str = "https://openrouter.ai/api/v1"
     OPENROUTER_MODEL: str = "openrouter/free"
     
+    # YouTube video learning. The Data API key adds duration and language and
+    # allows official caption download for videos owned by the key's project.
+    # It never grants caption access to arbitrary public videos.
+    YOUTUBE_API_KEY: Optional[str] = None
+
     # Supabase
     SUPABASE_URL: Optional[str] = None
     SUPABASE_ANON_KEY: Optional[str] = None

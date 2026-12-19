@@ -14,6 +14,7 @@ import asyncio
 import io
 import logging
 import re
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 logger = logging.getLogger(__name__)
@@ -33,6 +34,7 @@ SYSTEM_PROMPT = (
     "stream, semester, university or year details that will not help. "
     "Instead, state clearly that the library has no papers for that subject, "
     "and list the subjects the library does have. "
+    "Reply in the language of the question (for example Hindi, Telugu or English). "
     "For exam answers, match the depth to the marks: about 2 marks = a short "
     "direct answer; 4 marks = about one A4 page; 8 marks = about two A4 pages "
     "with steps, an example and a conclusion. Show formulas and steps for "
@@ -113,7 +115,7 @@ async def write_answer(
             f"Question: {question}\n"
             f"Marks: {marks or 'not given'}.\n"
             f"{marks_target(marks)}\n"
-            "Use simple English and short sentences. Show formulas and steps where needed. "
+            "Answer in the same language as the question. Use simple words and short sentences. Show formulas and steps where needed. "
             "Do not invent facts. This is study help, not an official answer key."
         )
         try:
@@ -162,25 +164,127 @@ async def write_answers(
 # A4 PDF (PyMuPDF is already a dependency)
 # ---------------------------------------------------------------------------
 
-def _wrap(text: str, fontsize: float, width: float) -> List[str]:
+FONT_DIR = Path(__file__).resolve().parent.parent / "assets" / "fonts"
+FONT_FILES = {
+    ("latin", False): "NotoSans-Regular.ttf",
+    ("latin", True): "NotoSans-Bold.ttf",
+    ("devanagari", False): "NotoSansDevanagari-Regular.ttf",
+    ("devanagari", True): "NotoSansDevanagari-Bold.ttf",
+    ("telugu", False): "NotoSansTelugu-Regular.ttf",
+    ("telugu", True): "NotoSansTelugu-Bold.ttf",
+}
+_FONT_CACHE: Dict[tuple, Any] = {}
+_JOINERS = "\u200c\u200d"
+
+
+def _load_font(script: str, bold: bool):
+    """Load a bundled Noto font. Fall back to a built-in font if it is missing."""
     import fitz
 
-    words = (text or "").replace("\r", "").split()
-    if not words:
+    key = (script, bold)
+    if key not in _FONT_CACHE:
+        path = FONT_DIR / FONT_FILES[key]
+        if path.exists():
+            _FONT_CACHE[key] = fitz.Font(fontfile=str(path))
+        elif script == "latin":
+            _FONT_CACHE[key] = fitz.Font("hebo" if bold else "helv")
+        else:
+            _FONT_CACHE[key] = _FONT_CACHE.get(("latin", bold)) or fitz.Font("hebo" if bold else "helv")
+    return _FONT_CACHE[key]
+
+
+def _script_of(char: str, current: Optional[str] = None) -> str:
+    if char in _JOINERS and current:
+        return current
+    code = ord(char)
+    if 0x0900 <= code <= 0x097F:
+        return "devanagari"
+    if 0x0C00 <= code <= 0x0C7F:
+        return "telugu"
+    return "latin"
+
+
+def _runs(text: str, bold: bool = False) -> List[tuple]:
+    """Split text into (font, part) runs so each script gets a font that has its glyphs."""
+    runs: List[tuple] = []
+    buffer = ""
+    script: Optional[str] = None
+    for char in text:
+        char_script = _script_of(char, script)
+        if script is not None and char_script != script and buffer:
+            runs.append((_load_font(script, bold), buffer))
+            buffer = ""
+        script = char_script
+        buffer += char
+    if buffer:
+        runs.append((_load_font(script or "latin", bold), buffer))
+    return runs
+
+
+def _runs_width(runs: List[tuple], size: float) -> float:
+    return sum(font.text_length(part, fontsize=size) for font, part in runs)
+
+
+def _text_width(text: str, size: float, bold: bool = False) -> float:
+    return _runs_width(_runs(text, bold), size)
+
+
+def _wrap_line(text: str, size: float, width: float, bold: bool = False) -> List[str]:
+    """Wrap one physical line to the page width. Long words are hard-broken."""
+    if not text.strip():
         return [""]
+    words = [w for w in text.split(" ") if w]
     lines: List[str] = []
     current = ""
     for word in words:
-        candidate = f"{current} {word}".strip()
-        if fitz.get_text_length(candidate, fontname="helv", fontsize=fontsize) <= width:
+        candidate = f"{current} {word}".strip() if current else word
+        if _text_width(candidate, size, bold) <= width:
             current = candidate
-        else:
-            if current:
-                lines.append(current)
+            continue
+        if current:
+            lines.append(current)
+            current = ""
+        if _text_width(word, size, bold) <= width:
             current = word
+            continue
+        # Hard-break a token that is wider than the text column.
+        piece = ""
+        for char in word:
+            if piece and _text_width(piece + char, size, bold) > width:
+                lines.append(piece)
+                piece = ""
+            piece += char
+        current = piece
     if current:
         lines.append(current)
-    return lines
+    return lines or [""]
+
+
+def _wrap(text: str, fontsize: float, width: float, bold: bool = False) -> List[str]:
+    return _wrap_line((text or "").replace("\r", " ").replace("\n", " "), fontsize, width, bold)
+
+
+def _layout(text: Any, size: float, width: float, bold: bool = False) -> List[tuple]:
+    """Lay out multi-line text. Returns (indent, line) pairs.
+
+    Blank lines are kept as spacing. Leading spaces are kept so code samples
+    and list indentation stay readable on paper.
+    """
+    out: List[tuple] = []
+    raw = "" if text is None else str(text).replace("\r", "")
+    for raw_line in raw.split("\n"):
+        if not raw_line.strip():
+            out.append((0, ""))
+            continue
+        lead = len(raw_line) - len(raw_line.lstrip(" "))
+        indent = " " * min(lead, 10)
+        indent_width = _text_width(indent, size, bold)
+        for wrapped in _wrap_line(raw_line.strip(), size, max(40.0, width - indent_width), bold):
+            if wrapped:
+                out.append((lead and len(indent), wrapped))
+            else:
+                out.append((0, ""))
+    return out or [(0, "")]
 
 
 def build_report_pdf(
@@ -196,41 +300,69 @@ def build_report_pdf(
     ``mode``: ``answers`` (questions + answers), ``questions`` (questions
     only), or ``analysis`` (previous-year evidence, no answers). ``sections``
     limits the report to matching section labels (e.g. ["A"], ["Part B"]).
+
+    Text is drawn with bundled Noto Sans fonts (Latin, Devanagari, Telugu) via
+    TextWriter, so Hindi and Telugu answers stay readable and searchable.
     """
     import fitz
 
     doc = fitz.open()
     width = A4[0] - 2 * MARGIN
-    page_number = 0
+    state: Dict[str, Any] = {"page": None, "tw": None, "color": None, "number": 0}
+    body_color = (0.1, 0.1, 0.1)
+    muted = (0.38, 0.38, 0.38)
+    footer_y = A4[1] - 24
+
+    def flush():
+        if state["tw"] is not None and state["page"] is not None:
+            state["tw"].write_text(state["page"], color=state["color"] or body_color)
+        state["tw"] = None
+
+    def draw(x: float, y: float, text: str, size: float, bold: bool = False, color=body_color):
+        if not text:
+            return x
+        if state["tw"] is None or state["color"] != color:
+            flush()
+            state["tw"] = fitz.TextWriter(state["page"].rect)
+            state["color"] = color
+        tw = state["tw"]
+        cursor = x
+        for font, part in _runs(text, bold):
+            if not part:
+                continue
+            tw.append((cursor, y), part, font=font, fontsize=size)
+            cursor += font.text_length(part, fontsize=size)
+        return cursor
 
     def new_page():
-        nonlocal page_number
+        flush()
         page = doc.new_page(width=A4[0], height=A4[1])
-        page_number += 1
-        page.insert_text((MARGIN, 40), "SmartPYQ Study Report", fontname="hebo", fontsize=9, color=(0.5, 0.5, 0.5))
-        page.insert_text((A4[0] - MARGIN - 30, A4[1] - 24), f"Page {page_number}", fontname="helv", fontsize=8, color=(0.5, 0.5, 0.5))
+        state["page"] = page
+        state["number"] += 1
+        draw(MARGIN, 40, "SmartPYQ Study Report", 9, bold=True, color=(0.5, 0.5, 0.5))
+        draw(A4[0] - MARGIN - 36, footer_y, f"Page {state['number']}", 8, color=(0.5, 0.5, 0.5))
         return page
 
-    def write_block(page, y, text, size=BODY, bold=False, color=(0.1, 0.1, 0.1), leading=LINE):
-        font = "hebo" if bold else "helv"
-        for line in _wrap(text, size, width):
+    def write_block(page, y, text, size=BODY, bold=False, color=body_color, leading=LINE):
+        for indent, line in _layout(text, size, width, bold):
             if y > A4[1] - MARGIN:
                 page = new_page()
-                y = MARGIN
-            page.insert_text((MARGIN, y), line, fontname=font, fontsize=size, color=color)
+                y = MARGIN + 14
+            if line:
+                draw(MARGIN + _text_width(" " * indent, size, bold), y, line, size, bold=bold, color=color)
             y += leading
         return page, y
 
     # ---- cover page -----------------------------------------------------
-    cover = new_page()
+    new_page()
     cy = 170
-    cover.insert_text((MARGIN, cy), "SmartPYQ", fontname="hebo", fontsize=13, color=(0.35, 0.35, 0.35))
-    cy += 18
-    for line in _wrap(title or "Study Report", 24, width):
-        cover.insert_text((MARGIN, cy), line, fontname="hebo", fontsize=24, color=(0.08, 0.08, 0.08))
-        cy += 28
-    cy += 14
-    cover.insert_text((MARGIN, cy), "AI Study Report", fontname="helv", fontsize=12, color=(0.45, 0.45, 0.45))
+    draw(MARGIN, cy, "SmartPYQ", 13, bold=True, color=(0.35, 0.35, 0.35))
+    cy += 20
+    for line in _wrap_line((title or "Study Report").strip() or "Study Report", 24, width, bold=True):
+        draw(MARGIN, cy, line, 24, bold=True, color=(0.08, 0.08, 0.08))
+        cy += 30
+    cy += 12
+    draw(MARGIN, cy, "AI Study Report", 12, color=(0.45, 0.45, 0.45))
     cy += 44
 
     facts = [
@@ -245,19 +377,11 @@ def build_report_pdf(
     for label, value in facts:
         if value in (None, ""):
             continue
-        cover.insert_text((MARGIN, cy), f"{label}: {value}", fontname="helv", fontsize=11, color=(0.2, 0.2, 0.2))
-        cy += 20
-
-    cover.insert_text(
-        (MARGIN, A4[1] - 110),
-        "AI-generated study help. This is not an official university answer key.",
-        fontname="helv", fontsize=9, color=(0.4, 0.4, 0.4),
-    )
-    cover.insert_text(
-        (MARGIN, A4[1] - 92),
-        "Verify important facts against the source papers in the library.",
-        fontname="helv", fontsize=9, color=(0.4, 0.4, 0.4),
-    )
+        for offset, line in enumerate(_wrap_line(f"{label}: {value}", 11, width)):
+            draw(MARGIN, cy, line, 11, color=(0.2, 0.2, 0.2))
+            cy += 18
+    draw(MARGIN, A4[1] - 110, "AI-generated study help. This is not an official university answer key.", 9, color=(0.4, 0.4, 0.4))
+    draw(MARGIN, A4[1] - 92, "Verify important facts against the source papers in the library.", 9, color=(0.4, 0.4, 0.4))
 
     # ---- content --------------------------------------------------------
     selected = [
@@ -280,7 +404,7 @@ def build_report_pdf(
         page, y = write_block(
             page, y,
             "Repeated questions with their source years. Historical frequency does not predict a future exam question.",
-            size=BODY, color=(0.35, 0.35, 0.35),
+            size=BODY, color=muted,
         )
     y += 8
     if not selected:
@@ -305,14 +429,15 @@ def build_report_pdf(
             evidence = f"Seen in {item.get('distinct_papers', '?')} papers"
             if years:
                 evidence += ": years " + ", ".join(str(y) for y in years)
-            page, y = write_block(page, y, evidence, size=9.5, color=(0.35, 0.35, 0.35))
+            page, y = write_block(page, y, evidence, size=9.5, color=muted)
         y += 8
 
     if notes:
         page, y = write_block(page, y, "Notes and limitations", size=13, bold=True, leading=18)
         for note in notes:
-            page, y = write_block(page, y, f"- {note}", size=9.5, color=(0.35, 0.35, 0.35))
+            page, y = write_block(page, y, f"- {note}", size=9.5, color=muted)
 
+    flush()
     buffer = io.BytesIO()
     doc.save(buffer)
     doc.close()
@@ -369,6 +494,9 @@ def clean_answer_text(text: Any) -> str:
         "\\delta": "δ", "\\pi": "π", "\\sigma": "σ", "\\lambda": "λ",
         "\\mu": "μ", "\\rho": "ρ", "\\omega": "ω", "\\infty": "∞",
         "\\sum": "Σ", "\\int": "∫", "\\partial": "∂",
+        "\\propto": "∝", "\\Rightarrow": "⇒", "\\rightarrow": "→", "\\to": "→",
+        "\\leftarrow": "←", "\\equiv": "≡", "\\ldots": "...", "\\dots": "...",
+        "\\quad": " ", "\\qquad": " ", "\\,": " ", "\\;": " ", "\\:": " ", "\\!": "",
     }
     for command, symbol in latex_symbols.items():
         text = text.replace(command, symbol)

@@ -17,7 +17,7 @@ from fastapi import (
 )
 
 from pydantic import BaseModel, Field
-from sse_starlette import EventSourceResponse
+from app.utils.sse import sse_response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.database import get_db
@@ -129,7 +129,7 @@ async def ask_once(payload: AskRequest, request: Request):
     from app.utils.ai import ai_service, SMARTPYQ_SYSTEM_PROMPT, AIMessage, AIProvider
 
     async def generate() -> AsyncGenerator[str, None]:
-        # NOTE: EventSourceResponse adds the "data: " prefix and CRLF framing
+        # NOTE: sse_response adds the "data: " prefix and frame separators
         # itself — yield ONLY the JSON payload here.
         # Greet bare greetings without burning an AI call.
         if len(payload.message) <= 60 and not any(c.isdigit() for c in payload.message):
@@ -176,7 +176,7 @@ async def ask_once(payload: AskRequest, request: Request):
                 "message": "Something went wrong while generating the answer. Please try again.",
             })
 
-    return EventSourceResponse(generate(), media_type="text/plain", headers={
+    return sse_response(generate(), headers={
         "Cache-Control": "no-cache",
         "X-Accel-Buffering": "no",
     })
@@ -336,9 +336,8 @@ async def chat_stream(
                 error="Chat processing failed. Please try again."
             ).model_dump_json()
 
-    return EventSourceResponse(
+    return sse_response(
         generate_stream(),
-        media_type="text/plain",
         headers={
             "Cache-Control": "no-cache",
             "Connection": "keep-alive",

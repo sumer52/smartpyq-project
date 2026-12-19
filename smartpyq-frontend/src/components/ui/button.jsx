@@ -14,19 +14,19 @@ import { cn } from "@/lib/utils"
  *   destructive → red-500 surface for destructive confirmations
  */
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#200f06] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a2223] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         default:
-          "bg-linear-to-b from-brand-500 to-brand-600 text-white shadow-[0_6px_30px_rgba(246,135,78,0.25)] hover:from-brand-400 hover:to-brand-500",
+          "bg-linear-to-b from-brand-500 to-brand-600 text-white shadow-[0_6px_30px_rgba(46,212,199,0.25)] hover:from-brand-400 hover:to-brand-500",
         secondary:
           "bg-white/5 border border-white/10 text-white hover:bg-white/10 hover:border-white/20",
         ghost: "text-gray-300 hover:bg-white/5 hover:text-white",
         outline:
           "border border-brand-500/40 text-brand-300 hover:bg-brand-500/10 hover:text-brand-200",
         destructive:
-          "bg-red-500/90 text-white hover:bg-red-500",
+          "bg-red-600 text-white hover:bg-red-500",
         link: "text-brand-300 underline-offset-4 hover:underline",
       },
       size: {

@@ -614,11 +614,11 @@ const PYQNavigator = () => {
                   }}>
                   <label data-year-checkbox className="absolute top-0 right-0 z-10 cursor-pointer rounded-bl-lg bg-black/40 p-2 hover:bg-black/60 transition-colors">
                     <input type="checkbox" className="sr-only" checked={isSelected} onChange={() => toggleYearSelect(year)} aria-label={`Select ${year} for analysis`} />
-                    <span className={`inline-flex items-center justify-center w-7 h-7 rounded-md border-2 transition-colors ${isSelected ? 'bg-brand-500 border-brand-400 text-white' : 'border-white/40 bg-white/10 text-transparent hover:border-brand-300'}`}>
+                    <span className={`inline-flex items-center justify-center w-7 h-7 rounded-md border-2 transition-colors ${isSelected ? 'bg-brand-400 border-brand-400 text-[#04262A]' : 'border-white/40 bg-white/10 text-transparent hover:border-brand-300'}`}>
                       <CheckSquare className="w-5 h-5" strokeWidth={3} />
                     </span>
                   </label>
-                  <div className="w-12 h-12 bg-linear-to-r from-orange-500 to-red-600 rounded-full flex items-center justify-center mx-auto mb-2">
+                  <div className="w-12 h-12 bg-linear-to-r from-brand-500 to-brand-600 rounded-full flex items-center justify-center mx-auto mb-2">
                     <Calendar className="w-6 h-6 text-white" />
                   </div>
                   <h3 className="text-lg font-bold text-white">{year}</h3>
@@ -697,7 +697,7 @@ const PYQNavigator = () => {
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
             {papers.map((paper) => (
-              <SpotlightCard key={paper.id} className="group bg-white/5 border border-white/10 rounded-xl p-4" spotlightColor="rgba(241,136,99,0.1)">
+              <SpotlightCard key={paper.id} className="group bg-white/5 border border-white/10 rounded-xl p-4" spotlightColor="rgba(46,212,199,0.1)">
                 <motion.div variants={card}>
                   <h4 className="font-semibold mb-2 line-clamp-2">
                     <Link

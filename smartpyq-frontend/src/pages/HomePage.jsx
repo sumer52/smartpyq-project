@@ -44,20 +44,20 @@ const AnnotatedPaper = () => {
   return (
     <div className="relative" aria-hidden="true">
       {/* ghost sheet behind, like a pile of past papers */}
-      <div className="absolute inset-0 translate-x-4 translate-y-4 rotate-[1.6deg] rounded-xs bg-[#efece4]/25" />
-      <div className="absolute inset-0 -translate-x-3 translate-y-2 -rotate-[1.2deg] rounded-xs bg-[#efece4]/40" />
+      <div className="absolute inset-0 translate-x-4 translate-y-4 rotate-[1.6deg] rounded-xs bg-[#82ece4]/25" />
+      <div className="absolute inset-0 -translate-x-3 translate-y-2 -rotate-[1.2deg] rounded-xs bg-[#82ece4]/40" />
 
       <motion.div
-        className="relative rounded-xs bg-[#f7f4ec] text-[#231f18] shadow-[0_24px_60px_-18px_rgba(0,0,0,0.65)]"
+        className="relative rounded-xs bg-[#d9faf6] text-[#062c30] shadow-[0_24px_60px_-18px_rgba(0,0,0,0.65)]"
         initial={reduced ? false : { opacity: 0, y: 28, rotate: 2.5 }}
         animate={{ opacity: 1, y: 0, rotate: 0 }}
         transition={{ duration: D(0.7), ease: EASE_OUT }}
       >
         {/* paper header — university question-paper furniture */}
-        <div className="border-b border-[#231f18]/20 px-6 pt-5 pb-3 sm:px-8">
-          <div className="font-serif text-[13px] sm:text-sm tracking-wide text-[#231f18]">OSMANIA UNIVERSITY</div>
-          <div className="font-serif text-[11px] sm:text-xs text-[#231f18]/60">B.Sc MSCS · Semester V · Database Systems</div>
-          <div className="mt-2 flex items-center justify-between font-serif text-[11px] text-[#231f18]/50">
+        <div className="border-b border-[#062c30]/20 px-6 pt-5 pb-3 sm:px-8">
+          <div className="font-serif text-[13px] sm:text-sm tracking-wide text-[#062c30]">OSMANIA UNIVERSITY</div>
+          <div className="font-serif text-[11px] sm:text-xs text-[#062c30]/60">B.Sc MSCS · Semester V · Database Systems</div>
+          <div className="mt-2 flex items-center justify-between font-serif text-[11px] text-[#062c30]/50">
             <span>Time: 3 hours</span>
             <span>Max marks: 80</span>
           </div>
@@ -66,18 +66,20 @@ const AnnotatedPaper = () => {
         <div className="px-6 py-4 sm:px-8 space-y-3 font-serif text-[13px] sm:text-[15px] leading-snug">
           {/* PART A — short answers */}
           <div className="font-semibold tracking-wide text-[12px] sm:text-[13px]">PART A — Answer all questions. 8 × 4 = 32 marks</div>
-          <ol className="space-y-1.5 text-[#231f18]/85">
-            <li><span className="font-semibold">1.</span> Define DBMS and list its advantages. <span className="italic text-[#231f18]/55">(4 marks)</span></li>
-            <li><span className="font-semibold">2.</span> Differentiate between primary key and foreign key. <span className="italic text-[#231f18]/55">(4 marks)</span></li>
-            <li><span className="font-semibold">3.</span> What is a view in SQL? <span className="italic text-[#231f18]/55">(4 marks)</span></li>
+          <ol className="space-y-1.5 text-[#062c30]/85">
+            <li><span className="font-semibold">1.</span> Define DBMS and list its advantages. <span className="italic text-[#062c30]/55">(4 marks)</span></li>
+            <li><span className="font-semibold">2.</span> Differentiate between primary key and foreign key. <span className="italic text-[#062c30]/55">(4 marks)</span></li>
+            <li><span className="font-semibold">3.</span> What is a view in SQL? <span className="italic text-[#062c30]/55">(4 marks)</span></li>
           </ol>
           {/* PART B — long answers, where the analysis happens */}
           <div className="pt-1 font-semibold tracking-wide text-[12px] sm:text-[13px]">PART B — Answer all questions. 6 × 8 = 48 marks</div>
           <ol className="space-y-2.5">
-            {/* Q9 — the repeated one: highlight + stamps + chip */}
-            <li className="relative">
+            {/* Q9 — the repeated one: highlight + stamps + chip.
+                The bottom padding reserves the row the verdict chip sits in,
+                so the chip never covers the text of question 10. */}
+            <li className="relative pb-7">
               <motion.span
-                className="absolute -inset-x-2 -inset-y-1 -z-0 rounded-xs bg-[#ffe34d]"
+                className="absolute -inset-x-2 -inset-y-1 -z-0 rounded-xs bg-[#2ed4c7]"
                 style={{ transformOrigin: 'left center' }}
                 initial={reduced ? false : { scaleX: 0 }}
                 animate={{ scaleX: 1 }}
@@ -85,38 +87,38 @@ const AnnotatedPaper = () => {
               />
               <span className="relative z-10">
                 <span className="font-semibold">9.</span> Explain normalization in DBMS with suitable examples.
-                <span className="italic text-[#231f18]/55"> (8 marks)</span>
+                <span className="italic text-[#062c30]/55"> (8 marks)</span>
               </span>
               <motion.span
-                className="absolute right-0 -top-4 font-serif text-[10px] tracking-wider text-[#b3261e]"
+                className="absolute right-0 -top-4 font-serif text-[10px] tracking-wider text-[#0b6b6e]"
                 initial={reduced ? false : { opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: D(0.3), delay: D(1.7) }}
               >'23 '24 '25</motion.span>
               <motion.span
-                className="absolute left-1/2 -translate-x-1/2 -bottom-6 whitespace-nowrap rounded-full bg-[#14110C] px-3 py-1 text-[11px] font-medium text-accent-200 shadow-lg"
+                className="absolute left-1/2 -translate-x-1/2 bottom-0 whitespace-nowrap rounded-full bg-[#062c30] px-3 py-1 text-[11px] font-medium text-accent-200 shadow-lg"
                 initial={reduced ? false : { opacity: 0, y: 8, scale: 0.9 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={{ duration: D(0.4), delay: D(2.0), ease: EASE_OUT }}
               >Asked 3 years in a row</motion.span>
             </li>
-            <li className="text-[#231f18]/85">
+            <li className="text-[#062c30]/85">
               <span className="font-semibold">10.</span> What is a transaction? Explain ACID properties with examples.
-              <span className="italic text-[#231f18]/55"> (8 marks)</span>
-              <span className="ml-2 font-serif text-[10px] tracking-wider text-[#b3261e]/80">'23 '25</span>
+              <span className="italic text-[#062c30]/55"> (8 marks)</span>
+              <span className="ml-2 font-serif text-[10px] tracking-wider text-[#0b6b6e]/80">'23 '25</span>
             </li>
           </ol>
         </div>
 
         {/* engine signature strip */}
         <motion.div
-          className="flex items-center justify-between border-t border-dashed border-[#231f18]/25 px-6 py-2.5 sm:px-8"
+          className="flex items-center justify-between border-t border-dashed border-[#062c30]/25 px-6 py-2.5 sm:px-8"
           initial={reduced ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: D(0.4), delay: D(2.35) }}
         >
-          <span className="font-sans text-[10px] uppercase tracking-[0.18em] text-[#231f18]/50">Analyzed by SmartPYQ</span>
-          <span className="font-serif text-[11px] italic text-[#231f18]/55">Example paper · 14 questions · 80 marks</span>
+          <span className="font-sans text-[10px] uppercase tracking-[0.18em] text-[#062c30]/50">Analyzed by SmartPYQ</span>
+          <span className="font-serif text-[11px] italic text-[#062c30]/55">Example paper · 14 questions · 80 marks</span>
         </motion.div>
       </motion.div>
     </div>
@@ -546,7 +548,7 @@ const HomePage = () => {
               <SpotlightCard
                 key={i}
                 className="group p-6 rounded-2xl bg-white/[0.03] border border-white/10 cursor-pointer"
-                spotlightColor="rgba(192,57,43,0.12)"
+                spotlightColor="rgba(15,163,168,0.12)"
               >
                 <motion.div
                   variants={cardUp}
@@ -608,7 +610,7 @@ const HomePage = () => {
               <motion.button key={s.key} variants={cardUp}
                 disabled={!checking && !available}
                 className={`group relative p-6 rounded-2xl bg-white/[0.03] border border-white/10 text-left overflow-hidden transition-all duration-300 ${available ? 'hover:border-brand-500/40 cursor-pointer' : 'opacity-70 cursor-default'}`}
-                whileHover={available ? { y: -4, boxShadow: '0 8px 32px rgba(192,57,43,0.15)' } : undefined}
+                whileHover={available ? { y: -4, boxShadow: '0 8px 32px rgba(15,163,168,0.15)' } : undefined}
                 onClick={() => { if (available) navigate('/pyq?stream=' + s.key); }}>
                 <div className="absolute inset-0 bg-linear-to-br from-brand-500/0 to-brand-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <span className="relative inline-flex w-12 h-12 items-center justify-center rounded-xl bg-brand-500/10 border border-brand-500/20 mb-3 group-hover:bg-brand-500/20 transition-colors">
@@ -686,8 +688,8 @@ const HomePage = () => {
             </BorderBeam>
 
             {/* Topic Frequency */}
-            <BorderBeam className="rounded-2xl" colorFrom="rgba(192,57,43,0.4)" colorTo="rgba(217,166,60,0.3)">
-              <CursorGlow className="p-6" glowColor="rgba(192,57,43,0.12)">
+            <BorderBeam className="rounded-2xl" colorFrom="rgba(15,163,168,0.4)" colorTo="rgba(46,212,199,0.3)">
+              <CursorGlow className="p-6" glowColor="rgba(15,163,168,0.12)">
               <motion.div variants={cardUp} initial="hidden" whileInView="visible" viewport={{ once: true }} transition={{ delay: 0.1 }}>
                 <div className="flex items-center gap-2 mb-5">
                   <div className="w-8 h-8 rounded-lg bg-brand-500/10 flex items-center justify-center">
@@ -720,8 +722,8 @@ const HomePage = () => {
             </BorderBeam>
 
             {/* Exam Pattern Insight */}
-            <BorderBeam className="rounded-2xl" colorFrom="rgba(217,166,60,0.4)" colorTo="rgba(217,166,60,0.3)">
-              <CursorGlow className="p-6" glowColor="rgba(217,166,60,0.12)">
+            <BorderBeam className="rounded-2xl" colorFrom="rgba(46,212,199,0.4)" colorTo="rgba(46,212,199,0.3)">
+              <CursorGlow className="p-6" glowColor="rgba(46,212,199,0.12)">
               <motion.div variants={cardUp} initial="hidden" whileInView="visible" viewport={{ once: true }} transition={{ delay: 0.2 }}>
                 <div className="flex items-center gap-2 mb-5">
                   <div className="w-8 h-8 rounded-lg bg-accent-500/10 flex items-center justify-center">
@@ -914,7 +916,7 @@ const HomePage = () => {
               >
                 <motion.div
                   className="w-12 h-12 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center mx-auto mb-4 text-brand-400 relative z-10"
-                  whileHover={{ scale: 1.1, borderColor: 'rgba(192,57,43,0.5)' }}
+                  whileHover={{ scale: 1.1, borderColor: 'rgba(15,163,168,0.5)' }}
                 >
                   {item.icon}
                 </motion.div>
@@ -946,7 +948,7 @@ const HomePage = () => {
             <div className="absolute inset-0 rounded-2xl bg-linear-to-br from-brand-900/20 to-accent-900/20 border border-brand-500/15" />
             <motion.div
               className="absolute inset-0 rounded-2xl"
-              style={{ background: 'conic-gradient(from 0deg, transparent, rgba(192,57,43,0.15), transparent, rgba(217,166,60,0.15), transparent)' }}
+              style={{ background: 'conic-gradient(from 0deg, transparent, rgba(15,163,168,0.15), transparent, rgba(46,212,199,0.15), transparent)' }}
               animate={{ rotate: 360 }}
               transition={{ duration: 10, repeat: Infinity, ease: 'linear' }}
             />

@@ -102,6 +102,7 @@ async def _make_job(db_session, tmp_path, status=JOB_QUEUED, transcript=None):
 def test_parse_json_tolerates_fences_and_commentary():
     assert parse_json_payload('```json\n{"questions": []}\n```') == {"questions": []}
     assert parse_json_payload('Here you go: {"questions": [1]} done') == {"questions": [1]}
+    assert parse_json_payload('[{"question": "Q?"}]') == {"questions": [{"question": "Q?"}]}
     with pytest.raises(video_study.VideoJobError):
         parse_json_payload("not json at all")
 
@@ -277,6 +278,21 @@ async def test_pdf_contains_questions_answers_and_page_numbers(db_session, tmp_p
     assert "Page 2 of" in text
     assert doc.page_count >= 2
     doc.close()
+
+
+def test_reindent_code_repairs_one_space_python():
+    code = "def add(a, b):\n if b != 0:\n return a + b\n return b\n\nfor number in range(1, 6):\n print(add(number, 2))"
+    fixed = video_study._reindent_code(code)
+    assert "    if b != 0:" in fixed
+    assert "        return a + b" in fixed
+    assert "    return b" in fixed
+    assert "    print(add(number, 2))" in fixed
+    compile(fixed, "<test>", "exec")
+
+    with_top_level = "def add(a, b):\n if b != 0:\n return a + b\n return b\n\nprint(add(2, 3))"
+    fixed_top = video_study._reindent_code(with_top_level)
+    assert "\nprint(add(2, 3))" in fixed_top
+    compile(fixed_top, "<test>", "exec")
 
 
 async def test_math_transcript_formulas_and_symbols_survive_pdf(db_session, tmp_path):

@@ -41,6 +41,7 @@ from .routers.search import router as search_router
 from .routers.ai import router as ai_router
 from .routers.assistant import router as assistant_router
 from .routers.video import router as video_router
+from .routers.video_analysis import router as video_analysis_router
 
 # Setup logging
 setup_logging()
@@ -107,6 +108,15 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         logger.warning(f"Video study worker not started: {e}")
 
+    # YouTube video analysis worker: transcript -> summary, notes, topics and
+    # questions. Uses the same database-backed queue pattern.
+    video_analysis_worker = None
+    try:
+        from app.services.video_analysis import start_video_analysis_worker
+        video_analysis_worker = start_video_analysis_worker()
+    except Exception as e:
+        logger.warning(f"Video analysis worker not started: {e}")
+
     logger.info("Smart PYQ application started successfully")
     
     yield
@@ -125,6 +135,12 @@ async def lifespan(app: FastAPI):
         await stop_video_worker(video_worker)
     except Exception as e:
         logger.warning(f"Video worker shutdown issue: {e}")
+
+    try:
+        from app.services.video_analysis import stop_video_analysis_worker
+        await stop_video_analysis_worker(video_analysis_worker)
+    except Exception as e:
+        logger.warning(f"Video analysis worker shutdown issue: {e}")
     
     # Set shutdown timeout
     shutdown_timeout = 30  # seconds
@@ -251,6 +267,7 @@ app.include_router(search_router, prefix="/api/v1")
 app.include_router(ai_router, prefix="/api/v1")
 app.include_router(assistant_router, prefix="/api/v1")
 app.include_router(video_router, prefix="/api/v1")
+app.include_router(video_analysis_router, prefix="/api/v1")
 
 # Health check endpoint (liveness)
 @app.get("/health")

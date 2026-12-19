@@ -29,7 +29,7 @@ from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sse_starlette import EventSourceResponse
+from app.utils.sse import sse_response
 
 from app.ai.analytics.repetition import load_corpus, repeat_groups, topic_coverage
 from app.core.database import get_db
@@ -240,6 +240,10 @@ _SUBJECT_FILLER = {
     "same", "report", "reports", "note", "notes", "help", "answer", "answers",
     "summary", "analysis", "pdf", "document", "file", "test", "quiz", "final", "mid",
     "term", "online", "new", "full", "complete",
+    "repeat", "repeated", "repeats", "frequent", "frequently", "common", "commonly",
+    "often", "most", "top", "best", "latest", "recent", "expected", "likely",
+    "uploaded", "approved", "downloaded", "material", "materials", "booklet",
+    "quick", "short", "long", "sample", "model",
 }
 
 # Catch a subject name that appears before a trigger word. This reads any
@@ -304,7 +308,12 @@ def parse_stream(text: str) -> Optional[str]:
     return None
 
 
-def merge_context(message: str, provided: AssistantContext, subject_names: List[str]) -> Dict[str, Any]:
+def merge_context(
+    message: str,
+    provided: AssistantContext,
+    subject_names: List[str],
+    history: Optional[List[Dict[str, str]]] = None,
+) -> Dict[str, Any]:
     """Explicit text in this message wins; otherwise keep the prior context.
 
     Subjects are matched against the subjects that actually exist in the DB,
@@ -357,6 +366,23 @@ def merge_context(message: str, provided: AssistantContext, subject_names: List[
     exam_type = parse_exam_type(message)
     if exam_type:
         merged["exam_type"] = exam_type
+
+    # Follow-ups such as "the repeated questions from those papers" carry no
+    # subject of their own. When the client sent no context, reuse the subject
+    # and semester from the last user turn that named one.
+    if not provided.subject and not merged.get("subject") and history and re.search(
+        r"\b(those|these|that|this|them|it|same|such)\b", lowered
+    ):
+        for turn in reversed(history):
+            if turn.get("role") != "user":
+                continue
+            earlier = turn.get("content") or ""
+            found = next((name for name in subject_names if name and name.lower() in earlier.lower()), None) or parse_subject(earlier, subject_names)
+            if found:
+                merged["subject"] = found
+                merged["semester"] = merged.get("semester") or parse_semester(earlier)
+                merged["year"] = merged.get("year") or parse_year(earlier)
+                break
     return merged
 
 
@@ -707,7 +733,7 @@ async def assistant_stream(
     async def generate() -> AsyncGenerator[str, None]:
         try:
             subjects = await get_known_subjects(db)
-            context = merge_context(payload.message, payload.context, subjects)
+            context = merge_context(payload.message, payload.context, subjects, payload.history)
             intents = detect_intents(payload.message)
             yield json.dumps({"type": "context", "context": context, "intents": intents})
 
@@ -901,9 +927,8 @@ async def assistant_stream(
                 "message": "Something went wrong while building the answer. Please try again.",
             })
 
-    return EventSourceResponse(
+    return sse_response(
         generate(),
-        media_type="text/plain",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
 

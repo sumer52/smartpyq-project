@@ -342,7 +342,7 @@ Question: ${raw.slice(0, 3400)}`
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            className="mb-4 bg-[#1a1611] rounded-2xl shadow-2xl border border-white/15 overflow-hidden flex flex-col"
+            className="mb-4 bg-[#0a363a] rounded-2xl shadow-2xl border border-white/15 overflow-hidden flex flex-col"
             role="dialog"
             aria-label="Ask SmartPYQ assistant"
             initial={reduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.8, y: 20 }}
@@ -550,7 +550,7 @@ Question: ${raw.slice(0, 3400)}`
                   </div>
 
                   {/* Composer */}
-                  <div className="shrink-0 p-3 bg-[#1a1611] border-t border-white/10">
+                  <div className="shrink-0 p-3 bg-[#0a363a] border-t border-white/10">
                     <div className="flex items-end space-x-2">
                       <div className="flex-1">
                         <label htmlFor="chat-message" className="sr-only">Message the AI assistant</label>
@@ -654,7 +654,7 @@ Question: ${raw.slice(0, 3400)}`
               <ChatBubbleLeftRightIconSolid className="h-6 w-6 text-white" aria-hidden="true" />
               {unreadCount.count > 0 && (
                 <motion.span
-                  className="absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-bold"
+                  className="absolute -top-2 -right-2 w-5 h-5 bg-red-600 text-white text-xs rounded-full flex items-center justify-center font-bold"
                   initial={reduceMotion ? false : { scale: 0 }}
                   animate={{ scale: 1 }}
                   transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 15 }}
