@@ -105,7 +105,7 @@ const SearchPage = () => {
           </p>
         </motion.div>
 
-        <GlowEffect className="mb-8" color="rgba(241,136,99,0.12)" size={400}>
+        <GlowEffect className="mb-8" color="rgba(210,187,255,0.12)" size={400}>
           <form onSubmit={submit} role="search">
             <div className="flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
@@ -308,3 +308,4 @@ const SearchPage = () => {
 };
 
 export default SearchPage;
+
