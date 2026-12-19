@@ -455,7 +455,7 @@ async def run_analysis_for_papers(
         sql = _text(
             f"SELECT normalized_question_text, subject, COUNT(*) as cnt FROM questions "
             f"WHERE paper_id IN ({placeholders}) AND LENGTH(normalized_question_text) > 10 "
-            f"GROUP BY normalized_question_text HAVING COUNT(*) >= 2"
+            f"GROUP BY normalized_question_text, subject HAVING COUNT(*) >= 2"
         )
         dups = (await db.execute(sql, params)).fetchall()
         total_groups = 0
@@ -464,6 +464,7 @@ async def run_analysis_for_papers(
             norm_text, subj, cnt = row[0], row[1], row[2]
             eg = (await db.execute(select(QuestionGroup).filter(
                 QuestionGroup.normalized_text == str(norm_text),
+                QuestionGroup.subject == subj,
                 QuestionGroup.similarity_method == SimilarityMethod.EXACT,
             ))).scalar_one_or_none()
             if eg:
@@ -489,6 +490,7 @@ async def run_analysis_for_papers(
                 .outerjoin(QuestionGroupMember, QuestionGroupMember.question_id == Question.id)
                 .filter(
                     Question.normalized_question_text == str(norm_text),
+                    Question.subject == subj,
                     Question.paper_id.in_(ids),
                     QuestionGroupMember.id.is_(None),
                 )
@@ -547,7 +549,7 @@ async def run_analysis_for_papers(
         try:
             await db.rollback()
             ar = (await db.execute(
-                select(AnalysisResult).filter(AnalysisResult.id == ar.id)
+                select(AnalysisResult).filter(AnalysisResult.id == ar_id)
             )).scalar_one_or_none()
             if ar:
                 ar.status = AnalysisStatus.FAILED
@@ -562,7 +564,7 @@ async def run_analysis_for_papers(
         except Exception:
             pass
         ar = (await db.execute(
-            select(AnalysisResult).filter(AnalysisResult.id == ar.id)
+            select(AnalysisResult).filter(AnalysisResult.id == ar_id)
         )).scalar_one_or_none()
         if ar:
             ar.status = AnalysisStatus.FAILED
