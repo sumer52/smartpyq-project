@@ -7,6 +7,7 @@ the frontend shows them as such.
 
 import logging
 from collections import Counter, defaultdict
+from itertools import combinations
 from typing import Dict, List, Optional
 
 from sqlalchemy import select
@@ -153,6 +154,18 @@ async def build_insights(db: AsyncSession, paper_ids: List[int], analysis_id: Op
     )).scalars().all()
     group_by_id = {g.id: g for g in group_rows}
 
+    # Validate old persisted groups before showing historical evidence. Never
+    # rely on legacy TF-IDF groups if individual question texts do not agree.
+    from app.services.analysis_service import repeat_pair
+    groups = {
+        gid: members for gid, members in groups.items()
+        if len({q.paper_id for _, q in members}) >= 2
+        and all(
+            a.subject == b.subject and repeat_pair(a.original_question_text or a.question_text,
+                                                 b.original_question_text or b.question_text)
+            for (_, a), (_, b) in combinations(members, 2)
+        )
+    }
     repeated = []
     for gid, members in groups.items():
         paper_ids_hit = {q.paper_id for _, q in members}
@@ -191,7 +204,7 @@ async def build_insights(db: AsyncSession, paper_ids: List[int], analysis_id: Op
     # Every question that appears in the analyzed papers, with its recurrence
     # evidence: frequency, years asked, historical priority. Groups carry
     # combined frequency; ungrouped questions appear once at frequency 1.
-    member_question_ids = {q.id for _, q in member_rows}
+    member_question_ids = {q.id for members in groups.values() for _, q in members}
     frequency_table = []
     grouped_papers_ratio = {}
     for gid, members in groups.items():

@@ -13,6 +13,7 @@ import os
 import re
 import tempfile
 from collections import defaultdict
+from difflib import SequenceMatcher
 from typing import Dict, List, Optional, Tuple
 
 from sqlalchemy import func, select
@@ -40,50 +41,56 @@ def _normalize_for_exact(text: str) -> str:
 # Pure-CPU similarity helpers (no DB access — safe inside asyncio.to_thread)
 # ---------------------------------------------------------------------------
 
-def _cluster_similar(texts: List[str], threshold: float) -> List[List[int]]:
-    """TF-IDF + cosine + union-find clustering over plain texts.
+def clean_match_text(text: str) -> str:
+    """Remove marks and trailing exam-section instructions, never question content."""
+    text = re.split(r"\bpart\s+[abc]\s*(?:[·:\-–—]|answer\b)", text or "", maxsplit=1, flags=re.I)[0]
+    text = re.sub(r"\(\s*\d+\s*marks?\s*\)", "", text, flags=re.I)
+    return re.sub(r"\s+", " ", text.casefold()).strip(" .?;:")
 
-    Returns a list of clusters, each a list of indexes into ``texts`` with
-    at least 2 members. Returns [] when scikit-learn is unavailable so the
-    caller can degrade clearly instead of silently doing nothing.
+
+def repeat_pair(a: str, b: str) -> bool:
+    """Conservative lexical evidence for a near-identical or rephrased question.
+
+    A shared exam header, a shared general topic or a chaining match is not
+    enough. Numbers and negation must agree. Err toward fewer repeats.
     """
-    try:
-        from sklearn.feature_extraction.text import TfidfVectorizer
-        from sklearn.metrics.pairwise import cosine_similarity
-    except ImportError:
-        logger.warning(
-            "scikit-learn not installed - TF-IDF similarity disabled "
-            "(add scikit-learn to requirements.txt to enable similar-question grouping)"
-        )
-        return []
+    a, b = clean_match_text(a), clean_match_text(b)
+    if not a or not b:
+        return False
+    if a == b:
+        return True
+    if re.findall(r"\b\d+(?:\.\d+)?\b", a) != re.findall(r"\b\d+(?:\.\d+)?\b", b):
+        return False
+    neg = r"\b(?:not|never|without|except|false|cannot)\b"
+    if bool(re.search(neg, a)) != bool(re.search(neg, b)):
+        return False
+    stop = {"a", "an", "the", "of", "to", "and", "in", "is", "what", "how", "with",
+            "explain", "define", "describe", "discuss", "write", "give", "list", "mention",
+            "example", "examples", "its", "it", "their", "for", "on"}
+    def tokens(s):
+        return set(re.findall(r"[\w]+", s)) - stop
+    ta, tb = tokens(a), tokens(b)
+    overlap = len(ta & tb) / max(1, len(ta | tb))
+    # Short questions require extremely close wording.
+    ratio = SequenceMatcher(None, a, b, autojunk=False).ratio()
+    return bool(ta & tb) and ratio >= 0.77 and overlap >= 0.50
 
-    vec = TfidfVectorizer(max_features=5000, stop_words="english")
-    mat = vec.fit_transform(texts)
-    sim = cosine_similarity(mat)
 
-    parent = list(range(len(texts)))
-
-    def find(x: int) -> int:
-        while parent[x] != x:
-            parent[x] = parent[parent[x]]
-            x = parent[x]
-        return x
-
-    def union(a: int, b: int) -> None:
-        ra, rb = find(a), find(b)
-        if ra != rb:
-            parent[ra] = rb
-
-    n = len(texts)
-    for i in range(n):
-        for j in range(i + 1, n):
-            if sim[i][j] >= threshold:
-                union(i, j)
-
-    clusters = defaultdict(list)
-    for i in range(n):
-        clusters[find(i)].append(i)
-    return [members for members in clusters.values() if len(members) >= 2]
+def _cluster_similar(texts: List[str], threshold: float) -> List[List[int]]:
+    """Complete-link clusters: each member must be a plausible repeat of
+    every other member. The threshold remains a conservative similarity floor."""
+    normalized = [clean_match_text(t) for t in texts]
+    groups: List[List[int]] = []
+    for i, text in enumerate(normalized):
+        for group in groups:
+            if all(repeat_pair(text, normalized[j]) and
+                   SequenceMatcher(None, text, normalized[j], autojunk=False).ratio() >= max(threshold, 0.77)
+                   for j in group):
+                group.append(i)
+                break
+        else:
+            groups.append([i])
+    return [g for g in groups if len(g) >= 2]
 
 
 # ---------------------------------------------------------------------------
