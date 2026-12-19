@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import IntroParticles from './IntroParticles';
 import IntroTypingText from './IntroTypingText';
 import IntroAnalysisVisual from './IntroAnalysisVisual';
@@ -16,7 +16,18 @@ const INTRO_SCENES = [
 const TOTAL_STEPS = INTRO_SCENES.length;
 
 export default function SmartPYQIntro({ onFinish }) {
-  const reducedMotion = useReducedMotion();
+  // Read the preference at each intro mount (including Replay Intro) and
+  // subscribe to changes rather than relying on a cached animation value.
+  const [reducedMotion, setReducedMotion] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+  useEffect(() => {
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setReducedMotion(preference.matches);
+    sync();
+    preference.addEventListener('change', sync);
+    return () => preference.removeEventListener('change', sync);
+  }, []);
   const [step, setStep] = useState(0);
   const [exiting, setExiting] = useState(false);
   const exitTimerRef = useRef(0);
@@ -108,7 +119,7 @@ export default function SmartPYQIntro({ onFinish }) {
           {Array.from({ length: 7 }, (_, index) => <i key={index} />)}
         </div>
       )}
-      <IntroParticles exiting={exiting} converging={step === 4} reducedMotion={reducedMotion} />
+      {!reducedMotion && <IntroParticles exiting={exiting} converging={step === 4} reducedMotion={false} />}
 
       {/* Letterbox cinema presentation. Decorative only: the matte bars crop the
           composition to a widescreen frame that opens as the reel starts and

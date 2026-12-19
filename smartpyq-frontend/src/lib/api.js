@@ -774,3 +774,44 @@ export const {
 } = api;
 
 export default api;
+
+// Export real PDF bytes. This endpoint is public, like chat, and does not
+// store the user's conversation or consume an additional AI generation.
+export const isPdfRequest = (text) => /\bpdf\b/i.test(text) &&
+  /\b(make|generate|create|give|provide|download|export|save|send|as|in|convert)\b/i.test(text);
+
+export const pdfAnswerPrompt = (text) => isPdfRequest(text)
+  ? 'Write the requested study answer in clear Markdown. SmartPYQ will convert the answer to a PDF automatically; do not discuss the export process.\n\n' + text
+  : text;
+
+export async function downloadStudyPdf(messages) {
+  ensureBackendConfigured();
+  const payload = messages.filter(m => !m.isError && !m.streaming && m.content)
+    .map(m => ({ role: m.type === 'user' ? 'user' : 'assistant', content: m.content }));
+  if (!payload.some(m => m.role === 'assistant')) throw new Error('Generate an answer first.');
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 65000);
+  try {
+    const response = await fetch(`${BACKEND_URL}/api/v1/chat/study-pdf`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: payload }), signal: controller.signal,
+    });
+    if (!response.ok || !response.headers.get('content-type')?.includes('application/pdf')) {
+      let detail = '';
+      try { detail = (await response.json()).detail; } catch { /* non-JSON error */ }
+      throw new Error(typeof detail === 'string' && detail ? detail : 'PDF download failed. Please retry.');
+    }
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'SmartPYQ_Study_Notes.pdf';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+

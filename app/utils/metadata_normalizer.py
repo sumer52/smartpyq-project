@@ -53,7 +53,7 @@ CANONICAL_SUBJECTS = [
 CANONICAL_STREAMS = {
     'bsc': ['B.Sc', 'BSC', 'b.sc', 'b sc'],
     'bcom': ['B.Com', 'BCOM', 'b.com', 'b com'],
-    'ba': ['B.A', 'BA', 'b.a', 'b a', 'Bachelor of Arts'],
+    'ba': ['B.A', 'B.A.', 'BA', 'b.a', 'b a', 'Bachelor of Arts'],
     'bca': ['BCA', 'bca'],
     'bba': ['BBA', 'bba'],
 }

@@ -6,7 +6,9 @@ Handles AI chatbot interactions, streaming responses, and session management.
 import json
 import logging
 from datetime import datetime
-from typing import List, Optional, AsyncGenerator
+from typing import List, Optional, AsyncGenerator, Literal
+from fastapi.responses import Response
+from starlette.concurrency import run_in_threadpool
 
 from fastapi import (
     APIRouter,
@@ -108,6 +110,34 @@ class SimpleChatResponse(BaseModel):
     """Simple chat response"""
     response: str
     session_id: Optional[str] = None
+
+class StudyPdfMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(..., min_length=1, max_length=30000)
+
+
+class StudyPdfRequest(BaseModel):
+    messages: List[StudyPdfMessage] = Field(..., min_length=1, max_length=20)
+
+
+@router.post("/study-pdf", responses=RATE_LIMITED)
+@limiter.limit("8/minute;40/hour")
+async def download_study_pdf(payload: StudyPdfRequest, request: Request):
+    """Export existing AI answers; no provider call, session or database write."""
+    if not any(m.role == "assistant" for m in payload.messages):
+        raise HTTPException(422, "Generate an answer before downloading it.")
+    if sum(len(m.content) for m in payload.messages) > 60000:
+        raise HTTPException(422, "Download fewer answers at a time.")
+    from app.services.study_pdf import make_study_pdf
+    try:
+        pdf = await run_in_threadpool(make_study_pdf, [m.model_dump() for m in payload.messages])
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return Response(pdf, media_type="application/pdf", headers={
+        "Content-Disposition": 'attachment; filename="SmartPYQ_Study_Notes.pdf"',
+        "Cache-Control": "no-store",
+    })
+
 
 # ---------------- General-purpose doubt-solving chat (stateless) ----------------
 

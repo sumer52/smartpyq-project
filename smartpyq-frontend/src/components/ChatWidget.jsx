@@ -1,4 +1,5 @@
 import { contextualPrompt } from '../lib/contextualPrompt';
+import { downloadStudyPdf, isPdfRequest, pdfAnswerPrompt } from '../lib/api';
 import React, { useState, useRef, useEffect, Suspense, lazy } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -44,6 +45,14 @@ const ChatWidget = ({ className = '' }) => {
   const [inputValue, setInputValue] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [pdfStatus, setPdfStatus] = useState('');
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const exportPdf = async (items) => {
+    setPdfBusy(true); setPdfStatus('Preparing PDF…');
+    try { await downloadStudyPdf(items); setPdfStatus('PDF downloaded.'); }
+    catch (error) { setPdfStatus(error.message || 'PDF download failed. Please retry.'); }
+    finally { setPdfBusy(false); }
+  };
   const [unreadCount, setUnreadCount] = useState({ count: 0 });
   // PYQ mode: paste an exam question, get a structured step-by-step
   // explanation. Uses the SAME stateless /chat/ask endpoint — it only
@@ -119,7 +128,7 @@ const ChatWidget = ({ className = '' }) => {
     fetch(`${BACKEND_URL}/api/v1/chat/ask`, {
       method: 'POST',
       headers,
-      body: JSON.stringify({ message: contextualPrompt(question, history) }),
+      body: JSON.stringify({ message: contextualPrompt(pdfAnswerPrompt(question), history) }),
       signal: controller.signal,
     })
       .then(async (response) => {
@@ -156,6 +165,7 @@ const ChatWidget = ({ className = '' }) => {
                 } else if (data.type === 'done') {
                   sawDone = true;
                   upsertBotMessage(accumulated || '…', { streaming: false });
+                  if (accumulated && isPdfRequest(question)) void exportPdf([{ type: 'user', content: question }, { type: 'bot', content: accumulated }]);
                   finish();
                   reader.cancel().catch(() => {});
                   return;
@@ -499,6 +509,13 @@ Question: ${raw.slice(0, 3400)}`
                                   <ClipboardDocumentIcon className="h-3 w-3" aria-hidden="true" /> Copy
                                 </button>
                               )}
+                              {!message.isError && (
+                                <button type="button" disabled={pdfBusy}
+                                  onClick={() => exportPdf([messages[index - 1], message].filter(Boolean))}
+                                  className="inline-flex items-center gap-1 hover:text-white">
+                                  <DocumentTextIcon className="h-3 w-3" aria-hidden="true" /> PDF
+                                </button>
+                              )}
                               {index === lastBotIndex && !message.isError && (
                                 <button
                                   type="button"
@@ -510,6 +527,7 @@ Question: ${raw.slice(0, 3400)}`
                                   <ArrowPathIcon className="h-3 w-3" aria-hidden="true" /> Regenerate
                                 </button>
                               )}
+                              {index === lastBotIndex && pdfStatus && <span role="status">{pdfStatus}</span>}
                               <span className="ml-auto">{formatTime(new Date(message.timestamp))}</span>
                             </div>
                           )}
