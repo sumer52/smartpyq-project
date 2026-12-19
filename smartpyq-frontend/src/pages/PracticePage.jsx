@@ -350,6 +350,7 @@ const PracticePage = () => {
                             <AnswerView answer={answerDetail} answerUrl={api.answerFileUrl(current.id)} />
                           )
                         ) : null}
+                        <a className="block text-sm text-brand-300 underline mb-3" href={'/ai?prompt=' + encodeURIComponent('Provide an exam-ready model answer, with reasoning and marks-appropriate detail, for: ' + current.question_text)}>Ask AI for a model answer (not teacher-verified)</a>
                         <textarea value={userAnswer} onChange={(e) => setUserAnswer(e.target.value)}
                           placeholder="Write your own answer here to test your understanding..."
                           className="w-full h-32 bg-white/5 border border-white/10 rounded-xl p-4 text-white placeholder-gray-500 focus:outline-hidden focus:border-brand-500 resize-none" />
