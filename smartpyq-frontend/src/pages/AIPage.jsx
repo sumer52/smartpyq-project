@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Bot, Sparkles } from 'lucide-react';
-import { apiClient } from '../lib/api';
+import { apiClient, downloadStudyPdf, isPdfRequest, pdfAnswerPrompt } from '../lib/api';
+import ChatMarkdown from '../components/chat/ChatMarkdown';
 import { contextualPrompt } from '../lib/contextualPrompt';
 import { useSearchParams } from 'react-router-dom';
 import GlowEffect from '../components/ui/GlowEffect';
@@ -28,6 +29,15 @@ const AIPage = () => {
   const [inputMessage, setInputMessage] = useState(() => (params.get('prompt') || '').slice(0, 3500));
   const [isLoading, setIsLoading] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const [pdfStatus, setPdfStatus] = useState('');
+  const exportPdf = async (items) => {
+    setPdfBusy(true);
+    setPdfStatus('Preparing PDF…');
+    try { await downloadStudyPdf(items); setPdfStatus('PDF downloaded.'); }
+    catch (error) { setPdfStatus(error.message || 'PDF download failed. Please retry.'); }
+    finally { setPdfBusy(false); }
+  };
   const [sessionId] = useState(() => `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`);
   const messagesEndRef = useRef(null);
   const messagesRef = useRef(null);
@@ -69,19 +79,16 @@ const AIPage = () => {
     try {
       // apiClient (not a bare fetch) so the request has a deadline: the old
       // fetch had none, so a stalled backend left the spinner running forever.
-      const data = await apiClient.simpleChat(contextualPrompt(text, messages), sessionId);
+      const data = await apiClient.simpleChat(contextualPrompt(pdfAnswerPrompt(text), messages), sessionId);
       if (requestId !== lastRequestRef.current) return; // a newer send superseded this one
       const answer = typeof data?.response === 'string' ? data.response.trim() : '';
       if (!answer) {
         throw new Error('The AI assistant returned an empty answer.');
       }
-      setMessages(prev => [...prev, {
-        id: Date.now() + 1,
-        type: 'ai',
-        content: answer,
-        timestamp: new Date().toISOString(),
-        suggestions: generateSuggestions(text)
-      }]);
+      const reply = { id: Date.now() + 1, type: 'ai', content: answer,
+        timestamp: new Date().toISOString(), suggestions: generateSuggestions(text) };
+      setMessages(prev => [...prev, reply]);
+      if (isPdfRequest(text)) void exportPdf([userMessage, reply]);
     } catch (error) {
       if (requestId !== lastRequestRef.current) return;
       if (import.meta.env.DEV) console.error('Chat API error:', error);
@@ -169,18 +176,12 @@ const AIPage = () => {
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
-              <button type="button" className="btn btn-sm btn-secondary" disabled={!messages.some(m => m.type === 'user')} onClick={() => {
-                const w = window.open('', '_blank');
-                if (!w) return;
-                w.opener = null;
-                w.document.title = 'SmartPYQ Study Notes';
-                const heading = w.document.createElement('h1'); heading.textContent = 'SmartPYQ Study Notes'; w.document.body.appendChild(heading);
-                for (const m of messages.filter(m => m.id !== 1 && !m.isError)) {
-                  const h = w.document.createElement('h2'); h.textContent = m.type === 'user' ? 'Question' : 'AI-generated answer'; w.document.body.appendChild(h);
-                  const p = w.document.createElement('p'); p.style.whiteSpace = 'pre-wrap'; p.textContent = m.content; w.document.body.appendChild(p);
-                }
-                w.print();
-              }}>Print / Save PDF</button>
+              <button type="button" className="btn btn-sm btn-secondary"
+                disabled={isLoading || pdfBusy || !messages.some(m => m.type === 'ai' && m.id !== 1 && !m.isError)}
+                onClick={() => exportPdf(messages.filter(m => m.id !== 1))}>
+                {pdfBusy ? 'Preparing PDF…' : 'Download all answers as PDF'}
+              </button>
+              {pdfStatus && <span role="status" className="text-sm text-gray-300">{pdfStatus}</span>}
               <motion.button
                 onClick={clearChat}
                 className="btn btn-sm btn-ghost"
@@ -241,7 +242,9 @@ const AIPage = () => {
                           }`}
                           role={message.isError ? 'alert' : undefined}
                         >
-                          <div className="whitespace-pre-wrap">{message.content}</div>
+                          {message.type === 'ai' && !message.isError && message.id !== 1
+                            ? <ChatMarkdown content={message.content} />
+                            : <div className="whitespace-pre-wrap">{message.content}</div>}
                           {message.isError && message.retryPrompt && (
                             <button
                               type="button"
@@ -263,6 +266,12 @@ const AIPage = () => {
                               U
                             </div>
                           </div>
+                        )}
+                        {message.type === 'ai' && message.id !== 1 && !message.isError && (
+                          <button type="button" disabled={pdfBusy} className="mt-2 btn btn-sm btn-secondary"
+                            onClick={() => exportPdf([messages[messages.indexOf(message) - 1], message].filter(Boolean))}>
+                            Download answer PDF
+                          </button>
                         )}
                         {/* AI Suggestions */}
                         {message.type === 'ai' && message.suggestions && (
