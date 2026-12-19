@@ -14,10 +14,10 @@ import {
 export const buildNavItems = (isAdmin) =>
   [
     { name: 'Home', href: '/', icon: HomeIcon, hiddenForAdmin: true },
-    { name: 'Papers', href: '/pyq', icon: BookOpenIcon },
-    { name: 'Practice', href: '/practice', icon: AcademicCapIcon },
+    { name: 'PYQ Library', href: '/pyq', icon: BookOpenIcon },
     { name: 'AI Analysis', href: '/intelligence', icon: SparklesIcon },
-    { name: 'AI Assistant', href: '#ai-assistant', icon: ChatBubbleLeftRightIcon, action: 'chat' },
+    { name: 'AI Assistant', href: '/ai', icon: ChatBubbleLeftRightIcon },
+    { name: 'Practice', href: '/practice', icon: AcademicCapIcon },
     { name: 'Contribute', href: '/my-papers', icon: CloudArrowUpIcon },
   ].filter((item) => !item.hiddenForAdmin || !isAdmin);
 
