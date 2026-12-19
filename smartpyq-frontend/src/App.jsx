@@ -120,7 +120,8 @@ const router = createBrowserRouter([
       { path: '/analysis-history', element: pageElement(null, AnalysisHistoryPage) },
       // Upload: admin-only content management. Non-admins are
       // routed to the admin login ("Upload PDF -> Admin Login").
-      { path: '/upload', element: pageElement(AdminRoute, UploadPage) },
+      { path: '/upload', element: <Navigate to="/my-papers" replace /> },
+      { path: '/admin/upload', element: pageElement(AdminRoute, UploadPage) },
       { path: '/ai', element: pageElement(null, AIPage) },
       { path: '/intelligence', element: pageElement(null, QuestionIntelligencePage) },
       { path: '/contact', element: pageElement(null, ContactPage) },
