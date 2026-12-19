@@ -1,0 +1,188 @@
+{
+  "generated_at": "2026-12-19T02:58:24.219913+00:00",
+  "total": 12,
+  "passed": 12,
+  "failed": 0,
+  "no_ai_server": "http://127.0.0.1:8001",
+  "invalid_key_server": "http://127.0.0.1:8002",
+  "results": [
+    {
+      "id": "F1",
+      "server": "A",
+      "scenario": "No AI keys: health check",
+      "endpoint": "GET /health",
+      "input": "-",
+      "expected": "Server starts and reports healthy without AI keys",
+      "actual": "{\"status\": \"healthy\", \"version\": \"1.0.0\", \"environment\": \"development\", \"service\": \"smartpyq-api\"}",
+      "http": 200,
+      "errors": [],
+      "latency_ms": 2296,
+      "result": "PASS",
+      "reason": "ok"
+    },
+    {
+      "id": "F2",
+      "server": "A",
+      "scenario": "No AI keys: general doubt (chat/ask)",
+      "endpoint": "POST /api/v1/chat/ask",
+      "input": "What is a Nash equilibrium?",
+      "expected": "Friendly error frame 'The AI service is not configured right now', no crash, no answer text",
+      "actual": "",
+      "http": 200,
+      "errors": [
+        "The AI service is not configured right now. Please try again later."
+      ],
+      "latency_ms": 1953,
+      "result": "PASS",
+      "reason": "ok"
+    },
+    {
+      "id": "F3",
+      "server": "A",
+      "scenario": "No AI keys: PYQ paper search still works",
+      "endpoint": "POST /api/v1/assistant/stream",
+      "input": "Show me Computer Science papers for semester 5",
+      "expected": "Real Computer Science papers returned from DB + deterministic summary + notice 'AI provider not configured.'",
+      "actual": "Library search for: semester=sem5, subject=Computer Science.\nI found 3 approved paper(s) in the library:\n- Computer Science — Semester V PYQ 2024-25 (2025, sem5)\n- Computer Science — Semester V PYQ 2023-24 (2024, sem5)\n- Computer Science — Semester V PYQ 2022-23 (2023, sem5)\nThe AI answer service is not configured right now, so I can only show the library data above. Ask again later for written answers.",
+      "http": 200,
+      "errors": [],
+      "latency_ms": 2133,
+      "result": "PASS",
+      "reason": "ok"
+    },
+    {
+      "id": "F4",
+      "server": "A",
+      "scenario": "No AI keys: repeated-question analysis still works",
+      "endpoint": "POST /api/v1/assistant/stream",
+      "input": "List the repeated questions in Computer Science.",
+      "expected": "Real repeated groups from DB + deterministic summary + 'not configured' notice",
+      "actual": "Library search for: subject=Computer Science.\nI found 3 approved paper(s) in the library:\n- Computer Science — Semester V PYQ 2024-25 (2025, sem5)\n- Computer Science — Semester V PYQ 2023-24 (2024, sem5)\n- Computer Science — Semester V PYQ 2022-23 (2023, sem5)\nI also found 11 repeated-question group(s) across 3 analysed paper(s).\nThe AI answer service is not configured right now, so I can only show the library data above. Ask again later for written answers.",
+      "http": 200,
+      "errors": [],
+      "latency_ms": 2147,
+      "result": "PASS",
+      "reason": "ok"
+    },
+    {
+      "id": "F5",
+      "server": "A",
+      "scenario": "No AI keys: exam answer generation",
+      "endpoint": "POST /api/v1/assistant/answers",
+      "input": "Define DBMS. (2 marks)",
+      "expected": "HTTP 200 JSON with available=false and friendly 'not configured' message",
+      "actual": "The AI answer service is not configured. The papers and repeated questions still work.",
+      "http": 200,
+      "errors": [],
+      "latency_ms": 1885,
+      "result": "PASS",
+      "reason": "ok"
+    },
+    {
+      "id": "F6",
+      "server": "A",
+      "scenario": "No AI keys: PDF with supplied answer",
+      "endpoint": "POST /api/v1/assistant/report",
+      "input": "1 question with a supplied answer",
+      "expected": "PDF still builds with the supplied answer (no AI needed)",
+      "actual": "SmartPYQ Study Report\nPage 1\nSmartPYQ\nDBMS - define DBMS\nAI Study Report\nSemester: sem5\nSubject: Computer Science\nReport type: Questions with answers\nQuestions: 1\nAI-generated study help. This is not an official university answer key.\nVerify important facts against the source papers in the library.\n\nSmartPYQ Study Report\nPage 2\nQuestions and answers\n1. Define DBMS. (2 marks)\nDBMS stores data in tables and lets many users share it safely.\n",
+      "http": 200,
+      "errors": [],
+      "latency_ms": 25609,
+      "result": "PASS",
+      "reason": "ok"
+    },
+    {
+      "id": "F7",
+      "server": "A",
+      "scenario": "No AI keys: PDF with a missing answer",
+      "endpoint": "POST /api/v1/assistant/report",
+      "input": "1 question without an answer",
+      "expected": "PDF builds with 'Answer not generated in this session.' and a note",
+      "actual": "SmartPYQ Study Report\nPage 1\nSmartPYQ\nDBMS - indexing\nAI Study Report\nSemester: sem5\nSubject: Computer Science\nReport type: Questions with answers\nQuestions: 1\nAI-generated study help. This is not an official university answer key.\nVerify important facts against the source papers in the library.\n\nSmartPYQ Study Report\nPage 2\nQuestions and answers\n1. Explain indexing in databases. (8 marks)\nAnswer not generated in this session.\nNotes and limitations\n- Some answers could not be written. Ask again later to fill them.\n",
+      "http": 200,
+      "errors": [],
+      "latency_ms": 23069,
+      "result": "PASS",
+      "reason": "ok"
+    },
+    {
+      "id": "F8",
+      "server": "B",
+      "scenario": "Invalid AI keys: general doubt (chat/ask)",
+      "endpoint": "POST /api/v1/chat/ask",
+      "input": "What is a Nash equilibrium?",
+      "expected": "Friendly error frame 'Something went wrong while generating the answer', no stack trace, no key leak",
+      "actual": "",
+      "http": 200,
+      "errors": [
+        "Something went wrong while generating the answer. Please try again."
+      ],
+      "latency_ms": 5986,
+      "result": "PASS",
+      "reason": "ok"
+    },
+    {
+      "id": "F9",
+      "server": "B",
+      "scenario": "Invalid AI keys: PYQ paper search",
+      "endpoint": "POST /api/v1/assistant/stream",
+      "input": "Show me Computer Science papers for semester 5",
+      "expected": "HTTP 200, real CS papers returned from DB, non-empty fallback text, done frame, no stack trace or key leak",
+      "actual": "Library search for: semester=sem5, subject=Computer Science.\nI found 3 approved paper(s) in the library:\n- Computer Science — Semester V PYQ 2024-25 (2025, sem5)\n- Computer Science — Semester V PYQ 2023-24 (2024, sem5)\n- Computer Science — Semester V PYQ 2022-23 (2023, sem5)\nThe AI answer service is not configured right now, so I can only show the library data above. Ask again later for written answers.",
+      "http": 200,
+      "errors": [
+        "The AI answer service did not respond. The library results above are real."
+      ],
+      "latency_ms": 3026,
+      "result": "PASS",
+      "reason": "ok"
+    },
+    {
+      "id": "F10",
+      "server": "B",
+      "scenario": "Invalid AI keys: general question via assistant",
+      "endpoint": "POST /api/v1/assistant/stream",
+      "input": "Explain photosynthesis in simple terms.",
+      "expected": "HTTP 200, done frame, non-empty fallback text, no stack trace or key leak",
+      "actual": "Library search for: no academic context yet.\nNo approved paper matches these details in the current library.\nThe AI answer service is not configured right now, so I can only show the library data above. Ask again later for written answers.",
+      "http": 200,
+      "errors": [
+        "The AI answer service did not respond. The library results above are real."
+      ],
+      "latency_ms": 3806,
+      "result": "PASS",
+      "reason": "ok"
+    },
+    {
+      "id": "F11",
+      "server": "B",
+      "scenario": "Invalid AI keys: exam answer generation",
+      "endpoint": "POST /api/v1/assistant/answers",
+      "input": "Define DBMS. (2 marks)",
+      "expected": "HTTP 200 JSON with available=false and a friendly failure message",
+      "actual": "The AI could not write the answers. Please try again.",
+      "http": 200,
+      "errors": [
+        "The AI could not write this answer. Try again."
+      ],
+      "latency_ms": 1684,
+      "result": "PASS",
+      "reason": "ok"
+    },
+    {
+      "id": "F12",
+      "server": "B",
+      "scenario": "Invalid AI keys: PDF with a missing answer",
+      "endpoint": "POST /api/v1/assistant/report",
+      "input": "1 question without an answer",
+      "expected": "PDF still builds with the placeholder and note (no crash)",
+      "actual": "SmartPYQ Study Report\nPage 1\nSmartPYQ\nDBMS - indexing\nAI Study Report\nSemester: sem5\nSubject: Computer Science\nReport type: Questions with answers\nQuestions: 1\nAI-generated study help. This is not an official university answer key.\nVerify important facts against the source papers in the library.\n\nSmartPYQ Study Report\nPage 2\nQuestions and answers\n1. Explain indexing in databases. (8 marks)\nAnswer not generated in this session.\nNotes and limitations\n- Some answers could not be written. Ask again later to fill them.\n",
+      "http": 200,
+      "errors": [],
+      "latency_ms": 17700,
+      "result": "PASS",
+      "reason": "ok"
+    }
+  ]
+}

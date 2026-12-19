@@ -387,6 +387,18 @@ async def _tool_extract_questions(ctx: ToolContext, args: ExtractQuestionsArgs) 
             result["note"] = (
                 f"Question {args.question_number} was not found. Say so and do not invent it."
             )
+    elif not questions and merged.get("subject"):
+        from app.routers.assistant import get_subjects_with_questions
+
+        with_questions = await get_subjects_with_questions(ctx.db)
+        result["note"] = (
+            f"The library has 0 questions for subject '{merged['subject']}'. "
+            "Say plainly that the library has no questions for this subject and do "
+            "not invent questions. Do not claim this subject is the only subject in "
+            "the library. Subjects that have questions in the library: "
+            f"{', '.join(with_questions) or 'none'}. "
+            "Never invent extra questions to reach the requested count."
+        )
     elif len(questions) < args.limit:
         result["note"] = (
             f"The library has only {len(questions)} matching question(s). "

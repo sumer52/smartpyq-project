@@ -654,6 +654,20 @@ def _evidence_block(
     return "\n".join(lines) if lines else "No library evidence matched this request."
 
 
+async def get_subjects_with_questions(db: AsyncSession) -> List[str]:
+    """Subjects that have at least one stored question (not only a paper)."""
+    from app.models.question import Question
+
+    rows = await db.execute(
+        select(Paper.subject)
+        .join(Question, Question.paper_id == Paper.id)
+        .where(Paper.status == PaperStatus.APPROVED)
+        .distinct()
+        .order_by(Paper.subject.asc())
+    )
+    return [row[0] for row in rows.all() if row[0]]
+
+
 def _context_line(context: Dict[str, Any]) -> str:
     parts = []
     for key in ("university", "course", "stream", "semester", "subject", "year"):
@@ -817,6 +831,44 @@ async def assistant_stream(
                 yield json.dumps({"type": "topics", "topics": topics})
             if questions:
                 yield json.dumps({"type": "questions", "questions": questions})
+
+            # No stored questions for this subject: answer from the DB only.
+            # The model sometimes claims "Botany is the only subject in the
+            # library" after seeing one paper, which is false and confusing.
+            wants_questions = bool(
+                context.get("count")
+                or context.get("question_number")
+                or "answers" in intents
+                or "practice" in intents
+                or "repeats" in intents
+            )
+            if (
+                wants_questions
+                and context.get("subject")
+                and not questions
+                and not (repeats or {}).get("groups")
+                and not (topics or {}).get("topics")
+            ):
+                with_questions = await get_subjects_with_questions(db)
+                papers_only = [name for name in subjects if name not in with_questions]
+                subject_name = context["subject"]
+                if "report" in intents:
+                    reply = (
+                        f"The library has no questions stored for {subject_name}, so I cannot create a PDF "
+                        "of library questions for it yet. Paste or upload the questions for the PDF, or choose "
+                        f"a subject that has questions: {', '.join(with_questions) or 'none'}.\n\n"
+                        f"Subjects that have papers but no questions yet: {', '.join(papers_only) or 'none'}."
+                    )
+                else:
+                    reply = (
+                        f"The library has no questions stored for {subject_name}. "
+                        "I cannot list or invent questions that are not in the library.\n\n"
+                        f"Subjects that have questions in the library: {', '.join(with_questions) or 'none'}.\n"
+                        f"Subjects that have papers but no questions yet: {', '.join(papers_only) or 'none'}."
+                    )
+                yield json.dumps({"type": "content", "content": reply})
+                yield json.dumps({"type": "done"})
+                return
 
             # Grounded model answer
             from app.utils.ai import AIMessage, ai_service

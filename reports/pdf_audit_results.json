@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T01:52:44.916724+00:00",
+  "generated_at": "2026-12-19T02:45:59.734694+00:00",
   "total": 17,
   "passed": 17,
   "failed": 0,
@@ -226,7 +226,7 @@
       "title": "Programming - Bubble sort with Python code",
       "mode": "answers",
       "pages": 3,
-      "bytes": 1327348,
+      "bytes": 1622992,
       "file": "reports\\pdf_samples\\06_code_bubble_sort_8mark.pdf",
       "script_checked": "n/a",
       "answer_checks": {
@@ -244,23 +244,23 @@
         },
         {
           "page": 2,
-          "chars": 1729,
-          "lines": 42,
-          "content_chars": 1699,
-          "last_line": "Time complexity measures how long the algorithm takes to run as the input size g"
+          "chars": 1374,
+          "lines": 39,
+          "content_chars": 1344,
+          "last_line": "Bubble sort uses only a few extra variables."
         },
         {
           "page": 3,
-          "chars": 1456,
-          "lines": 35,
-          "content_chars": 1426,
-          "last_line": "For large data, we use faster algorithms like Merge Sort or Quick Sort."
+          "chars": 1181,
+          "lines": 21,
+          "content_chars": 1151,
+          "last_line": "characteristics."
         }
       ],
-      "text_sample": "SmartPYQ Study Report\nPage 1\nSmartPYQ\nProgramming - Bubble sort with Python\ncode\nAI Study Report\nUniversity: Osmania University\nCourse / stream: B.Sc\nSemester: sem5\nSubject: Computer Science\nReport type: Questions with answers\nQuestions: 1\nAI-generated study help. This is not an official university answer key.\nVerify important facts against the source papers in the library.\n\nSmartPYQ Study Report\nPage 2\nQuestions and answers\n1. Write a Python program for bubble sort and explain its time complexity. (8 marks)\nNote: This is study help, not an official answer key.\nIntroduction\nBubble sort is a si",
+      "text_sample": "SmartPYQ Study Report\nPage 1\nSmartPYQ\nProgramming - Bubble sort with Python\ncode\nAI Study Report\nUniversity: Osmania University\nCourse / stream: B.Sc\nSemester: sem5\nSubject: Computer Science\nReport type: Questions with answers\nQuestions: 1\nAI-generated study help. This is not an official university answer key.\nVerify important facts against the source papers in the library.\n\nSmartPYQ Study Report\nPage 2\nQuestions and answers\n1. Write a Python program for bubble sort and explain its time complexity. (8 marks)\nIntroduction\nBubble sort is one of the simplest sorting algorithms.\nIt repeatedly step",
       "issues": [],
       "result": "PASS",
-      "latency_ms": 14247,
+      "latency_ms": 35635,
       "via": "http"
     },
     {

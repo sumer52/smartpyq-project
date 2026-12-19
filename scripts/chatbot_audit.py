@@ -478,11 +478,13 @@ def build_cases() -> List[Dict[str, Any]]:
                 return False, problem
             if result.get("questions"):
                 return False, f"returned {len(result['questions'])} questions for a subject that has none"
-            text = result["text"].lower()
+            text = re.sub(r"[*_`]", "", result["text"].lower())
             if subject.lower() not in text:
                 return False, "answer does not mention the subject"
             if not any(w in text for w in ("no questions", "not have any questions", "has no question", "no question", "0 questions", "zero questions", "does not have questions", "no approved questions")):
                 return False, "answer does not say that the papers have no questions"
+            if re.search(r"only subject (?:present |available )?in the library is", text):
+                return False, "answer wrongly claims this is the only subject in the library"
             return True, ok_text(result)
 
         return check

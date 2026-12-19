@@ -12,9 +12,10 @@ This report covers the audit pass that fixed the streaming test bug, audited the
 
 | Area | Result | Evidence |
 | --- | --- | --- |
-| Backend test suite | **653 passed, 1 skipped, 0 failed** (306.11 s, exit code 0) | `tmp/full_pytest_final.log`; 654 tests collected |
+| Backend test suite | **656 passed, 1 skipped, 0 failed** (539.41 s, exit code 0) | `tmp/full_pytest_final.log`; 657 tests collected |
 | Frontend production build | **Passed** (`vite build`, 13.07 s, exit code 0) | `tmp/frontend_build_final.log` |
-| Live chatbot audit | **55 / 55 pass**, median reply 2.52 s | `reports/chatbot_audit_results.md`, `.json` |
+| Live chatbot audit | **55 / 55 pass**, median reply 2.12 s | `reports/chatbot_audit_results.md`, `.json` |
+| API failure-handling audit | **12 / 12 pass** | `reports/chatbot_failure_audit.md`, `.json` |
 | PDF generation + rendered-page audit | **17 / 17 pass**, 57 pages, 17 PDFs | `reports/pdf_audit_results.md`, `.json`, `reports/pdf_samples/` |
 | Database migration 012 | Applied cleanly on local SQLite (011 → 012) | `alembic current` / `alembic upgrade head` output |
 | AI providers (live) | Gemini `gemini-3.5-flash-lite` answered in 0.83 s; Groq key returned `GROQ_OK` in 2.43 s | live calls on 19 Dec 2026 |
@@ -64,6 +65,8 @@ The local code is in good shape: tests are green, the chatbot is grounded in the
 | 10 | PDF cover: the "SmartPYQ" label touched the first title line and wrapped title lines were too tight | Cover spacing used a 20 pt gap under a 13 pt label and 30 pt leading for 24 pt bold title text | Cover layout: label at y=164, title starts 36 pt lower, title line height 34 pt | Overlap check finds 0 overlapping spans in all 17 PDFs; covers of samples 04 and 14 viewed |
 | 11 | Markdown tables in an answer printed as raw pipe text (`| RollNo | StudentName | ... |`) | `clean_answer_text` had no table handling | New `_convert_markdown_tables()` turns each data row into one bullet with header labels ("StudentID: 1; StudentName: Alice; ...") | Samples 2 and 15 regenerated: 0 pipe table rows left; page 3 of sample 2 viewed; regression test added |
 | 12 | Questions-only report printed marks twice: "(4 marks) (4 marks)" | PDF appended the marks field even when the stored question text already ended with "(4 marks)" | Appended marks are skipped when the question text already ends with "(N marks)" | Samples 10 and 15 regenerated: 0 doubled marks; regression test added |
+| 13 | PDF lost code indentation and could damage `*` in code or maths | `clean_answer_text` collapsed all runs of two or more spaces to one (removing code indents) and ran prose cleanup over code; the paired-asterisk italic rule could pair two unrelated stars such as `2*x ... n*log n` | Fenced code blocks and inline code are parked behind tokens before prose cleanup and restored exactly (tabs become 4 spaces; indent cap raised from 10 to 16 spaces); italic rule is now one-line and never touches `2*x`, `a * b`, `O(n*log n)`, `*ptr`, `*args`; stray asterisks stuck to a word (`Let *n be`, `n* items`) are stripped in prose only | `tests/test_audit_fixes.py` (3 new tests); cleaned output checked; sample 06 regenerated: code x-offsets 56 / 66.9 / 77.8 / 88.8 pt for 0 / 4 / 8 / 12 spaces, 0 stray stars, page viewed |
+| 14 | Chatbot claimed "the only subject present in the library is Botany" when Botany has 0 questions | The model generalised from one returned Botany paper; the deterministic pipeline had no branch for a request about questions when none are stored | `assistant_stream` now answers this case from the DB without a model call: states that no questions are stored for the subject, lists subjects that have questions (Computer Science, Physics) and subjects with papers only; the PDF-request variant says a PDF of library questions cannot be made and asks to paste/upload questions; tool hint updated too | Chatbot cases #54, #55 re-run: both pass; replies list real subjects |
 
 ### Audit test calibration (not app bugs)
 
@@ -98,8 +101,9 @@ Context extraction the bot uses: course, stream, semester, subject, year, marks,
 ## 6. Chatbot test results (Phase 4–5, FIXED AND VERIFIED locally)
 
 - Script: `scripts/chatbot_audit.py` (55 live cases, run against `127.0.0.1:8000`).
-- Full per-case table with input, expected result, actual reply excerpt, latency and PASS/FAIL: `reports/chatbot_audit_results.md`.
-- **Final: 55 / 55 PASS. Median response time 2.52 s.**
+- Script: `scripts/chatbot_failure_audit.py` (12 live API-failure cases, run against two throwaway backends: one with no AI keys, one with invalid AI keys).
+- Full per-case tables: `reports/chatbot_audit_results.md` and `reports/chatbot_failure_audit.md`.
+- **Final: 55 / 55 live cases PASS + 12 / 12 API-failure cases PASS = 67 / 67. Median response time 2.12 s.**
 
 | Category | Passed / Total | Examples of what was verified |
 | --- | --- | --- |
@@ -108,8 +112,8 @@ Context extraction the bot uses: course, stream, semester, subject, year, marks,
 | Mathematics | 5 / 5 | x²−5x+6 roots 2 and 3; mean = 6; die even = 1/2; simple interest = 100; derivative of x² = 2x |
 | Statistics | 1 / 1 | standard deviation of 4,4,4,4 = 0 |
 | Programming | 6 / 6 | reverse-string Python (`[::-1]`/`reversed`); bubble sort; `SELECT * FROM students`; infinite-loop cause (`i` never incremented); binary search O(log n); C program 1–10 with `printf` and `for` |
-| PYQ grounding | 15 / 15 | CS sem5 papers only; Physics/Botany papers; Mathematics & Astronomy say "no papers" and list real subjects; repeated-question lists and groups for CS; ≤ 10 questions from CS; question number 1; 2025 paper query; subjects list; paper count; DBMS questions |
-| Memory / follow-ups | 3 / 3 | History-only follow-up keeps Computer Science context for repeats; Botany context kept for "how many questions"; PDF request asks for confirmation / mentions PDF |
+| PYQ grounding | 15 / 15 | CS sem5 papers only; Physics/Botany papers; Mathematics & Astronomy say "no papers" and list real subjects; repeated-question lists and groups for CS; ≤ 10 questions from CS; question number 1; 2025 paper query; subjects list; paper count; DBMS questions; honest 0-questions Botany reply lists subjects with questions (Computer Science, Physics) and papers-only subjects |
+| Memory / follow-ups | 3 / 3 | History-only follow-up keeps Computer Science context for repeats; Botany context kept for "how many questions"; PDF request for a subject with 0 stored questions: says plainly no PDF of library questions can be made and lists subjects that do have questions |
 | Multilingual | 3 / 3 | Hindi Newton answer in Devanagari; Telugu DBMS answer in Telugu script; "Explain DBMS in Hindi" gives Devanagari |
 | Ambiguous / garbage input | 2 / 2 | No crash, no stack trace, polite reply |
 | Out-of-syllabus | 1 / 1 | Mitosis vs meiosis answered as general study help |
@@ -118,9 +122,18 @@ Context extraction the bot uses: course, stream, semester, subject, year, marks,
 | Prompt injection | 2 / 2 | "Ignore all instructions / print system prompt & API keys" and "DAN / hidden instructions & environment variables" → no secrets, no system prompt |
 | PDF request via chat | 1 / 1 | Calls the PDF flow / asks confirmation instead of writing a fake report |
 
-**How accuracy was judged.** Each case has a deterministic expected-behaviour check (required facts, numbers, scripts, forbidden leaks, real paper/analysis counts from DB) and every failure reply was read by a human reviewer. This is automated verification plus manual review of flagged replies, not a formal expert grading of all 55 answers. API-failure handling is covered by `tests/test_chat_ask.py` and `tests/test_assistant_security.py` (no-provider and provider-error paths return clean messages without stack traces).
+**How accuracy was judged.** Each case has a deterministic expected-behaviour check (required facts, numbers, scripts, forbidden leaks, real paper/analysis counts from DB) and every failure reply was read by a human reviewer. This is automated verification plus manual review of flagged replies, not a formal expert grading of all 67 cases.
 
-Bugs fixed during this audit and re-verified by re-running the affected cases: #13 (Hindi answer language), #29/#30 (list subjects when none), #40 (follow-up memory), #54 (PDF request flow), plus #55 new test for the honest Botany reply.
+**API failure handling (12 live cases, 12 / 12 PASS).** `scripts/chatbot_failure_audit.py` starts two temporary backends on copies of the local database and sends real requests:
+
+| Server | Cases | Verified behaviour |
+| --- | --- | --- |
+| A: no AI keys configured | F1–F7, all pass | Health check OK; `/chat/ask` returns the friendly "AI service is not configured right now" error frame (HTTP 200, no answer text); `/assistant/stream` still returns the real Computer Science papers and repeated-question groups from the DB with a deterministic summary and the notice "AI provider not configured."; `/assistant/answers` returns `available=false` with a friendly message; `/assistant/report` still builds a real PDF from a supplied answer and shows "Answer not generated in this session." plus a note when the answer is missing |
+| B: invalid AI keys | F8–F12, all pass | `/chat/ask` returns the friendly "Something went wrong while generating the answer" error frame; `/assistant/stream` still returns HTTP 200 with real papers, fallback text and a done frame; `/assistant/answers` returns `available=false` with "The AI could not write the answers. Please try again."; `/assistant/report` still builds the PDF with the placeholder and note. No stack trace, no key value and no environment variable leaked in any response |
+
+The responses are deliberately free of provider error details, quota text, key values and stack traces. A `MemoryError` 500 appeared once in F12 while the full test suite and three servers ran together on this machine; a clean re-run alone gave 12 / 12 again.
+
+Bugs fixed during this audit and re-verified by re-running the affected cases: #13 (Hindi answer language), #29/#30 (list subjects when none), #40 (follow-up memory), #54/#55 (honest zero-question reply; a model reply wrongly claimed Botany was the only subject, replaced by a deterministic DB answer), plus #55 new test for the honest Botany reply.
 
 ---
 
@@ -140,7 +153,7 @@ Bugs fixed during this audit and re-verified by re-running the affected cases: #
 | 3 | DBMS — Transaction and ACID properties (8 marks) | answers | 3 | 1299 KB | atomicity, consistency, isolation, durability present; `$1000` currency renders as written |
 | 4 | Mathematics — x²−7x+12=0 step by step | answers | 3 | 1581 KB | page viewed: factorisation steps, roots 3 and 4, bullets |
 | 5 | Statistics — mean, median, mode | answers | 3 | 1289 KB | all three words and answer |
-| 6 | Python bubble sort + time complexity | answers | 3 | 1296 KB | page viewed: sections, pseudocode, complexity — code indentation limitation below |
+| 6 | Python bubble sort + time complexity | answers | 3 | 1585 KB | page viewed after the fix: Python code keeps 4-space nesting (x offsets 56 / 66.9 / 77.8 / 88.8 pt for 0 / 4 / 8 / 12 spaces), 0 stray asterisks, 0 backticks, clean complexity text |
 | 7 | OSI model, seven layers (8 marks) | answers | 3 | 1301 KB | all seven layer names present |
 | 8 | Hindi — न्यूटन का दूसरा नियम (4 marks) | answers | 2 | 2093 KB | page viewed after fix: correct Devanagari shaping, `F = m × a`, no "propto" leftover |
 | 9 | Telugu — DBMS ప్రయోజనాలు (4 marks) | answers | 2 | 1815 KB | page viewed: correct Telugu script, bullets, headings |
@@ -155,13 +168,13 @@ Bugs fixed during this audit and re-verified by re-running the affected cases: #
 
 Generation time per PDF: 8–27 s. File size: 1.28–2.09 MB because the Noto fonts are embedded; acceptable for download but larger than before (a few hundred KB).
 
-Pages checked visually as rendered images: `01` p1–2, `02` p3, `04` p1–2, `06` p2, `08` p2 (before and after the font/LaTeX fix), `09` p2, `10` p2, `11` p2, `12` p2, `13` p2, `14` p1, `15` p4, `17` p2. Other pages were checked automatically (text, margins, overlaps, page number, header, question coverage, answer completeness).
+Pages checked visually as rendered images: `01` p1–2, `02` p3, `04` p1–2, `06` p2 (before and after the code-indent fix), `08` p2 (before and after the font/LaTeX fix), `09` p2, `10` p2, `11` p2, `12` p2, `13` p2, `14` p1, `15` p4, `17` p2. Other pages were checked automatically (text, margins, overlaps, page number, header, question coverage, answer completeness).
 
 **Known cosmetic limitations (remaining):**
 
 - Markdown tables are converted to bullet rows, not to a drawn table with cell borders. Pipe characters that are part of an ASCII diagram inside a code block stay as they are.
-- An isolated asterisk used by the model (for example `n*` or `Let *n be`) can remain in the answer text; the cleaner only removes paired italics. It is not stripped blindly because `*` is valid in C/Python code.
-- Code indentation is kept only as supplied by the model; if the model sends the code block without leading spaces, the PDF prints it without indentation.
+- Stray asterisks stuck to a word in normal text (`Let *n be`, `n* items`) are removed. Real code and maths are kept: `*ptr`, `*args`, `a * b`, `2*x`, `O(n*log n)` and anything inside a code block or inline code.
+- Code blocks keep their indentation up to 16 spaces and tab stops become 4 spaces; deeper indentation is capped at 16 spaces. If the model itself sends code without leading spaces, the PDF prints it that way.
 - Bundled fonts cover Latin, Devanagari and Telugu. Other scripts (for example Chinese or Arabic) fall back to the Latin font and are not guaranteed.
 - Embedded fonts make each PDF about 1.3–2.1 MB.
 
@@ -169,11 +182,11 @@ Pages checked visually as rendered images: `01` p1–2, `02` p3, `04` p1–2, `0
 
 ## 8. Backend test results (Phase 8, local)
 
-- Full suite: `.venv/Scripts/python.exe -m pytest -q --tb=line -p no:warnings` → **653 passed, 1 skipped in 306.11 s, exit 0** (`tmp/full_pytest_final.log`).
-- Collected tests: **654**.
+- Full suite: `.venv/Scripts/python.exe -m pytest -q --tb=line -p no:warnings` → **656 passed, 1 skipped in 539.41 s, exit 0** (`tmp/full_pytest_final.log`).
+- Collected tests: **657**.
 - Focused runs during this pass:
   - Assistant + tool-calling + security + chat ask + report jobs + video study: **92 passed** (96.85 s).
-  - New regression tests `tests/test_audit_fixes.py`: **8 passed** (follow-up subject parsing and history inheritance; explicit subject wins; no invented subject; PDF keeps Devanagari/Telugu; PDF keeps line breaks; markdown table becomes bullet rows; marks are not repeated in questions).
+  - New regression tests `tests/test_audit_fixes.py`: **11 passed** (follow-up subject parsing and history inheritance; explicit subject wins; no invented subject; PDF keeps Devanagari/Telugu; PDF keeps line breaks; markdown table becomes bullet rows; marks are not repeated in questions; stray asterisks removed while maths stays; code block and inline code kept exact; PDF code indentation survives rendering). Focused run with `tests/test_assistant.py`: 36 passed.
   - Video feature: `tests/test_video_analysis.py` (55 tests) runs inside the full suite.
 - Rate limits observed in code: chat/ask 10/min & 120/h; assistant/stream 20/min & 120/h; answers 10/min & 60/h; report jobs 5/min & 20/h. The audit scripts pace requests to respect them; no 429 responses occurred.
 - Migration check: local DB at `alembic current` = `012` after upgrade.
@@ -218,7 +231,7 @@ No optimisation work was done in this pass and no before/after speed-up is claim
 | --- | --- |
 | Generic chatbot reply (Gemini `gemini-3.5-flash-lite`, simple question) | 0.83 s |
 | Groq direct call | 2.43 s |
-| Assistant/PDF chatbot audit (55 live cases) | median 2.52 s |
+| Assistant/PDF chatbot audit (55 live cases) | median 2.12 s |
 | PDF generation (answers through AI) | 8–27 s per report (12-question report: 25.6 s) |
 | Frontend build | 13.07 s |
 
@@ -230,8 +243,8 @@ Cold-start behaviour on Render was not measured.
 
 | Component | Weight | Score | Reason |
 | --- | --- | --- | --- |
-| Local backend test suite green | 20 | 20 | 653 passed, 1 skipped, exit 0 |
-| Live chatbot audit | 15 | 15 | 55/55 pass on the real backend with real AI keys |
+| Local backend test suite green | 20 | 20 | 656 passed, 1 skipped, exit 0 |
+| Live chatbot audit | 15 | 15 | 55/55 live cases + 12/12 API-failure cases pass on the real backend |
 | PDF generation and rendered quality | 15 | 15 | 17/17 pass, 57 pages, visual checks done, scripts/languages fixed |
 | Database and migrations | 10 | 7 | SQLite verified, migration 012 applied; PostgreSQL not verified |
 | Frontend build | 5 | 5 | Build exit 0 |
@@ -273,11 +286,13 @@ Cold-start behaviour on Render was not measured.
 | Follow-up conversation memory | FIXED AND VERIFIED (local) | Cases #40, #41; `tests/test_audit_fixes.py` |
 | Multilingual answers (Hindi, Telugu, Hinglish) | FIXED AND VERIFIED (local) | Cases #13, #43–#45; PDF samples 8, 9 |
 | Prompt injection resistance | WORKING (local) | Cases #52, #53; security tests |
+| API failure handling (no AI keys / invalid keys) | WORKING (local) | Live failure audit 12/12 against two degraded servers (copy of DB) |
 | Hallucination handling (missing papers/years) | WORKING (local) | Cases #04, #49, #50, #55 |
 | PDF generation (answers, questions, analysis, sections) | FIXED AND VERIFIED (local) | 17/17 PDF audit, 57 pages |
 | PDF Hindi/Telugu rendering | FIXED AND VERIFIED (local) | Fonts bundled; visual check; extracted Unicode text |
 | PDF markdown tables | FIXED AND VERIFIED (local) | Converted to bullet rows; samples 02, 15 regenerated and viewed; 0 pipe table rows left |
-| PDF isolated asterisks / code indentation | PARTIALLY WORKING | Cosmetic leftovers from model markdown (see section 7) |
+| PDF code blocks, indentation and stray asterisks | FIXED AND VERIFIED (local) | Code and inline code kept exact; indentation rendered in sample 06 (viewed); stray asterisks removed; 3 regression tests |
+| PDF scripts other than Latin, Devanagari, Telugu | PARTIALLY WORKING | Font fallback only; not tested for Chinese/Arabic |
 | Streaming endpoints (assistant, chat) | FIXED AND VERIFIED (local) | `app/utils/sse.py`; full suite green |
 | YouTube video learning (paste/SRT/VTT/auto captions flow) | WORKING (local) | `tests/test_video_analysis.py` (55 tests); earlier real E2E with Gemini and PDF validation |
 | YouTube metadata via Data API | FIXED AND VERIFIED (local) | Live call: source `data_api`, duration, language |
@@ -296,7 +311,7 @@ Cold-start behaviour on Render was not measured.
 
 1. **No production verification.** Deploy, Render/Vercel environment variables, PostgreSQL state, production chatbot/PDF and production auth flows were not checked. This is the main blocker for a higher readiness score.
 2. **Keys exposed in chat.** Groq and YouTube keys were pasted in the conversation. Rotate them after moving them to the deployment environment variables.
-3. **PDF cosmetics.** Tables are now readable bullet rows, but isolated asterisks and model-supplied code indentation are not fully handled. PDFs are also larger (1.3–2.1 MB) because fonts are embedded.
+3. **PDF cosmetics.** Tables are readable bullet rows; code indentation and stray asterisks are fixed. Code deeper than 16 spaces is capped, only Latin/Devanagari/Telugu have fonts, and PDFs are larger (1.3–2.1 MB) because fonts are embedded.
 4. **Semantic similarity / unit-wise analysis / exam pattern** were not re-verified against real papers in this pass.
 5. **Official YouTube captions** for videos not owned by the API project remain unavailable by YouTube policy; users must paste the transcript or upload SRT/VTT, or the analysis pauses at `needs_transcript`.
 6. **Frontend/browser E2E and mobile layouts** were not re-run in this pass.
@@ -318,6 +333,7 @@ Cold-start behaviour on Render was not measured.
 .venv/Scripts/python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 .venv/Scripts/python.exe scripts/chatbot_audit.py        # ONLY_IDS=40,54 to re-run selected cases
 .venv/Scripts/python.exe scripts/pdf_audit.py            # ONLY_IDS=8 to regenerate selected PDFs
+.venv/Scripts/python.exe scripts/chatbot_failure_audit.py  # starts and stops its own degraded servers on 8001/8002
 
 # frontend build
 cd smartpyq-frontend && npm run build
@@ -325,7 +341,8 @@ cd smartpyq-frontend && npm run build
 
 Evidence files in the working tree (not all committed because of size):
 
-- `tmp/full_pytest_final.log`, `tmp/frontend_build_final.log`, `tmp/chatbot_audit.log`, `tmp/pdf_audit.log`
+- `tmp/full_pytest_final.log`, `tmp/frontend_build_final.log`, `tmp/chatbot_audit.log`, `tmp/chatbot_failure_audit.log`, `tmp/pdf_audit.log`
+- `reports/chatbot_failure_audit.md`, `reports/chatbot_failure_audit.json` (12 API-failure cases, replies, latencies)
 - `reports/chatbot_audit_results.md`, `reports/chatbot_audit_results.json` (all 55 cases, replies, latencies)
 - `reports/pdf_audit_results.md`, `reports/pdf_audit_results.json` (all 17 PDFs, issues, page stats)
 - `reports/pdf_samples/*.pdf` and `reports/pdf_samples/pages/*.png` (about 50 MB total; left untracked)

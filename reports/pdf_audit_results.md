@@ -1,6 +1,6 @@
 # SmartPYQ PDF audit — sample generation and rendered-page checks
 
-Run at: 2026-12-19T01:52:44.916724+00:00
+Run at: 2026-12-19T02:45:59.734694+00:00
 Generated: 17 PDFs, 57 pages. Passed: **17/17**.
 
 | Id | Sample | Mode | Pages | Size (KB) | Result | Issues |
@@ -10,7 +10,7 @@ Generated: 17 PDFs, 57 pages. Passed: **17/17**.
 | 3 | 03_acid_8mark | answers | 3 | 1299 | PASS | - |
 | 4 | 04_quadratic_math_4mark | answers | 3 | 1582 | PASS | - |
 | 5 | 05_statistics_4mark | answers | 3 | 1291 | PASS | - |
-| 6 | 06_code_bubble_sort_8mark | answers | 3 | 1296 | PASS | - |
+| 6 | 06_code_bubble_sort_8mark | answers | 3 | 1585 | PASS | - |
 | 7 | 07_osi_model_8mark_long | answers | 3 | 1301 | PASS | - |
 | 8 | 08_hindi_newton_4mark | answers | 2 | 2093 | PASS | - |
 | 9 | 09_telugu_dbms_4mark | answers | 2 | 1815 | PASS | - |

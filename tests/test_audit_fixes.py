@@ -93,3 +93,68 @@ def test_pdf_does_not_repeat_marks_in_question():
     text = "\n".join(page.get_text() for page in doc)
     assert "(4 marks) (4 marks)" not in text
     assert "Define DBMS. (4 marks)" in text
+
+def test_clean_answer_text_strips_stray_asterisks_but_keeps_math():
+    from app.services.study_report import clean_answer_text
+
+    raw = "Let *n be the size and there are n* items. Use 2*x, a * b and O(n*log n) with *n* italic."
+    cleaned = clean_answer_text(raw)
+    assert "Let n be the size" in cleaned
+    assert "n items" in cleaned
+    assert "2*x" in cleaned
+    assert "a * b" in cleaned
+    assert "O(n*log n)" in cleaned
+    assert "n italic" in cleaned
+    assert "*" not in cleaned.replace("2*x", "").replace("a * b", "").replace("O(n*log n)", "")
+
+
+def test_clean_answer_text_keeps_code_block_and_inline_code_exact():
+    from app.services.study_report import clean_answer_text
+
+    raw = (
+        "Intro\n"
+        "```python\n"
+        "def f(a, *args):\n"
+        "    for x in args:\n"
+        "        *p, q = x\n"
+        "    return a * len(args)\n"
+        "```\n"
+        "Use `*ptr` in C and `a_b` names."
+    )
+    cleaned = clean_answer_text(raw)
+    assert "```" not in cleaned
+    assert "def f(a, *args):" in cleaned
+    assert "    for x in args:" in cleaned
+    assert "        *p, q = x" in cleaned
+    assert "    return a * len(args)" in cleaned
+    assert "*ptr" in cleaned
+    assert "a_b" in cleaned
+
+
+def test_pdf_code_indentation_survives_render():
+    answer = "```python\ndef f(a, *args):\n    for x in args:\n        *p, q = x\n    return a * len(args)\n```"
+    pdf = build_report_pdf("Code indent", {}, [{"question": "Code?", "answer": answer}], mode="answers")
+    doc = fitz.open(stream=pdf, filetype="pdf")
+    spans = []
+    for page in doc:
+        for block in page.get_text("dict")["blocks"]:
+            for line in block.get("lines", []):
+                for span in line.get("spans", []):
+                    text = span["text"].strip()
+                    if text:
+                        spans.append((span["bbox"], text))
+    joined = " ".join(text for _, text in spans)
+    assert "*args" in joined
+    assert "*p, q = x" in joined
+    assert "a * len(args)" in joined
+
+    def x_of(needle: str) -> float:
+        return next(bbox[0] for bbox, text in spans if needle in text)
+
+    def_x = x_of("def f(")
+    dx_for = x_of("for x in args") - def_x
+    dx_star = x_of("*p, q = x") - def_x
+    dx_return = x_of("return a * len(args)") - def_x
+    assert dx_for > 5, "4-space line lost its indent"
+    assert dx_star > dx_for + 5, "8-space line lost its indent"
+    assert abs(dx_return - dx_for) < 1.5, "return line should align with the for line"

@@ -277,7 +277,7 @@ def _layout(text: Any, size: float, width: float, bold: bool = False) -> List[tu
             out.append((0, ""))
             continue
         lead = len(raw_line) - len(raw_line.lstrip(" "))
-        indent = " " * min(lead, 10)
+        indent = " " * min(lead, 16)
         indent_width = _text_width(indent, size, bold)
         for wrapped in _wrap_line(raw_line.strip(), size, max(40.0, width - indent_width), bold):
             if wrapped:
@@ -495,6 +495,57 @@ def _convert_markdown_tables(text: str) -> str:
     return "\n".join(out)
 
 
+_CODE_FENCE_RE = re.compile(r"```[A-Za-z0-9_+.\-]*[ \t]*\n?(.*?)```", re.S)
+
+
+def _protect_code(text: str) -> tuple:
+    """Park fenced code blocks behind tokens so prose cleanup cannot touch them.
+
+    Code keeps its indentation and its own characters (``*ptr``, ``*args``,
+    ``a * b``, braces, backslashes). Tabs become four spaces so indentation
+    survives the PDF layout.
+    """
+    blocks: List[str] = []
+
+    def keep(match: "re.Match[str]") -> str:
+        body = (match.group(1) or "").replace("\r", "")
+        lines = [line.rstrip().replace("\t", "    ") for line in body.split("\n")]
+        while lines and not lines[0].strip():
+            lines.pop(0)
+        while lines and not lines[-1].strip():
+            lines.pop()
+        blocks.append("\n".join(lines))
+        return f"\n@@CODEBLOCK{len(blocks) - 1}@@\n"
+
+    protected = _CODE_FENCE_RE.sub(keep, text)
+    # An unclosed fence marker must not reach the page.
+    protected = protected.replace("```", "")
+    return protected, blocks
+
+
+def _protect_inline_code(text: str) -> tuple:
+    """Park `inline code` behind tokens so `*ptr` or `a_b` inside it stays exact."""
+    spans: List[str] = []
+
+    def keep(match: "re.Match[str]") -> str:
+        spans.append(match.group(1))
+        return f"@@INLINECODE{len(spans) - 1}@@"
+
+    return re.sub(r"`([^`\n]*)`", keep, text), spans
+
+
+def _strip_stray_asterisks(text: str) -> str:
+    """Remove markdown asterisks the model left stuck to a word.
+
+    Examples fixed: "Let *n be ...", "there are n* elements".
+    Kept on purpose: "a * b", "2*x", "O(n*log n)" and anything inside code
+    (code is protected before this runs).
+    """
+    text = re.sub(r"(^|[\s(\[{'" + '"' + r"“‘])\*(?=[A-Za-z0-9])", r"\1", text, flags=re.M)
+    text = re.sub(r"(?<=[A-Za-z0-9])\*(?=$|[\s.,;:)!?\]}" + '"' + r"”’])", "", text, flags=re.M)
+    return text
+
+
 def clean_answer_text(text: Any) -> str:
     """Remove markdown and LaTeX markup so an answer reads well on paper.
 
@@ -507,9 +558,9 @@ def clean_answer_text(text: Any) -> str:
     if not text.strip():
         return ""
 
-    # Drop fenced code blocks but keep their contents.
-    text = re.sub(r"```[a-zA-Z0-9_+-]*\n?", "", text)
-    text = text.replace("```", "")
+    # Park fenced code and inline code so the prose cleanup below leaves them exact.
+    text, code_blocks = _protect_code(text)
+    text, inline_code = _protect_inline_code(text)
 
     # Markdown links and images: keep the visible text.
     text = re.sub(r"!\[([^\]]*)\]\([^)]*\)", r"\1", text)
@@ -518,11 +569,13 @@ def clean_answer_text(text: Any) -> str:
     # Bold and italic markers.
     text = re.sub(r"\*\*(.+?)\*\*", r"\1", text, flags=re.S)
     text = re.sub(r"__(.+?)__", r"\1", text, flags=re.S)
-    text = re.sub(r"(?<!\*)\*(?!\*)(\S(?:.*?\S)?)\*(?!\*)", r"\1", text, flags=re.S)
+    # Single-asterisk italics only inside one line and away from maths/code such
+    # as 2*x or O(n*log n), where the two stars belong to different expressions.
+    text = re.sub(r"(?<![\w*])\*(?![*\s])([^*\n]+?)(?<![\s*])\*(?![\w*])", r"\1", text)
     text = re.sub(r"(?<!_)_(?!_)(\S(?:.*?\S)?)_(?!_)", r"\1", text, flags=re.S)
 
-    # Inline code.
-    text = re.sub(r"`([^`]*)`", r"\1", text)
+    # Inline code is parked; only an unmatched stray backtick is removed here.
+    text = text.replace("`", "")
 
     # Markdown tables become bullet rows (the PDF has no table grid).
     text = _convert_markdown_tables(text)
@@ -565,9 +618,18 @@ def clean_answer_text(text: Any) -> str:
     # Drop leftover braces.
     text = text.replace("{", "").replace("}", "")
 
+    # Stray asterisks stuck to words ("Let *n be", "n* items").
+    text = _strip_stray_asterisks(text)
+
     # Tidy spacing.
     text = re.sub(r"[ \t]{2,}", " ", text)
     text = re.sub(r"\n{3,}", "\n\n", text)
+
+    # Put parked inline code and fenced code back, untouched.
+    for index, span in enumerate(inline_code):
+        text = text.replace(f"@@INLINECODE{index}@@", span)
+    for index, block in enumerate(code_blocks):
+        text = text.replace(f"@@CODEBLOCK{index}@@", block)
     return text.strip()
 
 
