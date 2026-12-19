@@ -89,6 +89,7 @@ export default function IntroTypingText({ step = 0, reducedMotion = false }) {
       >
         {line.support}
       </motion.p>
+      {step === 0 && <p style={{ marginTop: 18, fontSize: '0.85rem', color: '#ffbd92' }}>Tap or click anywhere to continue →</p>}
       {step > 0 && (
         <div className="sp-intro__processing" aria-hidden="true">
           {(step === 1 ? ['COURSE', 'SEMESTER', 'SUBJECT', 'YEAR'] : ['PAST PAPERS', 'REPEATED TOPICS', 'PATTERNS']).map((item, index) => (
