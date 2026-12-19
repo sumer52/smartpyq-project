@@ -8,8 +8,8 @@ import './intro.css';
 
 const INTRO_SCENES = [
   { id: 'welcome', label: 'Welcome', tone: 'violet' },
-  { id: 'analyze', label: 'Analyze', tone: 'blue' },
-  { id: 'predict', label: 'Predict', tone: 'cyan' },
+  { id: 'analyze', label: 'Find papers', tone: 'blue' },
+  { id: 'predict', label: 'Exam patterns', tone: 'cyan' },
   { id: 'insights', label: 'Insights', tone: 'pink' },
   { id: 'smartpyq', label: 'SmartPYQ', tone: 'brand' },
 ];
