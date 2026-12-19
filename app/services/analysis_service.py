@@ -65,7 +65,7 @@ def repeat_pair(a: str, b: str) -> bool:
     if bool(re.search(neg, a)) != bool(re.search(neg, b)):
         return False
     stop = {"a", "an", "the", "of", "to", "and", "in", "is", "what", "how", "with",
-            "explain", "define", "describe", "discuss", "write", "give", "list", "mention",
+            "explain", "explanation", "define", "definition", "describe", "description", "discuss", "write", "give", "list", "mention",
             "example", "examples", "its", "it", "their", "for", "on"}
     def tokens(s):
         return set(re.findall(r"[\w]+", s)) - stop
@@ -73,19 +73,30 @@ def repeat_pair(a: str, b: str) -> bool:
     overlap = len(ta & tb) / max(1, len(ta | tb))
     # Short questions require extremely close wording.
     ratio = SequenceMatcher(None, a, b, autojunk=False).ratio()
-    return bool(ta & tb) and ratio >= 0.77 and overlap >= 0.50
+    return bool(ta & tb) and ((ratio >= 0.77 and overlap >= 0.50) or (ta == tb and len(ta) >= 3))
 
 
 def _cluster_similar(texts: List[str], threshold: float) -> List[List[int]]:
     """Complete-link clusters: each member must be a plausible repeat of
     every other member. The threshold remains a conservative similarity floor."""
+    try:
+        from sklearn.feature_extraction.text import TfidfVectorizer
+        from sklearn.metrics.pairwise import cosine_similarity
+    except ImportError:
+        logger.warning("scikit-learn not available; similar grouping disabled")
+        return []
     normalized = [clean_match_text(t) for t in texts]
+    if len(normalized) < 2:
+        return []
+    try:
+        matrix = TfidfVectorizer(max_features=5000, stop_words="english").fit_transform(normalized)
+    except ValueError:
+        return []
+    similarity = cosine_similarity(matrix)
     groups: List[List[int]] = []
     for i, text in enumerate(normalized):
         for group in groups:
-            if all(repeat_pair(text, normalized[j]) and
-                   SequenceMatcher(None, text, normalized[j], autojunk=False).ratio() >= max(threshold, 0.77)
-                   for j in group):
+            if all(repeat_pair(text, normalized[j]) and similarity[i][j] >= threshold for j in group):
                 group.append(i)
                 break
         else:
