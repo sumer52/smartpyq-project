@@ -234,7 +234,7 @@ const AdminDashboardPage = () => {
           </div>
           <div className="flex items-center gap-2">
             <Link
-              to="/upload"
+              to="/admin/upload"
               className="inline-flex items-center gap-2 rounded-lg bg-linear-to-r from-emerald-500 to-accent-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:from-emerald-400 hover:to-accent-500"
             >
               <ArrowUpTrayIcon className="h-4 w-4" /> Upload PDF
