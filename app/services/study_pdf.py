@@ -2,8 +2,90 @@
 import html
 import io
 import re
+import uuid
 
 import fitz
+import ziamath
+
+# MuPDF supports SVG paths but not the SVG2 symbol references used by default.
+ziamath.config.svg2 = False
+
+_MATH_OR_CODE = re.compile(
+    r"(?P<fence>^[ \t]*```[^\n]*(?:\n|$).*?(?:^[ \t]*```[^\n]*(?:\n|$)|\Z))"
+    r"|(?P<code>`[^`\n]+`)"
+    r"|(?P<display>\$\$(?P<dollar_block>.+?)\$\$|\\\[(?P<bracket_block>.+?)\\\])"
+    r"|(?P<inline>\\\((?P<paren>[^\n]+?)\\\)|(?<![\\$])\$(?![\s$])(?P<dollar>[^$\n]+?)(?<![\s\\])\$(?!\$))",
+    re.MULTILINE | re.DOTALL,
+)
+
+
+class _MathImages:
+    """Per-document math assets; preserve source if a formula cannot be rendered."""
+
+    def __init__(self):
+        self.archive = fitz.Archive()
+        self.cache = {}
+        self.prefix = "MATH" + uuid.uuid4().hex + "TOKEN"
+        self.replacements = {}
+
+    def _image(self, formula: str, display: bool) -> str | None:
+        key = (formula, display)
+        if key in self.cache:
+            return self.cache[key]
+        if len(formula) > 1200 or len(self.cache) >= 120:
+            return None
+        # Avoid deeply nested or excessively large formulas on the PDF worker.
+        if formula.count("{") > 180 or formula.count(r"\\") > 40:
+            return None
+        self.cache[key] = None
+        try:
+            equation = ziamath.Math.fromlatex(
+                formula, size=14 if display else 11, color="#1e2540",
+                inline=not display,
+            )
+            if any(node.tag == "mi" and re.match(r"^\\[A-Za-z]+", node.text or "")
+                   for node in equation.mathml.iter()):
+                return None
+            svg = equation.svg()
+            with fitz.open(stream=svg.encode(), filetype="svg") as doc:
+                page = doc[0]
+                width, height = page.rect.width, page.rect.height
+                if width <= 0 or height <= 0 or width > 4000 or height > 1500:
+                    return None
+                scale = min(1, 450 / width, 380 / height)
+                if scale < 0.45:
+                    return None
+                png = page.get_pixmap(matrix=fitz.Matrix(3 * scale, 3 * scale), alpha=True)
+                name = f"math-{len(self.cache)}.png"
+                self.archive.add(png.tobytes("png"), name)
+            result = (
+                f'<img src="{name}" width="{width * scale:.2f}" '
+                f'height="{height * scale:.2f}" alt="{html.escape(formula, quote=True)}"/>'
+            )
+            self.cache[key] = result
+            return result
+        except Exception:
+            # Never lose the original answer because of unsupported model LaTeX.
+            return None
+
+    def protect(self, value: str) -> str:
+        def replace(match):
+            if match["fence"] or match["code"]:
+                return match[0]
+            display = match["display"] is not None
+            formula = next(match[k] for k in ("dollar_block", "bracket_block", "paren", "dollar")
+                           if match[k] is not None).strip()
+            image = self._image(formula, display)
+            if image is None:
+                return match[0]
+            token = f"{self.prefix}{len(self.replacements)}END"
+            self.replacements[token] = image
+            return f"\n\n{token}\n\n" if display else token
+
+        return _MATH_OR_CODE.sub(replace, value)
+
+    def restore(self, markup: str) -> str:
+        return re.sub(self.prefix + r"\d+END", lambda m: self.replacements[m[0]], markup)
 
 
 def _inline(value: str) -> str:
@@ -67,10 +149,11 @@ def make_study_pdf(messages: list[dict]) -> bytes:
     """Render an A4 study document, with bounded pagination and no remote assets."""
     sections = ["<h1>SmartPYQ Study Notes</h1>",
                 "<p class='notice'>AI-generated study material · Not teacher-verified</p>"]
+    math = _MathImages()
     for item in messages:
         label = "Question" if item["role"] == "user" else "AI-generated answer"
         sections.append(f"<h2>{label}</h2>")
-        sections.append(_markdown(item["content"]))
+        sections.append(math.restore(_markdown(math.protect(item["content"]))))
     css = """
     body { font-family: sans-serif; font-size: 10.5pt; color: #1e2540; line-height: 1.35; }
     h1 { font-size: 26pt; color: #5731b5; margin: 0 0 8pt; }
@@ -84,7 +167,7 @@ def make_study_pdf(messages: list[dict]) -> bytes:
     th { background-color: #e8e0fb; color: #302062; } th, td { border: 1px solid #d6d1e4; padding: 4pt; }
     hr { border-bottom: 1px solid #ded5f6; }
     """
-    story = fitz.Story(html="<html><body>" + "\n".join(sections) + "</body></html>", user_css=css)
+    story = fitz.Story(html="<html><body>" + "\n".join(sections) + "</body></html>", user_css=css, archive=math.archive)
     output = io.BytesIO()
     writer = fitz.DocumentWriter(output)
     page_rect = fitz.paper_rect("a4")
