@@ -56,6 +56,9 @@ scikit-learn==1.5.2
 # File Processing
 PyPDF2==3.0.1
 PyMuPDF==1.24.14
+ziamath==0.13
+ziafont==0.11
+latex2mathml==3.81.1
 pdfplumber==0.10.3
 Pillow==10.4.0
 # Page geometry + lighting correction for photographed papers
