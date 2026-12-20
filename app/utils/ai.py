@@ -5,6 +5,7 @@ Provides unified interface for AI chat functionality with fallback support.
 
 import asyncio
 import logging
+import re
 from enum import Enum
 from typing import Dict, List, Optional, AsyncGenerator, Any, Union
 from dataclasses import dataclass
@@ -138,7 +139,12 @@ class AIService:
 
         for provider_type in providers_to_try:
             try:
-                return await self._complete_chat(messages, provider_type, **kwargs)
+                response = await self._complete_chat(messages, provider_type, **kwargs)
+                if not response.content or not response.content.strip():
+                    raise ServiceError("AI returned an empty response")
+                if str(response.finish_reason).upper() in {"MAX_TOKENS", "LENGTH"}:
+                    raise ServiceError("AI answer reached its output limit")
+                return response
             except Exception as e:
                 logger.warning(f"Provider {provider_type} failed: {e}")
                 last_error = e
@@ -275,8 +281,12 @@ class AIService:
                 parts = getattr(chunk, "parts", None) or []
                 for part in parts:
                     text = getattr(part, "text", None)
-                    if text:
+                    if text and not getattr(part, "thought", False):
                         yield text
+                for candidate in getattr(chunk, "candidates", []) or []:
+                    reason = getattr(candidate, "finish_reason", None)
+                    if getattr(reason, "name", str(reason)) == "MAX_TOKENS":
+                        raise ServiceError("AI answer reached its output limit")
                     
         except Exception as e:
             logger.error(f"Gemini streaming error: {e}")
@@ -346,8 +356,13 @@ class AIService:
             )
             
             async for chunk in stream:
-                if chunk.choices[0].delta.content:
-                    yield chunk.choices[0].delta.content
+                if not chunk.choices:
+                    continue
+                choice = chunk.choices[0]
+                if choice.delta.content:
+                    yield choice.delta.content
+                if getattr(choice, "finish_reason", None) == "length":
+                    raise ServiceError("AI answer reached its output limit")
                     
         except Exception as e:
             logger.error(f"OpenAI streaming error: {e}")
@@ -450,7 +465,7 @@ async def get_ai_health() -> Dict[str, Any]:
     return await ai_service.health_check()
 
 
-SMARTPYQ_SYSTEM_PROMPT = """You are a highly capable general-purpose AI assistant integrated into SmartPYQ.
+SMARTPYQ_SYSTEM_PROMPT = r"""You are a highly capable general-purpose AI assistant integrated into SmartPYQ.
 
 Your primary purpose is to help users understand and solve their doubts.
 
@@ -464,7 +479,13 @@ For difficult questions, explain the concept step-by-step.
 
 For programming questions, provide correct code, explain the solution, identify errors, and provide practical debugging steps.
 
-For mathematical problems, show the calculation and reasoning clearly.
+For mathematics, statistics and operations research, act as a college exam tutor:
+- Identify the given data, what is required, and the correct method/formula.
+- Show each substitution, algebraic transformation and intermediate calculation in order. Include a clear final answer with units where relevant.
+- Use exact fractions and symbolic expressions until the final rounding step. State assumptions and domain restrictions. For proofs, justify the steps; for matrices, show row operations; for probability and statistics, identify the distribution and check conditions.
+- Independently check the result when possible (e.g. substitute roots, differentiate an antiderivative, check matrix dimensions or probability bounds). Do not claim a check was performed by software unless it actually was.
+- Ask for missing information or clarify ambiguous notation rather than inventing numbers.
+- Format formulas with inline \( ... \) and standalone display \[ ... \] on separate lines; use valid LaTeX inside delimiters. Do not put formulas in code fences. Include plain-language explanations outside the formulas.
 
 For academic questions, explain concepts in an easy-to-understand manner with examples where useful.
 
@@ -489,6 +510,28 @@ Do not unnecessarily repeat the user's question.
 Do not unnecessarily mention that you are an AI.
 
 The goal is to function as a reliable, general-purpose doubt-solving assistant."""
+
+_MATH_QUERY = re.compile(
+    r"\b(math(?:ematics)?|algebra|calculus|differentiat\w*|integrat\w*|derivative|"
+    r"matrix|matrices|determinant|eigen\w*|rank|nullity|probability|statistics|"
+    r"variance|covariance|regression|hypothesis|sampling|distribution|"
+    r"linear programming|simplex|transportation|assignment|equation|"
+    r"solve|calculate|evaluate|simplify|factorise|factorize|limit|theorem|proof|"
+    r"prove|quadratic|trigonometry|fourier|laplace)\b|[∫∑√∞±]|\d\s*[+*/^=]",
+    re.IGNORECASE,
+)
+
+
+def is_math_query(prompt: str) -> bool:
+    return bool(_MATH_QUERY.search(prompt))
+
+
+def chat_answer_options(prompt: str) -> dict:
+    """Give worked solutions enough room to reach a final, checked answer."""
+    return {"max_tokens": 6000, "temperature": 0.2} if is_math_query(prompt) else {
+        "max_tokens": 3000, "temperature": 0.7,
+    }
+
 
 async def get_ai_response(
     prompt: str,
@@ -521,7 +564,7 @@ async def get_ai_response(
     # Add user prompt
     messages.append(AIMessage(role="user", content=prompt))
     
-    return await ai_service.chat_completion(messages, stream=False)
+    return await ai_service.chat_completion(messages, stream=False, **chat_answer_options(prompt))
 
 
 async def stream_ai_response(
@@ -555,7 +598,7 @@ async def stream_ai_response(
     # Add user prompt
     messages.append(AIMessage(role="user", content=prompt))
     
-    stream = await ai_service.chat_completion(messages, stream=True)
+    stream = await ai_service.chat_completion(messages, stream=True, **chat_answer_options(prompt))
     async for chunk in stream:
         yield AIResponse(
             content=chunk,
