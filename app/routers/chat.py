@@ -156,7 +156,7 @@ async def ask_once(payload: AskRequest, request: Request):
     request is independent. The system prompt is the general-purpose
     doubt-solver from app.utils.ai; API keys stay server-side.
     """
-    from app.utils.ai import ai_service, SMARTPYQ_SYSTEM_PROMPT, AIMessage, AIProvider
+    from app.utils.ai import ai_service, SMARTPYQ_SYSTEM_PROMPT, AIMessage, chat_answer_options
 
     async def generate() -> AsyncGenerator[str, None]:
         # NOTE: EventSourceResponse adds the "data: " prefix and CRLF framing
@@ -172,6 +172,13 @@ async def ask_once(payload: AskRequest, request: Request):
                 yield json.dumps({"type": "done", "content": ""})
                 return
 
+        from app.utils.math_answer import exact_arithmetic
+        answer = exact_arithmetic(payload.message)
+        if answer is not None:
+            yield json.dumps({"type": "content", "content": answer})
+            yield json.dumps({"type": "done", "content": ""})
+            return
+
         if ai_service.gemini_client is None and ai_service.openai_client is None:
             yield json.dumps({
                 "type": "error",
@@ -185,7 +192,7 @@ async def ask_once(payload: AskRequest, request: Request):
         ]
         produced = False
         try:
-            stream = await ai_service.chat_completion(messages, stream=True)
+            stream = await ai_service.chat_completion(messages, stream=True, **chat_answer_options(payload.message))
             async for chunk in stream:
                 if chunk:
                     produced = True
@@ -215,10 +222,16 @@ async def ask_once(payload: AskRequest, request: Request):
 async def simple_chat(payload: SimpleChatRequest, request: Request):
     """Simple chat endpoint - no authentication required"""
     try:
-        from app.utils.ai import get_ai_response, ai_service
+        from app.utils.math_answer import exact_arithmetic
+        answer = exact_arithmetic(payload.prompt)
+        if answer is not None:
+            return SimpleChatResponse(response=answer, session_id=payload.session_id)
+        from app.utils.ai import get_ai_response, ai_service, is_math_query
         has_ai = (ai_service.gemini_client is not None) or (ai_service.openai_client is not None)
 
         if not has_ai:
+            if is_math_query(payload.prompt):
+                raise HTTPException(status_code=503, detail="Math answer generation is temporarily unavailable. Please retry.")
             prompt_lower = payload.prompt.lower()
             if any(w in prompt_lower for w in ["paper", "pyq", "previous", "question"]):
                 response = "You can find previous year papers in the PYQ Hub! Navigate to the PYQ Hub section to browse papers by stream, semester, and subject."
@@ -234,8 +247,14 @@ async def simple_chat(payload: SimpleChatRequest, request: Request):
 
         result = await get_ai_response(prompt=payload.prompt)
         return SimpleChatResponse(response=result.content, session_id=payload.session_id)
-    except (ImportError, Exception):
-        # AI not configured or API keys invalid - provide helpful fallback
+    except HTTPException:
+        raise
+    except Exception:
+        # Never present a navigation response as a worked mathematical answer.
+        from app.utils.ai import is_math_query
+        if is_math_query(payload.prompt):
+            raise HTTPException(status_code=503, detail="Math answer generation failed. Please retry.")
+        # Preserve navigation fallback for non-math requests.
         prompt_lower = payload.prompt.lower()
         if any(w in prompt_lower for w in ["paper", "pyq", "previous", "question"]):
             response = "You can find previous year papers in the PYQ Hub! Navigate to browse papers by stream, semester, and subject."
