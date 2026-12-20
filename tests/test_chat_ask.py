@@ -88,3 +88,23 @@ async def test_ask_writes_nothing_to_database(client, db_session):
     messages = (await db_session.execute(select(func.count()).select_from(ChatMessage))).scalar()
     assert sessions == 0
     assert messages == 0
+
+
+@pytest.mark.asyncio
+async def test_exact_arithmetic_works_without_ai(client, monkeypatch):
+    from app.utils.ai import ai_service
+    monkeypatch.setattr(ai_service, "gemini_client", None)
+    monkeypatch.setattr(ai_service, "openai_client", None)
+    response = await client.post("/api/v1/chat/ask", json={"message": "calculate 1/3 + 1/6"})
+    frames = parse_sse_frames(response.text)
+    assert frames[-1]["type"] == "done"
+    assert "Final answer: 1/2" in frames[0]["content"]
+
+
+def test_math_has_worked_solution_budget():
+    from app.utils.ai import chat_answer_options, SMARTPYQ_SYSTEM_PROMPT
+    math = chat_answer_options("Find the eigenvalues of a matrix")
+    assert math["max_tokens"] > chat_answer_options("hello")["max_tokens"]
+    assert math["temperature"] < 0.5
+    assert "Independently check the result" in SMARTPYQ_SYSTEM_PROMPT
+    assert r"\[" in SMARTPYQ_SYSTEM_PROMPT
