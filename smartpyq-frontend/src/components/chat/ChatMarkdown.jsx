@@ -1,16 +1,34 @@
 import React, { useMemo } from 'react';
+import katex from 'katex';
+import 'katex/dist/katex.min.css';
 
-// Minimal, dependency-free markdown renderer for chat answers.
+// Lightweight Markdown and KaTeX renderer for chat answers.
 // Supports: headings, bold/italic/inline code, fenced code blocks with a
 // copy button, unordered/ordered lists, tables, and links. Everything is
-// rendered through React elements — user/AI content is never injected as
-// HTML, so XSS is structurally impossible here.
+// rendered through React elements, except KaTeX's own generated markup.
+// KaTeX runs with trust disabled and bounded expansion; raw answers never become HTML.
+
+function MathFormula({ source, display = false, raw }) {
+  const rendered = useMemo(() => {
+    try {
+      return katex.renderToString(source.trim(), {
+        displayMode: display, throwOnError: true, trust: false,
+        maxExpand: 200, maxSize: 20, output: 'htmlAndMathml',
+      });
+    } catch {
+      return null; // Preserve malformed or partially streamed input.
+    }
+  }, [source, display]);
+  return rendered
+    ? <span className={display ? 'block max-w-full overflow-x-auto py-1' : 'inline-block max-w-full'} dangerouslySetInnerHTML={{ __html: rendered }} />
+    : <span className="whitespace-pre-wrap">{raw}</span>;
+}
 
 function InlineText({ text }) {
   const nodes = useMemo(() => {
     const parts = [];
     // Order matters: inline code first (protects its content from further parsing).
-    const regex = /(`[^`\n]+`)|(\*\*[^*\n]+\*\*)|(\*[^*\n]+\*)|(\[[^\]\n]+\]\((?:https?:\/\/|\/)[^\s)]+\))/g;
+    const regex = /(`[^`\n]+`)|(\$\$[\s\S]+?\$\$)|(\\\[[\s\S]+?\\\])|(\\\([^\n]+?\\\))|(\$(?!\s|\$)[^$\n]+?\$)|(\*\*[^*\n]+\*\*)|(\*[^*\n]+\*)|(\[[^\]\n]+\]\((?:https?:\/\/|\/)[^\s)]+\))/g;
     let lastIndex = 0;
     let match;
     let key = 0;
@@ -19,10 +37,16 @@ function InlineText({ text }) {
       const token = match[0];
       if (token.startsWith('`')) {
         parts.push(<code key={key++} className="px-1.5 py-0.5 rounded bg-white/10 text-brand-200 text-[0.85em] font-mono">{token.slice(1, -1)}</code>);
+      } else if (token.startsWith('$$') || token.startsWith('\\[')) {
+        parts.push(<MathFormula key={key++} source={token.slice(2, -2)} display raw={token} />);
+      } else if (token.startsWith('\\(')) {
+        parts.push(<MathFormula key={key++} source={token.slice(2, -2)} raw={token} />);
+      } else if (token.startsWith('$')) {
+        parts.push(<MathFormula key={key++} source={token.slice(1, -1)} raw={token} />);
       } else if (token.startsWith('**')) {
-        parts.push(<strong key={key++} className="font-semibold text-white">{token.slice(2, -2)}</strong>);
+        parts.push(<strong key={key++} className="font-semibold text-white"><InlineText text={token.slice(2, -2)} /></strong>);
       } else if (token.startsWith('*')) {
-        parts.push(<em key={key++} className="italic">{token.slice(1, -1)}</em>);
+        parts.push(<em key={key++} className="italic"><InlineText text={token.slice(1, -1)} /></em>);
       } else {
         const label = token.slice(1, token.indexOf(']'));
         const href = token.slice(token.indexOf('(') + 1, -1);
@@ -84,6 +108,27 @@ export default function ChatMarkdown({ content }) {
         i += 1; // skip closing fence
         out.push(<CodeBlock key={key++} code={codeLines.join('\n')} lang={lang} />);
         continue;
+      }
+      // Standalone display math may span multiple lines (matrices, align, cases).
+      const trimmed = line.trim();
+      const opener = trimmed.startsWith('$$') ? '$$' : trimmed.startsWith('\\[') ? '\\[' : null;
+      if (opener) {
+        const closer = opener === '$$' ? '$$' : '\\]';
+        let end = i;
+        let body = line.trimStart().slice(opener.length);
+        while (!body.includes(closer) && end + 1 < lines.length) {
+          end += 1;
+          body += '\n' + lines[end];
+        }
+        const closeAt = body.indexOf(closer);
+        if (closeAt !== -1) {
+          const raw = opener + body.slice(0, closeAt + closer.length);
+          out.push(<MathFormula key={key++} source={body.slice(0, closeAt)} display raw={raw} />);
+          const rest = body.slice(closeAt + closer.length).trim();
+          if (rest) out.push(<p key={key++}><InlineText text={rest} /></p>);
+          i = end + 1;
+          continue;
+        }
       }
       // Table: header row + separator row
       if (/^\s*\|.*\|\s*$/.test(line) && i + 1 < lines.length && /^\s*\|[\s:|-]+\|\s*$/.test(lines[i + 1])) {
@@ -159,8 +204,12 @@ export default function ChatMarkdown({ content }) {
         i < lines.length && lines[i].trim() &&
         !/^```/.test(lines[i]) && !/^#{1,4}\s/.test(lines[i]) &&
         !/^\s*[-*•]\s+/.test(lines[i]) && !/^\s*\d+[.)]\s+/.test(lines[i]) &&
-        !/^\s*\|.*\|\s*$/.test(lines[i])
+        !/^\s*\|.*\|\s*$/.test(lines[i]) && !/^\s*(?:\$\$|\\\[)/.test(lines[i])
       ) {
+        paraLines.push(lines[i]);
+        i += 1;
+      }
+      if (!paraLines.length) {
         paraLines.push(lines[i]);
         i += 1;
       }
