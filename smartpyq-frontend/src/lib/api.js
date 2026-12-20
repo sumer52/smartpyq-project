@@ -437,12 +437,12 @@ class ApiClient {
   // One-shot AI answer for the /ai page (public endpoint, no auth needed).
   // Routed through request() so it inherits the abort deadline: a backend that
   // accepts the connection and never answers must reject, not hang forever.
-  // Generation is slower than a list call, so it gets a longer (45s) budget.
+  // Generation is slower than a list call, so it gets a longer (90s) budget.
   async simpleChat(prompt, sessionId, options = {}) {
     return this.request('/api/v1/chat/simple', {
       method: 'POST',
       body: JSON.stringify({ prompt, session_id: sessionId }),
-      timeoutMs: 45000,
+      timeoutMs: 90000,
       ...(options.signal ? { signal: options.signal } : {}),
     });
   }
