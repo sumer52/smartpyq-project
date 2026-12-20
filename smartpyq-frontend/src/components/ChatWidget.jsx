@@ -156,8 +156,10 @@ const ChatWidget = ({ className = '' }) => {
                   setIsTyping(false);
                   upsertBotMessage(accumulated, { streaming: true });
                 } else if (data.type === 'error') {
-                  accumulated = accumulated || (data.message || GENERIC_ERROR);
-                  upsertBotMessage(accumulated, { streaming: false, isError: !accumulated || accumulated === GENERIC_ERROR });
+                  const errorMessage = accumulated
+                    ? 'The answer was interrupted before completion. Please try again.'
+                    : (data.message || GENERIC_ERROR);
+                  upsertBotMessage(errorMessage, { streaming: false, isError: true });
                   sawDone = true;
                   finish();
                   reader.cancel().catch(() => {});
@@ -177,9 +179,9 @@ const ChatWidget = ({ className = '' }) => {
           }
         }
         if (!sawDone) {
-          upsertBotMessage(accumulated || GENERIC_ERROR, {
+          upsertBotMessage(accumulated ? 'The answer was interrupted before completion. Please try again.' : GENERIC_ERROR, {
             streaming: false,
-            isError: !accumulated,
+            isError: true,
           });
           finish();
         }
@@ -193,8 +195,8 @@ const ChatWidget = ({ className = '' }) => {
           } else {
             // Watchdog hit: the assistant never answered.
             upsertBotMessage(
-              accumulated || 'The assistant took too long to respond. Please try again.',
-              { streaming: false, isError: !accumulated }
+              'The assistant took too long to finish the answer. Please try again.',
+              { streaming: false, isError: true }
             );
           }
           finish();
