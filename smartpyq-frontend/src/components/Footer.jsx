@@ -1,5 +1,4 @@
-import React, { memo } from 'react';
-import { motion } from 'framer-motion';
+import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import { useSmartPYQIntroSafe } from './intro/IntroExperienceContext';
 import {
@@ -55,35 +54,18 @@ const Footer = ({ className = "" }) => {
     { name: 'Terms of Service', to: '/terms' },
     { name: 'Cookie Policy', to: '/cookies' }
   ];
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1
-      }
-    }
-  };
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0 }
-  };
   return (
-    <footer className={`bg-black/30 backdrop-blur-xl border-t border-white/10 text-white ${className}`}>
+    <footer className={`site-footer relative bg-black/30 border-t border-white/10 text-white ${className}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Main footer content */}
-        <motion.div
+        <div
           className="py-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8"
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
         >
           {/* PYQ Portal - Brand Column */}
-          <motion.div variants={itemVariants} className="lg:col-span-1">
+          <div className="lg:col-span-1">
             <div className="mb-6">
               <Link to="/" viewTransition className="flex items-center group">
-                <img src="/logo-mark.webp" alt="SmartPYQ" width="256" height="256" className="h-12 sm:h-14 md:h-16 w-auto object-contain group-hover:scale-105 transition-transform"  />
+                <img src="/smartpyq-logo.svg" alt="SmartPYQ" width="458" height="112" className="h-11 w-auto object-contain transition-opacity group-hover:opacity-85"  />
               </Link>
             </div>
             <p className="text-gray-300 mb-6 leading-relaxed">
@@ -95,7 +77,7 @@ const Footer = ({ className = "" }) => {
               {socialLinks.map((social) => {
                 const IconComponent = social.icon;
                 return (
-                  <motion.a
+                  <a
                     key={social.name}
                     href={social.url}
                     target="_blank"
@@ -104,7 +86,7 @@ const Footer = ({ className = "" }) => {
                     aria-label={`Follow us on ${social.name}`}
                   >
                     <IconComponent className="h-5 w-5" />
-                  </motion.a>
+                  </a>
                 );
               })}
             </div>
@@ -122,9 +104,9 @@ const Footer = ({ className = "" }) => {
                 <span>Hyderabad, Telangana</span>
               </div>
             </div>
-          </motion.div>
+          </div>
           {/* Quick Links */}
-          <motion.div variants={itemVariants}>
+          <div>
             <h2 className="text-lg font-semibold mb-6 text-white/90">Quick Links</h2>
             <ul className="space-y-3">
               {footerQuickLinks.map((link) => link.action ? (
@@ -154,9 +136,9 @@ const Footer = ({ className = "" }) => {
                 </li>
               ))}
             </ul>
-          </motion.div>
+          </div>
           {/* Support */}
-          <motion.div variants={itemVariants}>
+          <div>
             <h2 className="text-lg font-semibold mb-6 text-white/90">Support</h2>
             <ul className="space-y-3">
               {supportLinks.map((link) => (
@@ -188,9 +170,9 @@ const Footer = ({ className = "" }) => {
                 <ArrowTopRightOnSquareIcon className="h-3 w-3 ml-1" />
               </Link>
             </div>
-          </motion.div>
+          </div>
           {/* Contact Info */}
-          <motion.div variants={itemVariants}>
+          <div>
             <h2 className="text-lg font-semibold mb-6 text-white/90">Get in Touch</h2>
             <p className="text-gray-300 mb-4">
               Questions or feedback? We are here to support your exam preparation journey.
@@ -216,15 +198,11 @@ const Footer = ({ className = "" }) => {
                 <span>Community-contributed question papers</span>
               </div>
             </div>
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
         {/* Bottom section */}
-        <motion.div
+        <div
           className="border-t border-gray-800 py-8"
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.2 }}
         >
           <div className="flex flex-col md:flex-row justify-between items-center gap-y-4 md:gap-y-0">
             <div className="flex flex-col md:flex-row items-center w-full md:w-auto space-y-2 md:space-y-0 md:space-x-6 text-sm text-gray-500">
@@ -252,12 +230,7 @@ const Footer = ({ className = "" }) => {
               SmartPYQ {currentYear}
             </p>
           </div>
-        </motion.div>
-      </div>
-      {/* Background decoration */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-linear-to-br from-brand-500/5 to-accent-500/5 rounded-full blur-3xl"></div>
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-linear-to-tr from-accent-500/5 to-brand-500/5 rounded-full blur-3xl"></div>
+        </div>
       </div>
     </footer>
   );
