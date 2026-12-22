@@ -12,15 +12,15 @@
  */
 // Bump on a release that must not be served from an older cached shell: the
 // activate handler deletes every smartpyq-* cache that is not in `keep`.
-const VERSION = 'v4-study-archive';
+const VERSION = 'v5-original-charcoal';
 const SHELL_CACHE = `smartpyq-shell-${VERSION}`;
 const RUNTIME_CACHE = `smartpyq-runtime-${VERSION}`;
 
 const SHELL_ASSETS = [
   '/index.html',
   '/site.webmanifest',
-  '/logo.webp?v=study-archive',
-  '/logo-mark.webp?v=study-archive',
+  '/logo.webp?v=charcoal',
+  '/logo-mark.webp?v=charcoal',
   '/icon-192.png',
   '/icon-512.png',
   '/apple-touch-icon.png',

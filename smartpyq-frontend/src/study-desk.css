@@ -3,9 +3,9 @@
  * the entry to the library; the rest of the product stays dark. */
 :root {
   color-scheme: dark;
-  --desk-ink: #1B2521;
-  --desk-panel: #28362F;
-  --desk-rule: #4C5D53;
+  --desk-ink: #191E1D;
+  --desk-panel: #252C29;
+  --desk-rule: #45504A;
   --desk-text: #F5F5ED;
   --desk-muted: #C4CEC6;
   --desk-action: #D7B777;
@@ -19,6 +19,9 @@ body { background: var(--desk-ink); }
 h1, h2, h3 { text-wrap: balance; }
 button, a, input, select, textarea { touch-action: manipulation; }
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--desk-action); outline-offset: 3px; }
+.App > div:has(> .ambient-orb)::before { display: none; }
+.ambient-orb { animation: none; will-change: auto; opacity: .16; }
+.ambient-orb--pink { display: none; }
 .gradient-glow { text-shadow: none; }
 .fh { padding: 0; background: var(--desk-ink); border-bottom: 1px solid var(--desk-rule); opacity: 1; transform: none; transition: none; }
 .fh__pill, .fh--scrolled .fh__pill { max-width: 1256px; width: 100%; min-height: 72px; border: 0; border-radius: 0; padding: 0 28px; gap: 20px; justify-content: space-between; background: transparent; box-shadow: none; backdrop-filter: none; animation: none; }
@@ -221,6 +224,37 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   transform: none;
 }
 
+/* A graph-paper horizon gives the entire app a sense of three-dimensional
+   depth without obscuring course content. The one-shot motion settles. */
+.App > div:has(> .ambient-orb)::before {
+  display: block;
+  inset: auto -18% -38% -18%;
+  height: 75%;
+  background-image: linear-gradient(#D7B7771A 1px, transparent 1px),
+                    linear-gradient(90deg, #D7B7771A 1px, transparent 1px);
+  background-size: 52px 52px;
+  mask-image: radial-gradient(ellipse at 50% 22%, #000 3%, transparent 67%);
+  transform-origin: center top;
+  transform: perspective(720px) rotateX(56deg);
+  opacity: .42;
+  animation: desk-grid-arrive 3600ms cubic-bezier(.2,.6,.3,1) both;
+}
+.ambient-orb--purple {
+  opacity: .30;
+  animation: desk-orb-arrive 3900ms cubic-bezier(.2,.6,.3,1) both;
+}
+.ambient-orb--blue {
+  opacity: .20;
+  animation: desk-orb-arrive 3500ms cubic-bezier(.2,.6,.3,1) both;
+}
+@keyframes desk-grid-arrive {
+  from { opacity: 0; transform: perspective(720px) rotateX(65deg) translate3d(0, 60px, 0); }
+  to { opacity: .42; transform: perspective(720px) rotateX(56deg) translate3d(0, 0, 0); }
+}
+@keyframes desk-orb-arrive {
+  from { transform: translate3d(0, 28px, 0) scale(.85); }
+  to { transform: translate3d(0, 0, 0) scale(1); }
+}
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .study-library-stage:hover .study-library-deck { transition-duration: 160ms; }
   .study-tool {
@@ -250,6 +284,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   }
   .study-library-sheet--back { transform: translate3d(8px, 10px, -16px); }
   .study-library-sheet--middle { transform: translate3d(4px, 5px, -8px); }
+  .App > div:has(> .ambient-orb)::before {
+    background-size: 37px 37px;
+  }
   @keyframes desk-paper-enter {
     from { opacity: 0; transform: perspective(950px) translate3d(0, 16px, 0) rotateX(8deg); }
     to { opacity: 1; transform: perspective(950px) translate3d(0, 0, 0) rotateX(0); }
@@ -257,7 +294,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 @media (prefers-reduced-motion: reduce) {
   .study-home[data-motion-ready="true"] :is(.study-hero-copy, .study-library-stage),
-  .study-backdrop::before, .study-backdrop::after {
+  .App > div:has(> .ambient-orb)::before, .ambient-orb {
     animation: none !important;
   }
   .study-library-deck, .study-tool, .fh__logo-img { transform: none !important; transition: none !important; }
@@ -328,79 +365,17 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .page-content * { scroll-behavior: auto !important; }
 }
 
-/* The Study Archive: physical paper edges on a dark evergreen desk.
- * Background never intercepts input and stays behind readable page content. */
-.study-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-  background-color: var(--desk-ink);
-  background-image: linear-gradient(112deg, #19231F 0%, #202C26 55%, #293B31 100%);
-}
-.study-backdrop::before, .study-backdrop::after {
-  content: '';
-  position: absolute;
-  display: block;
-  pointer-events: none;
-  transform-origin: center;
-}
-.study-backdrop::before {
-  width: min(59vw, 830px);
-  height: min(94vh, 940px);
-  right: -26vw;
-  top: 11vh;
-  border-radius: 18px;
-  border: 1px solid #64736855;
-  background: #304239;
-  box-shadow: -9px 11px 0 #2B3A32, -18px 22px 0 #233129, -30px 38px 60px #111A1580;
-  transform: perspective(1100px) rotateY(-12deg) rotate(-12deg);
-  opacity: .45;
-}
-.study-backdrop::after {
-  width: min(72vw, 920px);
-  height: min(55vh, 540px);
-  left: -24vw;
-  bottom: -24vh;
-  border: 1px solid #85917B35;
-  border-radius: 11px;
-  background-image: repeating-linear-gradient(0deg, transparent 0 29px, #B9C2AC12 29px 30px);
-  background-color: #28392E;
-  box-shadow: 10px -9px 0 #24332A, 17px -17px 0 #213027;
-  transform: perspective(1050px) rotateX(23deg) rotate(-12deg);
-  opacity: .52;
-}
-.study-backdrop--intro { position: absolute; z-index: 0; }
-@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-  .study-backdrop::before { animation: archive-page-arrive 1250ms cubic-bezier(.22,1,.36,1) both; }
-  .study-backdrop::after { animation: archive-paper-fade 1150ms ease-out both; }
-}
-@keyframes archive-page-arrive {
-  from { opacity: 0; transform: perspective(1100px) translate3d(46px, 18px, 0) rotateY(-18deg) rotate(-12deg); }
-  to { opacity: .45; transform: perspective(1100px) rotateY(-12deg) rotate(-12deg); }
-}
-@keyframes archive-paper-fade { from { opacity: 0; } to { opacity: .52; } }
-@media (max-width: 767px) {
-  .study-backdrop { background-image: linear-gradient(150deg, #19231F 0%, #25362C 100%); }
-  .study-backdrop::before { width: 60vw; height: 62vh; right: -38vw; top: 15vh; opacity: .28; }
-  .study-backdrop::after { width: 90vw; left: -44vw; bottom: -28vh; opacity: .30; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .study-backdrop::before, .study-backdrop::after { animation: none !important; }
-}
-.brand-mark { object-fit: contain; flex-shrink: 0; }
-
-/* Quiet reading surfaces: the edge motif belongs between panels, not behind exam text. */
+/* Keep the original ink-and-brass identity. Study panels remain opaque so
+ * the graph-paper background cannot cross exam-question text. */
 .page-content [class~="bg-white/5"][class~="border-white/10"] { background-color: var(--desk-panel); }
 .page-content .card-nav {
   background-color: var(--desk-panel);
   background-image: none;
   border: 1px solid var(--desk-rule);
-  box-shadow: 0 4px 0 #16231C;
+  box-shadow: 0 4px 0 #131817;
 }
-.page-content .card-nav:hover { background-color: #33463A; border-color: #8B947D; }
-.page-content .card-nav[class~="ring-2"] { background-color: #3C4534; }
+.page-content .card-nav:hover { background-color: #30382F; border-color: #A18B57; }
+.page-content .card-nav[class~="ring-2"] { background-color: #3E3627; }
 .study-page-heading h1 {
   font-family: var(--font-display), Georgia, serif;
   font-weight: 600;

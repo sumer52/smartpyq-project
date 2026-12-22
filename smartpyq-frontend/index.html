@@ -2,11 +2,11 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=study-archive" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=study-archive" />
-    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=study-archive" />
-    <link rel="icon" href="/favicon.ico?v=study-archive" sizes="any" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=study-archive" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=charcoal" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=charcoal" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=charcoal" />
+    <link rel="icon" href="/favicon.ico?v=charcoal" sizes="any" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=charcoal" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Browse Osmania University previous-year question papers, compare repeated questions and practise with AI-assisted study tools." />
@@ -22,18 +22,18 @@
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="SmartPYQ — book and Q mark, past papers and study tools" />
+    <meta property="og:image:alt" content="SmartPYQ — the robot badge and wordmark, previous year papers, decoded" />
     
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://smartpyq-project.vercel.app/og-image.jpg" />
-    <meta name="twitter:image:alt" content="SmartPYQ — book and Q mark, past papers and study tools" />
+    <meta name="twitter:image:alt" content="SmartPYQ — the robot badge and wordmark, previous year papers, decoded" />
     <meta property="twitter:url" content="https://smartpyq-project.vercel.app/" />
     <meta property="twitter:title" content="SmartPYQ - Intelligent Previous Year Papers Platform" />
     <meta property="twitter:description" content=" Previous Year Papers with AI-powered study assistance" />
     
     <!-- Accessibility -->
-    <meta name="theme-color" content="#1B2521" />
+    <meta name="theme-color" content="#191E1D" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="color-scheme" content="dark" />
@@ -43,8 +43,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <!-- Warm the API origin so the first XHR skips DNS+TLS (~100-300ms) -->
     <link rel="preconnect" href="https://smartpyq-backend.onrender.com" crossorigin />
-    <!-- Small brand mark for the immediate splash; the app uses the same artwork. -->
-    <link rel="preload" as="image" href="/logo-mark.webp?v=study-archive" fetchpriority="high" />
+    <!-- The splash logo is what paints first, so it is the high-priority
+         preload. The intro background is deliberately NOT preloaded: it is only
+         needed once React mounts the intro (first visit, home page), and a
+         preload made the image download twice — the low-priority preload and
+         the <img> were issued as separate requests — while its bytes competed
+         with the render-blocking CSS. The <img> now fetches it once, after
+         mount, on an already-warm connection. -->
+    <link rel="preload" as="image" href="/logo.webp?v=charcoal" fetchpriority="high" />
     <!-- Brand typography: Fraunces (display serif) + IBM Plex Sans (body), swap for fast FCP.
          Loaded asynchronously so font CSS never blocks first paint; the
          text renders immediately in the fallback stack and swaps in. -->
@@ -70,16 +76,13 @@
          once the real intro is mounted (main.jsx) — see app:ready handshake. -->
     <div id="splash" aria-hidden="true">
       <style>
-        #splash { position: fixed; inset: 0; z-index: 9999; background: #1B2521;
-          display: flex; flex-direction: column; gap: 14px; align-items: center; justify-content: center; }
-        #splash img { width: min(38vw, 180px); height: auto; }
-        #splash b { color: #F2EBDD; font: 600 clamp(25px, 6vw, 40px)/1.15 Georgia, serif; }
-        #splash b span { color: #D7B777; }
+        #splash { position: fixed; inset: 0; z-index: 9999; background: #191E1D;
+          display: flex; align-items: center; justify-content: center; }
+        #splash img { width: min(42vw, 300px); height: auto; opacity: .92; }
         [data-app-ready] #splash { display: none; }
         @media (prefers-reduced-motion: reduce) { #splash { display: none; } }
       </style>
-      <img src="/logo-mark.webp?v=study-archive" alt="" width="256" height="256" fetchpriority="high" decoding="async" />
-      <b>Smart<span>PYQ</span></b>
+      <img src="/logo.webp?v=charcoal" alt="" width="342" height="371" fetchpriority="high" decoding="async" />
     </div>
     <noscript><style>#splash { display: none !important; }</style></noscript>
     <div id="root"></div>
