@@ -20,7 +20,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
-from app.models.paper import Paper
+from app.models.paper import Paper, PaperStatus
 from app.models.question import (
     Question, QuestionGroup, QuestionGroupMember,
     AnalysisResult, AnalysisStatus, SimilarityMethod,
@@ -120,6 +120,8 @@ def _resolve_pdf_path(paper: Paper) -> Tuple[Optional[str], bool]:
         return None, False
 
     url = paper.file_url
+    if not url:
+        return None, False
     if url.startswith("http"):
         m = re.search(r"/files/(.+)$", url)
         rel = m.group(1) if m else None
@@ -189,10 +191,27 @@ async def extract_and_store(db: AsyncSession, paper: Paper) -> int:
             except OSError:
                 pass
 
-    subject = paper.subject or "Unknown"
+    count = await store_question_rows(db, paper, extracted)
+    await db.commit()
+    return count
+
+
+async def store_question_rows(db: AsyncSession, paper: Paper, extracted, *, approved_only=False) -> int:
+    """Single idempotent writer for interactive and automatic extraction.
+
+    Lock the paper row and re-read status to avoid duplicate question rows
+    if approval indexing and a student analysis overlap. Existing teacher
+    answers are never replaced.
+    """
+    locked = (await db.execute(select(Paper).where(Paper.id == paper.id)
+                               .with_for_update().execution_options(populate_existing=True))).scalar_one_or_none()
+    if not locked or (approved_only and locked.status != PaperStatus.APPROVED):
+        return 0
+    if (await db.execute(select(func.count(Question.id)).where(Question.paper_id == paper.id))).scalar():
+        return 0
     for eq in extracted:
         db.add(Question(
-            paper_id=paper.id,
+            paper_id=locked.id,
             question_number=eq.question_number,
             question_text=eq.original_text,
             original_question_text=eq.original_text,
@@ -201,9 +220,9 @@ async def extract_and_store(db: AsyncSession, paper: Paper) -> int:
             marks=eq.marks,
             question_type=eq.question_type,
             topic=eq.topic,
-            subject=subject,
+            subject=locked.subject or "Unknown",
         ))
-    await db.commit()
+    await db.flush()
     return len(extracted)
 
 
@@ -317,6 +336,10 @@ async def find_completed_analysis(db: AsyncSession, paper_ids: List[int]) -> Opt
     analysis (the set itself is the invalidation key).
     """
     ids = canonical_paper_set(paper_ids)
+    # Automatic approval indexing may populate questions after a partial
+    # analysis was saved. A cached paper set is only valid at the same
+    # extracted question count; do not reuse stale recurrence groups.
+    current_count = (await db.execute(select(func.count(Question.id)).where(Question.paper_id.in_(ids)))).scalar() or 0
     rows = (await db.execute(
         select(AnalysisResult).filter(
             AnalysisResult.status == AnalysisStatus.COMPLETED,
@@ -325,7 +348,8 @@ async def find_completed_analysis(db: AsyncSession, paper_ids: List[int]) -> Opt
             # previously had nothing to read (image papers were skipped
             # before OCR support existed). Re-run it instead of reusing.
             AnalysisResult.questions_extracted > 0,
-        )
+            AnalysisResult.questions_extracted == current_count,
+        ).order_by(AnalysisResult.id.desc())
     )).scalars().all()
     for ar in rows:
         try:
@@ -400,22 +424,8 @@ async def run_analysis_for_papers(
                 extracted, _meta, _pages = await asyncio.to_thread(
                     extract_questions_from_file, pdf_path
                 )
-                subject = paper.subject or "Unknown"
-                for eq in extracted:
-                    db.add(Question(
-                        paper_id=paper.id,
-                        question_number=eq.question_number,
-                        question_text=eq.original_text,
-                        original_question_text=eq.original_text,
-                        normalized_question_text=eq.normalized_text,
-                        section=eq.section,
-                        marks=eq.marks,
-                        question_type=eq.question_type,
-                        topic=eq.topic,
-                        subject=subject,
-                    ))
-                await db.flush()
-                if extracted:
+                await store_question_rows(db, paper, extracted)
+                if extracted or (await db.execute(select(func.count(Question.id)).where(Question.paper_id == pid))).scalar():
                     extracted_any = True
             except Exception as ext_err:
                 # One unreadable paper must not fail the whole batch.

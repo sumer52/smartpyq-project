@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, BookOpen, Zap, Target, Bot, Upload, ArrowRight, Play, CheckCircle } from 'lucide-react';
+import { Search, BookOpen, Zap, Target, Bot, Upload, ArrowRight, Play, CheckCircle, MessageCircle, GraduationCap, FileText, RefreshCw } from 'lucide-react';
 import { apiClient } from '../lib/api';
 import { getStreams } from '../data/pyqData';
 import { getStreamIcon } from '../data/streamIcons';
@@ -109,7 +109,41 @@ export default function HomePage() {
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <Link to="/intelligence" className={`${card} p-5 sm:p-6 group hover:border-brand-400/60 ${focus}`}><Zap className="h-6 w-6 text-brand-300 mb-4" /><h3 className="text-lg font-semibold text-white mb-2">AI Question Analysis</h3><p className="text-[#CCC3D8] text-sm leading-relaxed mb-4">Find repeated questions, related topics and historical patterns when reviewed papers are available. Past patterns do not guarantee future questions.</p><span className="inline-flex items-center gap-2 text-sm text-[#D2BBFF]">Explore AI Analysis <ArrowRight className="h-4 w-4" /></span></Link>
           <Link to="/practice" className={`${card} p-5 sm:p-6 group hover:border-brand-400/60 ${focus}`}><Target className="h-6 w-6 text-brand-300 mb-4" /><h3 className="text-lg font-semibold text-white mb-2">Practice Questions</h3><p className="text-[#CCC3D8] text-sm leading-relaxed mb-4">Use available questions to revise important concepts and track your preparation.</p><span className="inline-flex items-center gap-2 text-sm text-[#D2BBFF]">Start Practising <ArrowRight className="h-4 w-4" /></span></Link>
-          <button type="button" onClick={requestChatToggle} className={`${card} p-5 sm:p-6 text-left hover:border-brand-400/60 ${focus}`}><Bot className="h-6 w-6 text-brand-300 mb-4" /><h3 className="text-lg font-semibold text-white mb-2">AI Study Assistant</h3><p className="text-[#CCC3D8] text-sm leading-relaxed mb-4">Ask for explanations, study guidance and help understanding difficult topics.</p><span className="inline-flex items-center gap-2 text-sm text-[#D2BBFF]">Ask SmartPYQ <ArrowRight className="h-4 w-4" /></span></button>
+          <button type="button" onClick={requestChatToggle} className={`${card} p-5 sm:p-6 text-left hover:border-brand-400/60 ${focus}`}><Bot className="h-6 w-6 text-brand-300 mb-4" /><h3 className="text-lg font-semibold text-white mb-2">AI Study Assistant</h3><p className="text-[#CCC3D8] text-sm leading-relaxed mb-4">Create a guided exam plan, search current PYQs, practice repeated questions and ask doubts in Hindi or English.</p><span className="inline-flex items-center gap-2 text-sm text-[#D2BBFF]">Ask SmartPYQ <ArrowRight className="h-4 w-4" /></span></button>
+        </div>
+      </section>
+
+      <section className={`${wrap} pb-10 sm:pb-14`} aria-labelledby="assistant-showcase">
+        <div className="rounded-3xl border border-brand-400/25 overflow-hidden bg-surface-container">
+          <div className="grid lg:grid-cols-[1fr_0.88fr] gap-0">
+            <div className="p-6 sm:p-9">
+              <div className="flex items-center gap-2 mb-3 text-sm font-medium text-brand-300"><Bot className="h-5 w-5" /> SmartPYQ AI</div>
+              <h2 id="assistant-showcase" className="text-2xl sm:text-3xl font-bold text-white leading-tight">Your course. Your exam plan.</h2>
+              <p className="mt-3 text-[#CCC3D8] max-w-lg leading-relaxed">Tell the assistant your stream, course and semester. It uses approved, indexed question papers to organize revision by subject and section, with sources and historical frequency.</p>
+              <div className="mt-5 space-y-4">
+                {[
+                  { Icon: GraduationCap, label: 'Personalized revision', description: 'Guided course selection, Section A/B important questions and model papers.' },
+                  { Icon: RefreshCw, label: 'Growing paper library', description: 'Approved contributions update the question index automatically as they are processed.' },
+                  { Icon: MessageCircle, label: 'Any subject, Hindi or English', description: 'Maths, accounts, science and more — detailed explanations, practice and study PDFs.' },
+                ].map(({Icon, label, description}) => <div key={label} className="flex gap-3 items-start"><span className="mt-0.5 shrink-0 rounded-lg bg-brand-500/15 p-2 text-brand-300"><Icon className="h-4 w-4" /></span><div><h3 className="font-semibold text-white text-sm">{label}</h3><p className="text-sm text-[#CCC3D8] mt-1 leading-relaxed">{description}</p></div></div>)}
+              </div>
+              <div className="mt-6 flex gap-2 flex-wrap"><Link to="/ai?mode=plan" className={`btn btn-primary ${focus}`}>Plan My Exam <ArrowRight className="h-4 w-4" /></Link><Link to="/ai" className={`btn btn-secondary ${focus}`}>Ask AI</Link></div>
+            </div>
+            <div className="border-t lg:border-t-0 lg:border-l border-white/10 bg-[#15121B]/60 p-6 sm:p-9 flex flex-col justify-center">
+              <div className="flex gap-2 items-center text-xs text-[#CCC3D8] mb-4"><FileText className="h-4 w-4 text-brand-300" /> Example guided conversation</div>
+              <div className="rounded-2xl rounded-tl-sm border border-white/10 bg-white/5 p-3 text-sm text-white max-w-[90%] mb-3">Which stream and semester are you studying?</div>
+              <div className="rounded-2xl rounded-tr-sm bg-brand-500/20 border border-brand-400/30 p-3 text-sm text-white self-end max-w-[90%] mb-3">B.Sc MSCS, Semester 5</div>
+              <div className="rounded-2xl rounded-tl-sm border border-white/10 bg-white/5 p-4 text-sm text-white">
+                <p className="font-semibold mb-3">Your exam preparation</p>
+                <div className="space-y-2 text-[#E8DFEE]">
+                  <div className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-brand-300 shrink-0" /> Available subjects and sources</div>
+                  <div className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-brand-300 shrink-0" /> Section A &amp; B revision questions</div>
+                  <div className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-brand-300 shrink-0" /> Model paper, based on historical evidence</div>
+                </div>
+                <p className="text-xs text-[#CCC3D8] leading-relaxed border-t border-white/10 pt-3 mt-3">Practice suggestions are not a guarantee of actual exam questions.</p>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 

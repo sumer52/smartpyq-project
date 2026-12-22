@@ -86,9 +86,16 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         logger.warning(f"Demo paper seed skipped: {e}")
 
+    from app.services.approved_index import approved_index_loop
+    index_task = asyncio.create_task(approved_index_loop())
     logger.info("Smart PYQ application started successfully")
-    
+
     yield
+    index_task.cancel()
+    try:
+        await index_task
+    except asyncio.CancelledError:
+        pass
     
     # Graceful shutdown
     logger.info("Initiating graceful shutdown...")

@@ -55,6 +55,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..core.database import get_db
 from ..services.paper_service import PaperService
 from ..services.paper_extraction import extract_text_in_background
+from ..services.approved_index import index_approved_paper
 from app.utils.cache import app_cache
 from ..services.document_analyzer import (
     analyze_document,
@@ -1268,6 +1269,7 @@ async def upload_paper(
         if publish_now:
             try:
                 await svc.publish_paper(paper_id=result['id'], publisher=current_user, ip_address=client_ip)
+                await db.commit()
                 result['status'] = 'approved'
             except Exception:
                 # Never fail the upload because the publish step hiccuped;
@@ -1525,6 +1527,7 @@ async def stamp_paper(
 @router.post("/{paper_id}/publish", responses=PROTECTED_WITH_NOT_FOUND)
 async def publish_paper_endpoint(
     paper_id: int,
+    background_tasks: BackgroundTasks,
     current_user: User = Depends(require_roles(["admin", "tenant_admin"])),
     client_ip: str = Depends(get_client_ip),
     db: AsyncSession = Depends(get_db)
@@ -1540,6 +1543,8 @@ async def publish_paper_endpoint(
             publisher=current_user,
             ip_address=client_ip
         )
+        await db.commit()
+        background_tasks.add_task(index_approved_paper, paper_id)
         return {"message": "Paper published successfully"}
     except NotFoundError:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Paper not found")
@@ -1582,6 +1587,7 @@ async def unpublish_paper_endpoint(
 @router.post("/{paper_id}/approve", responses=PROTECTED_WITH_NOT_FOUND)
 async def approve_paper(
     paper_id: int,
+    background_tasks: BackgroundTasks,
     note: str = Form("", max_length=500),
     current_user: User = Depends(require_roles(["admin", "tenant_admin"])),
     current_tenant: Tenant = Depends(get_current_tenant),
@@ -1601,6 +1607,8 @@ async def approve_paper(
             note=note or None,
         )
         
+        await db.commit()
+        background_tasks.add_task(index_approved_paper, paper_id)
         return {"message": "Paper approved successfully"}
         
     except NotFoundError:

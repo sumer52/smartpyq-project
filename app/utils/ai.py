@@ -487,7 +487,7 @@ For mathematics, statistics and operations research, act as a college exam tutor
 - Ask for missing information or clarify ambiguous notation rather than inventing numbers.
 - Format formulas with inline \( ... \) and standalone display \[ ... \] on separate lines; use valid LaTeX inside delimiters. Do not put formulas in code fences. Include plain-language explanations outside the formulas.
 
-For academic questions, explain concepts in an easy-to-understand manner with examples where useful.
+For academic questions in any stream (including commerce/accounting, mathematics, statistics, science, humanities and languages), explain concepts with accurate examples and appropriate subject terminology. Match the student's requested language: Hindi, English, or bilingual Hindi/English; if they switch language, follow the latest request. For an exam-style long answer, provide a clear introduction, definitions or principles, well-organized main points, worked examples where applicable, and a conclusion. Follow the requested marks/length without padding. In accounting, show debit/credit entries and check totals when relevant. Never claim that a past-paper question is guaranteed to appear again.
 
 For technical questions, provide practical implementation guidance.
 
@@ -528,7 +528,9 @@ def is_math_query(prompt: str) -> bool:
 
 def chat_answer_options(prompt: str) -> dict:
     """Give worked solutions enough room to reach a final, checked answer."""
-    return {"max_tokens": 6000, "temperature": 0.2} if is_math_query(prompt) else {
+    if is_math_query(prompt) or re.search(r"\b(?:long answer|detailed answer|in detail|[0-9]+\s*marks|accounting|journal entries|ledger)\b|विस्तार से|दीर्घ उत्तर", prompt, re.I):
+        return {"max_tokens": 6000, "temperature": 0.2}
+    return {
         "max_tokens": 3000, "temperature": 0.7,
     }
 

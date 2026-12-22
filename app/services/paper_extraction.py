@@ -77,6 +77,11 @@ async def extract_text_in_background(paper_id: int, file_data: bytes, filename: 
                     update(Paper).where(Paper.id == paper_id).values(extracted_text=text)
                 )
                 await session.commit()
+            # Do not wait for manual PYQ analysis to make approved content
+            # useful in chat. For pending uploads this function is a no-op
+            # until the moderator approves the paper.
+            from app.services.approved_index import index_approved_paper
+            await index_approved_paper(paper_id, raw_text=analysis.raw_text)
             logger.info(
                 "text_extraction_ok paper_id=%s chars=%s questions=%s",
                 paper_id, len(text), len(analysis.questions or []),

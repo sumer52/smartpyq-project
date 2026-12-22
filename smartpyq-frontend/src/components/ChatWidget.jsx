@@ -25,6 +25,7 @@ const ChatMarkdown = lazy(() => import('./chat/ChatMarkdown'));
 
 const GENERIC_ERROR = 'Something went wrong while generating the answer. Please try again.';
 const QUICK_ACTIONS = [
+  { id: 'plan', label: 'Plan My Exam' },
   { id: 'papers', label: 'Find Question Papers' },
   { id: 'repeated', label: 'Find Repeated Questions' },
   { id: 'explain', label: 'Explain a Question' },
@@ -211,8 +212,8 @@ const ChatWidget = ({ className = '' }) => {
       });
   };
 
-  const handleSendMessage = () => {
-    const raw = inputValue.trim();
+  const handleSendMessage = (provided) => {
+    const raw = (typeof provided === 'string' ? provided : inputValue).trim();
     if (!raw || isLoading || sendingRef.current) return;
     // PYQ mode wraps the pasted question in an explanation scaffold (the
     // backend stays stateless and topic-agnostic; this is purely a
@@ -282,6 +283,15 @@ Question: ${raw.slice(0, 3400)}`
 
   // Quick actions use the real pages and data. They do not invent an answer.
   const runQuickAction = (id) => {
+    if (id === 'plan') {
+      setStudyMode('plan');
+      setPyqMode(false);
+      studyStateRef.current = null;
+      const question = 'Plan my exam';
+      setMessages(prev => [...prev, { id: Date.now(), type: 'user', content: question, timestamp: new Date(), selectedMode: 'plan', priorState: null }]);
+      streamAnswer(question, messages, 'plan', null);
+      return;
+    }
     if (['papers', 'repeated', 'practice'].includes(id)) {
       const mode = { papers: 'search', repeated: 'analysis', practice: 'practice' }[id];
       setStudyMode(mode);
@@ -438,7 +448,7 @@ Question: ${raw.slice(0, 3400)}`
                         </div>
                         <p className="text-sm font-semibold text-white">Ask SmartPYQ</p>
                         <p className="mt-1 max-w-[18rem] text-xs text-gray-300">
-                          Hi! I can help you find question papers, understand questions, explore repeated topics, and prepare for exams. What would you like to do?
+                          Hi! I can guide you by stream and semester, build a source-backed exam plan, practice PYQs, search papers, or answer any doubt in Hindi or English.
                         </p>
                         <div className="mt-3 grid w-full grid-cols-1 gap-1.5">
                           {QUICK_ACTIONS.map((action) => (
@@ -561,6 +571,18 @@ Question: ${raw.slice(0, 3400)}`
                         </div>
                       )}
                     </AnimatePresence>
+                    {!isLoading && studyStateRef.current?.mode === 'plan' && studyStateRef.current.guide_options?.length > 0 && (
+                      <div className="flex flex-wrap gap-2 py-2">
+                        {studyStateRef.current.guide_options.map(option => (
+                          <button type="button" key={option} className="btn btn-sm btn-secondary text-left" onClick={() => {
+                            setStudyMode('plan');
+                            const prior = studyStateRef.current;
+                            setMessages(prev => [...prev, { id: Date.now(), type: 'user', content: option, timestamp: new Date(), selectedMode: 'plan', priorState: prior }]);
+                            streamAnswer(option, messages, 'plan', prior);
+                          }}>{option}</button>
+                        ))}
+                      </div>
+                    )}
                     <div ref={messagesEndRef} />
                   </div>
 
