@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { formatFileSize, isSamplePaper } from '../lib/paperPresentation';
 import { motion } from 'framer-motion';
 import { Link, useParams } from 'react-router-dom';
 import {
@@ -18,7 +19,6 @@ const prettySemester = (name) => {
   return match ? `Semester ${match[1]}` : name || '';
 };
 
-const formatFileSize = (bytes) => (bytes ? `${(bytes / 1048576).toFixed(1)} MB` : '');
 
 const examLabel = (value) => {
   if (!value) return 'Exam';
@@ -84,7 +84,7 @@ const PaperPage = () => {
   ].filter(Boolean);
 
   const description = paper
-    ? `${paper.subject}${paper.year ? ` ${paper.year}` : ''} previous year question paper` +
+    ? isSamplePaper(paper) ? `${paper.title} — sample paper for practice, not verified past-exam evidence.` : `${paper.subject}${paper.year ? ` ${paper.year}` : ''} previous year question paper` +
       `${paper.stream ? ` for ${paper.stream}` : ''}` +
       `${questions.length === 1 ? ' with 1 extracted question' : questions.length ? ` with ${questions.length} extracted questions` : ''}. ` +
       'Preview or download the PDF free on SmartPYQ.'
@@ -101,7 +101,7 @@ const PaperPage = () => {
       : 'Loading a previous year question paper from the SmartPYQ library.'),
     path: `/paper/${id}`,
     type: 'article',
-    noindex: status === 'missing' || status === 'error',
+    noindex: status === 'missing' || status === 'error' || isSamplePaper(paper),
     jsonLd: paper ? {
       '@context': 'https://schema.org',
       '@type': 'LearningResource',
@@ -234,6 +234,12 @@ const PaperPage = () => {
             {paper.download_count > 0 && <span>{paper.download_count} download{paper.download_count === 1 ? '' : 's'}</span>}
           </p>
         </motion.header>
+
+        {isSamplePaper(paper) && (
+          <p role="note" className="mb-6 rounded-xl border border-amber-500/25 bg-amber-500/10 p-4 text-sm text-amber-100">
+            Sample paper — for practice, not verified past-exam evidence.
+          </p>
+        )}
 
         <GlowEffect className="mb-8" color="rgba(228,205,154,0.12)" size={420}>
           <div className="bg-white/5 border border-white/10 rounded-2xl p-4 flex flex-col sm:flex-row gap-3 sm:items-center">

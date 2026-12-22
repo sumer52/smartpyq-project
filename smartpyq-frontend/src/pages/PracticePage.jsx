@@ -48,24 +48,29 @@ const PracticePage = () => {
       setLoading(true);
       setLoadError('');
       setUsingFallback(false);
-      let loadedFromPapers = false;
+      setCurrentIdx(0);
+      setShowAnswer(false);
+      setUserAnswer('');
+      setSubjectFilter('');
       if (papersParam) {
         try {
           const qs = await api.getQuestions({ paper_ids: papersParam, limit: 300 });
           if (cancelled) return;
-          if (Array.isArray(qs) && qs.length > 0) {
-            const sorted = [...qs].sort((a, b) => (b.frequency || 1) - (a.frequency || 1));
-            setAllQuestions(sorted);
-            setQuestions(sorted);
-            if (focusQuestionId) {
-              const idx = sorted.findIndex(q => q.id === focusQuestionId);
-              if (idx >= 0) setCurrentIdx(idx);
-            }
-            loadedFromPapers = true;
+          if (!Array.isArray(qs)) throw new Error('Invalid question response');
+          const sorted = [...qs].sort((a, b) => (b.frequency || 1) - (a.frequency || 1));
+          setAllQuestions(sorted);
+          setQuestions(sorted);
+          if (focusQuestionId) {
+            const idx = sorted.findIndex(q => q.id === focusQuestionId);
+            if (idx >= 0) setCurrentIdx(idx);
           }
-        } catch (e) { /* fall through to the general question bank */ }
-      }
-      if (!loadedFromPapers) {
+        } catch (e) {
+          if (cancelled) return;
+          setAllQuestions([]);
+          setQuestions([]);
+          setLoadError('Could not load questions from the selected papers. Please retry.');
+        }
+      } else {
         try {
           // Try backend first
           const qs = await api.getQuestions({ limit: 200 });
@@ -223,7 +228,7 @@ const PracticePage = () => {
       <div className="min-h-screen">
         <main className="max-w-4xl mx-auto px-4 py-8">
           <h1 className="text-3xl font-bold text-white mb-2">Exam Practice Mode</h1>
-          <p className="text-gray-300 mb-8">Sharpen your preparation with real questions from previous year exams.</p>
+          <p className="text-gray-300 mb-8">Revise questions from published papers and the practice bank.</p>
           <LoadingState
             label="Loading questions…"
             hint="Fetching extracted questions from the paper library"
@@ -239,7 +244,7 @@ const PracticePage = () => {
       <div className="min-h-screen">
         <main className="max-w-4xl mx-auto px-4 py-8">
           <h1 className="text-3xl font-bold text-white mb-2">Exam Practice Mode</h1>
-          <p className="text-gray-300 mb-8">Sharpen your preparation with real questions from previous year exams.</p>
+          <p className="text-gray-300 mb-8">Revise questions from published papers and the practice bank.</p>
           <ErrorState
             message={loadError}
             onRetry={() => setReloadKey((n) => n + 1)}
@@ -254,9 +259,10 @@ const PracticePage = () => {
       <main className="max-w-4xl mx-auto px-4 py-8">
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
           <h1 className="text-3xl font-bold text-white mb-2">Exam Practice Mode</h1>
-          <p className="text-gray-400">Sharpen your preparation by practicing with real questions extracted from previous year examinations.</p>
+          <p className="text-gray-400">Revise questions from published papers and the practice bank.</p>
         </motion.div>
 
+        <p className="mb-4 text-sm text-gray-400">Sample papers are for practice only. Check the source PDF before treating a question as past-exam evidence.</p>
         {papersParam && (
           <div className="bg-brand-500/10 border border-brand-500/30 text-brand-200 rounded-xl p-4 text-sm mb-6">
             Practicing questions from your {papersParam.split(',').length} analyzed paper{papersParam.split(',').length > 1 ? 's' : ''} — most repeated questions first.
@@ -272,7 +278,7 @@ const PracticePage = () => {
         {allQuestions.length === 0 ? (
           <EmptyState
             title="No questions available for practice yet"
-            message="Run a paper analysis first to extract questions that you can practice with here."
+            message={papersParam ? 'No questions were extracted from your selected papers. Choose another paper or return to general practice.' : 'Run a paper analysis first to extract questions that you can practice with here.'}
           />
         ) : (
           <>

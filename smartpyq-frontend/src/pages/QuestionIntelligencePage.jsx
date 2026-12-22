@@ -160,7 +160,7 @@ const QuestionIntelligencePage = () => {
             AI question analysis
           </h1>
           <p className="text-gray-400 max-w-3xl">
-            Find repeated questions, compare exam years, and discover related questions in reviewed papers. Past patterns are not a guarantee of future exam questions.
+            Find repeated questions, compare exam years, and discover related questions in published papers. Past patterns are not a guarantee of future exam questions.
           </p>
           {coverage && (
             <div className="flex flex-wrap gap-2 mt-3 text-xs text-gray-400">
@@ -170,6 +170,7 @@ const QuestionIntelligencePage = () => {
               {coverage.corpus_truncated && <Pill>Partial coverage</Pill>}
             </div>
           )}
+          <p role="note" className="mt-4 rounded-lg border border-amber-500/25 bg-amber-500/10 p-3 text-sm text-amber-100">Some published papers are labeled samples. Check source PDFs before treating repetition counts as past-exam evidence.</p>
         </motion.header>
 
         <div className={card + ' mb-6'}>
@@ -191,7 +192,7 @@ const QuestionIntelligencePage = () => {
               {loadingInsights ? 'Loading…' : 'Apply filters'}
             </button>
             <p className="text-xs text-gray-500 max-w-md">
-              Leave filters blank to search all reviewed questions.
+              Leave filters blank to search all published questions.
             </p>
           </div>
           <ErrorNote message={insightsError} />
@@ -218,28 +219,29 @@ const QuestionIntelligencePage = () => {
                       <Pill tone={RELATION_STYLE[group.relation]}>
                         {group.relation === 'EXACT' ? 'Exact repeat' : 'Rephrased repeat'}
                       </Pill>
-                      <Pill>{group.distinct_paper_count} papers</Pill>
-                      <Pill>{group.distinct_exam_year_count} distinct years</Pill>
-                      <Pill>{group.occurrence_count} observations</Pill>
-                      {group.observed_years.length > 0 && <Pill>{group.observed_years.join(', ')}</Pill>}
+                      <span className="text-xs text-gray-300">{group.distinct_paper_count} papers · {group.distinct_exam_year_count} distinct years · {group.occurrence_count} observations</span>
                     </div>
                     <p className="text-white text-sm font-medium mb-2">{group.canonical_question}</p>
-                    <ul className="space-y-1">
+                    {group.observed_years.length > 0 && <p className="mb-2 text-xs text-gray-400">Years: {group.observed_years.join(', ')}</p>}
+                    <details className="border-t border-white/10 pt-2">
+                      <summary className="cursor-pointer text-sm text-brand-300 focus-visible:outline-2 focus-visible:outline-brand-400">Show source evidence</summary>
+                    <ul className="space-y-2 mt-3">
                       {group.members.map((member) => (
                         <li key={member.question_id} className="text-gray-400 text-xs">
                           <span className="text-gray-300">
-                            {member.year || 'year not recorded'} · {member.paper_title || member.paper_key}
+                            {member.year || 'year not recorded'} · {/^paper_\d+$/.test(member.paper_key) ? <Link className="text-brand-300 underline" to={`/paper/${member.paper_key.slice(6)}`}>{member.paper_title || member.paper_key}</Link> : (member.paper_title || member.paper_key)}
                           </span>
                           {' — '}{member.text}
                         </li>
                       ))}
                     </ul>
                     <p className="text-gray-500 text-[11px] mt-2">
-                      {group.coverage_note}
+                      Published question occurrences; not a prediction.
                       {group.pair_evidence?.[0]?.evidence?.length
                         ? ` Match evidence: ${group.pair_evidence[0].evidence.join('; ')}.`
                         : ''}
                     </p>
+                    </details>
                   </div>
                 ))}
               </div>
@@ -342,7 +344,7 @@ const QuestionIntelligencePage = () => {
                           </span>
                         </div>
                         <div className="h-2 bg-white/10 rounded-full overflow-hidden">
-                          <div className="h-full rounded-full bg-linear-to-r from-brand-500 to-accent-500"
+                          <div className="h-full rounded-full bg-brand-500"
                             style={{ width: `${Math.max(4, topic.share)}%` }} />
                         </div>
                       </div>
