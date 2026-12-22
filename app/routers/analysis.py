@@ -277,13 +277,18 @@ async def analyze_public(
       raised when zero questions could be extracted from everything.
     Returns {analysis_id, reused, insights} in one response.
     """
+    return await analyze_approved_papers(db, (body or {}).get("paper_ids"))
+
+
+async def analyze_approved_papers(db: AsyncSession, raw_ids):
+    """Shared public analysis pipeline; callers must bound/rate-limit requests."""
     from app.services.analysis_service import (
         run_analysis_for_papers, AnalysisError, canonical_paper_set,
     )
     from app.services.insights_service import build_insights
     from app.models.paper import PaperStatus
 
-    raw_ids = (body or {}).get("paper_ids") or []
+    raw_ids = raw_ids or []
     if not isinstance(raw_ids, list) or not raw_ids:
         raise HTTPException(status_code=422, detail="paper_ids must be a non-empty list")
     try:
