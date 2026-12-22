@@ -3,17 +3,7 @@ import { motion } from 'framer-motion';
 
 const cinematicEase = [0.22, 1, 0.36, 1];
 
-// Kinetic logo lockup (#20). One artwork, three bands — mascot emblem,
-// "Smart PYQ" wordmark, "Learn Smarter · Score Better" banner. The scene opens
-// on the emblem alone inside a circular iris, then the iris opens outward
-// through the wordmark and finishes on the banner (see spLockupOpen in
-// intro.css), ending on a single glint that settles the lockup. Only after that
-// does the tagline arrive, then the Enter action.
-//
-// The iris is a CSS keyframe animation because browsers interpolate `circle()`
-// natively — the same keyframes handed to framer jumped straight to the end.
-// The emblem's own settle and the closing glint stay on CSS as well, so a
-// paused frame shows exactly what plays.
+// The new book-and-Q symbol is intentionally separate from the live wordmark.
 export default function IntroLogo({ reducedMotion, onEnter }) {
   return (
     <motion.div
@@ -32,12 +22,18 @@ export default function IntroLogo({ reducedMotion, onEnter }) {
       />
       <motion.img
         className="sp-intro__logo"
-        src="/logo.webp"
-        alt="SmartPYQ — Learn Smarter, Score Better"
+        src="/logo.webp?v=study-archive"
+        alt=""
+        width={860}
+        height={860}
+        decoding="async"
         initial={{ scale: reducedMotion ? 1 : 1.05 }}
         animate={{ scale: 1 }}
         transition={{ duration: reducedMotion ? 0 : 1.9, delay: reducedMotion ? 0 : 0.2, ease: cinematicEase }}
       />
+      <motion.p className="sp-intro__wordmark" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4, delay: reducedMotion ? 0 : 0.35 }}>
+        Smart<span>PYQ</span>
+      </motion.p>
       <motion.p
         className="sp-intro__brand-support"
         initial={{ opacity: 0, y: reducedMotion ? 0 : 8 }}

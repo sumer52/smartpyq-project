@@ -754,10 +754,39 @@
   .sp-intro__grain { display: none; }
 }
 
-/* Keep the existing introduction artwork, tinted to the Midnight Violet palette. */
-.sp-intro__background { filter: hue-rotate(245deg) saturate(.72); }
 
 
 /* Brand accents above the paper-like intro, not a neon wash. */
 .sp-intro__aurora { opacity: .45; }
 .sp-intro__line--accent, .sp-intro__typed-segment--violet, .sp-intro__typed-segment--lavender { text-shadow: none; }
+
+/* New square emblem and readable live wordmark. The reveal settles quickly. */
+.sp-intro__brand-halo { display: none; }
+.sp-intro__logo {
+  width: min(42vw, 29svh, 228px);
+  height: auto;
+  aspect-ratio: 1;
+  max-height: none;
+  animation: none;
+  will-change: auto;
+}
+.sp-intro__wordmark {
+  position: relative;
+  z-index: 3;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(2.1rem, 5vw, 4rem);
+  font-weight: 600;
+  letter-spacing: -.035em;
+  color: #F2EBDD;
+  line-height: 1.08;
+  margin: 12px 0 0;
+}
+.sp-intro__wordmark span { color: #D7B777; }
+.sp-intro__brand-support { letter-spacing: 0; margin-top: 12px; }
+.sp-intro__vignette { background: radial-gradient(ellipse at 50% 50%, transparent 24%, #1019149E 100%); }
+@media (max-width: 700px) {
+  .sp-intro__logo { width: min(42vw, 27svh, 178px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-intro__logo { transform: none !important; animation: none !important; }
+}

@@ -162,12 +162,8 @@ function AppLayout() {
         <SkipLink />
         <ScrollProgress />
 
-        {/* Ambient background orbs - wrapped in overflow:hidden to prevent mobile horizontal scroll */}
-        <div className="fixed inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
-          <div className="ambient-orb ambient-orb--purple" style={{width:'600px',height:'600px',top:'-200px',right:'-200px'}} />
-          <div className="ambient-orb ambient-orb--blue" style={{width:'500px',height:'500px',bottom:'-150px',left:'-150px'}} />
-          <div className="ambient-orb ambient-orb--pink" style={{width:'400px',height:'400px',top:'40%',left:'30%'}} />
-        </div>
+        {/* Shared, decorative study-paper backdrop. No interaction or extra image fetch. */}
+        <div className="study-backdrop" aria-hidden="true" />
         <FuturisticHeader />
         <ScrollToTop />
         <SessionExpiredBanner />

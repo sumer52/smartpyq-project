@@ -371,7 +371,7 @@ Question: ${raw.slice(0, 3400)}`
             {/* Header */}
             <div className="bg-surface-high px-4 py-3 flex items-center justify-between shrink-0">
               <div className="flex items-center">
-                <img src="/logo-mark.webp" alt="" width="36" height="36" className="brand-mark mr-3" />
+                <img src="/logo-mark.webp?v=study-archive" alt="" width="36" height="36" className="brand-mark mr-3" />
                 <div>
                   <h2 className="font-semibold text-white text-sm">Ask SmartPYQ</h2>
                   <p className="text-xs text-white/85">Your question-paper and exam preparation assistant</p>

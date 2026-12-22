@@ -110,10 +110,8 @@ export default function SmartPYQIntro({ onFinish }) {
         goNext();
       }}
     >
-      <img className="sp-intro__background" src="/intro-background.webp" alt="" aria-hidden="true" />
+      <div className="study-backdrop study-backdrop--intro" aria-hidden="true" />
       <div className="sp-intro__vignette" aria-hidden="true" />
-      <div className="sp-intro__aurora sp-intro__aurora--left" aria-hidden="true" />
-      <div className="sp-intro__aurora sp-intro__aurora--right" aria-hidden="true" />
       {!reducedMotion && (
         <div className="sp-intro__light-drops" aria-hidden="true">
           {Array.from({ length: 7 }, (_, index) => <i key={index} />)}
