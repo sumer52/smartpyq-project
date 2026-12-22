@@ -153,7 +153,7 @@ const MobileTabBar = () => {
           }
           const active = item.name === 'Home'
             ? location.pathname === '/'
-            : location.pathname === item.href || location.pathname.startsWith(`${item.href}/`);
+            : location.pathname === item.href || location.pathname.startsWith(`${item.href}/`) || (item.href === '/pyq' && location.pathname.startsWith('/paper/'));
           return (
             <Link
               key={item.name}

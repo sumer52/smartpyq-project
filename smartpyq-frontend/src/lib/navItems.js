@@ -1,11 +1,11 @@
 // Primary navigation: the assistant contains analysis, practice, search and exam planning.
 // Detailed study pages remain available through contextual links.
 import {
-  HomeIcon,
-  BookOpenIcon,
-  CloudArrowUpIcon,
-  ChatBubbleLeftRightIcon,
-} from '@heroicons/react/24/outline';
+  Home as HomeIcon,
+  Library as BookOpenIcon,
+  Upload as CloudArrowUpIcon,
+  MessageSquare as ChatBubbleLeftRightIcon,
+} from 'lucide-react';
 
 export const buildNavItems = (isAdmin) =>
   [
