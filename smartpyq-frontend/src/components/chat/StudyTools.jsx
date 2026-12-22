@@ -1,8 +1,9 @@
 import React from 'react';
-import { Search, BarChart3, BookOpen, MessageCircle, Sparkles } from 'lucide-react';
+import { Search, BarChart3, BookOpen, MessageCircle, Sparkles, GraduationCap } from 'lucide-react';
 
 const modes = [
   { id: 'auto', label: 'Auto', icon: Sparkles, prompt: 'Ask anything, or request PYQ analysis, practice or search…' },
+  { id: 'plan', label: 'Exam plan', icon: GraduationCap, prompt: 'e.g. Plan my exam or B.Sc MSCS semester 5' },
   { id: 'analysis', label: 'Analyze PYQ', icon: BarChart3, prompt: 'e.g. Analyze Statistics semester 5 papers' },
   { id: 'practice', label: 'Practice', icon: BookOpen, prompt: 'e.g. Practice RDBMS questions, or answer the current question' },
   { id: 'search', label: 'Search', icon: Search, prompt: 'e.g. RDBMS 2023 or SQL joins' },

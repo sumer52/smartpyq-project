@@ -16,9 +16,10 @@ const AIPage = () => {
     {
       id: 1,
       type: 'ai',
-      content: 'Hi! I\'m your SmartPYQ study assistant. Search real papers, analyze repeated questions and exam patterns, practice from the question bank, or ask a doubt.',
+      content: 'Hi! I\'m your SmartPYQ study assistant. Choose your stream and semester for a personalized exam plan, analyze real PYQs, practice, search the live library, or ask any doubt in Hindi or English.',
       timestamp: new Date().toISOString(),
       suggestions: [
+        "Plan my exam",
         "Analyze Statistics semester 5",
         "Find RDBMS papers 2023",
         "Practice RDBMS questions",
@@ -27,9 +28,9 @@ const AIPage = () => {
     }
   ]);
   const [params] = useSearchParams();
-  const [studyMode, setStudyMode] = useState('auto');
+  const [studyMode, setStudyMode] = useState(() => params.get('mode') === 'plan' ? 'plan' : 'auto');
   const studyStateRef = useRef(null);
-  const [inputMessage, setInputMessage] = useState(() => (params.get('prompt') || '').slice(0, 3500));
+  const [inputMessage, setInputMessage] = useState(() => (params.get('prompt') || (params.get('mode') === 'plan' ? 'Plan my exam' : '')).slice(0, 3500));
   const [isLoading, setIsLoading] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
   const [pdfBusy, setPdfBusy] = useState(false);
@@ -95,7 +96,7 @@ const AIPage = () => {
       void syncChatPractice(data.study_state, priorState);
       if (selectedMode === 'practice' && !data.study_state && /^\s*(stop|exit|end|quit)/i.test(text)) setStudyMode('auto');
       const reply = { id: Date.now() + 1, type: 'ai', content: answer,
-        timestamp: new Date().toISOString(), suggestions: data.study_state?.mode === 'practice' && data.study_state.practice_id
+        timestamp: new Date().toISOString(), suggestions: data.study_state?.mode === 'plan' ? data.study_state.guide_options || [] : data.study_state?.mode === 'practice' && data.study_state.practice_id
           ? ['Show answer', 'Reviewed', 'Needs practice', 'Next question', 'Stop practice']
           : data.study_state?.mode === 'analysis' && data.study_state.paper_ids.length
             ? ['Practice these papers', 'Show marks weightage']
@@ -150,7 +151,7 @@ const AIPage = () => {
     }
   };
   const handleSuggestionClick = (suggestion) => {
-    const mode = /^(?:analyze|show marks)/i.test(suggestion) ? 'analysis'
+    const mode = studyStateRef.current?.mode === 'plan' && studyStateRef.current.guide_options?.includes(suggestion) || /^plan my exam$/i.test(suggestion) ? 'plan' : /^(?:analyze|show marks)/i.test(suggestion) ? 'analysis'
       : /^(?:practice|show answer|reviewed|needs practice|next question|stop practice)/i.test(suggestion) ? 'practice'
       : /^find/i.test(suggestion) ? 'search' : 'auto';
     setStudyMode(mode);
@@ -166,9 +167,10 @@ const AIPage = () => {
       {
         id: 1,
         type: 'ai',
-        content: 'Hi! I\'m your SmartPYQ study assistant. Search real papers, analyze repeated questions and exam patterns, practice from the question bank, or ask a doubt.',
+        content: 'Hi! I\'m your SmartPYQ study assistant. Choose your stream and semester for a personalized exam plan, analyze real PYQs, practice, search the live library, or ask any doubt in Hindi or English.',
         timestamp: new Date().toISOString(),
         suggestions: [
+          "Plan my exam",
           "Analyze Statistics semester 5",
           "Find RDBMS papers 2023",
           "Practice RDBMS questions",
