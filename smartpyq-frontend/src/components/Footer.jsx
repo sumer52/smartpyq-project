@@ -28,7 +28,7 @@ function Footer({ className = '' }) {
         <nav aria-label="Help and support">
           <h2>Help and support</h2>
           <ul>{supportLinks.map(([label, href]) => <li key={href}><Link to={href} viewTransition>{label}</Link></li>)}
-          {replayIntro && <li><button type="button" onClick={replayIntro}>Watch introduction</button></li>}</ul>
+          {replayIntro && <li><button type="button" onClick={replayIntro}>Replay Intro</button></li>}</ul>
         </nav>
       </div>
       <div className="study-wrap study-footer-end">
