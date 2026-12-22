@@ -390,3 +390,22 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .study-backdrop::before, .study-backdrop::after { animation: none !important; }
 }
 .brand-mark { object-fit: contain; flex-shrink: 0; }
+
+/* Quiet reading surfaces: the edge motif belongs between panels, not behind exam text. */
+.page-content [class~="bg-white/5"][class~="border-white/10"] { background-color: var(--desk-panel); }
+.page-content .card-nav {
+  background-color: var(--desk-panel);
+  background-image: none;
+  border: 1px solid var(--desk-rule);
+  box-shadow: 0 4px 0 #16231C;
+}
+.page-content .card-nav:hover { background-color: #33463A; border-color: #8B947D; }
+.page-content .card-nav[class~="ring-2"] { background-color: #3C4534; }
+.study-page-heading h1 {
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 600;
+  color: var(--desk-text);
+  letter-spacing: -.035em;
+  font-size: clamp(2.2rem, 4.2vw, 3.5rem);
+}
+.study-page-heading p { color: var(--desk-muted); }
