@@ -41,6 +41,7 @@ from ..models.tenant import Tenant
 logger = logging.getLogger(__name__)
 from ..schemas.chat import ChatRequest as ChatRequestSchema
 from ..services.chat_service import ChatService
+from ..services.study_chat import StudyInput, StudyState, study_reply, intent
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 
@@ -101,7 +102,7 @@ def get_chat_service(db: AsyncSession = Depends(get_db)) -> ChatService:
     return ChatService(db=db)
 
 
-class SimpleChatRequest(BaseModel):
+class SimpleChatRequest(StudyInput):
     """Simple chat request (no auth required)"""
     prompt: str = Field(..., min_length=1, max_length=4000)
     session_id: Optional[str] = Field(None)
@@ -110,6 +111,7 @@ class SimpleChatResponse(BaseModel):
     """Simple chat response"""
     response: str
     session_id: Optional[str] = None
+    study_state: Optional[StudyState] = None
 
 class StudyPdfMessage(BaseModel):
     role: Literal["user", "assistant"]
@@ -141,14 +143,14 @@ async def download_study_pdf(payload: StudyPdfRequest, request: Request):
 
 # ---------------- General-purpose doubt-solving chat (stateless) ----------------
 
-class AskRequest(BaseModel):
+class AskRequest(StudyInput):
     """One independent question. No conversation id, no stored history."""
     message: str = Field(..., min_length=1, max_length=4000, description="The user's question")
 
 
 @router.post("/ask", responses=RATE_LIMITED)
 @limiter.limit("10/minute;120/hour")
-async def ask_once(payload: AskRequest, request: Request):
+async def ask_once(payload: AskRequest, request: Request, db: AsyncSession = Depends(get_db)):
     """Answer one question with a streaming (SSE) AI response.
 
     Stateless by design: nothing about this exchange is written to the
@@ -158,7 +160,24 @@ async def ask_once(payload: AskRequest, request: Request):
     """
     from app.utils.ai import ai_service, SMARTPYQ_SYSTEM_PROMPT, AIMessage, chat_answer_options
 
+    tool_result = None
+    tool_failed = False
+    query = payload.study_query if payload.study_query is not None else payload.message
+    if intent(query, payload.study_mode, payload.study_state):
+        try:
+            tool_result = await study_reply(db, query, payload)
+        except Exception:
+            logger.warning("Study tool failed in /chat/ask", exc_info=True)
+            tool_failed = True
+
     async def generate() -> AsyncGenerator[str, None]:
+        if tool_failed:
+            yield json.dumps({"type": "error", "message": "The SmartPYQ study library could not be reached. Please retry."})
+            return
+        if tool_result is not None:
+            yield json.dumps({"type": "content", "content": tool_result.text})
+            yield json.dumps({"type": "done", "content": "", "study_state": tool_result.state.model_dump() if tool_result.state else None})
+            return
         # NOTE: EventSourceResponse adds the "data: " prefix and CRLF framing
         # itself — yield ONLY the JSON payload here.
         # Greet bare greetings without burning an AI call.
@@ -219,8 +238,17 @@ async def ask_once(payload: AskRequest, request: Request):
 
 @router.post("/simple", response_model=SimpleChatResponse, responses=RATE_LIMITED)
 @limiter.limit("20/hour")
-async def simple_chat(payload: SimpleChatRequest, request: Request):
+async def simple_chat(payload: SimpleChatRequest, request: Request, db: AsyncSession = Depends(get_db)):
     """Simple chat endpoint - no authentication required"""
+    query = payload.study_query if payload.study_query is not None else payload.prompt
+    if intent(query, payload.study_mode, payload.study_state):
+        try:
+            tool_result = await study_reply(db, query, payload)
+            if tool_result is not None:
+                return SimpleChatResponse(response=tool_result.text, session_id=payload.session_id, study_state=tool_result.state)
+        except Exception:
+            logger.warning("Study tool failed in /chat/simple", exc_info=True)
+            raise HTTPException(status_code=503, detail="The SmartPYQ study library could not be reached. Please retry.")
     try:
         from app.utils.math_answer import exact_arithmetic
         answer = exact_arithmetic(payload.prompt)

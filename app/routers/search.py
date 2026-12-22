@@ -31,6 +31,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
 from app.core.limiter import limiter, RATE_LIMITED
+from app.services.paper_provenance import is_demo_paper
 from app.models.paper import Paper, PaperStatus
 from app.models.question import Question, QuestionGroup, QuestionGroupMember
 
@@ -244,15 +245,22 @@ async def search(
     db: AsyncSession = Depends(get_db),
 ):
     """Ranked paper + question results for one query."""
+    return await search_library(db, q, limit)
+
+
+async def search_library(db: AsyncSession, q: str, limit: int = MAX_RESULTS, *,
+                         record_zero: bool = True, paper_ids: Optional[List[int]] = None,
+                         years: Optional[List[int]] = None):
+    """Shared ranked search; chat opts out of logging private queries."""
     started = time.perf_counter()
     query = (q or "").strip()
     terms, year = _split_terms(query)
     phrase = " ".join(terms)
 
     empty = {"query": query, "terms": terms, "papers": [], "questions": []}
-    if not terms and year is None:
+    if not terms and year is None and not years and paper_ids is None:
         return {**empty, "took_ms": 0}
-    if not terms:
+    if not terms and year is not None:
         # A lone year is a valid filter ("2023") but not a text search.
         phrase = str(year)
 
@@ -260,6 +268,10 @@ async def search(
     paper_conditions = [Paper.status == PaperStatus.APPROVED]
     if year is not None:
         paper_conditions.append(Paper.year == year)
+    if years:
+        paper_conditions.append(Paper.year.in_(years))
+    if paper_ids is not None:
+        paper_conditions.append(Paper.id.in_(paper_ids))
     for term in terms:
         like = f"%{term}%"
         paper_conditions.append(or_(
@@ -286,6 +298,7 @@ async def search(
     for score, paper in scored_papers[:limit]:
         papers_out.append({
             "id": paper.id,
+            "is_demo": is_demo_paper(paper),
             "title": paper.title,
             "snippet": _snippet(paper.extracted_text or paper.description or
                                 _paper_haystack(paper), terms),
@@ -304,6 +317,10 @@ async def search(
     question_conditions = [Paper.status == PaperStatus.APPROVED]
     if year is not None:
         question_conditions.append(Paper.year == year)
+    if years:
+        question_conditions.append(Paper.year.in_(years))
+    if paper_ids is not None:
+        question_conditions.append(Paper.id.in_(paper_ids))
     for term in terms:
         like = f"%{term}%"
         question_conditions.append(or_(
@@ -352,6 +369,7 @@ async def search(
             "frequency": frequencies.get(question.id, 1),
             "has_answer": bool(question.answer_type),
             "paper_id": paper.id if paper else question.paper_id,
+            "is_demo": is_demo_paper(paper) if paper else False,
             "paper_title": paper.title if paper else None,
             "paper_year": paper.year if paper else None,
             "href": _paper_href(paper) if paper else "/pyq",
@@ -360,7 +378,7 @@ async def search(
         })
 
     took_ms = int((time.perf_counter() - started) * 1000)
-    if not papers_out and not questions_out:
+    if record_zero and not papers_out and not questions_out:
         _record_zero_result(query, took_ms)
 
     return {

@@ -441,7 +441,7 @@ class ApiClient {
   async simpleChat(prompt, sessionId, options = {}) {
     return this.request('/api/v1/chat/simple', {
       method: 'POST',
-      body: JSON.stringify({ prompt, session_id: sessionId }),
+      body: JSON.stringify({ prompt, session_id: sessionId, ...(options.study || {}) }),
       timeoutMs: 90000,
       ...(options.signal ? { signal: options.signal } : {}),
     });
@@ -561,6 +561,11 @@ class ApiClient {
   async startPractice(questionId) {
     const params = new URLSearchParams({ question_id: questionId });
     return this.request('/api/v1/analysis/practice?' + params.toString(), { method: 'POST' });
+  }
+
+  async updatePractice(attemptId, status) {
+    const params = new URLSearchParams({ new_status: status });
+    return this.request(`/api/v1/analysis/practice/${attemptId}?${params}`, { method: 'PUT' });
   }
 
   async getPracticeHistory() {
@@ -815,3 +820,16 @@ export async function downloadStudyPdf(messages) {
   }
 }
 
+
+// Chat practice uses the same account history as PracticePage. Guests keep
+// their session progress in chat; an unavailable sync never blocks the quiz.
+export async function syncChatPractice(state, previous) {
+  const id = state?.last_attempt_id;
+  if (!id?.startsWith('db:') || id !== previous?.practice_id || !apiClient.isAuthenticated()) return;
+  try {
+    const attempt = await apiClient.startPractice(Number(id.slice(3)));
+    if (state.last_attempt_status === 'reviewed' && attempt?.id) {
+      await apiClient.updatePractice(attempt.id, 'reviewed');
+    }
+  } catch { /* account sync is best-effort */ }
+}

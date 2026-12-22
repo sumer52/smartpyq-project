@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Bot, Sparkles } from 'lucide-react';
-import { apiClient, downloadStudyPdf, isPdfRequest, pdfAnswerPrompt } from '../lib/api';
+import { apiClient, downloadStudyPdf, isPdfRequest, pdfAnswerPrompt, syncChatPractice } from '../lib/api';
 import ChatMarkdown from '../components/chat/ChatMarkdown';
+import StudyTools, { studyPlaceholder } from '../components/chat/StudyTools';
 import { contextualPrompt } from '../lib/contextualPrompt';
 import { useSearchParams } from 'react-router-dom';
 import GlowEffect from '../components/ui/GlowEffect';
@@ -15,17 +16,19 @@ const AIPage = () => {
     {
       id: 1,
       type: 'ai',
-      content: 'Hi! I\'m your AI study assistant. I can help you with questions about previous year papers, study tips, and academic guidance. How can I help you today?',
+      content: 'Hi! I\'m your SmartPYQ study assistant. Search real papers, analyze repeated questions and exam patterns, practice from the question bank, or ask a doubt.',
       timestamp: new Date().toISOString(),
       suggestions: [
-        "Explain recursion with examples",
-        "What are the best study techniques?",
-        "Help me with a Python program",
-        "How to prepare for semester exams?"
+        "Analyze Statistics semester 5",
+        "Find RDBMS papers 2023",
+        "Practice RDBMS questions",
+        "Explain recursion with examples"
       ]
     }
   ]);
   const [params] = useSearchParams();
+  const [studyMode, setStudyMode] = useState('auto');
+  const studyStateRef = useRef(null);
   const [inputMessage, setInputMessage] = useState(() => (params.get('prompt') || '').slice(0, 3500));
   const [isLoading, setIsLoading] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
@@ -61,7 +64,7 @@ const AIPage = () => {
     // Focus input on mount, without scrolling the page to it.
     inputRef.current?.focus({ preventScroll: true });
   }, []);
-  const handleSendMessage = async (message = inputMessage) => {
+  const handleSendMessage = async (message = inputMessage, selectedMode = studyMode, priorState = studyStateRef.current) => {
     const text = message.trim();
     if (!text || isLoading) return;
     const requestId = lastRequestRef.current + 1;
@@ -70,7 +73,8 @@ const AIPage = () => {
       id: Date.now(),
       type: 'user',
       content: text,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
+      selectedMode, priorState
     };
     setMessages(prev => [...prev, userMessage]);
     setInputMessage('');
@@ -79,14 +83,25 @@ const AIPage = () => {
     try {
       // apiClient (not a bare fetch) so the request has a deadline: the old
       // fetch had none, so a stalled backend left the spinner running forever.
-      const data = await apiClient.simpleChat(contextualPrompt(pdfAnswerPrompt(text), messages), sessionId);
+      const data = await apiClient.simpleChat(contextualPrompt(pdfAnswerPrompt(text), messages), sessionId, {
+        study: { study_query: text, study_mode: selectedMode, study_state: priorState }
+      });
       if (requestId !== lastRequestRef.current) return; // a newer send superseded this one
       const answer = typeof data?.response === 'string' ? data.response.trim() : '';
       if (!answer) {
         throw new Error('The AI assistant returned an empty answer.');
       }
+      studyStateRef.current = data.study_state || null;
+      void syncChatPractice(data.study_state, priorState);
+      if (selectedMode === 'practice' && !data.study_state && /^\s*(stop|exit|end|quit)/i.test(text)) setStudyMode('auto');
       const reply = { id: Date.now() + 1, type: 'ai', content: answer,
-        timestamp: new Date().toISOString(), suggestions: generateSuggestions(text) };
+        timestamp: new Date().toISOString(), suggestions: data.study_state?.mode === 'practice' && data.study_state.practice_id
+          ? ['Show answer', 'Reviewed', 'Needs practice', 'Next question', 'Stop practice']
+          : data.study_state?.mode === 'analysis' && data.study_state.paper_ids.length
+            ? ['Practice these papers', 'Show marks weightage']
+            : data.study_state?.mode === 'search' && data.study_state.paper_ids.length
+              ? ['Analyze these papers', 'Practice these papers']
+              : data.study_state ? [] : generateSuggestions(text) };
       setMessages(prev => [...prev, reply]);
       if (isPdfRequest(text)) void exportPdf([userMessage, reply]);
     } catch (error) {
@@ -105,7 +120,7 @@ const AIPage = () => {
         content: `${reason} Please try again.`,
         timestamp: new Date().toISOString(),
         isError: true,
-        retryPrompt: text
+        retryPrompt: text, retryMode: selectedMode, retryState: priorState
       }]);
     } finally {
       if (requestId === lastRequestRef.current) {
@@ -135,23 +150,29 @@ const AIPage = () => {
     }
   };
   const handleSuggestionClick = (suggestion) => {
-    handleSendMessage(suggestion);
+    const mode = /^(?:analyze|show marks)/i.test(suggestion) ? 'analysis'
+      : /^(?:practice|show answer|reviewed|needs practice|next question|stop practice)/i.test(suggestion) ? 'practice'
+      : /^find/i.test(suggestion) ? 'search' : 'auto';
+    setStudyMode(mode);
+    handleSendMessage(suggestion, mode);
   };
   const clearChat = () => {
     lastRequestRef.current += 1;
+    studyStateRef.current = null;
+    setStudyMode('auto');
     setIsLoading(false);
     setIsTyping(false);
     setMessages([
       {
         id: 1,
         type: 'ai',
-        content: 'Hi! I\'m your AI study assistant. I can help you with questions about previous year papers, study tips, and academic guidance. How can I help you today?',
+        content: 'Hi! I\'m your SmartPYQ study assistant. Search real papers, analyze repeated questions and exam patterns, practice from the question bank, or ask a doubt.',
         timestamp: new Date().toISOString(),
         suggestions: [
-          "What is Python?",
-          "Explain exam preparation tips",
-          "What are the trending subjects?",
-          "Help with study schedule"
+          "Analyze Statistics semester 5",
+          "Find RDBMS papers 2023",
+          "Practice RDBMS questions",
+          "Explain recursion with examples"
         ]
       }
     ]);
@@ -248,7 +269,7 @@ const AIPage = () => {
                           {message.isError && message.retryPrompt && (
                             <button
                               type="button"
-                              onClick={() => handleSendMessage(message.retryPrompt)}
+                              onClick={() => handleSendMessage(message.retryPrompt, message.retryMode, message.retryState)}
                               disabled={isLoading}
                               aria-label="Retry the last message"
                               className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-red-300 bg-white/70 px-3 py-2 text-sm font-medium text-red-800 hover:bg-white disabled:opacity-60"
@@ -328,6 +349,11 @@ const AIPage = () => {
               </div>
               {/* Input Area */}
               <div className="border-t border-white/10 p-4">
+                <StudyTools mode={studyMode} disabled={isLoading} onChange={(mode) => {
+                  setStudyMode(mode);
+                  if (mode === 'doubt') studyStateRef.current = null;
+                  inputRef.current?.focus();
+                }} />
                 <div className="flex items-end space-x-3">
                   <div className="flex-1">
                     <textarea
@@ -337,7 +363,7 @@ const AIPage = () => {
                       value={inputMessage}
                       onChange={(e) => setInputMessage(e.target.value)}
                       onKeyDown={handleKeyPress}
-                      placeholder="Ask me anything..."
+                      placeholder={studyPlaceholder(studyMode)}
                       className="w-full px-4 py-3 border border-white/15 rounded-xl focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500/50 resize-none transition-colors bg-white/5 text-white placeholder-gray-500"
                       rows={1}
                       style={{ minHeight: '48px', maxHeight: '120px' }}

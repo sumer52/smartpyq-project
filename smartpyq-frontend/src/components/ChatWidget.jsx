@@ -1,5 +1,5 @@
 import { contextualPrompt } from '../lib/contextualPrompt';
-import { downloadStudyPdf, isPdfRequest, pdfAnswerPrompt } from '../lib/api';
+import { downloadStudyPdf, isPdfRequest, pdfAnswerPrompt, syncChatPractice } from '../lib/api';
 import React, { useState, useRef, useEffect, Suspense, lazy } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -17,7 +17,7 @@ import { ChatBubbleLeftRightIcon as ChatBubbleLeftRightIconSolid } from '@heroic
 import { BACKEND_URL } from '../lib/backendUrl';
 import { useReducedMotionSafe } from '../lib/motion';
 import { getChatOpen, requestChatToggle, setChatOpen, subscribeChatOpen } from '../lib/chatLauncher';
-import { useNavigate } from 'react-router-dom';
+import StudyTools, { studyPlaceholder } from './chat/StudyTools';
 
 // Markdown rendering (headings, lists, tables, code blocks with copy) is
 // lazy-loaded: it is only needed once an answer exists, never on page load.
@@ -35,7 +35,6 @@ const QUICK_ACTIONS = [
 const STREAM_TIMEOUT_MS = 90000;
 
 const ChatWidget = ({ className = '' }) => {
-  const navigate = useNavigate();
   // Open state lives in lib/chatLauncher so the phone tab bar's AI cell can
   // drive it too (see MobileTabBar).
   const [isOpen, setIsOpen] = useState(getChatOpen);
@@ -58,6 +57,8 @@ const ChatWidget = ({ className = '' }) => {
   // explanation. Uses the SAME stateless /chat/ask endpoint — it only
   // scaffolds the pasted text into a clear request before sending.
   const [pyqMode, setPyqMode] = useState(false);
+  const [studyMode, setStudyMode] = useState('auto');
+  const studyStateRef = useRef(null);
   const reduceMotion = useReducedMotionSafe();
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
@@ -87,7 +88,7 @@ const ChatWidget = ({ className = '' }) => {
   // ---------------- Streaming (stateless) ----------------
   // Each question is independent: POST /api/v1/chat/ask returns an SSE
   // stream. Nothing is persisted server-side and nothing is saved here.
-  const streamAnswer = (question, history = messages) => {
+  const streamAnswer = (question, history = messages, selectedMode = studyMode, priorState = studyStateRef.current) => {
     const controller = new AbortController();
     chatAbortRef.current = controller;
     stopRequestedRef.current = false;
@@ -128,7 +129,7 @@ const ChatWidget = ({ className = '' }) => {
     fetch(`${BACKEND_URL}/api/v1/chat/ask`, {
       method: 'POST',
       headers,
-      body: JSON.stringify({ message: contextualPrompt(pdfAnswerPrompt(question), history) }),
+      body: JSON.stringify({ message: contextualPrompt(pdfAnswerPrompt(question), history), study_query: question, study_mode: selectedMode, study_state: priorState }),
       signal: controller.signal,
     })
       .then(async (response) => {
@@ -166,6 +167,9 @@ const ChatWidget = ({ className = '' }) => {
                   return;
                 } else if (data.type === 'done') {
                   sawDone = true;
+                  studyStateRef.current = data.study_state || null;
+                  void syncChatPractice(data.study_state, priorState);
+                  if (selectedMode === 'practice' && !data.study_state && /^\s*(stop|exit|end|quit)/i.test(question)) setStudyMode('auto');
                   upsertBotMessage(accumulated || '…', { streaming: false });
                   if (accumulated && isPdfRequest(question)) void exportPdf([{ type: 'user', content: question }, { type: 'bot', content: accumulated }]);
                   finish();
@@ -221,8 +225,10 @@ Question: ${raw.slice(0, 3400)}`
       : raw;
     setInputValue('');
     setPyqMode(false);
-    setMessages(prev => [...prev, { id: Date.now(), type: 'user', content: message, timestamp: new Date() }]);
-    streamAnswer(message);
+    const selectedMode = pyqMode ? 'doubt' : studyMode;
+    const priorState = studyStateRef.current;
+    setMessages(prev => [...prev, { id: Date.now(), type: 'user', content: message, timestamp: new Date(), selectedMode, priorState }]);
+    streamAnswer(message, messages, selectedMode, priorState);
   };
 
   const handleRegenerate = () => {
@@ -235,7 +241,7 @@ Question: ${raw.slice(0, 3400)}`
       while (copy.length && copy[copy.length - 1].type === 'bot') copy.pop();
       return copy;
     });
-    streamAnswer(lastUser.content, messages.slice(0, messages.lastIndexOf(lastUser)));
+    streamAnswer(lastUser.content, messages.slice(0, messages.lastIndexOf(lastUser)), lastUser.selectedMode, lastUser.priorState);
   };
 
   const handleStop = () => {
@@ -265,6 +271,9 @@ Question: ${raw.slice(0, 3400)}`
     setIsTyping(false);
     setMessages([]);
     setInputValue('');
+    studyStateRef.current = null;
+    setStudyMode('auto');
+    setPyqMode(false);
   };
 
   const copyAnswer = async (content) => {
@@ -273,23 +282,18 @@ Question: ${raw.slice(0, 3400)}`
 
   // Quick actions use the real pages and data. They do not invent an answer.
   const runQuickAction = (id) => {
-    if (id === 'papers') {
-      setChatOpen(false);
-      navigate('/pyq');
-      return;
-    }
-    if (id === 'repeated') {
-      setChatOpen(false);
-      navigate('/repeated-questions');
-      return;
-    }
-    if (id === 'practice') {
-      setChatOpen(false);
-      navigate('/practice');
+    if (['papers', 'repeated', 'practice'].includes(id)) {
+      const mode = { papers: 'search', repeated: 'analysis', practice: 'practice' }[id];
+      setStudyMode(mode);
+      setPyqMode(false);
+      setInputValue('');
+      setTimeout(() => inputRef.current?.focus(), 0);
       return;
     }
     if (id === 'explain') {
       setPyqMode(true);
+      setStudyMode('doubt');
+      studyStateRef.current = null;
       setInputValue('');
       setTimeout(() => inputRef.current?.focus(), 0);
       return;
@@ -562,6 +566,12 @@ Question: ${raw.slice(0, 3400)}`
 
                   {/* Composer */}
                   <div className="shrink-0 p-3 bg-[#221E28] border-t border-white/10">
+                    <StudyTools mode={studyMode} disabled={isLoading} onChange={(mode) => {
+                      setStudyMode(mode);
+                      setPyqMode(false);
+                      if (mode === 'doubt') studyStateRef.current = null;
+                      inputRef.current?.focus();
+                    }} />
                     <div className="flex items-end space-x-2">
                       <div className="flex-1">
                         <label htmlFor="chat-message" className="sr-only">Message the AI assistant</label>
@@ -573,7 +583,7 @@ Question: ${raw.slice(0, 3400)}`
                           onKeyDown={handleKeyDown}
                           placeholder={pyqMode
                             ? 'Paste a PYQ / exam question here…'
-                            : 'Ask anything — e.g. explain recursion…'}
+                            : studyPlaceholder(studyMode)}
                           className="w-full px-3 py-2 bg-white/5 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 resize-none transition-colors"
                           rows={pyqMode ? 3 : 1}
                           style={{ minHeight: pyqMode ? '72px' : '44px', maxHeight: '160px' }}
