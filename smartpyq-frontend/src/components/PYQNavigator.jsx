@@ -1,3 +1,4 @@
+import StudyCallout from './chat/StudyCallout';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Search, BookOpen, Calendar, GraduationCap, FileText, Download, Eye, Flame, CheckSquare, Loader2, X } from 'lucide-react';
@@ -752,6 +753,7 @@ const PYQNavigator = () => {
           </div>
         </form>
 
+        <StudyCallout title={q ? "Ask AI to find matching papers" : "Turn papers into an exam plan"} description={q ? "Search the same topic in chat and use matching papers for practice or analysis." : "Choose your stream and semester, then get section-wise revision suggestions from approved papers."} mode={q ? "search" : "plan"} prompt={q ? "Find " + q : "Plan my exam"} label={q ? "Search in AI chat" : "Plan my exam"} />
         {/* Saved course selection from Home or Profile. It is only offered on
             the root level; once the student browses, the URL is the source. */}
         {level === 'streams' && hasContext && (() => {

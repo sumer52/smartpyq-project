@@ -42,7 +42,7 @@ const Footer = ({ className = "" }) => {
     { name: 'AI Assistant', to: '/ai' },
     { name: 'Search', to: '/search' },
     { name: 'Papers', to: '/pyq' },
-    { name: 'Practice', to: '/practice' },
+    { name: 'Plan my exam', to: '/ai?mode=plan' },
     { name: 'Admin Login', to: '/admin/login' }
   ];
   const replayAction = replayIntro ? { name: 'Replay Intro', action: replayIntro } : null;
@@ -87,8 +87,7 @@ const Footer = ({ className = "" }) => {
               </Link>
             </div>
             <p className="text-gray-300 mb-6 leading-relaxed">
-              Your intelligent companion for accessing previous year question papers.
-              SmartPYQ identifies repeated questions, exam patterns, and important topics to help you prepare smarter.
+              Find university question papers and turn them into a personal exam plan. Analyze, practice and ask questions in the AI assistant.
             </p>
             {/* Social Links */}
             <div className="flex space-x-4">

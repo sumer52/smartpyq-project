@@ -55,7 +55,7 @@ export default function IntroTypingText({ step = 0, reducedMotion = false }) {
           transition={{ duration: reducedMotion ? 0.2 : 0.55, ease: [0.22, 1, 0.36, 1] }}
           aria-label="Find papers, analyze patterns, practice questions"
         >
-          {['FIND PAPERS', 'AI ANALYSIS', 'PRACTICE'].map((item, index) => (
+          {['FIND PAPERS', 'PLAN YOUR EXAM', 'ASK AI'].map((item, index) => (
             <React.Fragment key={item}>
               {index > 0 && <i aria-hidden="true">→</i>}
               <span>{item}</span>

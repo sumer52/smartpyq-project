@@ -1,3 +1,5 @@
+import { paperStudyPrompt } from '../lib/studyLinks';
+import StudyCallout from '../components/chat/StudyCallout';
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
@@ -209,6 +211,7 @@ const AnalysisPage = () => {
             <h1 className="text-2xl sm:text-3xl font-bold text-white mb-2">PYQ <span className="text-brand-gradient">Analysis</span></h1>
             <p className="text-gray-400">Select papers from the <button onClick={() => navigate('/pyq')} className="text-brand-300 underline">PYQ Hub</button> — pick the years you want, then analyze them together.</p>
           </motion.div>
+          <StudyCallout title="Start with the AI assistant" description="Choose a subject or paper IDs to get guided analysis and an exam plan." mode="analysis" label="Analyze in AI chat" />
           <div className={card}>
             <p className="text-gray-400">
               No papers selected. Go to the PYQ Hub, choose a subject, tick the years you want analyzed
@@ -246,6 +249,7 @@ const AnalysisPage = () => {
           </div>
         </motion.div>
 
+        <StudyCallout title="Continue this analysis in AI chat" description="Ask about repetition, marks or practice using the same selected papers." mode="analysis" prompt={paperStudyPrompt("Analyze", paperIds)} label="Continue in AI chat" />
         {/* Loading stages */}
         {analyzing && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={card + ' mb-6'}>

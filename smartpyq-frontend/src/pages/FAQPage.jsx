@@ -69,7 +69,7 @@ const FAQPage = () => {
       id: 8,
       category: 'ai',
       question: 'How does the AI assistant work?',
-      answer: 'Our AI assistant, powered by advanced language models, can help you understand question patterns, provide study tips, explain concepts, and recommend relevant papers based on your study goals. Simply ask questions in natural language.'
+      answer: 'Choose Exam plan to select your stream, course and semester and receive subject-wise Section A/B revision suggestions. You can also analyze papers, search, practice and ask any academic doubt in Hindi or English. Predictions are not guarantees; approved papers are indexed automatically after processing.'
     },
     {
       id: 9,
