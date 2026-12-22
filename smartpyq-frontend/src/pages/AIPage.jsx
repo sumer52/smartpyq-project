@@ -1,16 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Bot, Sparkles } from 'lucide-react';
+import { Sparkles, GraduationCap, BarChart3, BookOpen, Search, MessageCircle } from 'lucide-react';
 import { apiClient, downloadStudyPdf, isPdfRequest, pdfAnswerPrompt, syncChatPractice } from '../lib/api';
 import ChatMarkdown from '../components/chat/ChatMarkdown';
 import StudyTools, { studyPlaceholder } from '../components/chat/StudyTools';
 import { contextualPrompt } from '../lib/contextualPrompt';
 import { useSearchParams } from 'react-router-dom';
-import GlowEffect from '../components/ui/GlowEffect';
 import MagneticButton from '../components/ui/MagneticButton';
 import CursorGlow from '../components/ui/CursorGlow';
 import BorderBeam from '../components/ui/BorderBeam';
-import TextScramble from '../components/ui/TextScramble';
+import { STUDY_MODES } from '../lib/studyLinks';
 const AIPage = () => {
   const [messages, setMessages] = useState([
     {
@@ -28,9 +27,11 @@ const AIPage = () => {
     }
   ]);
   const [params] = useSearchParams();
-  const [studyMode, setStudyMode] = useState(() => params.get('mode') === 'plan' ? 'plan' : 'auto');
+  const linkedMode = STUDY_MODES.includes(params.get('mode')) ? params.get('mode') : 'auto';
+  const linkedPrompt = (params.get('prompt') || (linkedMode === 'plan' ? 'Plan my exam' : '')).slice(0, 3500);
+  const [studyMode, setStudyMode] = useState(linkedMode);
   const studyStateRef = useRef(null);
-  const [inputMessage, setInputMessage] = useState(() => (params.get('prompt') || (params.get('mode') === 'plan' ? 'Plan my exam' : '')).slice(0, 3500));
+  const [inputMessage, setInputMessage] = useState(linkedPrompt);
   const [isLoading, setIsLoading] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
   const [pdfBusy, setPdfBusy] = useState(false);
@@ -49,6 +50,18 @@ const AIPage = () => {
   // Monotonic id per send: a slow reply that lands after a newer one is dropped
   // instead of overwriting the newer conversation state.
   const lastRequestRef = useRef(0);
+  const linkedContextRef = useRef(JSON.stringify([linkedMode, linkedPrompt]));
+  useEffect(() => {
+    const key = JSON.stringify([linkedMode, linkedPrompt]);
+    if (key === linkedContextRef.current) return;
+    linkedContextRef.current = key;
+    lastRequestRef.current += 1;
+    studyStateRef.current = null;
+    setStudyMode(linkedMode);
+    setInputMessage(linkedPrompt);
+    setIsLoading(false);
+    setIsTyping(false);
+  }, [linkedMode, linkedPrompt]);
   
   // Scroll the message list itself, never the page: scrollIntoView on the end
   // marker also scrolled the document, which pushed the composer under the
@@ -161,6 +174,7 @@ const AIPage = () => {
     lastRequestRef.current += 1;
     studyStateRef.current = null;
     setStudyMode('auto');
+    setInputMessage('');
     setIsLoading(false);
     setIsTyping(false);
     setMessages([
@@ -180,29 +194,29 @@ const AIPage = () => {
     ]);
   };
   return (
-    <div className="min-h-screen bg-white/5">
+    <div className="min-h-screen">
       {/* Header */}
       <div className="bg-white/5 border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-6">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
-                <h1 className="text-3xl font-bold text-white mb-2 flex items-center gap-2">
-                  <Sparkles className="h-6 w-6 text-brand-400" /> <TextScramble text="SmartPYQ" delay={100} /> <span className="text-brand-gradient">AI</span>
+                <h1 className="text-xl sm:text-3xl font-bold text-white mb-1 sm:mb-2 flex items-center gap-2">
+                  <Sparkles className="h-6 w-6 text-brand-400" /> SmartPYQ AI Assistant
                 </h1>
-                <p className="text-lg text-gray-400">
-                  Get exam-ready explanations, step-by-step solutions and study notes. Follow up without repeating your question.
+                <p className="text-sm sm:text-lg text-gray-300">
+                  Exam plans, PYQ analysis, practice and answers in Hindi or English.
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
               <button type="button" className="btn btn-sm btn-secondary"
                 disabled={isLoading || pdfBusy || !messages.some(m => m.type === 'ai' && m.id !== 1 && !m.isError)}
                 onClick={() => exportPdf(messages.filter(m => m.id !== 1))}>
-                {pdfBusy ? 'Preparing PDF…' : 'Download all answers as PDF'}
+                {pdfBusy ? 'Preparing PDF…' : 'Download answers (PDF)'}
               </button>
               {pdfStatus && <span role="status" className="text-sm text-gray-300">{pdfStatus}</span>}
               <motion.button
@@ -216,20 +230,20 @@ const AIPage = () => {
           </motion.div>
         </div>
       </div>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
           {/* Chat Interface */}
           <div className="lg:col-span-3">
             <BorderBeam className="rounded-xl" colorFrom="rgba(124,58,237,0.2)" colorTo="rgba(246,80,59,0.15)">
             <CursorGlow
-              className="bg-white/5 rounded-xl shadow-xs border border-white/10 h-[600px]"
+              className="bg-white/5 rounded-xl shadow-xs border border-white/10 h-[max(340px,calc(100dvh-340px))] sm:h-[clamp(440px,65dvh,660px)]"
               contentClassName="flex h-full min-h-0 flex-col"
               glowColor="rgba(124,58,237,0.06)"
             >
               {/* Chat Messages */}
               <div
                 ref={messagesRef}
-                className="flex-1 min-h-0 overflow-y-auto p-6 space-y-4"
+                className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-6 space-y-4"
                 role="log"
                 aria-live="polite"
                 aria-label="AI assistant conversation"
@@ -350,7 +364,7 @@ const AIPage = () => {
                 <div ref={messagesEndRef} />
               </div>
               {/* Input Area */}
-              <div className="border-t border-white/10 p-4">
+              <div className="border-t border-white/10 p-2.5 sm:p-4">
                 <StudyTools mode={studyMode} disabled={isLoading} onChange={(mode) => {
                   setStudyMode(mode);
                   if (mode === 'doubt') studyStateRef.current = null;
@@ -391,7 +405,7 @@ const AIPage = () => {
                     )}
                   </MagneticButton>
                 </div>
-                <p className="text-xs text-gray-500 mt-2">
+                <p className="hidden sm:block text-xs text-gray-500 mt-2">
                   Press Enter to send, Shift+Enter for new line
                 </p>
               </div>
@@ -401,51 +415,23 @@ const AIPage = () => {
           {/* Sidebar */}
           <div className="space-y-6">
             
-            {/* Quick Actions */}
-            <motion.div 
-              className="bg-white/5 rounded-xl shadow-xs border border-white/10 p-6"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6, delay: 0.3 }}
-            >
-              <h3 className="text-lg font-semibold text-white mb-4">
-                <span role="img" aria-label="quick">⚡</span> Quick Actions
-              </h3>
-              <div className="space-y-3">
+            <section className="rounded-xl border border-white/10 bg-white/5 p-4">
+              <h2 className="text-lg font-semibold text-white mb-3">Start studying</h2>
+              <div className="divide-y divide-white/10">
                 {[
-                  { text: "Explain recursion with a code example", icon: "💻" },
-                  { text: "What are the best study techniques for exams?", icon: "📅" },
-                  { text: "Help me write a Python program", icon: "🐍" },
-                  { text: "Summarize data structures and algorithms", icon: "📊" }
-                ].map((action, index) => (
-                  <motion.button
-                    key={index}
-                    onClick={() => handleSuggestionClick(action.text)}
-                    className="btn btn-ghost w-full text-left justify-start text-sm"
-                  >
-                    <span role="img" aria-label="action" className="mr-2">{action.icon}</span>
-                    {action.text}
-                  </motion.button>
-                ))}
+                  {Icon:GraduationCap, label:'Plan my exam', mode:'plan', prompt:'Plan my exam'},
+                  {Icon:BarChart3, label:'Analyze repeated questions', mode:'analysis', prompt:'Analyze PYQ'},
+                  {Icon:BookOpen, label:'Practice questions', mode:'practice', prompt:'Practice questions'},
+                  {Icon:Search, label:'Search papers and questions', mode:'search', prompt:''},
+                  {Icon:MessageCircle, label:'Ask a doubt', mode:'doubt', prompt:''}
+                ].map(({Icon,label,mode,prompt}) => <button key={mode} type="button" disabled={isLoading} onClick={() => { studyStateRef.current = null; setStudyMode(mode); setInputMessage(prompt); inputRef.current?.focus({preventScroll:true}); }} className="flex w-full items-center gap-3 py-3 text-left text-sm text-gray-200 hover:text-white disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-brand-300 rounded"><Icon className="h-4 w-4 text-brand-300 shrink-0" aria-hidden="true" />{label}</button>)}
               </div>
-            </motion.div>
-            {/* Tips */}
-            <motion.div 
-              className="bg-linear-to-r from-brand-600 to-accent-600 rounded-xl p-6 text-white"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6, delay: 0.4 }}
-            >
-              <h3 className="text-lg font-semibold mb-3">
-                <span role="img" aria-label="tips">💡</span> Pro Tips
-              </h3>
-              <ul className="space-y-2 text-sm">
-                <li>• Ask anything — academics, programming, concepts, or general topics</li>
-                <li>• Follow up on answers to explore topics in depth</li>
-                <li>• Ask for code examples, explanations, or step-by-step solutions</li>
-                <li>• Use it for study planning, exam prep, or casual questions</li>
-              </ul>
-            </motion.div>
+            </section>
+            <section className="rounded-xl border border-white/10 bg-white/[0.03] p-4 text-sm text-gray-300 space-y-2">
+              <h2 className="font-semibold text-white">About your results</h2>
+              <p>New approved papers enter search and analysis after their questions are extracted.</p>
+              <p>Model papers are revision suggestions, not guaranteed exam questions. AI-generated answers may need checking.</p>
+            </section>
           </div>
         </div>
       </div>

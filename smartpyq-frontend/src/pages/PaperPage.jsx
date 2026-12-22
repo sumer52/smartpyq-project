@@ -1,3 +1,5 @@
+import { paperStudyPrompt } from '../lib/studyLinks';
+import StudyCallout from '../components/chat/StudyCallout';
 import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link, useParams } from 'react-router-dom';
@@ -235,6 +237,7 @@ const PaperPage = () => {
           </p>
         </motion.header>
 
+        <StudyCallout title="Study this paper with AI" description="Analyze this exact paper, then ask for practice questions or explanations." mode="analysis" prompt={paperStudyPrompt("Analyze", [paper.id])} label="Analyze in AI chat" />
         <GlowEffect className="mb-8" color="rgba(210,187,255,0.12)" size={420}>
           <div className="bg-white/5 border border-white/10 rounded-2xl p-4 flex flex-col sm:flex-row gap-3 sm:items-center">
             <div className="flex-1 text-sm text-gray-400">

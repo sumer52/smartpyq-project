@@ -1,3 +1,4 @@
+import StudyCallout from '../components/chat/StudyCallout';
 import React, { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
@@ -181,6 +182,7 @@ const QuestionIntelligencePage = () => {
           )}
         </motion.header>
 
+        <StudyCallout title="Explore these insights in conversation" description="Ask the AI assistant to analyze repeats and explain historical evidence." mode="analysis" prompt={subject.trim() ? ['Analyze', subject.trim(), semester.trim()].filter(Boolean).join(' ') : ''} label="Analyze in AI chat" />
         <div className={card + ' mb-6'}>
           <div className="flex flex-wrap items-end gap-3">
             <div>

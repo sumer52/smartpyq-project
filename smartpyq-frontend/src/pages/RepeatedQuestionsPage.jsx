@@ -1,3 +1,4 @@
+import StudyCallout from '../components/chat/StudyCallout';
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
@@ -84,6 +85,7 @@ const RepeatedQuestionsPage = () => {
           <p className="text-gray-400">Repeated questions across exams and your analysis history.</p>
         </motion.div>
 
+        <StudyCallout title="Review repeated questions with AI" description="Explore historical repeats and study priorities in a conversation." mode="analysis" prompt={subjectFilter ? "Analyze " + subjectFilter : ""} label="Open AI analysis" />
         {/* Tabs */}
         <div className="flex gap-1 mb-6 bg-white/5 rounded-xl p-1 border border-white/10 w-fit">
           <button onClick={() => setTab('repeated')}

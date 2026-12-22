@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   EllipsisHorizontalIcon, XMarkIcon, UserIcon, BookmarkIcon,
   ClockIcon, Cog6ToothIcon, ArrowRightOnRectangleIcon,
-  ChatBubbleLeftRightIcon, ShieldCheckIcon, CloudArrowUpIcon, SparklesIcon, AcademicCapIcon,
+  ChatBubbleLeftRightIcon, ShieldCheckIcon, MagnifyingGlassIcon,
 } from '@heroicons/react/24/outline';
 import { useAuth } from '../contexts/AuthContext';
 import { buildNavItems } from '../lib/navItems';
@@ -21,10 +21,9 @@ const MobileTabBar = () => {
   const chatOpen = useChatOpen();
   const [moreOpen, setMoreOpen] = useState(false);
 
-  // One mobile bar on every page: Home, Papers, Practice, AI assistant, More.
-  // The AI cell opens the chat panel instead of the analysis page.
+  // One mobile bar: Home, Papers, AI assistant, Contribute, More.
   const allItems = buildNavItems(isAdmin);
-  const navItems = ['/', '/pyq', '/intelligence', '/ai'].map(href => allItems.find(item => item.href === href)).filter(Boolean);
+  const navItems = ['/', '/pyq', '/ai', '/my-papers'].map(href => allItems.find(item => item.href === href)).filter(Boolean);
 
   useEffect(() => setMoreOpen(false), [location.pathname, location.search]);
 
@@ -46,13 +45,12 @@ const MobileTabBar = () => {
     navigate('/', { viewTransition: true });
   };
 
-  const moreActive = moreOpen || ['/practice', '/profile', '/my-papers', '/analysis-history', '/admin', '/saved-papers'].some(
+  const moreActive = moreOpen || ['/profile', '/search', '/analysis-history', '/admin', '/saved-papers'].some(
     (path) => location.pathname === path || location.pathname.startsWith(`${path}/`),
   );
 
   const moreLinks = [
-    { to: '/my-papers', label: 'Contribute', icon: CloudArrowUpIcon },
-    { to: '/practice', label: 'Practice', icon: AcademicCapIcon },
+    { to: '/search', label: 'Search papers & questions', icon: MagnifyingGlassIcon },
     { to: '/profile?tab=saved', label: 'Saved papers', icon: BookmarkIcon },
     { to: '/profile?tab=activity', label: 'My activity', icon: ClockIcon },
     { to: '/profile', label: 'Profile', icon: UserIcon },
@@ -166,7 +164,7 @@ const MobileTabBar = () => {
               aria-current={active ? 'page' : undefined}
             >
               <Icon className="mtb__icon" aria-hidden="true" />
-              <span className="mtb__label">{item.href === '/intelligence' ? 'Analysis' : item.href === '/ai' ? 'AI' : item.href === '/pyq' ? 'Papers' : item.name}</span>
+              <span className="mtb__label">{item.href === '/ai' ? 'AI' : item.href === '/pyq' ? 'Papers' : item.name}</span>
             </Link>
           );
         })}

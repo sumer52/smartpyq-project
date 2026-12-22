@@ -1,3 +1,4 @@
+import StudyCallout from '../components/chat/StudyCallout';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -105,6 +106,7 @@ const SearchPage = () => {
           </p>
         </motion.div>
 
+        <StudyCallout title="Search in conversation" description="Let the assistant find matching papers and questions, then analyze them or start practice." mode="search" prompt={q ? "Find " + q : ""} label="Search in AI chat" />
         <GlowEffect className="mb-8" color="rgba(210,187,255,0.12)" size={400}>
           <form onSubmit={submit} role="search">
             <div className="flex flex-col sm:flex-row gap-3">

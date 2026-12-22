@@ -1,3 +1,5 @@
+import { paperStudyPrompt } from '../lib/studyLinks';
+import StudyCallout from '../components/chat/StudyCallout';
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSearchParams } from 'react-router-dom';
@@ -257,6 +259,7 @@ const PracticePage = () => {
           <p className="text-gray-400">Sharpen your preparation by practicing with real questions extracted from previous year examinations.</p>
         </motion.div>
 
+        <StudyCallout title="Practice with the AI assistant" description="Review questions one at a time, ask for explanations and continue at your own pace." mode="practice" prompt={papersParam ? paperStudyPrompt("Practice", papersParam) : subjectFilter ? "Practice " + subjectFilter : ""} label="Practice in AI chat" />
         {papersParam && (
           <div className="bg-brand-500/10 border border-brand-500/30 text-brand-200 rounded-xl p-4 text-sm mb-6">
             Practicing questions from your {papersParam.split(',').length} analyzed paper{papersParam.split(',').length > 1 ? 's' : ''} — most repeated questions first.
