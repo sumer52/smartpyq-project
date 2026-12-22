@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Search, BookOpen, Zap, Target, Bot, Upload, ArrowRight, Play, FileText, ChevronRight } from 'lucide-react';
 import { apiClient } from '../lib/api';
@@ -17,7 +17,40 @@ const tools = [
 
 export default function HomePage() {
   const navigate = useNavigate();
-  const replayIntro = useSmartPYQIntroSafe()?.replayIntro ?? null;
+  const intro = useSmartPYQIntroSafe();
+  const replayIntro = intro?.replayIntro ?? null;
+  const tiltFrame = useRef(0);
+  const tiltStage = useRef(null);
+
+  // Pointer-driven depth: only one composited update per animation frame.
+  // The stage itself never transforms, so its hitbox stays stable.
+  const resetTilt = () => {
+    cancelAnimationFrame(tiltFrame.current);
+    tiltFrame.current = 0;
+    const stage = tiltStage.current;
+    if (!stage) return;
+    stage.style.removeProperty('--desk-tilt-x');
+    stage.style.removeProperty('--desk-tilt-y');
+  };
+
+  const tiltLibrary = (event) => {
+    if (event.pointerType !== 'mouse' ||
+        !window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return;
+    const { clientX, clientY } = event;
+    if (tiltFrame.current) cancelAnimationFrame(tiltFrame.current);
+    tiltFrame.current = requestAnimationFrame(() => {
+      const stage = tiltStage.current;
+      if (!stage) return;
+      const rect = stage.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const clamp = (n) => Math.min(1, Math.max(-1, n));
+      stage.style.setProperty('--desk-tilt-x', (clamp((clientY - rect.top) / rect.height * 2 - 1) * -7).toFixed(2) + 'deg');
+      stage.style.setProperty('--desk-tilt-y', (clamp((clientX - rect.left) / rect.width * 2 - 1) * 7).toFixed(2) + 'deg');
+      tiltFrame.current = 0;
+    });
+  };
+
+  useEffect(() => () => cancelAnimationFrame(tiltFrame.current), []);
   const [query, setQuery] = useState('');
   const [library, setLibrary] = useState({ papers: 0, subjects: 0, counts: {} });
   const [status, setStatus] = useState('loading');
@@ -56,7 +89,7 @@ export default function HomePage() {
 
 
   return (
-    <div className="study-home">
+    <div className="study-home" data-motion-ready={intro?.introActive ? "false" : "true"}>
       <section className="study-hero study-wrap" aria-labelledby="study-title">
         <div className="study-hero-copy">
           <p className="study-context"><BookOpen aria-hidden="true" size={17} /> Osmania University · Exam preparation</p>
@@ -76,7 +109,11 @@ export default function HomePage() {
           <p className="study-access">Free to browse and practise. No student account needed.</p>
         </div>
 
-        <div className="study-library" aria-labelledby="study-library-title">
+        <div className="study-library-stage" ref={tiltStage} onPointerMove={tiltLibrary} onPointerLeave={resetTilt} onPointerCancel={resetTilt} onFocusCapture={resetTilt}>
+          <div className="study-library-deck">
+            <div className="study-library-sheet study-library-sheet--back" aria-hidden="true" />
+            <div className="study-library-sheet study-library-sheet--middle" aria-hidden="true" />
+            <div className="study-library" aria-labelledby="study-library-title">
           <div className="study-library-heading">
             <FileText size={22} aria-hidden="true" />
             <div><h2 id="study-library-title">Question paper library</h2><p>Select your course to find papers.</p></div>
@@ -101,6 +138,8 @@ export default function HomePage() {
             })}
           </div>
           <div className="study-library-foot"><span>Course → Semester → Subject → Year</span><Link to="/pyq">Open library <ArrowRight size={15} aria-hidden="true" /></Link></div>
+            </div>
+          </div>
         </div>
       </section>
 
