@@ -32,8 +32,10 @@ export default function IntroLogo({ reducedMotion, onEnter }) {
       />
       <motion.img
         className="sp-intro__logo"
-        src="/logo.webp"
-        alt="SmartPYQ — Learn Smarter, Score Better"
+        src="/smartpyq-logo.svg"
+        width={458}
+        height={112}
+        alt="SmartPYQ"
         initial={{ scale: reducedMotion ? 1 : 1.05 }}
         animate={{ scale: 1 }}
         transition={{ duration: reducedMotion ? 0 : 1.9, delay: reducedMotion ? 0 : 0.2, ease: cinematicEase }}

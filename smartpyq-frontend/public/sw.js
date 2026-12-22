@@ -12,15 +12,16 @@
  */
 // Bump on a release that must not be served from an older cached shell: the
 // activate handler deletes every smartpyq-* cache that is not in `keep`.
-const VERSION = 'v3-midnight-violet';
+const VERSION = 'v4-smartpyq-study-desk';
 const SHELL_CACHE = `smartpyq-shell-${VERSION}`;
 const RUNTIME_CACHE = `smartpyq-runtime-${VERSION}`;
 
 const SHELL_ASSETS = [
   '/index.html',
   '/site.webmanifest',
-  '/logo.webp',
-  '/logo-mark.webp',
+  '/smartpyq-logo.svg',
+  '/smartpyq-mark.svg',
+  '/fonts/oxanium-latin.woff2',
   '/icon-192.png',
   '/icon-512.png',
   '/apple-touch-icon.png',
