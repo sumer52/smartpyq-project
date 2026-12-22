@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/smartpyq-mark.svg" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
@@ -22,12 +23,12 @@
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="SmartPYQ — the robot badge and wordmark, previous year papers, decoded" />
+    <meta property="og:image:alt" content="SmartPYQ — the open-book Q emblem and wordmark" />
     
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://smartpyq-project.vercel.app/og-image.jpg" />
-    <meta name="twitter:image:alt" content="SmartPYQ — the robot badge and wordmark, previous year papers, decoded" />
+    <meta name="twitter:image:alt" content="SmartPYQ — the open-book Q emblem and wordmark" />
     <meta property="twitter:url" content="https://smartpyq.com/" />
     <meta property="twitter:title" content="SmartPYQ - Intelligent Previous Year Papers Platform" />
     <meta property="twitter:description" content=" Previous Year Papers with AI-powered study assistance" />
@@ -50,7 +51,8 @@
          the <img> were issued as separate requests — while its bytes competed
          with the render-blocking CSS. The <img> now fetches it once, after
          mount, on an already-warm connection. -->
-    <link rel="preload" as="image" href="/logo.webp" fetchpriority="high" />
+    <link rel="preload" as="image" href="/smartpyq-logo.svg" fetchpriority="high" />
+    <link rel="preload" as="font" href="/fonts/oxanium-latin.woff2" type="font/woff2" crossorigin />
     <!-- Brand typography: Fraunces (display serif) + IBM Plex Sans (body), swap for fast FCP.
          Loaded asynchronously so font CSS never blocks first paint; the
          text renders immediately in the fallback stack and swaps in. -->
@@ -78,11 +80,11 @@
       <style>
         #splash { position: fixed; inset: 0; z-index: 9999; background: #15121B;
           display: flex; align-items: center; justify-content: center; }
-        #splash img { width: min(42vw, 300px); height: auto; opacity: .92; }
+        #splash img { width: min(76vw, 320px); height: auto; opacity: .92; }
         [data-app-ready] #splash { display: none; }
         @media (prefers-reduced-motion: reduce) { #splash { display: none; } }
       </style>
-      <img src="/logo.webp" alt="" width="342" height="371" fetchpriority="high" decoding="async" />
+      <img src="/smartpyq-logo.svg" alt="" width="458" height="112" fetchpriority="high" decoding="async" />
     </div>
     <noscript><style>#splash { display: none !important; }</style></noscript>
     <div id="root"></div>
