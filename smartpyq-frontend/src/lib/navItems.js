@@ -1,7 +1,8 @@
 import {
-  HomeIcon, BookOpenIcon, AcademicCapIcon, SparklesIcon,
-  ChatBubbleLeftRightIcon, ShieldCheckIcon, CloudArrowUpIcon, ClipboardDocumentCheckIcon,
-} from '@heroicons/react/24/outline';
+  Home as HomeIcon, BookOpen as BookOpenIcon, GraduationCap as AcademicCapIcon, Sparkles as SparklesIcon,
+  MessageCircle as ChatBubbleLeftRightIcon, ShieldCheck as ShieldCheckIcon, UploadCloud as CloudArrowUpIcon,
+  ClipboardCheck as ClipboardDocumentCheckIcon, History as HistoryIcon,
+} from 'lucide-react';
 
 // The five core student tasks, in the same order on desktop and mobile.
 export const buildNavItems = () => [
@@ -16,7 +17,7 @@ export const buildAdminNavItems = () => [
   { name: 'Dashboard', href: '/admin', icon: ShieldCheckIcon },
   { name: 'Upload papers', short: 'Upload', href: '/admin/upload', icon: CloudArrowUpIcon },
   { name: 'Manage answers', short: 'Answers', href: '/admin/answers', icon: ClipboardDocumentCheckIcon },
-  { name: 'History', href: '/admin/analysis-history', icon: SparklesIcon },
+  { name: 'History', href: '/admin/analysis-history', icon: HistoryIcon },
   { name: 'Student site', short: 'Home', href: '/', icon: HomeIcon },
 ];
 

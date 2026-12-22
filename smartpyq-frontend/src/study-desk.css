@@ -384,3 +384,75 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   font-size: clamp(2.2rem, 4.2vw, 3.5rem);
 }
 .study-page-heading p { color: var(--desk-muted); }
+
+/* Quick find: a focused, compact paper-search action. The original five tabs
+ * remain the only primary destinations. Radix owns modal interaction states. */
+.quick-find-trigger {
+  min-width: 44px; min-height: 44px; display: inline-flex; gap: 7px;
+  align-items: center; justify-content: center; flex-shrink: 0;
+  color: var(--desk-muted); background: transparent; border: 1px solid var(--desk-rule);
+  border-radius: 8px; padding: 8px; cursor: pointer;
+  transition: color 160ms, background-color 160ms, border-color 160ms;
+}
+.quick-find-trigger:hover { color: var(--desk-action); background: var(--desk-panel); border-color: #A18B57; }
+.quick-find-trigger-label, .quick-find-trigger kbd { display: none; }
+@media (min-width: 1200px) {
+  .quick-find-trigger { padding-inline: 11px; }
+  .quick-find-trigger-label { display: inline; font-size: 13px; font-weight: 500; }
+  .quick-find-trigger kbd { display: inline; color: var(--desk-muted); background: #191E1D; border: 1px solid var(--desk-rule); padding: 1px 5px; border-radius: 4px; font: 11px/1.5 var(--font-body); }
+}
+.quick-find-overlay { position: fixed; inset: 0; z-index: 5000; background: rgb(10 13 12 / .78); animation: quick-find-fade 160ms ease-out; }
+.quick-find {
+  position: fixed; z-index: 5001; top: min(14vh, 130px); left: 50%; transform: translateX(-50%);
+  width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 2 * min(14vh, 130px));
+  overflow: auto; overscroll-behavior: contain; border: 1px solid var(--desk-rule);
+  border-radius: 14px; padding: 24px; background: var(--desk-ink); color: var(--desk-text);
+  box-shadow: 0 20px 64px rgb(0 0 0 / .44);
+  animation: quick-find-enter 200ms cubic-bezier(.22,1,.36,1);
+}
+.quick-find-head { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; margin-bottom: 18px; }
+.quick-find-title { font-family: var(--font-display), Georgia, serif; font-size: 27px; line-height: 1.15; color: var(--desk-text); font-weight: 600; margin-bottom: 5px; }
+.quick-find-head p { font-size: 14px; color: var(--desk-muted); }
+.quick-find-close { min-width: 44px; min-height: 44px; display: grid; place-items: center; border: 1px solid var(--desk-rule); border-radius: 8px; color: var(--desk-text); background: var(--desk-panel); cursor: pointer; }
+.quick-find-close:hover { border-color: var(--desk-action); }
+.quick-find-form { display: flex; align-items: stretch; gap: 8px; margin-bottom: 19px; }
+.quick-find-field { flex: 1; min-width: 0; display: flex; gap: 8px; align-items: center; border-radius: 8px; border: 1px solid #77847C; color: var(--desk-muted); background: var(--desk-panel); padding-inline: 12px; }
+.quick-find-field:focus-within { outline: 2px solid var(--desk-action); outline-offset: 2px; }
+.quick-find-field input { min-width: 0; flex: 1; color: var(--desk-text); background: transparent; border: none; min-height: 48px; font-size: 16px; outline: none !important; box-shadow: none; }
+.quick-find-field input::placeholder { color: var(--desk-muted); }
+.quick-find-form .study-primary { white-space: nowrap; }
+.quick-find-section { color: var(--desk-muted); font-weight: 500; font-size: 13px; margin-bottom: 6px; }
+.quick-find-links { display: flex; flex-direction: column; gap: 3px; }
+.quick-find-link { display: flex; align-items: center; gap: 12px; min-height: 44px; color: var(--desk-text); padding: 9px 11px; border-radius: 7px; border: 1px solid transparent; text-decoration: none; transition: background-color 160ms, border-color 160ms; }
+.quick-find-link > svg { flex-shrink: 0; color: var(--desk-action); }
+.quick-find-link span { flex: 1; }
+.quick-find-link:hover, .quick-find-link:focus-visible { background: var(--desk-panel); border-color: var(--desk-rule); }
+.quick-find-arrow { opacity: .64; }
+@keyframes quick-find-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes quick-find-enter { from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translateX(-50%); } }
+@media (max-width: 767px) {
+  .fh__right { gap: 5px; }
+  .quick-find { top: max(12px, env(safe-area-inset-top)); max-height: calc(100dvh - 24px); padding: 20px; }
+}
+@media (max-width: 480px) {
+  .quick-find-form { flex-direction: column; }
+  .quick-find-form .study-primary { width: 100%; }
+}
+.study-spotlight-illumination {
+  position: absolute; inset: 0; pointer-events: none;
+  opacity: var(--spotlight-active, 0);
+  background: radial-gradient(270px circle at var(--spotlight-x, 50%) var(--spotlight-y, 50%), var(--spotlight-color), transparent 80%);
+  transition: opacity 180ms ease-out;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .page-content .card-nav { transition: translate 180ms cubic-bezier(.22,1,.36,1), border-color 160ms, background-color 160ms; }
+  .page-content .card-nav:hover { translate: 0 -3px; }
+  .page-content .card-nav:active { translate: 0 0; }
+  .quick-find-arrow { transition: transform 160ms, opacity 160ms; }
+  .quick-find-link:hover .quick-find-arrow { transform: translateX(3px); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .quick-find, .quick-find-overlay { animation: none !important; }
+  .study-spotlight-illumination { display: none !important; }
+  .page-content .card-nav { translate: none !important; }
+}

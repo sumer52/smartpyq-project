@@ -1,12 +1,15 @@
-import { useState, useEffect, memo } from 'react';
+import { useState, useEffect, useRef, memo } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CloudArrowUpIcon, UserIcon, ArrowRightOnRectangleIcon, Cog6ToothIcon, ShieldCheckIcon, BookmarkIcon } from '@heroicons/react/24/outline';
+import { UploadCloud as CloudArrowUpIcon, User as UserIcon, LogOut as ArrowRightOnRectangleIcon, Settings as Cog6ToothIcon, ShieldCheck as ShieldCheckIcon, Bookmark as BookmarkIcon } from 'lucide-react';
+import QuickFind from './QuickFind';
 import { buildNavItems, buildAdminNavItems, isNavActive } from '../lib/navItems';
 import BrandMark from './BrandMark';
 import { useAuth } from '../contexts/AuthContext';
 const FuturisticHeader = memo(() => {
   const [showUserMenu, setShowUserMenu] = useState(false);
+  const menuContainer = useRef(null);
+  const menuTrigger = useRef(null);
   const [entered, setEntered] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const navigate = useNavigate();
@@ -43,9 +46,21 @@ const FuturisticHeader = memo(() => {
   }, [location.pathname, location.search]);
   useEffect(() => {
     if (!showUserMenu) return;
-    const dismiss = (event) => { if (event.key === 'Escape') setShowUserMenu(false); };
+    const dismiss = (event) => {
+      if (event.key === 'Escape') {
+        setShowUserMenu(false);
+        menuTrigger.current?.focus();
+      }
+    };
+    const outside = (event) => {
+      if (!menuContainer.current?.contains(event.target)) setShowUserMenu(false);
+    };
     document.addEventListener('keydown', dismiss);
-    return () => document.removeEventListener('keydown', dismiss);
+    document.addEventListener('pointerdown', outside);
+    return () => {
+      document.removeEventListener('keydown', dismiss);
+      document.removeEventListener('pointerdown', outside);
+    };
   }, [showUserMenu]);
   const handleLogout = () => {
     logout();
@@ -84,15 +99,16 @@ const FuturisticHeader = memo(() => {
         </nav>
 
         <div className='fh__right'>
+          {!adminMode && location.pathname !== '/admin/login' && <QuickFind />}
           {isAuthenticated && isAdmin ? (
-            <div className='relative flex items-center gap-2'>
+            <div ref={menuContainer} className='relative flex items-center gap-2'>
               {!adminMode && <Link to='/admin' viewTransition className='fh__login' aria-label='Admin Dashboard'>Dashboard</Link>}
-              <button onClick={() => setShowUserMenu(!showUserMenu)} className='fh__avatar-btn' aria-label='Admin menu' aria-expanded={showUserMenu}>
+              <button ref={menuTrigger} type='button' onClick={() => setShowUserMenu(!showUserMenu)} className='fh__avatar-btn' aria-label='Admin menu' aria-expanded={showUserMenu} aria-controls={showUserMenu ? 'fh-account-menu' : undefined}>
                 <div className='fh__avatar'>{user?.name?.charAt(0)?.toUpperCase() || 'A'}</div>
               </button>
               <AnimatePresence>
                 {showUserMenu && (
-                  <motion.div className='fh__dropdown' initial={{ opacity: 0, y: -8, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8, scale: 0.95 }} transition={{ duration: 0.15 }}>
+                  <motion.div id='fh-account-menu' className='fh__dropdown' initial={{ opacity: 0, y: -8, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8, scale: 0.95 }} transition={{ duration: 0.15 }}>
                     <div className='fh__dd-head'>
                       <p className='fh__dd-name'>{user?.name}</p>
                       <p className='fh__dd-course'>Administrator</p>
@@ -106,13 +122,13 @@ const FuturisticHeader = memo(() => {
               </AnimatePresence>
             </div>
           ) : isAuthenticated ? (
-            <div className='relative flex items-center gap-2'>
-              <button onClick={() => setShowUserMenu(!showUserMenu)} className='fh__avatar-btn' aria-label='Profile menu' aria-expanded={showUserMenu}>
+            <div ref={menuContainer} className='relative flex items-center gap-2'>
+              <button ref={menuTrigger} type='button' onClick={() => setShowUserMenu(!showUserMenu)} className='fh__avatar-btn' aria-label='Profile menu' aria-expanded={showUserMenu} aria-controls={showUserMenu ? 'fh-account-menu' : undefined}>
                 <div className='fh__avatar'>{user?.name?.charAt(0)?.toUpperCase() || 'S'}</div>
               </button>
               <AnimatePresence>
                 {showUserMenu && (
-                  <motion.div className='fh__dropdown' initial={{ opacity: 0, y: -8, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8, scale: 0.95 }} transition={{ duration: 0.15 }}>
+                  <motion.div id='fh-account-menu' className='fh__dropdown' initial={{ opacity: 0, y: -8, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8, scale: 0.95 }} transition={{ duration: 0.15 }}>
                     <div className='fh__dd-head'>
                       <p className='fh__dd-name'>{user?.name}</p>
                       <p className='fh__dd-course'>{user?.email || 'Student'}</p>
@@ -134,7 +150,6 @@ const FuturisticHeader = memo(() => {
           )}
         </div>
       </div>
-      {showUserMenu && <div className='fixed inset-0 z-40' onClick={() => setShowUserMenu(false)} />}
     </header>
   );
 });
@@ -149,7 +164,7 @@ const DemoModeBadge = () => {
   if (!(isAuthenticated && isDemoUser)) return null;
   return (
     <div className="demo-mode-badge" role="status">
-      <span aria-hidden="true">🎯</span>
+      <ShieldCheckIcon aria-hidden="true" className="h-4 w-4" />
       Demo Mode — Full Access
     </div>
   );
