@@ -27,7 +27,7 @@ const FAQPage = () => {
       id: 1,
       category: 'general',
       question: 'What is SmartPYQ?',
-      answer: 'SmartPYQ is an intelligent platform that provides students with access to previous year question papers (PYQs) from various universities and courses. Our AI-powered assistant helps you study more effectively by providing personalized recommendations and answering your questions about the papers.'
+      answer: 'SmartPYQ provides previous-year question papers and study tools for Osmania University students. Browse papers, review repeated questions and practise at your own pace.'
     },
     {
       id: 2,
@@ -51,7 +51,7 @@ const FAQPage = () => {
       id: 5,
       category: 'papers',
       question: 'How do I search for specific papers?',
-      answer: 'Use our advanced search feature to filter papers by university, course, subject, year, and semester. You can also use keywords to find specific topics or question types. Our AI-powered search understands natural language queries.'
+      answer: 'Open the PYQ Library to browse by course, specialization, semester, subject and year. Use its search field to find papers, or AI Analysis to find related questions across reviewed papers.'
     },
     {
       id: 6,
@@ -63,7 +63,7 @@ const FAQPage = () => {
       id: 7,
       category: 'papers',
       question: 'How do I upload a paper?',
-      answer: 'Open the Upload page (or “My Papers”), choose a PDF or a photo of the paper, and confirm the details our analysis detects — course, subject, semester and year. Your upload is stored as pending and becomes visible to everyone once an admin approves it. You can follow its status on the same page.'
+      answer: 'Open Contribute papers from Home or your Profile, choose a PDF or a photo of the paper, and confirm the details our analysis detects — course, subject, semester and year. Your upload is stored as pending and becomes visible to everyone once an admin approves it. You can follow its status on the same page.'
     },
     {
       id: 8,
@@ -87,19 +87,19 @@ const FAQPage = () => {
       id: 12,
       category: 'privacy',
       question: 'Do you store my chat conversations with the AI?',
-      answer: 'No. The AI assistant is stateless: each question is answered on its own and your conversation is not saved on our servers. Messages stay in your browser only while the chat widget is open, and “Clear chat” removes them immediately.'
+      answer: 'The assistant uses recent messages to answer follow-up questions. Clear Chat removes the conversation from the current interface. Avoid sharing passwords or other sensitive information. See the Privacy Policy for data-handling details.'
     },
     {
       id: 13,
       category: 'general',
       question: 'Which universities and courses are supported?',
-      answer: 'We support papers from major Telangana universities including Osmania University for undergraduate degrees.'
+      answer: 'The current library focuses on Osmania University undergraduate courses. Paper availability varies by course and semester.'
     },
     {
       id: 14,
       category: 'papers',
       question: 'How often is new content added?',
-      answer: 'New papers are added regularly as they become available after each exam session. Our community also contributes by uploading papers, which are verified and added to our database after quality checks.'
+      answer: 'Papers are published when they have been reviewed. You can upload missing papers for an administrator to check.'
     }
   ];
   const toggleItem = (id) => {
@@ -119,7 +119,7 @@ const FAQPage = () => {
     return matchesCategory && matchesSearch;
   });
   return (
-    <div className="min-h-screen bg-linear-to-br from-bg-dark via-slate-900 to-bg-dark">
+    <div className="min-h-screen bg-transparent">
       {/* Hero Section */}
       <section className="relative py-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">

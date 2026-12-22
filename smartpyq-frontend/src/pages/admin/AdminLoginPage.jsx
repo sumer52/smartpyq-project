@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { EyeIcon, EyeSlashIcon, ShieldCheckIcon, ExclamationCircleIcon } from '@heroicons/react/24/outline';
+import BrandMark from '../../components/BrandMark';
+import { EyeIcon, EyeSlashIcon, ExclamationCircleIcon } from '@heroicons/react/24/outline';
 import { useAuth } from '../../contexts/AuthContext';
 
 // Production admin authentication requires a server-verified account.
@@ -41,35 +42,28 @@ const AdminLoginPage = () => {
   };
 
   return (
-    // Phones: no 100vh box. The fixed tab bar sits on the last 66px of the
-    // viewport, and centring a full-screen card pushed this page's demo section
-    // (and its "Fill demo credentials" button) underneath it — tapping there
-    // hit the bar and navigated to /pyq instead. Natural height + page-bottom
-    // clearance from .page-content keeps every control above the bar.
-    <div className="flex items-center justify-center px-4 py-10 md:min-h-screen md:py-12">
+    <div className="admin-login-surface flex items-center justify-center px-4 py-10 md:py-16">
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
         className="w-full max-w-md"
       >
-        <div className="rounded-2xl border border-white/10 bg-slate-900/70 backdrop-blur-xl shadow-2xl overflow-hidden">
+        <div className="rounded-xl border border-outline-variant bg-surface-container overflow-hidden">
           {/* Accent bar */}
-          <div className="h-1.5 bg-linear-to-r from-emerald-500 via-accent-500 to-accent-500" />
+          <div className="h-1 bg-brand-400" />
 
           <div className="p-8">
             <div className="flex items-center gap-3 mb-2">
-              <div className="w-11 h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center">
-                <ShieldCheckIcon className="h-6 w-6 text-emerald-400" />
-              </div>
+              <BrandMark size={56} />
               <div>
-                <h1 className="text-2xl font-bold text-white leading-tight">Admin Access</h1>
+                <h1 className="text-2xl font-bold text-white leading-tight">Admin sign in</h1>
                 <p className="text-sm text-gray-400">SmartPYQ content management</p>
               </div>
             </div>
 
             <p className="text-sm text-gray-400 mb-6">
-              Restricted area. Only accounts with an administrator role can sign in here.
+              Sign in with the administrator credentials issued by the site owner. Students do not need an account.
             </p>
 
             {error && (
@@ -91,9 +85,8 @@ const AdminLoginPage = () => {
                 </label>
                 <input
                   id="admin-email"
-                  // The demo account is an ID ("admin"), not a real address, so
-                  // this stays a text field with an email keyboard: type="email"
-                  // made mobile browsers fight the documented demo credentials.
+                  name="username"
+                  // The backend accepts the admin identifier or an email.
                   type="text"
                   inputMode="email"
                   autoCapitalize="none"
@@ -101,7 +94,7 @@ const AdminLoginPage = () => {
                   autoComplete="username"
                   value={formData.email}
                   onChange={(e) => setFormData((f) => ({ ...f, email: e.target.value }))}
-                  className="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-2.5 text-white placeholder-gray-500 outline-hidden focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/20"
+                  className="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-2.5 text-white placeholder-gray-500 outline-hidden focus:border-brand-400 focus:ring-2 focus:ring-brand-400/30"
                   placeholder="Admin email"
                   required
                 />
@@ -114,6 +107,7 @@ const AdminLoginPage = () => {
                 <div className="relative">
                   <input
                     id="admin-password"
+                    name="password"
                     type={showPassword ? 'text' : 'password'}
                     autoComplete="current-password"
                     value={formData.password}
@@ -136,11 +130,12 @@ const AdminLoginPage = () => {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full rounded-lg bg-linear-to-r from-emerald-500 to-accent-600 px-4 py-2.5 font-semibold text-white shadow-lg transition hover:from-emerald-400 hover:to-accent-500 disabled:opacity-60 disabled:cursor-not-allowed"
+                className="w-full btn btn-primary"
               >
-                {isSubmitting ? 'Verifying…' : 'Sign in to Admin'}
+                {isSubmitting ? 'Signing in…' : 'Sign in'}
               </button>
             </form>
+            {isSubmitting && <p role="status" className="mt-3 text-sm text-gray-300">The server may need a moment to wake up. Please wait.</p>}
 
             
 

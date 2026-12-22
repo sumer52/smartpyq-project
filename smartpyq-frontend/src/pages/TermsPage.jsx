@@ -46,7 +46,7 @@ const TermsPage = () => {
       content: [
         {
           subtitle: 'Account Creation',
-          text: 'To access certain features, you must create an account by providing accurate and complete information. You are responsible for maintaining the confidentiality of your account credentials.'
+          text: 'Students can browse published papers and use study tools without signing in. Administrator access requires authorized credentials, which must be kept confidential.'
         },
         {
           subtitle: 'Account Responsibility',
@@ -118,7 +118,7 @@ const TermsPage = () => {
   ];
   const lastUpdated = 'November 26, 2026';
   return (
-    <div className="min-h-screen bg-linear-to-br from-bg-dark via-slate-900 to-bg-dark">
+    <div className="min-h-screen bg-transparent">
       {/* Hero Section */}
       <section className="relative py-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto">

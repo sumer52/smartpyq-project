@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles } from 'lucide-react';
+import BrandMark from '../components/BrandMark';
 import { apiClient, downloadStudyPdf, isPdfRequest, pdfAnswerPrompt } from '../lib/api';
 import ChatMarkdown from '../components/chat/ChatMarkdown';
 import { contextualPrompt } from '../lib/contextualPrompt';
@@ -164,7 +164,7 @@ const AIPage = () => {
             <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
               <div>
                 <h1 className="text-3xl font-bold text-white mb-2 flex items-center gap-2">
-                  <Sparkles aria-hidden="true" className="h-6 w-6 text-brand-400 shrink-0" /> AI study assistant
+                  <BrandMark size={42} /> AI study assistant
                 </h1>
                 <p className="text-base text-gray-300 max-w-2xl">
                   Get exam-ready explanations, step-by-step solutions and study notes. Follow up without repeating your question.

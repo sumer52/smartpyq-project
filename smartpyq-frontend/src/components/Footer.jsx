@@ -1,13 +1,14 @@
 import React, { memo } from 'react';
 import { Link } from 'react-router-dom';
+import BrandMark from './BrandMark';
 import { useSmartPYQIntroSafe } from './intro/IntroExperienceContext';
 
 const studyLinks = [
   ['Paper library', '/pyq'], ['AI question analysis', '/intelligence'], ['Practice', '/practice'],
-  ['AI study assistant', '/ai'], ['Search', '/search'], ['Contribute papers', '/my-papers'],
+  ['AI study assistant', '/ai'], ['Contribute papers', '/my-papers'],
 ];
 const supportLinks = [
-  ['Contact', '/contact'], ['FAQ', '/faq'], ['Report an issue', '/report-issue'],
+  ['Help & FAQ', '/faq'], ['Contact support', '/contact'], ['Report an issue', '/report-issue'],
   ['Accessibility', '/accessibility'], ['Admin login', '/admin/login'],
 ];
 function Footer({ className = '' }) {
@@ -16,7 +17,7 @@ function Footer({ className = '' }) {
     <footer className={'study-footer ' + className}>
       <div className="study-wrap study-footer-inner">
         <div className="study-footer-about">
-          <Link to="/" viewTransition className="study-footer-brand"><img src="/logo-mark.webp" alt="" width="40" height="40" loading="lazy" /> SmartPYQ</Link>
+          <Link to="/" viewTransition className="study-footer-brand"><BrandMark size={40} lazy /> SmartPYQ</Link>
           <p>Previous-year question papers and study tools for Osmania University students.</p>
           <a href="mailto:smartpyq@gmail.com">smartpyq@gmail.com</a>
           <p>Hyderabad, Telangana</p>

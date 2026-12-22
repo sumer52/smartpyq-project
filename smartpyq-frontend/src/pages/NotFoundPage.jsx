@@ -6,12 +6,6 @@ import { HomeIcon, ArrowLeftIcon, MagnifyingGlassIcon } from '@heroicons/react/2
 const NotFoundPage = () => {
   return (
     <div className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-      {/* Background decorations */}
-      <div className="absolute inset-0">
-        <div className="absolute top-20 left-20 w-64 h-64 bg-linear-to-r from-brand-400/40 to-accent-500/40 rounded-full filter blur-xl animate-pulse" />
-        <div className="absolute bottom-20 right-20 w-48 h-48 bg-linear-to-r from-accent-400/40 to-brand-500/40 rounded-full filter blur-xl animate-pulse" style={{ animationDelay: '1s' }} />
-      </div>
-
       <motion.div
         className="relative z-10 max-w-lg w-full text-center"
         initial={{ opacity: 0, y: 20 }}
@@ -25,7 +19,7 @@ const NotFoundPage = () => {
           animate={{ scale: 1, opacity: 1 }}
           transition={{ duration: 0.5, delay: 0.2 }}
         >
-          <h1 className="text-[10rem] font-bold leading-none text-brand-300 select-none">
+          <h1 className="text-[clamp(5rem,15vw,8rem)] font-bold leading-none text-brand-300 select-none">
             404
           </h1>
         </motion.div>
@@ -77,10 +71,10 @@ const NotFoundPage = () => {
           <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4">Quick Links</h3>
           <div className="grid grid-cols-2 gap-3">
             {[
-              { to: '/dashboard', label: 'Dashboard' },
-              { to: '/pyq', label: 'PYQ Hub' },
+              { to: '/profile', label: 'Saved papers' },
+              { to: '/pyq', label: 'PYQ Library' },
               { to: '/ai', label: 'AI Assistant' },
-              { to: '/my-papers', label: 'Upload Paper' },
+              { to: '/my-papers', label: 'Contribute papers' },
               { to: '/faq', label: 'FAQ' },
               { to: '/contact', label: 'Contact' },
             ].map((link) => (

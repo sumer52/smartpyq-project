@@ -208,6 +208,24 @@ window.addEventListener('unhandledrejection', e => window.__errlog.push('REJ ' +
             real_errors = [e for e in console_errors if "ERR_CONNECTION_REFUSED" not in e and "Failed to load resource" not in e]
             check("F1 console clean", len(real_errors) == 0, "; ".join(real_errors[:3]))
 
+            # ---------- Phase G: streamlined navigation and admin guards ----------
+            await goto("/", settle=2)
+            nav_paths = await ev("[...document.querySelectorAll('.fh__nav a')].map(a=>a.getAttribute('href'))")
+            check("G1 exactly five study tabs", nav_paths == ["/", "/pyq", "/intelligence", "/practice", "/ai"], nav_paths)
+            await rpc("Emulation.setDeviceMetricsOverride", {"width": 390, "height": 844, "deviceScaleFactor": 1, "mobile": True})
+            mobile_paths = await ev("[...document.querySelectorAll('.mtb a')].map(a=>a.getAttribute('href'))")
+            check("G2 mobile matches desktop tabs", mobile_paths == nav_paths, mobile_paths)
+            for source, target in [("/repeated-questions", "/intelligence"), ("/analysis-history", "/profile"), ("/admin", "/admin/login"), ("/admin/upload", "/admin/login"), ("/admin/answers", "/admin/login"), ("/admin/analysis-history", "/admin/login")]:
+                await goto(source, settle=1.5)
+                for _ in range(15):
+                    if await ev("location.pathname") == target:
+                        break
+                    await asyncio.sleep(.2)
+                check("G3 redirect " + source, await ev("location.pathname") == target)
+            check("G4 admin login form and logo", await ev("!!document.querySelector('#admin-email') && !!document.querySelector('#admin-password') && !!document.querySelector('.admin-login-surface img.brand-mark')"))
+            check("G5 no duplicate chat on admin login", not await ev("!!document.querySelector('.floating-chat')"))
+            await goto("/ai", settle=2)
+            check("G6 no duplicate chat on full assistant", not await ev("!!document.querySelector('.floating-chat')") and await ev("!!document.querySelector('.study-ai-chat')"))
             pump_task.cancel()
             print(json.dumps({"summary": f"{sum(1 for r in results if r['ok'])}/{len(results)} passed"}))
             json.dump(results, open(os.path.join("tmp", "intro_results.json"), "w"), indent=1)

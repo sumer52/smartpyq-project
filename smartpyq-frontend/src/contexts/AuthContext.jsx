@@ -146,9 +146,9 @@ export const AuthProvider = ({ children }) => {
     setIsLoading(true);
     // A hosted backend (Render free tier) sleeps when idle and can take ~30s
     // to answer the first request. Without a deadline the button sits on
-    // "Verifying…" long enough to look broken, so give up at 20s and say why.
+    // "Verifying…" long enough to look broken, so allow up to 60s for a cold start.
     const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timer = controller ? setTimeout(() => controller.abort(), 20000) : 0;
+    const timer = controller ? setTimeout(() => controller.abort(), 60000) : 0;
     try {
       const response = await fetch(`${BACKEND_URL}/api/v1/auth/admin-login`, {
         method: 'POST',
@@ -203,7 +203,7 @@ export const AuthProvider = ({ children }) => {
       if (error?.name === 'AbortError') {
         return {
           success: false,
-          error: 'The server is waking up and did not answer within 20 seconds. Try again in a moment.',
+          error: 'The server is waking up and did not answer within 60 seconds. Try again in a moment.',
         };
       }
       // A blocked/offline fetch throws a bare "Failed to fetch" — name the

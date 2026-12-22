@@ -1,4 +1,5 @@
 import React, { Suspense } from 'react';
+import { MotionConfig } from 'framer-motion';
 import { Outlet, RouterProvider, Navigate, useLocation, createBrowserRouter } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { AcademicProvider } from './contexts/AcademicContext';
@@ -28,7 +29,6 @@ const FAQPage = lazyWithRetry(() => import('./pages/FAQPage'));
 const PrivacyPage = lazyWithRetry(() => import('./pages/PrivacyPage'));
 const TermsPage = lazyWithRetry(() => import('./pages/TermsPage'));
 const ReportIssuePage = lazyWithRetry(() => import('./pages/ReportIssuePage'));
-const RepeatedQuestionsPage = lazyWithRetry(() => import('./pages/RepeatedQuestionsPage'));
 const AnalysisPage = lazyWithRetry(() => import('./pages/AnalysisPage'));
 const PracticePage = lazyWithRetry(() => import('./pages/PracticePage'));
 const SearchPage = lazyWithRetry(() => import('./pages/SearchPage'));
@@ -113,11 +113,11 @@ const router = createBrowserRouter([
       { path: '/pyq', element: pageElement(null, PYQPage) },
       // One linkable, indexable page per paper (sitemap.xml points here).
       { path: '/paper/:id', element: pageElement(null, PaperPage) },
-      { path: '/repeated-questions', element: pageElement(null, RepeatedQuestionsPage) },
+      { path: '/repeated-questions', element: <Navigate to="/intelligence" replace /> },
       { path: '/analyze', element: pageElement(null, AnalysisPage) },
       { path: '/practice', element: pageElement(null, PracticePage) },
       { path: '/search', element: pageElement(null, SearchPage) },
-      { path: '/analysis-history', element: pageElement(null, AnalysisHistoryPage) },
+      { path: '/analysis-history', element: <Navigate to="/profile?tab=activity" replace /> },
       // Upload: admin-only content management. Non-admins are
       // routed to the admin login ("Upload PDF -> Admin Login").
       { path: '/upload', element: <Navigate to="/my-papers" replace /> },
@@ -137,6 +137,7 @@ const router = createBrowserRouter([
       { path: '/admin/login', element: pageElement(null, AdminLoginPage) },
       { path: '/admin', element: pageElement(AdminRoute, AdminDashboardPage) },
       { path: '/admin/answers', element: pageElement(AdminRoute, AdminAnswersPage) },
+      { path: '/admin/analysis-history', element: pageElement(AdminRoute, AnalysisHistoryPage) },
       // Public: community uploads need no account; the page
       // tracks anonymous contributions via a stored token.
       { path: '/my-papers', element: pageElement(null, MySubmissionsPage) },
@@ -151,6 +152,8 @@ const router = createBrowserRouter([
 ]);
 
 function AppLayout() {
+  const { pathname } = useLocation();
+  const adminArea = pathname.startsWith('/admin');
   return (
     <AuthProvider>
       <AcademicProvider>
@@ -182,7 +185,7 @@ function AppLayout() {
         <Footer />
 
         {/* Chat Widget */}
-        <ChatWidget />
+        {!adminArea && pathname !== '/ai' && <ChatWidget />}
 
         {/* Primary navigation on phones; CSS-hidden at >=768px */}
         <MobileTabBar />
@@ -202,7 +205,7 @@ function AppLayout() {
 }
 
 function App() {
-  return <RouterProvider router={router} />;
+  return <MotionConfig reducedMotion="user"><RouterProvider router={router} /></MotionConfig>;
 }
 
 export default App;

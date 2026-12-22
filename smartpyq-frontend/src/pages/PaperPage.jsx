@@ -235,7 +235,7 @@ const PaperPage = () => {
           </p>
         </motion.header>
 
-        <GlowEffect className="mb-8" color="rgba(210,187,255,0.12)" size={420}>
+        <GlowEffect className="mb-8" color="rgba(228,205,154,0.12)" size={420}>
           <div className="bg-white/5 border border-white/10 rounded-2xl p-4 flex flex-col sm:flex-row gap-3 sm:items-center">
             <div className="flex-1 text-sm text-gray-400">
               {paper.description || 'The full question paper is available as a PDF — free, no sign-in required.'}
