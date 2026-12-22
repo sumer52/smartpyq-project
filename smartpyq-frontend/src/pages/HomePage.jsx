@@ -71,7 +71,7 @@ export default function HomePage() {
           </form>
           <div className="study-hero-actions">
             <Link to="/pyq" viewTransition className="study-plain-link"><BookOpen size={18} aria-hidden="true" /> Browse all papers <ArrowRight size={16} aria-hidden="true" /></Link>
-            {replayIntro && <button type="button" className="study-plain-link" onClick={replayIntro}><Play size={17} aria-hidden="true" /> Watch intro</button>}
+            {replayIntro && <button type="button" className="study-plain-link" onClick={replayIntro}><Play size={17} aria-hidden="true" /> Replay Intro</button>}
           </div>
           <p className="study-access">Free to browse and practise. No student account needed.</p>
         </div>
