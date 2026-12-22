@@ -556,7 +556,7 @@ const AnalysisPage = () => {
                 a.click();
                 URL.revokeObjectURL(a.href);
               }} className="btn btn-secondary">Download Report (JSON)</button>
-              <button onClick={() => navigate('/repeated-questions')} className="btn btn-secondary">View Repeated Questions</button>
+              <button onClick={() => navigate('/intelligence')} className="btn btn-secondary">Browse question analysis</button>
             </div>
           </motion.div>
         )}

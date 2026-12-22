@@ -1,26 +1,21 @@
-import { useState, useEffect, useCallback, memo } from 'react';
+import { useState, useEffect, useRef, memo } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CloudArrowUpIcon, UserIcon, ArrowRightOnRectangleIcon, Cog6ToothIcon, FireIcon, ShieldCheckIcon, BookmarkIcon } from '@heroicons/react/24/outline';
-import { buildNavItems } from '../lib/navItems';
+import { UploadCloud as CloudArrowUpIcon, User as UserIcon, LogOut as ArrowRightOnRectangleIcon, Settings as Cog6ToothIcon, ShieldCheck as ShieldCheckIcon, Bookmark as BookmarkIcon } from 'lucide-react';
+import QuickFind from './QuickFind';
+import { buildNavItems, buildAdminNavItems, isNavActive } from '../lib/navItems';
+import BrandMark from './BrandMark';
 import { useAuth } from '../contexts/AuthContext';
-import { useChatOpen, requestChatToggle } from '../lib/chatLauncher';
 const FuturisticHeader = memo(() => {
   const [showUserMenu, setShowUserMenu] = useState(false);
+  const menuContainer = useRef(null);
+  const menuTrigger = useRef(null);
   const [entered, setEntered] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, isAuthenticated, logout, isDemoUser, isAdmin } = useAuth();
-  const chatOpen = useChatOpen();
+  const { user, isAuthenticated, logout, isAdmin } = useAuth();
   
-  const handleHomeClick = useCallback(
-    (e) => {
-      e.preventDefault();
-      navigate('/', { viewTransition: true });
-    },
-    [navigate]
-  );
   
   useEffect(() => {
     const t = setTimeout(() => setEntered(true), 100);
@@ -49,55 +44,52 @@ const FuturisticHeader = memo(() => {
   useEffect(() => {
     setShowUserMenu(false);
   }, [location.pathname, location.search]);
+  useEffect(() => {
+    if (!showUserMenu) return;
+    const dismiss = (event) => {
+      if (event.key === 'Escape') {
+        setShowUserMenu(false);
+        menuTrigger.current?.focus();
+      }
+    };
+    const outside = (event) => {
+      if (!menuContainer.current?.contains(event.target)) setShowUserMenu(false);
+    };
+    document.addEventListener('keydown', dismiss);
+    document.addEventListener('pointerdown', outside);
+    return () => {
+      document.removeEventListener('keydown', dismiss);
+      document.removeEventListener('pointerdown', outside);
+    };
+  }, [showUserMenu]);
   const handleLogout = () => {
     logout();
     setShowUserMenu(false);
     navigate('/', { viewTransition: true });
   };
 
-  // The whole student platform is public — no login needed for any of it.
-  // Signed-in admins work from the Dashboard: the header swaps the Home link
-  // for a prominent Dashboard button instead.
-  // Shared with the mobile tab bar so the two navigations can't drift apart.
-  // One navigation for the whole site, Home included.
-  const navItems = buildNavItems(isAdmin);
-
-  // Only highlight the item whose href exactly matches the current path
-  const isActive = (item) => location.pathname === item.href;
+  const adminMode = isAdmin && location.pathname.startsWith('/admin');
+  const navItems = adminMode ? buildAdminNavItems() : buildNavItems();
+  const isActive = (item) => isNavActive(item, location.pathname);
 
   return (
     <header className={'fh ' + (entered ? 'fh--entered' : '') + (scrolled ? ' fh--scrolled' : '')} role='banner'
       style={{ viewTransitionName: 'site-header' }}>
       <div className='fh__pill'>
-        <Link to='/' onClick={handleHomeClick} className='fh__logo' aria-label='SmartPYQ Home'>
-          <img src='/logo-mark.webp' alt='SmartPYQ' className='fh__logo-img' width='256' height='256' />
+        <Link to='/' viewTransition className='fh__logo' aria-label='SmartPYQ Home'>
+          <BrandMark className='fh__logo-img' size={44} />
           <span className='fh__wordmark' aria-hidden='true'>Smart<span className='fh__wordmark-strong'>PYQ</span></span>
         </Link>
 
-        <nav className='fh__nav' role='navigation' aria-label='Main navigation'>
-          {navItems.map((item, index) => {
+        <nav className='fh__nav' aria-label={adminMode ? 'Admin navigation' : 'Main navigation'}>
+          {navItems.map((item) => {
             const Icon = item.icon;
-            const active = isActive(item, index);
-            if (item.action === 'chat') {
-              return (
-                <button
-                  key={item.name}
-                  type='button'
-                  onClick={requestChatToggle}
-                  className={'fh__nav-item' + (chatOpen ? ' fh__nav-item--active' : '')}
-                  aria-expanded={chatOpen}
-                  aria-label={chatOpen ? 'Close the AI assistant' : 'Open the AI assistant'}>
-                  <Icon className='fh__nav-icon' />
-                  <span className='fh__nav-label'>{item.name}</span>
-                </button>
-              );
-            }
+            const active = isActive(item);
             return (
               <Link key={item.name} to={item.href} viewTransition
-                onClick={item.name === 'Home' ? handleHomeClick : undefined}
                 className={'fh__nav-item' + (active ? ' fh__nav-item--active' : '')}
                 aria-current={active ? 'page' : undefined}>
-                <Icon className='fh__nav-icon' />
+                <Icon aria-hidden='true' className='fh__nav-icon' />
                 <span className='fh__nav-label'>{item.name}</span>
                 {active && <motion.div className='fh__nav-indicator' layoutId='fh-indicator'
                   transition={{ type: 'spring', stiffness: 350, damping: 30 }} />}
@@ -107,23 +99,22 @@ const FuturisticHeader = memo(() => {
         </nav>
 
         <div className='fh__right'>
+          {!adminMode && location.pathname !== '/admin/login' && <QuickFind />}
           {isAuthenticated && isAdmin ? (
-            <div className='relative flex items-center gap-2'>
-              <Link to='/admin' viewTransition className='fh__login' aria-label='Admin Dashboard' style={{ background: 'linear-gradient(135deg, rgba(16,185,129,0.25), rgba(5,150,105,0.2))', borderColor: 'rgba(16,185,129,0.4)', color: '#34D399' }}>
-                DASHBOARD
-              </Link>
-              <button onClick={() => setShowUserMenu(!showUserMenu)} className='fh__avatar-btn' aria-label='Admin menu' aria-expanded={showUserMenu}>
+            <div ref={menuContainer} className='relative flex items-center gap-2'>
+              {!adminMode && <Link to='/admin' viewTransition className='fh__login' aria-label='Admin Dashboard'>Dashboard</Link>}
+              <button ref={menuTrigger} type='button' onClick={() => setShowUserMenu(!showUserMenu)} className='fh__avatar-btn' aria-label='Admin menu' aria-expanded={showUserMenu} aria-controls={showUserMenu ? 'fh-account-menu' : undefined}>
                 <div className='fh__avatar'>{user?.name?.charAt(0)?.toUpperCase() || 'A'}</div>
               </button>
               <AnimatePresence>
                 {showUserMenu && (
-                  <motion.div className='fh__dropdown' initial={{ opacity: 0, y: -8, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8, scale: 0.95 }} transition={{ duration: 0.15 }}>
+                  <motion.div id='fh-account-menu' className='fh__dropdown' initial={{ opacity: 0, y: -8, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8, scale: 0.95 }} transition={{ duration: 0.15 }}>
                     <div className='fh__dd-head'>
                       <p className='fh__dd-name'>{user?.name}</p>
                       <p className='fh__dd-course'>Administrator</p>
                     </div>
                     <Link to='/admin' viewTransition className='fh__dd-item text-emerald-400' onClick={() => setShowUserMenu(false)}><ShieldCheckIcon className='h-4 w-4' /> Admin Dashboard</Link>
-                    <Link to='/upload' viewTransition className='fh__dd-item' onClick={() => setShowUserMenu(false)}><CloudArrowUpIcon className='h-4 w-4' /> Upload PDF</Link>
+                    <Link to='/admin/upload' viewTransition className='fh__dd-item' onClick={() => setShowUserMenu(false)}><CloudArrowUpIcon className='h-4 w-4' /> Upload PDF</Link>
                     <hr className='border-white/[0.06] my-1' />
                     <button onClick={handleLogout} className='fh__dd-item text-red-400 hover:bg-red-500/10'><ArrowRightOnRectangleIcon className='h-4 w-4' /> Logout</button>
                   </motion.div>
@@ -131,18 +122,19 @@ const FuturisticHeader = memo(() => {
               </AnimatePresence>
             </div>
           ) : isAuthenticated ? (
-            <div className='relative flex items-center gap-2'>
-              <button onClick={() => setShowUserMenu(!showUserMenu)} className='fh__avatar-btn' aria-label='Profile menu' aria-expanded={showUserMenu}>
+            <div ref={menuContainer} className='relative flex items-center gap-2'>
+              <button ref={menuTrigger} type='button' onClick={() => setShowUserMenu(!showUserMenu)} className='fh__avatar-btn' aria-label='Profile menu' aria-expanded={showUserMenu} aria-controls={showUserMenu ? 'fh-account-menu' : undefined}>
                 <div className='fh__avatar'>{user?.name?.charAt(0)?.toUpperCase() || 'S'}</div>
               </button>
               <AnimatePresence>
                 {showUserMenu && (
-                  <motion.div className='fh__dropdown' initial={{ opacity: 0, y: -8, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8, scale: 0.95 }} transition={{ duration: 0.15 }}>
+                  <motion.div id='fh-account-menu' className='fh__dropdown' initial={{ opacity: 0, y: -8, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8, scale: 0.95 }} transition={{ duration: 0.15 }}>
                     <div className='fh__dd-head'>
                       <p className='fh__dd-name'>{user?.name}</p>
                       <p className='fh__dd-course'>{user?.email || 'Student'}</p>
                     </div>
                     <Link to='/profile' viewTransition className='fh__dd-item' onClick={() => setShowUserMenu(false)}><UserIcon className='h-4 w-4' /> Profile</Link>
+                    <Link to='/my-papers' viewTransition className='fh__dd-item' onClick={() => setShowUserMenu(false)}><CloudArrowUpIcon className='h-4 w-4' /> Contribute papers</Link>
                     <Link to='/profile?tab=saved' viewTransition className='fh__dd-item' onClick={() => setShowUserMenu(false)}><BookmarkIcon className='h-4 w-4' /> Saved papers</Link>
                     <Link to='/profile?tab=settings' viewTransition className='fh__dd-item' onClick={() => setShowUserMenu(false)}><Cog6ToothIcon className='h-4 w-4' /> Settings</Link>
                     <hr className='border-white/[0.06] my-1' />
@@ -158,7 +150,6 @@ const FuturisticHeader = memo(() => {
           )}
         </div>
       </div>
-      {showUserMenu && <div className='fixed inset-0 z-40' onClick={() => setShowUserMenu(false)} />}
     </header>
   );
 });
@@ -173,7 +164,7 @@ const DemoModeBadge = () => {
   if (!(isAuthenticated && isDemoUser)) return null;
   return (
     <div className="demo-mode-badge" role="status">
-      <span aria-hidden="true">🎯</span>
+      <ShieldCheckIcon aria-hidden="true" className="h-4 w-4" />
       Demo Mode — Full Access
     </div>
   );

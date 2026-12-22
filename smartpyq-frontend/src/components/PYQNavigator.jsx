@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { formatFileSize, isSamplePaper } from '../lib/paperPresentation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Search, BookOpen, Calendar, GraduationCap, FileText, Download, Eye, Flame, CheckSquare, Loader2, X } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -34,7 +35,6 @@ const prettySemester = (name) => {
   return match ? `Sem ${match[1]}` : displayName(name);
 };
 
-const formatFileSize = (bytes) => (bytes ? `${(bytes / 1048576).toFixed(1)} MB` : '');
 
 // ---------------------------------------------------------------------------
 // Course catalogue vs. live papers
@@ -486,8 +486,8 @@ const PYQNavigator = () => {
               className="card-nav p-8 cursor-pointer text-center"
               onClick={() => setParam({ stream: s.name }, { clearDeeper: true })}
             >
-              <div className="w-16 h-16 bg-linear-to-r from-brand-500 to-accent-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                <StreamIcon className="w-8 h-8 text-white" />
+              <div className="w-16 h-16 bg-brand-500/15 border border-brand-400/30 rounded-xl flex items-center justify-center mx-auto mb-4">
+                <StreamIcon className="w-8 h-8 text-brand-300" />
               </div>
               <h3 className="text-2xl font-bold text-white mb-2">{displayName(s.name)}</h3>
               <p className="text-gray-400 text-sm">
@@ -513,8 +513,8 @@ const PYQNavigator = () => {
           className="card-nav p-8 cursor-pointer text-center"
           onClick={() => setParam({ specialization: spec.name }, { clearDeeper: true })}
         >
-          <div className="w-16 h-16 bg-linear-to-r from-brand-500 to-accent-600 rounded-full flex items-center justify-center mx-auto mb-4">
-            <GraduationCap className="w-8 h-8 text-white" />
+          <div className="w-16 h-16 bg-brand-500/15 border border-brand-400/30 rounded-xl flex items-center justify-center mx-auto mb-4">
+            <GraduationCap className="w-8 h-8 text-brand-300" />
           </div>
           <h3 className="text-xl font-bold text-white mb-2">{displayName(spec.name)}</h3>
           <p className="text-gray-400 text-sm">{spec.paper_count} paper{spec.paper_count === 1 ? '' : 's'}</p>
@@ -532,8 +532,8 @@ const PYQNavigator = () => {
           className="card-nav p-6 cursor-pointer text-center"
           onClick={() => setParam({ semester: sem.name }, { clearDeeper: true })}
         >
-          <div className="w-14 h-14 bg-linear-to-r from-green-500 to-accent-600 rounded-full flex items-center justify-center mx-auto mb-3">
-            <BookOpen className="w-7 h-7 text-white" />
+          <div className="w-14 h-14 bg-brand-500/15 border border-brand-400/30 rounded-xl flex items-center justify-center mx-auto mb-3">
+            <BookOpen className="w-7 h-7 text-brand-300" />
           </div>
           <h3 className="text-xl font-bold text-white mb-1">{prettySemester(sem.name)}</h3>
           <p className="text-gray-400 text-xs">
@@ -553,8 +553,8 @@ const PYQNavigator = () => {
           className="card-nav p-6 cursor-pointer flex items-center gap-4 text-left"
           onClick={() => setParam({ subject: sub.name }, { clearDeeper: true })}
         >
-          <div className="w-12 h-12 bg-linear-to-r from-accent-500 to-accent-600 rounded-full flex items-center justify-center shrink-0">
-            <FileText className="w-6 h-6 text-white" />
+          <div className="w-12 h-12 bg-brand-500/15 border border-brand-400/30 rounded-xl flex items-center justify-center shrink-0">
+            <FileText className="w-6 h-6 text-brand-300" />
           </div>
           <div>
             <h3 className="text-lg font-bold text-white">{displayName(sub.name)}</h3>
@@ -599,8 +599,8 @@ const PYQNavigator = () => {
                       <CheckSquare className="w-5 h-5" strokeWidth={3} />
                     </span>
                   </label>
-                  <div className="w-12 h-12 bg-linear-to-r from-orange-500 to-red-600 rounded-full flex items-center justify-center mx-auto mb-2">
-                    <Calendar className="w-6 h-6 text-white" />
+                  <div className="w-12 h-12 bg-brand-500/15 border border-brand-400/30 rounded-xl flex items-center justify-center mx-auto mb-2">
+                    <Calendar className="w-6 h-6 text-brand-300" />
                   </div>
                   <h3 className="text-lg font-bold text-white">{year}</h3>
                   <p className="text-gray-400 text-xs mt-1">{count} paper{count === 1 ? '' : 's'}</p>
@@ -642,7 +642,7 @@ const PYQNavigator = () => {
       : [displayName(stream?.name), displayName(specialization?.name), prettySemester(semester?.name), yearParam].filter(Boolean).join(' / ');
     return (
       <motion.div className="space-y-6" variants={container} initial="hidden" animate="visible" exit="exit">
-        <motion.div variants={card} className="bg-linear-to-r from-brand-500 to-accent-600 rounded-2xl p-6 text-white">
+        <motion.div variants={card} className="bg-white/5 border border-white/10 rounded-xl p-5 text-white">
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0">
               <h3 className="text-2xl font-bold truncate">{heading}</h3>
@@ -678,7 +678,7 @@ const PYQNavigator = () => {
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
             {papers.map((paper) => (
-              <SpotlightCard key={paper.id} className="group bg-white/5 border border-white/10 rounded-xl p-4" spotlightColor="rgba(210,187,255,0.1)">
+              <SpotlightCard key={paper.id} className="group bg-white/5 border border-white/10 rounded-xl p-4" spotlightColor="rgba(228,205,154,0.1)">
                 <motion.div variants={card}>
                   <h4 className="font-semibold mb-2 line-clamp-2">
                     <Link
@@ -690,6 +690,7 @@ const PYQNavigator = () => {
                   </h4>
                   <div className="flex items-center gap-3 text-xs text-gray-400 mb-3 flex-wrap">
                     <span className="bg-accent-500/20 text-accent-400 px-2 py-1 rounded">{paper.exam_type || 'Exam'}</span>
+                    {isSamplePaper(paper) && <span className="bg-amber-500/10 text-amber-200 border border-amber-500/25 rounded px-2 py-1">Sample paper</span>}
                     {paper.year && <span>{paper.year}</span>}
                     {paper.semester && <span>{prettySemester(paper.semester)}</span>}
                     {paper.file_size && <span>{formatFileSize(paper.file_size)}</span>}
@@ -720,10 +721,10 @@ const PYQNavigator = () => {
   return (
     <div className="min-h-screen py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-8">
-          <motion.h1 className="text-4xl md:text-5xl font-bold text-brand-300 mb-4" initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>Papers</motion.h1>
+        <div className="study-page-heading text-center mb-8">
+          <motion.h1 className="mb-3" initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>PYQ Library</motion.h1>
           <motion.p className="text-xl text-gray-400 max-w-3xl mx-auto" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }}>
-            Search every paper by subject, year, or course — or browse the library below
+            Find previous-year papers by subject, year or course.
           </motion.p>
         </div>
 
@@ -736,7 +737,7 @@ const PYQNavigator = () => {
                 type="search"
                 value={queryDraft}
                 onChange={(e) => setQueryDraft(e.target.value)}
-                placeholder="Search papers — e.g. “DBMS 2023”, “Mathematics”, “B.Com”"
+                placeholder="Search papers by subject or year…"
                 aria-label="Search question papers"
                 className="w-full bg-white/5 border border-white/15 rounded-xl pl-12 pr-12 py-3 text-white placeholder-gray-500 focus:outline-hidden focus:border-brand-500/60 min-h-[48px]"
               />

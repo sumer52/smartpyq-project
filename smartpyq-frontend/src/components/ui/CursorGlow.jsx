@@ -14,7 +14,7 @@ const CursorGlow = ({
   children,
   className = '',
   contentClassName = '',
-  glowColor = 'rgba(124,58,237,0.15)',
+  glowColor = 'rgba(134,100,45,0.15)',
   glowSize = 250,
   springConfig = { stiffness: 300, damping: 25 },
   ...props
@@ -80,7 +80,7 @@ const CursorGlow = ({
         setIsHovering(true);
       }}
       onTouchEnd={() => setIsHovering(false)}
-      whileHover={{ borderColor: 'rgba(124,58,237,0.3)' }}
+      whileHover={{ borderColor: 'rgba(134,100,45,0.3)' }}
       {...props}
     >
       {/* Radial glow that follows cursor with spring physics */}

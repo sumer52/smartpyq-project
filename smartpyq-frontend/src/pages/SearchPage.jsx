@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { formatFileSize, isSamplePaper } from '../lib/paperPresentation';
 import { motion } from 'framer-motion';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Search, FileText, BookOpen, Flame, ExternalLink, ArrowRight, X } from 'lucide-react';
@@ -29,7 +30,6 @@ const prettySemester = (name) => {
   return match ? `Sem ${match[1]}` : name || '';
 };
 
-const formatFileSize = (bytes) => (bytes ? `${(bytes / 1048576).toFixed(1)} MB` : '');
 
 const SearchPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -105,7 +105,7 @@ const SearchPage = () => {
           </p>
         </motion.div>
 
-        <GlowEffect className="mb-8" color="rgba(210,187,255,0.12)" size={400}>
+        <GlowEffect className="mb-8" color="rgba(228,205,154,0.12)" size={400}>
           <form onSubmit={submit} role="search">
             <div className="flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
@@ -197,6 +197,7 @@ const SearchPage = () => {
                           </p>
                         )}
                         <div className="flex flex-wrap items-center gap-2 mb-3">
+                          {isSamplePaper({ ...paper, description: paper.description || paper.snippet }) && <span className="bg-amber-500/10 border border-amber-500/25 text-amber-200 px-2 py-1 rounded text-xs">Sample paper</span>}
                           {meta.map((item) => (
                             <span key={item} className="bg-white/10 text-gray-300 text-xs px-2 py-1 rounded-full">{item}</span>
                           ))}

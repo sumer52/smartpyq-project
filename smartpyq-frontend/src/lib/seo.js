@@ -11,9 +11,9 @@ export const SITE_URL = (import.meta.env.VITE_SITE_URL || 'https://smartpyq-proj
 
 export const SITE_NAME = 'SmartPYQ';
 
-export const DEFAULT_TITLE = 'SmartPYQ - Intelligent Previous Year Papers Platform';
+export const DEFAULT_TITLE = 'SmartPYQ — Osmania University past papers and study tools';
 export const DEFAULT_DESCRIPTION =
-  'SmartPYQ - Previous Year Papers with AI-powered study assistance. Access, analyze, and excel with intelligent question paper platform.';
+  'Browse Osmania University past papers, compare repeated questions and practise with AI-assisted study tools.';
 
 export const absoluteUrl = (path = '/') => `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`;
 

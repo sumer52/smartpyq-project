@@ -208,6 +208,42 @@ window.addEventListener('unhandledrejection', e => window.__errlog.push('REJ ' +
             real_errors = [e for e in console_errors if "ERR_CONNECTION_REFUSED" not in e and "Failed to load resource" not in e]
             check("F1 console clean", len(real_errors) == 0, "; ".join(real_errors[:3]))
 
+            # ---------- Phase G: streamlined navigation and admin guards ----------
+            await goto("/", settle=2)
+            nav_paths = await ev("[...document.querySelectorAll('.fh__nav a')].map(a=>a.getAttribute('href'))")
+            check("G1 exactly five study tabs", nav_paths == ["/", "/pyq", "/intelligence", "/practice", "/ai"], nav_paths)
+            await rpc("Emulation.setDeviceMetricsOverride", {"width": 390, "height": 844, "deviceScaleFactor": 1, "mobile": True})
+            mobile_paths = await ev("[...document.querySelectorAll('.mtb a')].map(a=>a.getAttribute('href'))")
+            check("G2 mobile matches desktop tabs", mobile_paths == nav_paths, mobile_paths)
+            for source, target in [("/repeated-questions", "/intelligence"), ("/analysis-history", "/profile"), ("/admin", "/admin/login"), ("/admin/upload", "/admin/login"), ("/admin/answers", "/admin/login"), ("/admin/analysis-history", "/admin/login")]:
+                await goto(source, settle=1.5)
+                for _ in range(15):
+                    if await ev("location.pathname") == target:
+                        break
+                    await asyncio.sleep(.2)
+                check("G3 redirect " + source, await ev("location.pathname") == target)
+            check("G4 admin login form and logo", await ev("!!document.querySelector('#admin-email') && !!document.querySelector('#admin-password') && !!document.querySelector('.admin-login-surface img.brand-mark')"))
+            check("G5 no duplicate chat on admin login", not await ev("!!document.querySelector('.floating-chat')"))
+            await goto("/ai", settle=2)
+            check("G6 no duplicate chat on full assistant", not await ev("!!document.querySelector('.floating-chat')") and await ev("!!document.querySelector('.study-ai-chat')"))
+            check("G7 original robot logo loaded", await ev("Array.from(document.querySelectorAll('.fh img.brand-mark, .study-ai img.brand-mark')).length >= 2 && Array.from(document.querySelectorAll('.fh img.brand-mark, .study-ai img.brand-mark')).every(i=>i.complete && i.naturalWidth === 256 && i.src.includes('charcoal'))"))
+            check("G8 original charcoal background", await ev("getComputedStyle(document.body).backgroundColor === 'rgb(25, 30, 29)' && !!document.querySelector('.ambient-orb')"))
+            # ---------- Phase H: Quick Find ----------
+            await rpc("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+            await ev("document.querySelector('.quick-find-trigger')?.focus(); document.querySelector('.quick-find-trigger')?.click()")
+            await asyncio.sleep(.5)
+            check("H1 Quick Find opens and focuses search", await ev("!!document.querySelector('.quick-find[role=dialog]') && document.activeElement === document.querySelector('.quick-find input')"))
+            check("H2 Quick Find contains only useful study tools", await ev("Array.from(document.querySelectorAll('.quick-find-link')).map(a=>a.getAttribute('href')).join(',') === '/,/pyq,/intelligence,/practice,/ai'"))
+            await ev("document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',code:'Escape',bubbles:true,cancelable:true}))")
+            await asyncio.sleep(.5)
+            check("H3 Escape closes and restores focus", await ev("!document.querySelector('.quick-find') && document.activeElement === document.querySelector('.quick-find-trigger')"))
+            await rpc("Emulation.setDeviceMetricsOverride", {"width": 390, "height": 844, "deviceScaleFactor": 1, "mobile": True})
+            await ev("document.dispatchEvent(new KeyboardEvent('keydown',{key:'k',ctrlKey:true,bubbles:true,cancelable:true}))")
+            await asyncio.sleep(.5)
+            check("H4 keyboard shortcut opens mobile-width dialog", await ev("!!document.querySelector('.quick-find') && document.querySelector('.quick-find').getBoundingClientRect().width <= window.innerWidth"))
+            await ev("Array.from(document.querySelectorAll('.quick-find-link')).find(a=>a.getAttribute('href')==='/pyq')?.click()")
+            await asyncio.sleep(1)
+            check("H5 Quick Find navigates and closes", await ev("location.pathname === '/pyq' && !document.querySelector('.quick-find')"))
             pump_task.cancel()
             print(json.dumps({"summary": f"{sum(1 for r in results if r['ok'])}/{len(results)} passed"}))
             json.dump(results, open(os.path.join("tmp", "intro_results.json"), "w"), indent=1)

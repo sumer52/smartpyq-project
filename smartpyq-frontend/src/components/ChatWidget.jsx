@@ -280,7 +280,7 @@ Question: ${raw.slice(0, 3400)}`
     }
     if (id === 'repeated') {
       setChatOpen(false);
-      navigate('/repeated-questions');
+      navigate('/intelligence');
       return;
     }
     if (id === 'practice') {
@@ -354,7 +354,7 @@ Question: ${raw.slice(0, 3400)}`
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            className="mb-4 bg-[#221E28] rounded-2xl shadow-2xl border border-white/15 overflow-hidden flex flex-col"
+            className="mb-4 bg-[#252C29] rounded-2xl shadow-2xl border border-white/15 overflow-hidden flex flex-col"
             role="dialog"
             aria-label="Ask SmartPYQ assistant"
             initial={reduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.8, y: 20 }}
@@ -369,11 +369,9 @@ Question: ${raw.slice(0, 3400)}`
             }}
           >
             {/* Header */}
-            <div className="bg-linear-to-r from-brand-600 to-brand-700 px-4 py-3 flex items-center justify-between shrink-0">
+            <div className="bg-surface-high px-4 py-3 flex items-center justify-between shrink-0">
               <div className="flex items-center">
-                <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center mr-3">
-                  <SparklesIcon className="h-5 w-5 text-white" aria-hidden="true" />
-                </div>
+                <img src="/logo-mark.webp?v=charcoal" alt="" width="36" height="36" className="brand-mark mr-3" />
                 <div>
                   <h2 className="font-semibold text-white text-sm">Ask SmartPYQ</h2>
                   <p className="text-xs text-white/85">Your question-paper and exam preparation assistant</p>
@@ -561,7 +559,7 @@ Question: ${raw.slice(0, 3400)}`
                   </div>
 
                   {/* Composer */}
-                  <div className="shrink-0 p-3 bg-[#221E28] border-t border-white/10">
+                  <div className="shrink-0 p-3 bg-[#252C29] border-t border-white/10">
                     <div className="flex items-end space-x-2">
                       <div className="flex-1">
                         <label htmlFor="chat-message" className="sr-only">Message the AI assistant</label>

@@ -262,11 +262,14 @@ const ProfilePage = () => {
                 <span className="block text-sm font-medium text-white">My contributions</span>
                 <span className="block text-xs text-gray-400">Track uploaded papers and their review status.</span>
               </Link>
-              <Link to="/analysis-history" className="p-4 rounded-xl bg-white/[0.03] border border-white/10 hover:border-brand-500/40">
+              <Link to="/intelligence" className="p-4 rounded-xl bg-white/[0.03] border border-white/10 hover:border-brand-500/40">
                 <Sparkles className="h-5 w-5 text-brand-300 mb-2" aria-hidden="true" />
-                <span className="block text-sm font-medium text-white">Analysis history</span>
-                <span className="block text-xs text-gray-400">Open earlier paper analyses.</span>
+                <span className="block text-sm font-medium text-white">Question analysis</span>
+                <span className="block text-xs text-gray-400">Find repeated questions and source evidence.</span>
               </Link>
+              {isAdmin && <Link to="/admin/analysis-history" className="p-4 rounded-xl bg-white/[0.03] border border-white/10 hover:border-brand-500/40">
+                <span className="block text-sm font-medium text-white">Admin analysis history</span>
+              </Link>}
             </div>
 
             <h3 className="text-sm font-semibold text-white mb-2">Practice attempts</h3>
@@ -315,7 +318,7 @@ const ProfilePage = () => {
                 <p className="text-xs text-gray-400 mt-1">{saved.length} saved</p>
                 <button
                   type="button"
-                  onClick={() => saved.forEach((paper) => toggleSavedPaper(paper))}
+                  onClick={() => { if (window.confirm('Clear all saved papers from this browser?')) saved.forEach((paper) => toggleSavedPaper(paper)); }}
                   disabled={saved.length === 0}
                   className="mt-3 text-sm text-red-300 disabled:text-gray-600 min-h-[36px]"
                 >

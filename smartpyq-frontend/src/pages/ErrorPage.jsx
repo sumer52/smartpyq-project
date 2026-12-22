@@ -56,7 +56,7 @@ const ErrorPage = () => {
           transition={{ duration: 0.5, delay: 0.2 }}
         >
           {errorCode ? (
-            <h1 className="text-[10rem] font-bold leading-none text-brand-300 select-none">
+            <h1 className="text-[clamp(5rem,15vw,8rem)] font-bold leading-none text-brand-300 select-none">
               {errorCode}
             </h1>
           ) : (

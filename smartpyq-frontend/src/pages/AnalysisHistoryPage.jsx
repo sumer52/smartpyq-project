@@ -50,8 +50,8 @@ const AnalysisHistoryPage = () => {
     <div className="min-h-screen">
       <main className="max-w-4xl mx-auto px-4 py-8">
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
-          <h1 className="text-3xl font-bold text-white mb-2">Your Analysis <span className="text-brand-gradient">History</span></h1>
-          <p className="text-gray-400">Browse past analyses to review extracted questions, repeated patterns, and exam insights.</p>
+          <h1 className="text-3xl font-bold text-white mb-2">Analysis history</h1>
+          <p className="text-gray-400">Review analyses created by this administrator account.</p>
         </motion.div>
 
         {loading ? (
@@ -87,7 +87,7 @@ const AnalysisHistoryPage = () => {
                   </div>
                   <div className="flex items-center gap-2">
                     {a.status === 'completed' && (
-                      <button onClick={() => navigate('/repeated-questions')}
+                      <button onClick={() => navigate('/intelligence')}
                         className="text-brand-400 hover:text-brand-300 text-sm">View</button>
                     )}
                     <button onClick={() => handleDelete(a.id)}

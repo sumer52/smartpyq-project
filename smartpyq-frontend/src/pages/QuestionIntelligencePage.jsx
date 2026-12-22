@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import api from '../lib/api';
 
 const card = 'bg-white/5 rounded-2xl border border-white/10 p-5';
-const label = 'text-gray-500 text-xs uppercase tracking-wide mb-1';
+const label = 'text-gray-300 text-sm font-medium mb-1';
 const input = 'bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-gray-200 placeholder-gray-500 focus:outline-none focus:border-brand-400';
 const RELATION_STYLE = {
   EXACT: 'bg-green-500/20 text-green-300 border-green-400/30',
@@ -49,7 +49,6 @@ const QuestionIntelligencePage = () => {
   const [insightsError, setInsightsError] = useState('');
 
   const [query, setQuery] = useState('');
-  const [strategy, setStrategy] = useState('hybrid');
   const [search, setSearch] = useState(null);
   const [searchError, setSearchError] = useState('');
   const [searching, setSearching] = useState(false);
@@ -63,8 +62,6 @@ const QuestionIntelligencePage = () => {
 
   const [yearA, setYearA] = useState('');
   const [yearB, setYearB] = useState('');
-  const [evaluation, setEvaluation] = useState(null);
-  const [evaluationError, setEvaluationError] = useState('');
 
   const filters = useCallback(() => ({
     subject: subject.trim() || undefined,
@@ -92,9 +89,6 @@ const QuestionIntelligencePage = () => {
 
   useEffect(() => {
     api.getAICorpus().then(setCoverage).catch(() => setCoverage(null));
-    api.getAIEvaluation().then(setEvaluation).catch((err) => {
-      setEvaluationError(err?.data?.detail || err?.message || 'Benchmark report unavailable.');
-    });
     loadInsights();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -107,7 +101,7 @@ const QuestionIntelligencePage = () => {
     setSearch(null);
     setSimilar(null);
     try {
-      const result = await api.aiSearch(query.trim(), { ...filters(), strategy, k: 10 });
+      const result = await api.aiSearch(query.trim(), { ...filters(), strategy: 'hybrid', k: 10 });
       setSearch(result);
     } catch (err) {
       setSearchError(err?.data?.detail || err?.message || 'Search failed.');
@@ -157,51 +151,48 @@ const QuestionIntelligencePage = () => {
   };
 
   const years = coverage?.observed_years || [];
-  const evaluationScore = evaluation?.status === 'available' ? evaluation : null;
 
   return (
     <div className="min-h-screen">
       <main className="max-w-7xl mx-auto px-4 py-8">
         <motion.header initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
           <h1 className="text-2xl sm:text-3xl font-bold text-white mb-2">
-            AI <span className="text-brand-gradient">Question Intelligence</span>
+            AI question analysis
           </h1>
           <p className="text-gray-400 max-w-3xl">
-            Repeat labels, historical evidence and search are computed from the reviewed question
-            corpus. Every claim links back to a source paper. Ranking scores are not probabilities,
-            and history does not predict a future exam question.
+            Find repeated questions, compare exam years, and discover related questions in published papers. Past patterns are not a guarantee of future exam questions.
           </p>
           {coverage && (
             <div className="flex flex-wrap gap-2 mt-3 text-xs text-gray-400">
               <Pill>{coverage.papers} papers</Pill>
               <Pill>{coverage.questions} extracted questions</Pill>
               <Pill>{years.length ? `years: ${years.join(', ')}` : 'no years recorded'}</Pill>
-              <Pill>{coverage.corpus_truncated ? 'corpus truncated' : 'full corpus'}</Pill>
+              {coverage.corpus_truncated && <Pill>Partial coverage</Pill>}
             </div>
           )}
+          <p role="note" className="mt-4 rounded-lg border border-amber-500/25 bg-amber-500/10 p-3 text-sm text-amber-100">Some published papers are labeled samples. Check source PDFs before treating repetition counts as past-exam evidence.</p>
         </motion.header>
 
         <div className={card + ' mb-6'}>
           <div className="flex flex-wrap items-end gap-3">
             <div>
-              <p className={label}>Subject</p>
-              <input value={subject} onChange={(e) => setSubject(e.target.value)}
-                list="ai-subjects" placeholder="e.g. Data Structures" className={input + ' w-56'} />
+              <label className={label + " block"} htmlFor="analysis-subject">Subject</label>
+              <input id="analysis-subject" value={subject} onChange={(e) => setSubject(e.target.value)}
+                list="ai-subjects" placeholder="e.g. Data Structures" className={input + ' w-56 max-w-full'} />
               <datalist id="ai-subjects">
                 {(coverage?.subjects || []).map((s) => <option key={s} value={s} />)}
               </datalist>
             </div>
             <div>
-              <p className={label}>Semester</p>
-              <input value={semester} onChange={(e) => setSemester(e.target.value)}
-                placeholder="e.g. sem3" className={input + ' w-40'} />
+              <label className={label + " block"} htmlFor="analysis-semester">Semester</label>
+              <input id="analysis-semester" value={semester} onChange={(e) => setSemester(e.target.value)}
+                placeholder="e.g. sem3" className={input + ' w-40 max-w-full'} />
             </div>
             <button onClick={loadInsights} disabled={loadingInsights} className="btn btn-primary disabled:opacity-50">
-              {loadingInsights ? 'Loading…' : 'Refresh AI views'}
+              {loadingInsights ? 'Loading…' : 'Apply filters'}
             </button>
             <p className="text-xs text-gray-500 max-w-md">
-              Empty filters use the whole reviewed corpus. A subject with no extracted questions
-              returns an explicit empty state.
+              Leave filters blank to search all published questions.
             </p>
           </div>
           <ErrorNote message={insightsError} />
@@ -228,28 +219,29 @@ const QuestionIntelligencePage = () => {
                       <Pill tone={RELATION_STYLE[group.relation]}>
                         {group.relation === 'EXACT' ? 'Exact repeat' : 'Rephrased repeat'}
                       </Pill>
-                      <Pill>{group.distinct_paper_count} papers</Pill>
-                      <Pill>{group.distinct_exam_year_count} distinct years</Pill>
-                      <Pill>{group.occurrence_count} observations</Pill>
-                      {group.observed_years.length > 0 && <Pill>{group.observed_years.join(', ')}</Pill>}
+                      <span className="text-xs text-gray-300">{group.distinct_paper_count} papers · {group.distinct_exam_year_count} distinct years · {group.occurrence_count} observations</span>
                     </div>
                     <p className="text-white text-sm font-medium mb-2">{group.canonical_question}</p>
-                    <ul className="space-y-1">
+                    {group.observed_years.length > 0 && <p className="mb-2 text-xs text-gray-400">Years: {group.observed_years.join(', ')}</p>}
+                    <details className="border-t border-white/10 pt-2">
+                      <summary className="cursor-pointer text-sm text-brand-300 focus-visible:outline-2 focus-visible:outline-brand-400">Show source evidence</summary>
+                    <ul className="space-y-2 mt-3">
                       {group.members.map((member) => (
                         <li key={member.question_id} className="text-gray-400 text-xs">
                           <span className="text-gray-300">
-                            {member.year || 'year not recorded'} · {member.paper_title || member.paper_key}
+                            {member.year || 'year not recorded'} · {/^paper_\d+$/.test(member.paper_key) ? <Link className="text-brand-300 underline" to={`/paper/${member.paper_key.slice(6)}`}>{member.paper_title || member.paper_key}</Link> : (member.paper_title || member.paper_key)}
                           </span>
                           {' — '}{member.text}
                         </li>
                       ))}
                     </ul>
                     <p className="text-gray-500 text-[11px] mt-2">
-                      {group.coverage_note}
+                      Published question occurrences; not a prediction.
                       {group.pair_evidence?.[0]?.evidence?.length
                         ? ` Match evidence: ${group.pair_evidence[0].evidence.join('; ')}.`
                         : ''}
                     </p>
+                    </details>
                   </div>
                 ))}
               </div>
@@ -260,14 +252,9 @@ const QuestionIntelligencePage = () => {
           <Card title="Similar question finder"
             subtitle="Enter a question to see related corpus questions with a relation label and its match evidence.">
             <form onSubmit={runSearch} className="flex flex-wrap gap-2 mb-4">
-              <input value={query} onChange={(e) => setQuery(e.target.value)}
+              <input aria-label="Question to search" value={query} onChange={(e) => setQuery(e.target.value)}
                 placeholder="e.g. significance of the statue in Lawley Road"
-                className={input + ' flex-1 min-w-[16rem]'} />
-              <select value={strategy} onChange={(e) => setStrategy(e.target.value)} className={input}>
-                <option value="hybrid">Hybrid (RRF)</option>
-                <option value="keyword">Keyword (BM25)</option>
-                <option value="semantic">Semantic (dense)</option>
-              </select>
+                className={input + ' flex-1 min-w-0 w-full sm:w-auto'} />
               <button disabled={searching || !query.trim()} className="btn btn-primary disabled:opacity-50">
                 {searching ? 'Searching…' : 'Search'}
               </button>
@@ -277,9 +264,7 @@ const QuestionIntelligencePage = () => {
               <div>
                 <div className="flex flex-wrap gap-2 mb-3 text-xs text-gray-400">
                   <Pill>{search.results.length} results</Pill>
-                  <Pill>{search.model?.model_id}</Pill>
                   <Pill>{search.questions_searched} questions searched</Pill>
-                  <Pill>{search.took_ms} ms</Pill>
                 </div>
                 {search.results.length === 0 ? (
                   <p className="text-gray-400 text-sm">{search.coverage_note}</p>
@@ -359,7 +344,7 @@ const QuestionIntelligencePage = () => {
                           </span>
                         </div>
                         <div className="h-2 bg-white/10 rounded-full overflow-hidden">
-                          <div className="h-full rounded-full bg-linear-to-r from-brand-500 to-accent-500"
+                          <div className="h-full rounded-full bg-brand-500"
                             style={{ width: `${Math.max(4, topic.share)}%` }} />
                         </div>
                       </div>
@@ -379,11 +364,11 @@ const QuestionIntelligencePage = () => {
             <Card title="Year comparison & pattern summary"
               subtitle="Compare two observed years, or build a summary from the selected corpus.">
               <div className="flex flex-wrap gap-2 mb-3">
-                <select value={yearA} onChange={(e) => setYearA(e.target.value)} className={input}>
+                <select aria-label="First exam year" value={yearA} onChange={(e) => setYearA(e.target.value)} className={input}>
                   <option value="">Year A</option>
                   {years.map((y) => <option key={y} value={y}>{y}</option>)}
                 </select>
-                <select value={yearB} onChange={(e) => setYearB(e.target.value)} className={input}>
+                <select aria-label="Second exam year" value={yearB} onChange={(e) => setYearB(e.target.value)} className={input}>
                   <option value="">Year B</option>
                   {years.map((y) => <option key={y} value={y}>{y}</option>)}
                 </select>
@@ -424,10 +409,10 @@ const QuestionIntelligencePage = () => {
           </div>
 
           {/* F. Grounded ask */}
-          <Card title="Ask about the corpus"
-            subtitle="Answers are extractive and cite reviewed questions, or the response abstains. No solution is invented.">
+          <Card title="Ask about reviewed papers"
+            subtitle="Find what the reviewed question papers actually asked, with source references. For worked solutions, use the AI Assistant.">
             <form onSubmit={runAsk} className="flex flex-wrap gap-2 mb-3">
-              <input value={askQuestion} onChange={(e) => setAskQuestion(e.target.value)}
+              <input aria-label="Question about reviewed papers" value={askQuestion} onChange={(e) => setAskQuestion(e.target.value)}
                 placeholder="e.g. What does the paper ask about the statue?"
                 className={input + ' flex-1 min-w-[16rem]'} />
               <button disabled={asking || !askQuestion.trim()} className="btn btn-primary disabled:opacity-50">
@@ -462,96 +447,11 @@ const QuestionIntelligencePage = () => {
             )}
           </Card>
 
-          {/* F. Evaluation proof */}
-          <Card title="AI evaluation proof"
-            subtitle="Measured on the reviewed benchmark files in this repository. Absent evidence is shown as absent.">
-            <ErrorNote message={evaluationError} />
-            {!evaluation ? (
-              <p className="text-gray-400 text-sm">Loading…</p>
-            ) : evaluation.status === 'not_run' ? (
-              <div className="text-gray-400 text-sm">
-                <p>{evaluation.message}</p>
-                <code className="block mt-2 text-xs bg-black/30 rounded p-2 text-gray-300">{evaluation.command}</code>
-              </div>
-            ) : (
-              <div className="space-y-4 text-sm">
-                <div className="flex flex-wrap gap-2">
-                  <Pill>dataset {evaluationScore.dataset_version}</Pill>
-                  <Pill>generated {evaluationScore.generated_at}</Pill>
-                </div>
-                <div className="grid sm:grid-cols-2 gap-3">
-                  <div className="bg-white/5 rounded-xl p-3">
-                    <p className={label}>Extraction</p>
-                    <p className="text-gray-200">CER {evaluationScore.extraction.CER} · WER {evaluationScore.extraction.WER}</p>
-                    <p className="text-gray-400 text-xs">Question recall {evaluationScore.extraction.recall} on {evaluationScore.extraction.gold_questions} reviewed questions</p>
-                  </div>
-                  <div className="bg-white/5 rounded-xl p-3">
-                    <p className={label}>Repeat engine (held out)</p>
-                    <p className="text-gray-200">
-                      Precision {evaluationScore.repetition?.test?.repeat?.precision} · Recall {evaluationScore.repetition?.test?.repeat?.recall}
-                    </p>
-                    <p className="text-gray-400 text-xs">
-                      {evaluationScore.repetition?.test?.pairs} labeled pairs · model {evaluationScore.repetition?.model_id}
-                    </p>
-                  </div>
-                </div>
-                <div>
-                  <p className={label}>Retrieval (same labeled queries)</p>
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-xs">
-                      <thead>
-                        <tr className="text-left text-gray-400 border-b border-white/10">
-                          <th className="py-1 pr-3">System</th>
-                          <th className="py-1 pr-3">Recall@5</th>
-                          <th className="py-1 pr-3">MRR@10</th>
-                          <th className="py-1 pr-3">nDCG@10</th>
-                          <th className="py-1">p95 ms</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {Object.entries(evaluationScore.retrieval?.systems || {}).map(([name, system]) => (
-                          <tr key={name} className="border-b border-white/5 text-gray-300">
-                            <td className="py-1 pr-3">{name}</td>
-                            <td className="py-1 pr-3">{system.recall_at_5}</td>
-                            <td className="py-1 pr-3">{system.mrr_at_10}</td>
-                            <td className="py-1 pr-3">{system.ndcg_at_10}</td>
-                            <td className="py-1">{system.p95_latency_ms}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-                <div className="bg-white/5 rounded-xl p-3">
-                  <p className={label}>Grounded answers</p>
-                  <p className="text-gray-200">
-                    Status accuracy {evaluationScore.rag?.status_accuracy} · citation validity {evaluationScore.rag?.citation_validity}
-                  </p>
-                  <p className="text-gray-500 text-xs mt-1">{evaluationScore.rag?.note}</p>
-                </div>
-                <div>
-                  <p className={label}>Quality gates</p>
-                  <ul className="grid sm:grid-cols-2 gap-1">
-                    {Object.entries(evaluationScore.quality_gates || {}).map(([gate, state]) => (
-                      <li key={gate} className="text-gray-400 text-xs">
-                        <span className="text-gray-200">{gate.replace('_', ' ')}:</span> {state}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            )}
-            <p className="text-gray-500 text-[11px] mt-3">
-              Benchmarks are reproducible with <code>python -m app.ai.evaluation.run_benchmarks</code>.
-              The corpus is one paper, far below the roadmap target; see the tracker for limits.
-            </p>
-          </Card>
         </div>
 
         <div className="mt-6 flex flex-wrap gap-2">
-          <Link to="/analyze" className="btn btn-secondary">Open PYQ Analysis</Link>
-          <Link to="/repeated-questions" className="btn btn-secondary">Repeated Questions</Link>
-          <Link to="/pyq" className="btn btn-secondary">Browse PYQ Hub</Link>
+          <Link to="/analyze" className="btn btn-secondary">Analyze selected papers</Link>
+          <Link to="/pyq" className="btn btn-secondary">Browse papers</Link>
         </div>
       </main>
     </div>

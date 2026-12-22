@@ -84,7 +84,7 @@ export function IntroExperienceProvider({ children }) {
     setShowIntro(true);
   }, []);
 
-  const value = useMemo(() => ({ replayIntro }), [replayIntro]);
+  const value = useMemo(() => ({ replayIntro, introActive: showIntro }), [replayIntro, showIntro]);
 
   return (
     <IntroExperienceContext.Provider value={value}>
