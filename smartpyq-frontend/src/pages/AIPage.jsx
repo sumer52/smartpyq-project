@@ -1,21 +1,16 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Bot, Sparkles } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { apiClient, downloadStudyPdf, isPdfRequest, pdfAnswerPrompt } from '../lib/api';
 import ChatMarkdown from '../components/chat/ChatMarkdown';
 import { contextualPrompt } from '../lib/contextualPrompt';
 import { useSearchParams } from 'react-router-dom';
-import GlowEffect from '../components/ui/GlowEffect';
-import MagneticButton from '../components/ui/MagneticButton';
-import CursorGlow from '../components/ui/CursorGlow';
-import BorderBeam from '../components/ui/BorderBeam';
-import TextScramble from '../components/ui/TextScramble';
 const AIPage = () => {
   const [messages, setMessages] = useState([
     {
       id: 1,
       type: 'ai',
-      content: 'Hi! I\'m your AI study assistant. I can help you with questions about previous year papers, study tips, and academic guidance. How can I help you today?',
+      content: 'Ask an exam question or choose a prompt below. I can explain a concept, work through a calculation, or help you plan revision.',
       timestamp: new Date().toISOString(),
       suggestions: [
         "Explain recursion with examples",
@@ -52,14 +47,14 @@ const AIPage = () => {
   const scrollToBottom = () => {
     const list = messagesRef.current;
     if (!list) return;
-    list.scrollTo({ top: list.scrollHeight, behavior: 'smooth' });
+    list.scrollTo({ top: list.scrollHeight, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   };
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
   useEffect(() => {
     // Focus input on mount, without scrolling the page to it.
-    inputRef.current?.focus({ preventScroll: true });
+    if (window.matchMedia('(pointer: fine)').matches) inputRef.current?.focus({ preventScroll: true });
   }, []);
   const handleSendMessage = async (message = inputMessage) => {
     const text = message.trim();
@@ -157,7 +152,7 @@ const AIPage = () => {
     ]);
   };
   return (
-    <div className="min-h-screen bg-white/5">
+    <div className="study-ai min-h-screen">
       {/* Header */}
       <div className="bg-white/5 border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -166,12 +161,12 @@ const AIPage = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
               <div>
                 <h1 className="text-3xl font-bold text-white mb-2 flex items-center gap-2">
-                  <Sparkles className="h-6 w-6 text-brand-400" /> <TextScramble text="SmartPYQ" delay={100} /> <span className="text-brand-gradient">AI</span>
+                  <Sparkles aria-hidden="true" className="h-6 w-6 text-brand-400 shrink-0" /> AI study assistant
                 </h1>
-                <p className="text-lg text-gray-400">
+                <p className="text-base text-gray-300 max-w-2xl">
                   Get exam-ready explanations, step-by-step solutions and study notes. Follow up without repeating your question.
                 </p>
               </div>
@@ -194,19 +189,14 @@ const AIPage = () => {
         </div>
       </div>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-5">
           {/* Chat Interface */}
-          <div className="lg:col-span-3">
-            <BorderBeam className="rounded-xl" colorFrom="rgba(124,58,237,0.2)" colorTo="rgba(246,80,59,0.15)">
-            <CursorGlow
-              className="bg-white/5 rounded-xl shadow-xs border border-white/10 h-[600px]"
-              contentClassName="flex h-full min-h-0 flex-col"
-              glowColor="rgba(124,58,237,0.06)"
-            >
+          <div className="lg:col-span-3 min-w-0">
+            <div className="study-ai-chat rounded-xl border border-white/15 flex min-h-0 flex-col">
               {/* Chat Messages */}
               <div
                 ref={messagesRef}
-                className="flex-1 min-h-0 overflow-y-auto p-6 space-y-4"
+                className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-6 space-y-4"
                 role="log"
                 aria-live="polite"
                 aria-label="AI assistant conversation"
@@ -221,10 +211,10 @@ const AIPage = () => {
                       exit={{ opacity: 0, y: -20, scale: 0.95 }}
                       transition={{ duration: 0.3 }}
                     >
-                      <div className={`max-w-[80%] ${message.type === 'user' ? 'order-2' : 'order-1'}`}>
+                      <div className={`study-ai-message ${message.type === 'user' ? 'order-2' : 'order-1'}`}>
                         {message.type === 'ai' && (
                           <div className="flex items-center mb-2">
-                            <div className="w-8 h-8 bg-linear-to-r from-brand-500 to-accent-500 rounded-full flex items-center justify-center text-white text-sm font-medium mr-2">
+                            <div className="w-8 h-8 bg-brand-700 rounded-full flex items-center justify-center text-white text-sm font-medium mr-2">
                               AI
                             </div>
                             <span className="text-xs text-gray-500">
@@ -235,10 +225,10 @@ const AIPage = () => {
                         <div
                           className={`rounded-2xl px-4 py-3 ${
                             message.type === 'user'
-                              ? 'bg-linear-to-r from-brand-600 to-accent-600 text-white'
+                              ? 'bg-brand-700 text-white'
                               : message.isError
                               ? 'bg-red-50 text-red-800 border border-red-200'
-                              : 'bg-white/10 text-white'
+                              : 'bg-surface-low text-white'
                           }`}
                           role={message.isError ? 'alert' : undefined}
                         >
@@ -306,9 +296,9 @@ const AIPage = () => {
                       exit={{ opacity: 0, y: -20 }}
                       transition={{ duration: 0.3 }}
                     >
-                      <div className="max-w-[80%]">
+                      <div className="study-ai-message">
                         <div className="flex items-center mb-2">
-                          <div className="w-8 h-8 bg-linear-to-r from-brand-500 to-accent-500 rounded-full flex items-center justify-center text-white text-sm font-medium mr-2">
+                          <div className="w-8 h-8 bg-brand-700 rounded-full flex items-center justify-center text-white text-sm font-medium mr-2">
                             AI
                           </div>
                           <span className="text-xs text-gray-300">typing…</span>
@@ -328,28 +318,30 @@ const AIPage = () => {
               </div>
               {/* Input Area */}
               <div className="border-t border-white/10 p-4">
-                <div className="flex items-end space-x-3">
-                  <div className="flex-1">
+                <div className="flex items-end gap-2">
+                  <div className="flex-1 min-w-0">
                     <textarea
                       ref={inputRef}
                       id="ai-page-message"
+                      name="message"
                       aria-label="Ask the AI assistant"
                       value={inputMessage}
                       onChange={(e) => setInputMessage(e.target.value)}
                       onKeyDown={handleKeyPress}
-                      placeholder="Ask me anything..."
+                      placeholder="Ask a question…"
                       className="w-full px-4 py-3 border border-white/15 rounded-xl focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500/50 resize-none transition-colors bg-white/5 text-white placeholder-gray-500"
                       rows={1}
                       style={{ minHeight: '48px', maxHeight: '120px' }}
                       disabled={isLoading}
                     />
                   </div>
-                  <MagneticButton
+                  <button
+                    type="button"
                     onClick={() => handleSendMessage()}
                     disabled={!inputMessage.trim() || isLoading}
                     aria-label="Send message"
                     title="Send message"
-                    className="btn btn-primary btn-lg"
+                    className="study-ai-send btn btn-primary"
                   >
                     {isLoading ? (
                       <svg className="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
@@ -361,41 +353,38 @@ const AIPage = () => {
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
                       </svg>
                     )}
-                  </MagneticButton>
+                  </button>
                 </div>
                 <p className="text-xs text-gray-500 mt-2">
                   Press Enter to send, Shift+Enter for new line
                 </p>
               </div>
-            </CursorGlow>
-            </BorderBeam>
+            </div>
           </div>
           {/* Sidebar */}
           <div className="space-y-6">
             
             {/* Quick Actions */}
             <motion.div 
-              className="bg-white/5 rounded-xl shadow-xs border border-white/10 p-6"
+              className="study-ai-side rounded-xl p-5"
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.6, delay: 0.3 }}
             >
-              <h3 className="text-lg font-semibold text-white mb-4">
-                <span role="img" aria-label="quick">⚡</span> Quick Actions
-              </h3>
+              <h2 className="text-lg font-semibold text-white mb-4">Try asking</h2>
               <div className="space-y-3">
                 {[
-                  { text: "Explain recursion with a code example", icon: "💻" },
-                  { text: "What are the best study techniques for exams?", icon: "📅" },
-                  { text: "Help me write a Python program", icon: "🐍" },
-                  { text: "Summarize data structures and algorithms", icon: "📊" }
+                  { text: "Explain recursion with a code example" },
+                  { text: "What are the best study techniques for exams?" },
+                  { text: "Help me write a Python program" },
+                  { text: "Summarize data structures and algorithms" }
                 ].map((action, index) => (
                   <motion.button
                     key={index}
                     onClick={() => handleSuggestionClick(action.text)}
-                    className="btn btn-ghost w-full text-left justify-start text-sm"
+                    className="btn btn-ghost w-full text-left justify-start text-sm whitespace-normal"
                   >
-                    <span role="img" aria-label="action" className="mr-2">{action.icon}</span>
+                    <span aria-hidden="true" className="text-brand-300 mr-2">↳</span>
                     {action.text}
                   </motion.button>
                 ))}
@@ -403,19 +392,17 @@ const AIPage = () => {
             </motion.div>
             {/* Tips */}
             <motion.div 
-              className="bg-linear-to-r from-brand-600 to-accent-600 rounded-xl p-6 text-white"
+              className="study-ai-side rounded-xl p-5 text-gray-200"
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.6, delay: 0.4 }}
             >
-              <h3 className="text-lg font-semibold mb-3">
-                <span role="img" aria-label="tips">💡</span> Pro Tips
-              </h3>
+              <h2 className="text-lg font-semibold text-white mb-3">Study with care</h2>
               <ul className="space-y-2 text-sm">
-                <li>• Ask anything — academics, programming, concepts, or general topics</li>
-                <li>• Follow up on answers to explore topics in depth</li>
-                <li>• Ask for code examples, explanations, or step-by-step solutions</li>
-                <li>• Use it for study planning, exam prep, or casual questions</li>
+                <li>Use AI explanations as study guidance. Check important facts and calculations against your course material.</li>
+                <li>Ask follow-up questions to clarify any step.</li>
+                <li>Request worked examples or step-by-step solutions.</li>
+                <li>Download useful answers as a study PDF.</li>
               </ul>
             </motion.div>
           </div>
