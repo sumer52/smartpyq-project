@@ -164,3 +164,169 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .fh__pill, .ambient-orb { animation: none !important; transform: none !important; }
 }
 @media print { .study-footer, .fh, .mtb { display: none !important; } }
+
+
+/* Study Desk Motion — perspective paper stack, short cinematic entry and
+   tactile feedback. No perpetual animation, no external scripts or textures. */
+.study-library-stage {
+  position: relative;
+  perspective: 1100px;
+  min-width: 0;
+  margin-right: 12px;
+  margin-bottom: 14px;
+  --desk-tilt-x: 0deg;
+  --desk-tilt-y: 0deg;
+}
+.study-library-deck {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--desk-tilt-x)) rotateY(var(--desk-tilt-y));
+  transition: transform 380ms cubic-bezier(.2,.75,.25,1);
+}
+.study-library-sheet {
+  position: absolute;
+  inset: 0;
+  border-radius: 11px;
+  pointer-events: none;
+  border: 1px solid #6B5A80;
+}
+.study-library-sheet--back {
+  background: #30283D;
+  transform: translate3d(13px, 15px, -24px) rotateZ(1deg);
+}
+.study-library-sheet--middle {
+  background: #59466D;
+  transform: translate3d(7px, 8px, -12px) rotateZ(.4deg);
+}
+.study-library-stage .study-library {
+  margin: 0;
+  box-shadow: 0 10px 32px #100D1650;
+  transform: translateZ(0);
+}
+.study-library-stage .study-library-heading > svg {
+  flex-shrink: 0;
+}
+.study-home[data-motion-ready="true"] .study-hero-copy {
+  animation: desk-copy-enter 650ms cubic-bezier(.2,.75,.25,1) both;
+}
+.study-home[data-motion-ready="true"] .study-library-stage {
+  animation: desk-paper-enter 1050ms cubic-bezier(.18,.8,.25,1) both;
+}
+@keyframes desk-copy-enter {
+  from { opacity: 0; transform: translate3d(0, 12px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes desk-paper-enter {
+  from { opacity: 0; transform: perspective(1100px) translate3d(0, 22px, 0) rotateX(13deg) rotateY(-11deg); }
+  to { opacity: 1; transform: perspective(1100px) translate3d(0, 0, 0) rotateX(0) rotateY(0); }
+}
+.study-library-stage:focus-within .study-library-deck {
+  transform: none;
+}
+
+/* A graph-paper horizon gives the entire app a sense of three-dimensional
+   depth without obscuring course content. The one-shot motion settles. */
+.App > div:has(> .ambient-orb)::before {
+  display: block;
+  inset: auto -18% -38% -18%;
+  height: 75%;
+  background-image: linear-gradient(#C4A7FF1A 1px, transparent 1px),
+                    linear-gradient(90deg, #C4A7FF1A 1px, transparent 1px);
+  background-size: 52px 52px;
+  mask-image: radial-gradient(ellipse at 50% 22%, #000 3%, transparent 67%);
+  transform-origin: center top;
+  transform: perspective(720px) rotateX(56deg);
+  opacity: .42;
+  animation: desk-grid-arrive 3600ms cubic-bezier(.2,.6,.3,1) both;
+}
+.ambient-orb--purple {
+  opacity: .30;
+  animation: desk-orb-arrive 3900ms cubic-bezier(.2,.6,.3,1) both;
+}
+.ambient-orb--blue {
+  opacity: .20;
+  animation: desk-orb-arrive 3500ms cubic-bezier(.2,.6,.3,1) both;
+}
+@keyframes desk-grid-arrive {
+  from { opacity: 0; transform: perspective(720px) rotateX(65deg) translate3d(0, 60px, 0); }
+  to { opacity: .42; transform: perspective(720px) rotateX(56deg) translate3d(0, 0, 0); }
+}
+@keyframes desk-orb-arrive {
+  from { transform: translate3d(0, 28px, 0) scale(.85); }
+  to { transform: translate3d(0, 0, 0) scale(1); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .study-library-stage:hover .study-library-deck { transition-duration: 160ms; }
+  .study-tool {
+    transition: transform 220ms cubic-bezier(.2,.75,.25,1), background-color 160ms, border-color 160ms;
+  }
+  .study-tool:hover { transform: perspective(900px) translate3d(0, -4px, 0) rotateX(2deg); }
+  .study-course-icon, .study-tool-arrow {
+    transition: transform 200ms cubic-bezier(.2,.75,.25,1);
+  }
+  .study-course:hover .study-course-icon { transform: translateY(-2px) scale(1.035); }
+  .study-tool:hover .study-tool-arrow { transform: translateX(4px); }
+  .fh__logo-img { transition: transform 240ms cubic-bezier(.2,.75,.25,1); }
+  .fh__logo:hover .fh__logo-img { transform: perspective(250px) rotateY(-13deg) scale(1.06); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .study-primary, .study-outline {
+    transition: transform 160ms, background-color 160ms, border-color 160ms, color 160ms;
+  }
+  .study-primary:active, .study-outline:active, .study-tool:active { transform: scale(.98); }
+  .fh__nav-item:active, .mtb__item:active { transform: scale(.96); }
+}
+@media (max-width: 767px) {
+  .study-library-stage {
+    margin-right: 8px;
+    margin-bottom: 10px;
+    perspective: 950px;
+  }
+  .study-library-sheet--back { transform: translate3d(8px, 10px, -16px); }
+  .study-library-sheet--middle { transform: translate3d(4px, 5px, -8px); }
+  .App > div:has(> .ambient-orb)::before {
+    background-size: 37px 37px;
+  }
+  @keyframes desk-paper-enter {
+    from { opacity: 0; transform: perspective(950px) translate3d(0, 16px, 0) rotateX(8deg); }
+    to { opacity: 1; transform: perspective(950px) translate3d(0, 0, 0) rotateX(0); }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .study-home[data-motion-ready="true"] :is(.study-hero-copy, .study-library-stage),
+  .App > div:has(> .ambient-orb)::before, .ambient-orb {
+    animation: none !important;
+  }
+  .study-library-deck, .study-tool, .fh__logo-img { transform: none !important; transition: none !important; }
+}
+@media print {
+  .study-library-deck, .study-library-stage { transform: none !important; animation: none !important; }
+  .study-library-sheet { display: none; }
+}
+
+/* The individual sheets fan out when the hero becomes visible. */
+.study-library-sheet--back { --sheet-x: 13px; --sheet-y: 15px; --sheet-z: -24px; --sheet-spin: 1deg; }
+.study-library-sheet--middle { --sheet-x: 7px; --sheet-y: 8px; --sheet-z: -12px; --sheet-spin: .4deg; }
+.study-home[data-motion-ready="true"] .study-library-sheet {
+  animation: desk-sheet-fan 1050ms 300ms cubic-bezier(.18,.8,.25,1) both;
+}
+@keyframes desk-sheet-fan {
+  from { transform: translate3d(0, 0, -5px) rotateZ(0deg); opacity: .5; }
+  to { transform: translate3d(var(--sheet-x), var(--sheet-y), var(--sheet-z)) rotateZ(var(--sheet-spin)); opacity: 1; }
+}
+@media (max-width: 767px) {
+  .study-library-sheet--back { --sheet-x: 8px; --sheet-y: 10px; --sheet-z: -16px; --sheet-spin: 0deg; }
+  .study-library-sheet--middle { --sheet-x: 4px; --sheet-y: 5px; --sheet-z: -8px; --sheet-spin: 0deg; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-new(root) {
+    animation: 280ms cubic-bezier(.2,.75,.25,1) var(--duration-exit, 100ms) both desk-route-depth;
+  }
+}
+@keyframes desk-route-depth {
+  from { opacity: 0; transform: perspective(1600px) translate3d(0, 7px, 0) scale(.995) rotateX(1deg); }
+  to { opacity: 1; transform: perspective(1600px) translate3d(0, 0, 0) scale(1) rotateX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .study-home[data-motion-ready="true"] .study-library-sheet { animation: none !important; }
+}
