@@ -298,8 +298,7 @@ const AIPage = () => {
     <div ref={pageRef} className="ai-page">
       <header className="ai-mobile-header">
         <Link className="ai-mobile-brand" to="/" aria-label="SmartPYQ Home">
-          <img src="/smartpyq-mark.svg" width="31" height="31" alt="" />
-          <span>SmartPYQ</span><small>AI</small>
+          <img src="/smartpyq-logo.svg" width="458" height="112" alt="SmartPYQ" />
         </Link>
         <div className="ai-mobile-actions">
           {canExport && <button type="button" aria-label="Download answers (PDF)" title="Download PDF" onClick={pdfClick}><Download size={19} aria-hidden="true" /></button>}
@@ -347,10 +346,10 @@ const AIPage = () => {
                         <div
                           className={`ai-message-bubble rounded-2xl px-4 py-3 ${
                             message.type === 'user'
-                              ? 'bg-linear-to-r from-brand-600 to-accent-600 text-white'
+                              ? 'ai-message-bubble--user'
                               : message.isError
-                              ? 'bg-red-50 text-red-800 border border-red-200'
-                              : 'bg-white/10 text-white'
+                              ? 'ai-message-bubble--error'
+                              : 'ai-message-bubble--assistant'
                           }`}
                           role={message.isError ? 'alert' : undefined}
                         >
@@ -363,7 +362,7 @@ const AIPage = () => {
                               onClick={() => handleSendMessage(message.retryPrompt, message.retryMode, message.retryState)}
                               disabled={isLoading}
                               aria-label="Retry the last message"
-                              className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-red-300 bg-white/70 px-3 py-2 text-sm font-medium text-red-800 hover:bg-white disabled:opacity-60"
+                              className="ai-message-retry mt-3 inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium"
                             >
                               Try again
                             </button>
@@ -414,11 +413,11 @@ const AIPage = () => {
                           <span className="ai-message-mark"><Sparkles size={16} aria-hidden="true" /></span>
                           <span className="text-xs text-gray-300">typing…</span>
                         </div>
-                        <div className="bg-white/10 rounded-2xl px-4 py-3">
+                        <div className="ai-typing-dots rounded-2xl px-4 py-3">
                           <div className="flex space-x-1">
-                            <div className="w-2 h-2 bg-white/30 rounded-full animate-pulse"></div>
-                            <div className="w-2 h-2 bg-white/30 rounded-full animate-pulse" style={{ animationDelay: '0.1s' }}></div>
-                            <div className="w-2 h-2 bg-white/30 rounded-full animate-pulse" style={{ animationDelay: '0.2s' }}></div>
+                            <div className="ai-typing-dot w-2 h-2 rounded-full animate-pulse"></div>
+                            <div className="ai-typing-dot w-2 h-2 rounded-full animate-pulse" style={{ animationDelay: '0.1s' }}></div>
+                            <div className="ai-typing-dot w-2 h-2 rounded-full animate-pulse" style={{ animationDelay: '0.2s' }}></div>
                           </div>
                         </div>
                       </div>

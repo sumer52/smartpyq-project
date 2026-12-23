@@ -14,7 +14,8 @@
   height: 100dvh;
   min-height: 0;
   overflow: hidden;
-  background: var(--ai-ink);
+  /* Do not paint over the shared animated site background. */
+  background: transparent;
 }
 .App--study-chat > footer,
 .App--study-chat .floating-chat { display: none; }
@@ -98,7 +99,7 @@
 .ai-mobile-mode select option { background: var(--ai-panel); color: var(--ai-text); }
 .ai-composer .ai-mobile-mode select { padding-right: 20px !important; background-image: none; }
 .ai-mobile-mode > svg { pointer-events: none; position: absolute; right: 7px; }
-.ai-composer .ai-send { display: grid; place-items: center; width: 42px; height: 42px; border: 0; border-radius: 50%; background: #7c3aed; color: #f4eaff; flex-shrink: 0; }
+.ai-composer .ai-send { display: grid; place-items: center; width: 42px; height: 42px; border: 0; border-radius: 50%; background: var(--color-brand-500); color: var(--color-muted-50); flex-shrink: 0; }
 .ai-composer .ai-send:hover:not(:disabled) { background: var(--ai-accent); color: #3f008e; }
 .ai-composer .ai-send:disabled { background: #514363; opacity: 1; color: #d1c4e1; }
 .ai-desktop-starters, .ai-mobile-starters { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top: 18px; }
@@ -115,6 +116,11 @@
 .ai-message--ai .ai-message-bubble:not([role=alert]) { background: transparent; padding: 5px 0; color: var(--ai-text); font-size: 16px; line-height: 1.65; }
 .ai-message--user .ai-message-content { max-width: 85%; }
 .ai-message--user .ai-message-bubble { background: #302343; border: 1px solid #3a2d4b; padding: 12px 16px; border-radius: 20px 20px 5px 20px; font-size: 16px; line-height: 1.55; }
+.ai-message-bubble--error { background: #3b232b; color: var(--color-error-500); border: 1px solid #784448; }
+.ai-message-retry { border: 1px solid #784448; background: var(--ai-panel); color: var(--color-error-500); }
+.ai-message-retry:hover:not(:disabled) { background: var(--ai-high); }
+.ai-typing-dots { background: var(--ai-panel); }
+.ai-typing-dot { background: var(--ai-accent); }
 .ai-message-bubble pre, .ai-message-bubble .katex-display { max-width: 100%; overflow-x: auto; }
 .ai-followups button { min-height: 40px; background: var(--ai-panel); border: 1px solid var(--ai-rule); border-radius: 12px; color: var(--ai-text); max-width: 100%; white-space: normal; text-align: left; }
 @media (min-width: 768px) and (max-height: 680px) {
@@ -131,13 +137,21 @@
   .App--study-chat[data-ai-keyboard] .mtb { display: none; }
   .App--study-chat .page-content { padding: 0; }
   .ai-desktop-header, .ai-desktop-tools, .ai-desktop-starters { display: none; }
-  .ai-mobile-header { display: flex; align-items: center; gap: 8px; justify-content: space-between; flex: 0 0 auto; padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 8px; }
-  .ai-mobile-brand { display: flex; align-items: center; min-width: 0; gap: 7px; text-decoration: none; color: var(--ai-text); font-size: 16px; font-weight: 700; white-space: nowrap; }
-  .ai-mobile-brand img { flex-shrink: 0; }
-  .ai-mobile-brand small { font-size: 12px; font-weight: 500; color: var(--ai-muted); background: var(--ai-panel); border-radius: 999px; padding: 3px 7px; }
+  /* Same pill, wordmark and outline as the website's mobile header, while
+     preserving the chat-specific New chat / PDF / Profile controls. */
+  .ai-mobile-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    flex: 0 0 auto; min-height: 56px;
+    margin: calc(8px + env(safe-area-inset-top, 0px)) 12px 7px;
+    padding: 5px 10px; border: 1px solid var(--ai-rule); border-radius: 12px;
+    background: rgba(21,18,27,.96); box-shadow: 0 12px 28px #100d164d;
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  }
+  .ai-mobile-brand { display: flex; align-items: center; flex: 1 1 auto; min-width: 0; min-height: 44px; text-decoration: none; }
+  .ai-mobile-brand img { width: min(100%, 139px); height: auto; display: block; }
   .ai-mobile-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
   .ai-mobile-actions button, .ai-mobile-actions a { display: grid; place-items: center; width: 44px; height: 44px; color: var(--ai-text); background: transparent; border: 1px solid transparent; border-radius: 50%; }
-  .ai-mobile-actions .ai-account { background: var(--ai-high); border-color: var(--ai-rule); }
+  .ai-mobile-actions .ai-account { background: #302343; border-color: #5b467a; color: var(--color-brand-200); }
   .ai-mobile-actions button:hover, .ai-mobile-actions a:hover { border-color: #7854ba; }
   .ai-stage { padding-inline: 14px; width: 100%; }
   .ai-stage--empty { justify-content: flex-start; gap: 0; }
@@ -147,7 +161,7 @@
   .ai-welcome h2 { font-size: clamp(22px, 6.3vw, 28px); }
   .ai-welcome p { font-size: 14px; line-height: 1.45; max-width: 320px; }
   .ai-mobile-quick-tools { width: 100%; max-width: 360px; margin: 10px auto 0; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
-  .ai-mobile-quick-tools button { justify-content: flex-start; padding: 12px; min-height: 48px; border-radius: 13px; background: #1d1a24; color: var(--ai-text); }
+  .ai-mobile-quick-tools button { justify-content: flex-start; padding: 12px; min-height: 48px; border-radius: 13px; background: var(--color-surface-low); color: var(--ai-text); }
   .ai-mobile-quick-tools button span { min-width: 0; white-space: normal; text-align: left; }
   .ai-mobile-starters { display: flex; margin-top: 4px; gap: 6px; }
   .ai-mobile-starters button { font-size: 11px; min-height: 40px; background: var(--ai-panel); }
@@ -165,7 +179,7 @@
   .ai-message { margin-bottom: 18px; }
   .ai-message--ai .ai-message-bubble:not([role=alert]), .ai-message--user .ai-message-bubble { font-size: 15px; }
   .ai-followups button { min-height: 44px; }
-  .App--study-chat[data-ai-keyboard] .ai-mobile-header { padding-block: 3px; }
+  .App--study-chat[data-ai-keyboard] .ai-mobile-header { margin-block: 3px; padding-block: 2px; min-height: 48px; }
   .App--study-chat[data-ai-keyboard] .ai-footer-note { display: none; }
   .App--study-chat[data-ai-keyboard] .ai-composer { padding-bottom: max(6px, env(safe-area-inset-bottom, 0px)); }
   @media (max-height: 670px) {
@@ -177,9 +191,8 @@
   }
   @media (max-height: 610px) { .ai-mobile-starters { display: none; } }
   @media (max-width: 350px) {
-    .ai-mobile-header { padding-inline: 10px; }
-    .ai-mobile-brand { gap: 4px; font-size: 15px; }
-    .ai-mobile-actions button, .ai-mobile-actions a { width: 40px; height: 40px; }
+    .ai-mobile-header { margin-inline: 8px; padding-inline: 7px; }
+    .ai-mobile-actions { gap: 0; }
     .ai-stage { padding-inline: 10px; }
     .ai-mobile-mode select { width: 88px; }
   }
