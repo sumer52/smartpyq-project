@@ -71,7 +71,7 @@ async def lifespan(app: FastAPI):
         else:
             logger.warning("No database engine available")
     except Exception as e:
-        logger.warning(f"Could not verify database connection: {e}")
+        logger.warning("Could not verify database connection: %s", type(e).__name__)
 
     # Seed demo content once per boot (idempotent, cheap no-op when the
     # papers already exist). Runs after migrations in the start command have
@@ -84,7 +84,7 @@ async def lifespan(app: FastAPI):
         await _seed_papers()
         logger.info("Demo paper seed checked")
     except Exception as e:
-        logger.warning(f"Demo paper seed skipped: {e}")
+        logger.warning("Demo paper seed skipped: %s", type(e).__name__)
 
     from app.services.approved_index import approved_index_loop
     index_task = asyncio.create_task(approved_index_loop())

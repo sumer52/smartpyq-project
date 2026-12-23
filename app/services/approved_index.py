@@ -13,6 +13,8 @@ import os
 import time
 from sqlalchemy import select, exists
 from app.core.database import AsyncSessionLocal
+from app.core.config import settings
+from app.core.db_connection import is_neon_url
 from app.models.paper import Paper, PaperStatus
 from app.models.question import Question
 from app.services.question_extractor import extract_questions_from_text
@@ -22,7 +24,14 @@ _index_lock = asyncio.Lock()
 _last_failed = {}
 RETRY_SECONDS = 15 * 60
 SWEEP_SECONDS = 120
+NEON_SWEEP_SECONDS = 30 * 60
 BATCH_SIZE = 3
+
+
+def sweep_interval() -> int:
+    # Approval still triggers immediate indexing; recovery sweeps should
+    # not keep a free Neon compute awake continuously.
+    return NEON_SWEEP_SECONDS if is_neon_url(settings.DATABASE_URL) else SWEEP_SECONDS
 
 
 async def index_approved_paper(paper_id: int, raw_text: str | None = None, *, session_factory=None) -> int:
@@ -104,4 +113,4 @@ async def approved_index_loop():
             await index_missing_approved()
         except Exception as exc:
             logger.warning("approved_index_sweep_failed reason=%s", type(exc).__name__)
-        await asyncio.sleep(SWEEP_SECONDS)
+        await asyncio.sleep(sweep_interval())

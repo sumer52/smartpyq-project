@@ -18,10 +18,10 @@ services:
         value: production
       - key: DEBUG
         value: false
+      # Database URI is set securely in Render. Do not let future Blueprint
+      # syncs overwrite the verified Neon URI with the expiring Render DB.
       - key: DATABASE_URL
-        fromDatabase:
-          name: smartpyq-db
-          property: connectionString
+        sync: false
       - key: JWT_SECRET
         generateValue: true
       - key: ALLOWED_HOSTS
