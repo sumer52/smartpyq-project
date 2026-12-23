@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, GraduationCap, BarChart3, BookOpen, Search, Download, Plus, ChevronDown, ArrowUp, Languages, PenSquare, UserRound, Loader2 } from 'lucide-react';
+import { Sparkles, GraduationCap, BarChart3, BookOpen, Search, Download, Plus, ChevronDown, ArrowUp, PenSquare, UserRound, Loader2 } from 'lucide-react';
 import { apiClient, downloadStudyPdf, isPdfRequest, pdfAnswerPrompt, syncChatPractice } from '../lib/api';
 import ChatMarkdown from '../components/chat/ChatMarkdown';
 import { studyModes, studyPlaceholder } from '../components/chat/StudyTools';
@@ -32,7 +32,6 @@ const newSession = () => `session_${Date.now()}_${Math.random().toString(36).sli
 const AIPage = () => {
   const [isMobile, setIsMobile] = useState(mobileChat);
   const { isAdmin } = useAuth();
-  const [language, setLanguage] = useState("auto");
   const [messages, setMessages] = useState([
     {
       id: 1,
@@ -165,11 +164,9 @@ const AIPage = () => {
     try {
       // apiClient (not a bare fetch) so the request has a deadline: the old
       // fetch had none, so a stalled backend left the spinner running forever.
-      const preferred = language === 'hi' ? 'Answer in Hindi (Devanagari), keeping technical terms readable.' : language === 'en' ? 'Answer in English.' : '';
       const question = pdfAnswerPrompt(text);
-      const requested = preferred ? `${preferred}\n${question}` : question;
       // Preserve the original study query for exact paper lookup and guided steps.
-      const data = await apiClient.simpleChat(contextualPrompt(requested, messages), sessionId, {
+      const data = await apiClient.simpleChat(contextualPrompt(question, messages), sessionId, {
         study: { study_query: text, study_mode: selectedMode, study_state: priorState }
       });
       if (requestId !== lastRequestRef.current) return; // a newer send superseded this one
@@ -447,16 +444,6 @@ const AIPage = () => {
                 <ChevronDown size={14} aria-hidden="true" />
               </div>
               <div className="ai-composer-actions">
-                <label className="ai-language">
-                  <Languages size={16} aria-hidden="true" />
-                  <span className="sr-only">Answer language</span>
-                  <select value={language} onChange={event => setLanguage(event.target.value)} disabled={isLoading} aria-label="Answer language">
-                    <option value="auto">{isMobile ? "EN / हिंदी" : "English / हिंदी"}</option>
-                    <option value="en">English</option>
-                    <option value="hi">हिंदी में</option>
-                  </select>
-                  <ChevronDown size={13} aria-hidden="true" />
-                </label>
                 <button type="submit" className="ai-send" aria-label="Send message" title="Send message" disabled={!inputMessage.trim() || isLoading}>
                   {isLoading ? <Loader2 size={20} className="animate-spin" aria-hidden="true" /> : <ArrowUp size={22} aria-hidden="true" />}
                 </button>
