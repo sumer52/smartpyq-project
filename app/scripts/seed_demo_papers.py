@@ -235,6 +235,9 @@ async def seed() -> None:
 
 
 async def main() -> None:
+    if settings.MIGRATION_MAINTENANCE_MODE:
+        print("[SKIP] Database migration maintenance")
+        return
     # Papers are product content, not the demo login: seed them whenever an
     # admin exists, regardless of ENABLE_DEMO_ACCOUNT.
     try:

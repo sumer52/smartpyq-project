@@ -25,7 +25,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspa
 
 from sqlalchemy import select
 from app.core.database import AsyncSessionLocal
-from app.core.config import demo_account_enabled
+from app.core.config import demo_account_enabled, settings
 from app.models.user import User, UserRole, UserStatus
 from app.core.auth import AuthManager
 
@@ -145,6 +145,9 @@ async def seed_demo_user() -> None:
 
 
 async def main() -> None:
+    if settings.MIGRATION_MAINTENANCE_MODE:
+        print("[SKIP] Database migration maintenance")
+        return
     if not demo_account_enabled():
         print("[SKIP] Demo account disabled (ENABLE_DEMO_ACCOUNT) - seed skipped")
         return

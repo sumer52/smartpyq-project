@@ -25,6 +25,8 @@ class Settings(BaseSettings):
     
     # Database
     DATABASE_URL: str = "sqlite+aiosqlite:///./smartpyq.db"
+    # Temporarily block app writes and background work during database cutover.
+    MIGRATION_MAINTENANCE_MODE: bool = False
     
     # Security
     JWT_SECRET: str = ""
