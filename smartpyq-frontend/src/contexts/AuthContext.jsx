@@ -203,17 +203,17 @@ export const AuthProvider = ({ children }) => {
       if (error?.name === 'AbortError') {
         return {
           success: false,
-          error: 'The server did not answer within 3 minutes. Check your connection or backend status, then try again.',
+          error: 'Sign-in is taking too long. Check your connection and try again.',
         };
       }
-      // A blocked/offline fetch throws a bare "Failed to fetch" — name the
-      // backend instead so the message is actionable.
+      // A blocked/offline fetch throws a bare "Failed to fetch". Give the
+      // administrator a clear, non-technical connection error.
       const unreachable = error instanceof TypeError ||
         /failed to fetch|load failed|networkerror/i.test(error?.message || '');
       return {
         success: false,
         error: unreachable
-          ? `Can't reach the server at ${BACKEND_URL}. Check that the backend is running, then try again.`
+          ? 'Could not connect to SmartPYQ. Check your internet connection and try again.'
           : (error.message || 'Admin login failed. Please try again.'),
       };
     } finally {

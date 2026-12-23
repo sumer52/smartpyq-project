@@ -1,0 +1,158 @@
+/* Standalone login screen, using the same SmartPYQ study atmosphere and tokens. */
+.admin-signin {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  padding: max(20px, env(safe-area-inset-top)) clamp(20px, 5vw, 64px) max(24px, env(safe-area-inset-bottom));
+  color: var(--color-on-surface);
+}
+.admin-signin__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+.admin-signin__brand { display: inline-flex; align-items: center; min-height: 44px; }
+.admin-signin__brand img { display: block; width: clamp(132px, 14vw, 183px); height: auto; }
+.admin-signin__back {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--color-on-surface-variant);
+  font-size: 14px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.admin-signin__back:hover { color: var(--color-brand-300); }
+.admin-signin__body {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding-block: clamp(24px, 5vh, 64px);
+}
+.admin-signin__panel {
+  width: 100%;
+  max-width: 440px;
+  padding: clamp(24px, 4.5vw, 40px);
+  border-radius: 20px;
+  border: 1px solid #3B3149;
+  background: var(--color-surface-low);
+  box-shadow: 0 18px 58px #0b08132e;
+}
+.admin-signin__heading { margin-bottom: 28px; }
+.admin-signin__lock {
+  display: block;
+  color: var(--color-brand-300);
+  margin-bottom: 18px;
+}
+.admin-signin__heading h1 {
+  font-size: clamp(29px, 5vw, 36px);
+  line-height: 1.16;
+  font-weight: 650;
+  margin: 0 0 8px;
+}
+.admin-signin__heading p, .admin-signin__wait {
+  font-size: 14px;
+  color: var(--color-on-surface-variant);
+  line-height: 1.55;
+  margin: 0;
+}
+.admin-signin__form { display: flex; flex-direction: column; gap: 18px; }
+.admin-signin__field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.admin-signin__field label { font-size: 14px; font-weight: 600; color: var(--color-on-surface); }
+.admin-signin__field input {
+  border-radius: 11px;
+  border: 1px solid #4A4455;
+  background: var(--color-surface-lowest);
+  color: var(--color-on-surface);
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 14px;
+  font-size: 16px;
+  line-height: 1.5;
+  transition: border-color .15s, box-shadow .15s;
+}
+.admin-signin__field input::placeholder { color: var(--color-muted-400); }
+.admin-signin__field input:focus { border-color: var(--color-brand-400); outline: none; box-shadow: 0 0 0 3px #c4a7ff25; }
+.admin-signin__password { position: relative; }
+.admin-signin__password input { padding-right: 54px; }
+.admin-signin__toggle {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  color: var(--color-muted-300);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.admin-signin__toggle:hover { color: var(--color-brand-300); }
+.admin-signin__submit {
+  margin-top: 4px;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 11px;
+  color: #fff;
+  background: var(--color-brand-500);
+  font-size: 16px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background .15s;
+}
+.admin-signin__submit:not(:disabled):hover { background: var(--color-brand-600); }
+.admin-signin__submit:disabled, .admin-signin__toggle:disabled { opacity: .68; cursor: wait; }
+.admin-signin__error {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  border: 1px solid #784448;
+  background: #3b232b;
+  border-radius: 10px;
+  padding: 12px;
+  color: var(--color-error-500);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.admin-signin__error svg { flex-shrink: 0; margin-top: 1px; }
+.admin-signin__wait { min-width: 0; font-size: 13px; }
+.admin-signin__notice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: var(--color-muted-400);
+  margin: 24px 0 0;
+  border-top: 1px solid #352d40;
+  padding-top: 18px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.admin-signin__notice svg { flex-shrink: 0; }
+.admin-signin__spinner { animation: admin-signin-spin 1s linear infinite; }
+@keyframes admin-signin-spin { to { transform: rotate(360deg); } }
+@media (max-width: 480px) {
+  .admin-signin { padding-inline: 16px; }
+  .admin-signin__body { align-items: start; padding-top: 40px; }
+  .admin-signin__panel { padding: 24px; }
+}
+@media (max-width: 340px) {
+  .admin-signin__panel { padding: 19px; }
+  .admin-signin__brand img { width: 116px; }
+  .admin-signin__back { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-signin__spinner { animation: none; }
+}
