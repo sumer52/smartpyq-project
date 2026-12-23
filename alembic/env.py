@@ -7,7 +7,7 @@ import asyncio
 from logging.config import fileConfig
 from sqlalchemy import pool
 from sqlalchemy.engine import Connection
-from sqlalchemy.ext.asyncio import async_engine_from_config
+from sqlalchemy.ext.asyncio import create_async_engine
 
 from alembic import context
 
@@ -15,6 +15,7 @@ from alembic import context
 from app.core.database import Base
 from app.models import *  # Import all models
 from app.core.config import settings
+from app.core.db_connection import prepare_async_connection
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -114,21 +115,11 @@ async def run_async_migrations() -> None:
     In this scenario we need to create an Engine
     and associate a connection with the context.
     """
-    # Get database URL
-    database_url = get_database_url()
-    
-    # Replace postgresql:// with postgresql+asyncpg:// for async support
-    if database_url.startswith("postgresql://"):
-        database_url = database_url.replace("postgresql://", "postgresql+asyncpg://", 1)
-    
-    # Create async engine configuration
-    configuration = config.get_section(config.config_ini_section, {})
-    configuration["sqlalchemy.url"] = database_url
-    
-    connectable = async_engine_from_config(
-        configuration,
-        prefix="sqlalchemy.",
-        poolclass=pool.NullPool,
+    database_url, connect_args = prepare_async_connection(get_database_url())
+    # Migrations always use the direct connection and no persistent pool.
+    connectable = create_async_engine(
+        database_url, poolclass=pool.NullPool, connect_args=connect_args,
+        hide_parameters=True,
     )
 
     async with connectable.connect() as connection:

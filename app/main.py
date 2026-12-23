@@ -9,6 +9,7 @@ from contextlib import asynccontextmanager
 
 
 from fastapi import FastAPI, status, Depends
+from starlette.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 
@@ -20,6 +21,7 @@ from .core.limiter import limiter
 from .core.config import settings, validate_production_settings
 from .core.database import get_db, AsyncSession
 from .core.database import engine, Base
+from .core.db_connection import is_neon_url
 from .core.logging import setup_logging
 from .middleware.error_handler import ErrorHandlerMiddleware
 from .middleware.security import SecurityHeadersMiddleware
@@ -71,32 +73,36 @@ async def lifespan(app: FastAPI):
         else:
             logger.warning("No database engine available")
     except Exception as e:
-        logger.warning(f"Could not verify database connection: {e}")
+        logger.warning("Could not verify database connection: %s", type(e).__name__)
 
-    # Seed demo content once per boot (idempotent, cheap no-op when the
-    # papers already exist). Runs after migrations in the start command have
-    # applied the schema; never blocks startup on failure. The default
-    # tenant row is created first because users/papers reference it.
-    try:
-        from app.utils.bootstrap import ensure_default_tenant
-        await ensure_default_tenant()
-        from app.scripts.seed_demo_papers import seed as _seed_papers
-        await _seed_papers()
-        logger.info("Demo paper seed checked")
-    except Exception as e:
-        logger.warning(f"Demo paper seed skipped: {e}")
+    index_task = None
+    if settings.MIGRATION_MAINTENANCE_MODE:
+        logger.info("Database migration maintenance enabled; seeding and indexing paused")
+    else:
+        # Seed demo content once per boot (idempotent).
+        try:
+            from app.utils.bootstrap import ensure_default_tenant
+            await ensure_default_tenant()
+            from app.scripts.seed_demo_papers import seed as _seed_papers
+            await _seed_papers()
+            logger.info("Demo paper seed checked")
+        except Exception as e:
+            logger.warning("Demo paper seed skipped: %s", type(e).__name__)
 
-    from app.services.approved_index import approved_index_loop
-    index_task = asyncio.create_task(approved_index_loop())
+        from app.services.approved_index import approved_index_loop
+        index_task = asyncio.create_task(approved_index_loop())
     logger.info("Smart PYQ application started successfully")
 
-    yield
-    index_task.cancel()
     try:
-        await index_task
-    except asyncio.CancelledError:
-        pass
-    
+        yield
+    finally:
+        if index_task is not None:
+            index_task.cancel()
+            try:
+                await index_task
+            except asyncio.CancelledError:
+                pass
+
     # Graceful shutdown
     logger.info("Initiating graceful shutdown...")
     
@@ -139,6 +145,30 @@ app.add_middleware(SecurityHeadersMiddleware)
 
 # Add error handling middleware
 app.add_middleware(ErrorHandlerMiddleware)
+
+class MigrationMaintenanceMiddleware:
+    """Freeze all application traffic that could access or modify the database."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if settings.MIGRATION_MAINTENANCE_MODE:
+            if scope["type"] == "websocket":
+                await send({"type": "websocket.close", "code": 1013})
+                return
+            if scope["type"] == "http" and scope["path"] not in ("/health", "/ready"):
+                response = JSONResponse(
+                    {"detail": "SmartPYQ is temporarily undergoing database maintenance. Please try again shortly."},
+                    status_code=503,
+                    headers={"Retry-After": "120", "Cache-Control": "no-store"},
+                )
+                await response(scope, receive, send)
+                return
+        await self.app(scope, receive, send)
+
+
+app.add_middleware(MigrationMaintenanceMiddleware)
 
 # Add CORS middleware
 # Effective origins = ALLOWED_ORIGINS + CORS_ORIGINS + FRONTEND_URL (merged,
@@ -232,7 +262,8 @@ async def health_check():
         "status": "healthy",
         "version": "1.0.0",
         "environment": settings.ENV,
-        "service": "smartpyq-api"
+        "service": "smartpyq-api",
+        "maintenance": settings.MIGRATION_MAINTENANCE_MODE
     }
 
 
@@ -250,7 +281,10 @@ async def readiness_check():
         if engine is not None:
             async with engine.connect() as conn:
                 await conn.execute(__import__('sqlalchemy').text("SELECT 1"))
-            checks["database"] = {"status": "healthy", "latency_ms": 0}
+            checks["database"] = {
+                "status": "healthy", "latency_ms": 0,
+                "provider": "neon" if is_neon_url(engine.url) else engine.url.get_backend_name(),
+            }
         else:
             checks["database"] = {"status": "unavailable"}
             overall_status = "not_ready"
@@ -291,7 +325,8 @@ async def readiness_check():
         "status": overall_status,
         "version": "1.0.0",
         "environment": settings.ENV,
-        "checks": checks
+        "checks": checks,
+        "maintenance": settings.MIGRATION_MAINTENANCE_MODE
     }
     
     status_code = 200 if overall_status == "ready" else 503
@@ -312,7 +347,8 @@ async def version_info():
         "environment": settings.ENV,
         "git_commit": git_commit,
         "build_time": build_time,
-        "service": "smartpyq-api"
+        "service": "smartpyq-api",
+        "maintenance": settings.MIGRATION_MAINTENANCE_MODE
     }
 
 # Root endpoint

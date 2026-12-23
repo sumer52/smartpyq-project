@@ -15,33 +15,44 @@ from sqlalchemy.ext.asyncio import (
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.pool import NullPool
 
-from app.core.config import derived_settings, settings
+from app.core.config import settings
+from app.core.db_connection import is_neon_url, prepare_async_connection
 
 logger = logging.getLogger(__name__)
 
 # Database engine configuration
-db_url = derived_settings.database_url_async
+db_url, connection_args = prepare_async_connection(settings.DATABASE_URL)
+is_sqlite = db_url.get_backend_name() == "sqlite"
+is_postgres = db_url.get_backend_name() == "postgresql"
+is_neon = is_neon_url(db_url)
 engine_kwargs = {
     "echo": settings.DEBUG,
+    "hide_parameters": True,
     "pool_pre_ping": True,  # Verify connections before use
     "pool_recycle": 3600,   # Recycle connections after 1 hour
     "pool_timeout": 30,     # Wait max 30s for connection from pool
 }
 
 # Configure based on database type
-if "sqlite" in db_url:
+if is_sqlite:
     # SQLite-specific settings (development/testing)
     # timeout = busy timeout (seconds) for writers waiting on a locked DB.
     engine_kwargs["connect_args"] = {"timeout": 30, "check_same_thread": False}
     engine_kwargs.pop("pool_timeout", None)  # not valid for SQLite/NullPool
-elif "postgresql" in db_url:
+elif is_postgres:
     # PostgreSQL-specific settings (production)
     engine_kwargs["pool_size"] = 20
     engine_kwargs["max_overflow"] = 10
     engine_kwargs["connect_args"] = {
         "command_timeout": 30,  # Query timeout
         "timeout": 10,          # Connection timeout
+        **connection_args,
     }
+    if is_neon:
+        # One Render worker, at most five active connections. Reconnect
+        # after a cold start, and reuse the most recent idle connection.
+        engine_kwargs.update(pool_size=3, max_overflow=2, pool_timeout=15,
+                             pool_recycle=240, pool_use_lifo=True)
 else:
     # Default async settings
     engine_kwargs["pool_size"] = 10
@@ -51,17 +62,20 @@ if settings.ENV == "test":
     engine_kwargs["poolclass"] = NullPool
     engine_kwargs.pop("pool_size", None)
     engine_kwargs.pop("max_overflow", None)
+    engine_kwargs.pop("pool_timeout", None)
+    engine_kwargs.pop("pool_recycle", None)
+    engine_kwargs.pop("pool_use_lifo", None)
 
 try:
     engine = create_async_engine(db_url, **engine_kwargs)
 except Exception as e:
-    logger.warning(f"Could not create database engine: {e}")
+    logger.warning("Could not create database engine: %s", type(e).__name__)
     engine = None
 
 # SQLite: enable WAL journaling so concurrent requests serialize instead of
 # failing with "database is locked" (readers never block the writer, and
 # writers queue on the busy timeout rather than erroring immediately).
-if engine is not None and "sqlite" in db_url:
+if engine is not None and is_sqlite:
     from sqlalchemy import event
 
     @event.listens_for(engine.sync_engine, "connect")
@@ -113,7 +127,7 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
             raise
         except Exception as e:
             await session.rollback()
-            logger.error(f"Database session error: {e}")
+            logger.error("Database session error: %s", type(e).__name__)
             raise
         finally:
             await session.close()
