@@ -2052,12 +2052,6 @@ html { color-scheme: dark; }
   from { opacity: .32; transform: translate3d(-4%, 3%, 0) scale(1.05); }
   to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
-.App--study-chat .study-atmosphere__light { opacity: .42; animation-name: study-atmosphere-chat-settle; }
-.App--study-chat .study-atmosphere__lines { opacity: .3; }
-@keyframes study-atmosphere-chat-settle {
-  from { opacity: .12; transform: translate3d(-3%, 2%, 0); }
-  to { opacity: .42; transform: translate3d(0, 0, 0); }
-}
 @media (max-width: 767px) {
   .study-atmosphere__light { inset: -5%; }
   .study-atmosphere__lines { opacity: .65; }
@@ -2172,7 +2166,7 @@ html { color-scheme: dark; }
  .study-contribute .study-primary { grid-column: 1 / -1; }
 }
 @media (max-width: 350px) { .study-desk__footer { flex-wrap: wrap; } .study-section__head { flex-wrap: wrap; } }
-@media (prefers-reduced-motion: reduce) { .study-atmosphere__light { animation: none; opacity: 1; } .App--study-chat .study-atmosphere__light { animation: none; opacity: .42; } .study-course:hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .study-atmosphere__light { animation: none; opacity: 1; } .study-course:hover { transform: none; } }
 @media print { .study-atmosphere { display: none; } }
 .page-content:has(.study-home) { padding-bottom: 38px; }
 .site-footer { scroll-margin-top: 86px; }
@@ -2195,7 +2189,7 @@ html { color-scheme: dark; }
   .fh__pill { border-radius: 999px; min-height: 58px; gap: 10px; padding: 7px 12px; background: #1d1a24; box-shadow: none; }
   .fh__logo-img { height: 33px; }
   .fh__nav-item { flex-direction: row; align-items: center; justify-content: center; gap: 6px; min-height: 40px; min-width: 0; padding: 8px 12px; border: 1px solid transparent; border-radius: 999px; color: #ccc3d8; }
-  .fh__nav-item--active { border-color: #624398; background: #523787; color: #eaddff; }
+  .fh__nav-item--active, .fh__nav-item--active:hover { border-color: #624398; background: #523787; color: #eaddff; }
   .fh__nav-icon { width: 17px; height: 17px; flex-shrink: 0; }
   .fh__nav-label { font-size: 13px; white-space: nowrap; }
   .fh__nav-indicator { display: none; }
