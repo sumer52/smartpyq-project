@@ -1,32 +1,38 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, GraduationCap, BarChart3, BookOpen, Search, MessageCircle, Download, Plus, ChevronDown, ArrowUp } from 'lucide-react';
+import { Sparkles, GraduationCap, BarChart3, BookOpen, Search, Download, Plus, ChevronDown, ArrowUp, Languages, PenSquare, UserRound, Loader2 } from 'lucide-react';
 import { apiClient, downloadStudyPdf, isPdfRequest, pdfAnswerPrompt, syncChatPractice } from '../lib/api';
 import ChatMarkdown from '../components/chat/ChatMarkdown';
-import StudyTools, { studyModes, studyPlaceholder } from '../components/chat/StudyTools';
+import { studyModes, studyPlaceholder } from '../components/chat/StudyTools';
 import { contextualPrompt } from '../lib/contextualPrompt';
-import { useSearchParams } from 'react-router-dom';
-import MagneticButton from '../components/ui/MagneticButton';
-import CursorGlow from '../components/ui/CursorGlow';
-import BorderBeam from '../components/ui/BorderBeam';
+import { Link, useSearchParams } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
 import { STUDY_MODES } from '../lib/studyLinks';
 import './AIPage.css';
 
 const mobileChat = () => window.matchMedia('(max-width: 767px)').matches;
 const quickTools = [
-  { Icon: GraduationCap, mode: 'plan', title: 'Plan my exam', description: 'Section A & B', prompt: 'Plan my exam' },
-  { Icon: BarChart3, mode: 'analysis', title: 'Analyze PYQs', description: 'Repeated questions', prompt: '' },
-  { Icon: BookOpen, mode: 'practice', title: 'Practice', description: 'One question at a time', prompt: '' },
-  { Icon: Search, mode: 'search', title: 'Find papers', description: 'Search by subject or year', prompt: '' },
+  { Icon: GraduationCap, mode: 'plan', title: 'Plan my exam' },
+  { Icon: BarChart3, mode: 'analysis', title: 'Analyze PYQs' },
+  { Icon: BookOpen, mode: 'practice', title: 'Practice' },
+  { Icon: Search, mode: 'search', title: 'Find papers' },
+];
+const starters = [
+  { label: '7-day Statistics plan', prompt: 'Create a 7-day revision plan for B.Sc MSCS semester 5 Statistics', mode: 'plan' },
+  { label: 'Repeated PYQs', prompt: 'Analyze repeated questions in Statistics semester 5', mode: 'analysis' },
+  { label: 'Explain recursion in Hindi', prompt: 'Explain recursion in simple Hindi with an exam example', mode: 'doubt' },
 ];
 const mobilePlaceholders = {
-  auto: 'Ask anything…', plan: 'Tell me your stream…',
-  analysis: 'Subject and semester…', practice: 'What will you practice?',
-  search: 'Search papers or questions…', doubt: 'Ask your doubt…',
+  auto: 'Ask anything in Hindi or English…', plan: 'Make a 7-day revision plan…',
+  analysis: 'Find repeated questions in…', practice: 'Quiz me one question at a time…',
+  search: 'Search papers by subject or year…', doubt: 'Ask your doubt…',
 };
+const newSession = () => `session_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`;
 
 const AIPage = () => {
   const [isMobile, setIsMobile] = useState(mobileChat);
+  const { isAdmin } = useAuth();
+  const [language, setLanguage] = useState("auto");
   const [messages, setMessages] = useState([
     {
       id: 1,
@@ -59,7 +65,7 @@ const AIPage = () => {
     catch (error) { setPdfStatus(error.message || 'PDF download failed. Please retry.'); }
     finally { setPdfBusy(false); }
   };
-  const [sessionId] = useState(() => `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`);
+  const [sessionId, setSessionId] = useState(newSession);
   const messagesEndRef = useRef(null);
   const messagesRef = useRef(null);
   const inputRef = useRef(null);
@@ -138,8 +144,8 @@ const AIPage = () => {
     const input = inputRef.current;
     if (!input) return;
     input.style.height = 'auto';
-    input.style.height = `${Math.min(120, Math.max(48, input.scrollHeight))}px`;
-  }, [inputMessage, isMobile]);
+    input.style.height = `${Math.min(144, Math.max(isMobile ? 48 : messages.length === 1 ? 76 : 48, input.scrollHeight))}px`;
+  }, [inputMessage, isMobile, messages.length]);
   const handleSendMessage = async (message = inputMessage, selectedMode = studyMode, priorState = studyStateRef.current) => {
     const text = message.trim();
     if (!text || isLoading) return;
@@ -159,7 +165,11 @@ const AIPage = () => {
     try {
       // apiClient (not a bare fetch) so the request has a deadline: the old
       // fetch had none, so a stalled backend left the spinner running forever.
-      const data = await apiClient.simpleChat(contextualPrompt(pdfAnswerPrompt(text), messages), sessionId, {
+      const preferred = language === 'hi' ? 'Answer in Hindi (Devanagari), keeping technical terms readable.' : language === 'en' ? 'Answer in English.' : '';
+      const question = pdfAnswerPrompt(text);
+      const requested = preferred ? `${preferred}\n${question}` : question;
+      // Preserve the original study query for exact paper lookup and guided steps.
+      const data = await apiClient.simpleChat(contextualPrompt(requested, messages), sessionId, {
         study: { study_query: text, study_mode: selectedMode, study_state: priorState }
       });
       if (requestId !== lastRequestRef.current) return; // a newer send superseded this one
@@ -173,9 +183,9 @@ const AIPage = () => {
       const reply = { id: Date.now() + 1, type: 'ai', content: answer,
         timestamp: new Date().toISOString(), suggestions: data.study_state?.mode === 'plan' ? data.study_state.guide_options || [] : data.study_state?.mode === 'practice' && data.study_state.practice_id
           ? ['Show answer', 'Reviewed', 'Needs practice', 'Next question', 'Stop practice']
-          : data.study_state?.mode === 'analysis' && data.study_state.paper_ids.length
+          : data.study_state?.mode === 'analysis' && data.study_state.paper_ids?.length
             ? ['Practice these papers', 'Show marks weightage']
-            : data.study_state?.mode === 'search' && data.study_state.paper_ids.length
+            : data.study_state?.mode === 'search' && data.study_state.paper_ids?.length
               ? ['Analyze these papers', 'Practice these papers']
               : data.study_state ? [] : generateSuggestions(text) };
       setMessages(prev => [...prev, reply]);
@@ -240,6 +250,7 @@ const AIPage = () => {
     setIsLoading(false);
     setIsTyping(false);
     setPdfStatus('');
+    setSessionId(newSession());
     setMessages([
       {
         id: 1,
@@ -258,99 +269,66 @@ const AIPage = () => {
   };
   const canExport = !isLoading && !pdfBusy && messages.some(m => m.type === 'ai' && m.id !== 1 && !m.isError);
   const chooseMode = (mode) => {
+    if (mode !== studyMode) studyStateRef.current = null;
     setStudyMode(mode);
-    if (mode === 'doubt') studyStateRef.current = null;
   };
-  const openQuickTool = ({mode, prompt}) => {
+  const openQuickTool = (mode) => {
+    chooseMode(studyMode === mode ? 'auto' : mode);
+    if (!isMobile) inputRef.current?.focus({ preventScroll: true });
+  };
+  const fillStarter = (starter) => {
     studyStateRef.current = null;
-    chooseMode(mode);
-    if (mode === 'plan') { handleSendMessage(prompt, mode, null); return; }
-    setInputMessage(prompt);
+    setStudyMode(starter.mode);
+    setInputMessage(starter.prompt);
     inputRef.current?.focus({ preventScroll: true });
   };
+  const empty = messages.length === 1;
+  const tools = (className) => (
+    <div className={className} role="group" aria-label="Study tools">
+      {quickTools.map(({Icon, mode, title}) => (
+        <button key={mode} type="button" aria-pressed={studyMode === mode} disabled={isLoading}
+          onClick={() => openQuickTool(mode)}><Icon size={17} aria-hidden="true" /><span>{title}</span></button>
+      ))}
+    </div>
+  );
+  const suggestions = (className) => (
+    <div className={className} aria-label="Suggested questions">
+      {starters.map(starter => <button key={starter.label} type="button" onClick={() => fillStarter(starter)}>{starter.label}</button>)}
+    </div>
+  );
+  const pdfClick = () => exportPdf(messages.filter(m => m.id !== 1));
   return (
-    <div ref={pageRef} className="ai-page min-h-screen">
-      <div className="ai-mobile-header">
-        <div className="ai-mobile-brand">
-          <img src="/smartpyq-mark.svg" width="30" height="30" alt="" />
-          <div><h1>SmartPYQ AI</h1><p>Study assistant</p></div>
-        </div>
+    <div ref={pageRef} className="ai-page">
+      <header className="ai-mobile-header">
+        <Link className="ai-mobile-brand" to="/" aria-label="SmartPYQ Home">
+          <img src="/smartpyq-mark.svg" width="31" height="31" alt="" />
+          <span>SmartPYQ</span><small>AI</small>
+        </Link>
         <div className="ai-mobile-actions">
-          <button type="button" aria-label="Download answers (PDF)" title="Download answers (PDF)"
-            disabled={!canExport} onClick={() => exportPdf(messages.filter(m => m.id !== 1))}><Download size={20} aria-hidden="true" /></button>
-          <button type="button" aria-label="New chat" title="New chat" onClick={clearChat}><Plus size={22} aria-hidden="true" /></button>
+          {canExport && <button type="button" aria-label="Download answers (PDF)" title="Download PDF" onClick={pdfClick}><Download size={19} aria-hidden="true" /></button>}
+          <button type="button" aria-label="New chat" title="New chat" onClick={clearChat}><PenSquare size={19} aria-hidden="true" /></button>
+          <Link className="ai-account" to={isAdmin ? '/admin' : '/profile'} aria-label={isAdmin ? 'Admin dashboard' : 'Account profile'}><UserRound size={18} aria-hidden="true" /></Link>
         </div>
-        {pdfStatus && <p className="ai-mobile-pdf-status" role="status">{pdfStatus}</p>}
+      </header>
+      <div className="ai-desktop-header">
+        <div className="ai-desktop-title"><h1>SmartPYQ AI</h1><span>Hindi &amp; English</span></div>
+        <div className="ai-desktop-actions">
+          <button type="button" disabled={!canExport} onClick={pdfClick}><Download size={16} aria-hidden="true" /> {pdfBusy ? 'Preparing PDF…' : 'Download PDF'}</button>
+          <button type="button" onClick={clearChat}><Plus size={18} aria-hidden="true" /> New chat</button>
+        </div>
       </div>
-      {/* Header */}
-      <div className="ai-desktop-header bg-white/5 border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-          <motion.div
-            initial={false}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-          >
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-              <div>
-                <h1 className="text-xl sm:text-2xl font-bold text-white mb-1 flex items-center gap-2">
-                  <Sparkles className="h-6 w-6 text-brand-400" /> SmartPYQ AI Assistant
-                </h1>
-                <p className="text-sm text-gray-300">
-                  Exam plans, PYQ analysis, practice and answers in Hindi or English.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-              <button type="button" className="btn btn-sm btn-secondary"
-                disabled={!canExport}
-                onClick={() => exportPdf(messages.filter(m => m.id !== 1))}>
-                {pdfBusy ? 'Preparing PDF…' : 'Download answers (PDF)'}
-              </button>
-              {pdfStatus && <span role="status" className="text-sm text-gray-300">{pdfStatus}</span>}
-              <motion.button
-                onClick={clearChat}
-                className="btn btn-sm btn-ghost"
-              >
-                New chat
-              </motion.button>
-              </div>
+      {pdfStatus && <p className="ai-pdf-status" role="status">{pdfStatus}</p>}
+      <div className={`ai-stage${empty ? ' ai-stage--empty' : ''}`}>
+        <div ref={messagesRef} className="ai-conversation" role="log" aria-live="polite" aria-label="AI assistant conversation">
+          {empty && (
+            <div className="ai-welcome">
+              <span className="ai-hero-mark"><Sparkles size={28} aria-hidden="true" /></span>
+              <h2>What are you studying?</h2>
+              <p>Ask for an exam plan, PYQ analysis, practice questions, or past papers in Hindi or English.</p>
+              {tools('ai-mobile-quick-tools')}
+              {suggestions('ai-mobile-starters')}
             </div>
-          </motion.div>
-        </div>
-      </div>
-      <div className="ai-layout max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
-        <div className="ai-grid grid grid-cols-1 lg:grid-cols-4 gap-8">
-          {/* Chat Interface */}
-          <div className="ai-chat-column lg:col-span-3">
-            <BorderBeam className="ai-chat-frame rounded-xl" colorFrom="rgba(124,58,237,0.2)" colorTo="rgba(246,80,59,0.15)">
-            <CursorGlow
-              className="ai-chat-surface bg-white/5 rounded-xl shadow-xs border border-white/10 h-[max(340px,calc(100dvh-340px))] sm:h-[clamp(440px,65dvh,660px)]"
-              contentClassName="flex h-full min-h-0 flex-col"
-              glowColor="rgba(124,58,237,0.06)"
-            >
-              {/* Chat Messages */}
-              <div
-                ref={messagesRef}
-                className="ai-conversation flex-1 min-h-0 overflow-y-auto p-3 sm:p-6 space-y-4"
-                role="log"
-                aria-live="polite"
-                aria-label="AI assistant conversation"
-              >
-                {messages.length === 1 && (
-                  <div className="ai-mobile-welcome">
-                    <img src="/smartpyq-mark.svg" alt="" width="48" height="48" />
-                    <h2>What are you studying?</h2>
-                    <p>Choose a study tool, or ask a question in Hindi or English.</p>
-                    <div className="ai-quick-tools">
-                      {quickTools.map(({Icon, ...tool}) => (
-                        <button key={tool.mode} type="button" onClick={() => openQuickTool(tool)}>
-                          <Icon size={19} aria-hidden="true" />
-                          <span><strong>{tool.title}</strong><small>{tool.description}</small></span>
-                        </button>
-                      ))}
-                    </div>
-                    <p className="ai-welcome-note">Model papers are revision suggestions, not guaranteed exam questions.</p>
-                  </div>
-                )}
+          )}
                 <AnimatePresence>
                   {messages.map((message) => (
                     <motion.div
@@ -365,12 +343,8 @@ const AIPage = () => {
                       <div className={`ai-message-content max-w-[80%] ${message.type === 'user' ? 'order-2' : 'order-1'}`}>
                         {message.type === 'ai' && (
                           <div className="flex items-center mb-2">
-                            <div className="w-8 h-8 bg-linear-to-r from-brand-500 to-accent-500 rounded-full flex items-center justify-center text-white text-sm font-medium mr-2">
-                              AI
-                            </div>
-                            <span className="text-xs text-gray-500">
-                              {new Date(message.timestamp).toLocaleTimeString()}
-                            </span>
+                            <span className="ai-message-mark"><Sparkles size={16} aria-hidden="true" /></span>
+                            <span className="ai-message-author">SmartPYQ AI</span>
                           </div>
                         )}
                         <div
@@ -398,16 +372,6 @@ const AIPage = () => {
                             </button>
                           )}
                         </div>
-                        {message.type === 'user' && (
-                          <div className="flex items-center justify-end mt-2">
-                            <span className="text-xs text-gray-500 mr-2">
-                              {new Date(message.timestamp).toLocaleTimeString()}
-                            </span>
-                            <div className="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center text-white text-xs">
-                              U
-                            </div>
-                          </div>
-                        )}
                         {message.type === 'ai' && message.id !== 1 && !message.isError && (
                           <button type="button" disabled={pdfBusy} className="mt-2 btn btn-sm btn-secondary"
                             onClick={() => exportPdf([messages[messages.indexOf(message) - 1], message].filter(Boolean))}>
@@ -450,9 +414,7 @@ const AIPage = () => {
                     >
                       <div className="max-w-[80%]">
                         <div className="flex items-center mb-2">
-                          <div className="w-8 h-8 bg-linear-to-r from-brand-500 to-accent-500 rounded-full flex items-center justify-center text-white text-sm font-medium mr-2">
-                            AI
-                          </div>
+                          <span className="ai-message-mark"><Sparkles size={16} aria-hidden="true" /></span>
                           <span className="text-xs text-gray-300">typing…</span>
                         </div>
                         <div className="bg-white/10 rounded-2xl px-4 py-3">
@@ -466,93 +428,46 @@ const AIPage = () => {
                     </motion.div>
                   )}
                 </AnimatePresence>
-                <div ref={messagesEndRef} />
-              </div>
-              {/* Input Area */}
-              <div className="ai-composer border-t border-white/10 p-2.5 sm:p-4">
-                <div className="ai-desktop-modes"><StudyTools mode={studyMode} disabled={isLoading} onChange={(mode) => {
-                  chooseMode(mode);
-                  inputRef.current?.focus({ preventScroll: true });
-                }} /></div>
-                <div className="ai-mobile-mode">
-                  <label htmlFor="ai-mobile-mode">Study mode</label>
-                  <div className="ai-mode-select">
-                    <select id="ai-mobile-mode" aria-label="Study mode" value={studyMode}
-                      onChange={(e) => chooseMode(e.target.value)} disabled={isLoading}>
-                      {studyModes.map(({id, label}) => <option key={id} value={id}>{id === 'auto' ? 'Auto · All tools' : label}</option>)}
-                    </select>
-                    <ChevronDown size={16} aria-hidden="true" />
-                  </div>
-                </div>
-                <div className="ai-composer-row flex items-end space-x-3">
-                  <div className="ai-input-wrap flex-1">
-                    <textarea
-                      ref={inputRef}
-                      id="ai-page-message"
-                      aria-label="Ask the AI assistant"
-                      value={inputMessage}
-                      onChange={(e) => setInputMessage(e.target.value)}
-                      onKeyDown={handleKeyPress}
-                      placeholder={isMobile ? mobilePlaceholders[studyMode] || mobilePlaceholders.auto : studyPlaceholder(studyMode)}
-                      className="w-full px-4 py-3 border border-white/15 rounded-xl focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500/50 resize-none transition-colors bg-white/5 text-white placeholder-gray-500"
-                      rows={1}
-                      enterKeyHint="enter"
-                      style={{ minHeight: '48px', maxHeight: '120px' }}
-                      disabled={isLoading}
-                    />
-                  </div>
-                  <MagneticButton
-                    onClick={() => handleSendMessage()}
-                    disabled={!inputMessage.trim() || isLoading}
-                    aria-label="Send message"
-                    title="Send message"
-                    className="ai-send btn btn-primary btn-lg"
-                  >
-                    {isLoading ? (
-                      <svg className="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                      </svg>
-                    ) : (
-                      <svg className="ai-desktop-send h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-                      </svg>
-                    )}
-                    {!isLoading && <ArrowUp className="ai-mobile-send" size={22} aria-hidden="true" />}
-                  </MagneticButton>
-                </div>
-                <p className="ai-desktop-hint hidden sm:block text-xs text-gray-500 mt-2">
-                  Press Enter to send, Shift+Enter for new line
-                </p>
-              </div>
-            </CursorGlow>
-            </BorderBeam>
-          </div>
-          {/* Sidebar */}
-          <div className="ai-sidebar space-y-6">
-            
-            <section className="rounded-xl border border-white/10 bg-white/5 p-4">
-              <h2 className="text-lg font-semibold text-white mb-3">Start studying</h2>
-              <div className="divide-y divide-white/10">
-                {[
-                  {Icon:GraduationCap, label:'Plan my exam', mode:'plan', prompt:'Plan my exam'},
-                  {Icon:BarChart3, label:'Analyze repeated questions', mode:'analysis', prompt:'Analyze PYQ'},
-                  {Icon:BookOpen, label:'Practice questions', mode:'practice', prompt:'Practice questions'},
-                  {Icon:Search, label:'Search papers and questions', mode:'search', prompt:''},
-                  {Icon:MessageCircle, label:'Ask a doubt', mode:'doubt', prompt:''}
-                ].map(({Icon,label,mode,prompt}) => <button key={mode} type="button" disabled={isLoading} onClick={() => { studyStateRef.current = null; setStudyMode(mode); setInputMessage(prompt); inputRef.current?.focus({preventScroll:true}); }} className="flex w-full items-center gap-3 py-3 text-left text-sm text-gray-200 hover:text-white disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-brand-300 rounded"><Icon className="h-4 w-4 text-brand-300 shrink-0" aria-hidden="true" />{label}</button>)}
-              </div>
-            </section>
-            <section className="rounded-xl border border-white/10 bg-white/[0.03] p-4 text-sm text-gray-300 space-y-2">
-              <h2 className="font-semibold text-white">About your results</h2>
-              <p>New approved papers enter search and analysis after their questions are extracted.</p>
-              <p>Model papers are revision suggestions, not guaranteed exam questions. AI-generated answers may need checking.</p>
-            </section>
-          </div>
+
+          <div ref={messagesEndRef} />
         </div>
+        <form className="ai-composer" onSubmit={(event) => { event.preventDefault(); handleSendMessage(); }}>
+          <div className="ai-composer-box">
+            <textarea ref={inputRef} id="ai-page-message" aria-label="Ask the AI assistant"
+              value={inputMessage} onChange={(event) => setInputMessage(event.target.value)} onKeyDown={handleKeyPress}
+              placeholder={studyMode === 'auto' ? 'Ask anything in Hindi or English, or pick a study tool…' : isMobile ? mobilePlaceholders[studyMode] : studyPlaceholder(studyMode)}
+              rows={1} enterKeyHint="enter" disabled={isLoading} maxLength={3500} />
+            <div className="ai-composer-controls">
+              {tools('ai-desktop-tools')}
+              <div className="ai-mobile-mode">
+                <label className="sr-only" htmlFor="ai-mobile-mode">Study mode</label>
+                <select id="ai-mobile-mode" value={studyMode} disabled={isLoading} onChange={e => chooseMode(e.target.value)}>
+                  {studyModes.map(({id,label}) => <option key={id} value={id}>{({plan:'Plan',analysis:'Analyze',practice:'Practice',search:'Search',doubt:'Ask AI',auto:'Auto'})[id] || label}</option>)}
+                </select>
+                <ChevronDown size={14} aria-hidden="true" />
+              </div>
+              <div className="ai-composer-actions">
+                <label className="ai-language">
+                  <Languages size={16} aria-hidden="true" />
+                  <span className="sr-only">Answer language</span>
+                  <select value={language} onChange={event => setLanguage(event.target.value)} disabled={isLoading} aria-label="Answer language">
+                    <option value="auto">{isMobile ? "EN / हिंदी" : "English / हिंदी"}</option>
+                    <option value="en">English</option>
+                    <option value="hi">हिंदी में</option>
+                  </select>
+                  <ChevronDown size={13} aria-hidden="true" />
+                </label>
+                <button type="submit" className="ai-send" aria-label="Send message" title="Send message" disabled={!inputMessage.trim() || isLoading}>
+                  {isLoading ? <Loader2 size={20} className="animate-spin" aria-hidden="true" /> : <ArrowUp size={22} aria-hidden="true" />}
+                </button>
+              </div>
+            </div>
+          </div>
+          {empty && suggestions('ai-desktop-starters')}
+        </form>
       </div>
+      <p className="ai-footer-note">Model papers are revision suggestions, not guaranteed exam questions.<span> · Enter to send</span></p>
     </div>
   );
 };
 export default AIPage;
-
