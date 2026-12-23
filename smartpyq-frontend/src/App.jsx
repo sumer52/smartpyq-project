@@ -152,19 +152,20 @@ const router = createBrowserRouter([
 
 function AppLayout() {
   const { pathname } = useLocation();
+  const isAdminLogin = pathname.replace(/\/+$/, '') === '/admin/login';
   return (
     <AuthProvider>
       <AcademicProvider>
       <IntroExperienceProvider>
       <div className={`App min-h-screen${pathname === '/ai' ? ' App--study-chat' : ''}`} style={{position:"relative",zIndex:10}}>
         <SkipLink />
-        <ScrollProgress />
+        {!isAdminLogin && <ScrollProgress />}
 
         <div className="study-atmosphere" aria-hidden="true">
           <div className="study-atmosphere__light" key={pathname} />
           <div className="study-atmosphere__lines" />
         </div>
-        <FuturisticHeader />
+        {!isAdminLogin && <FuturisticHeader />}
         <ScrollToTop />
         <SessionExpiredBanner />
         <OfflineBanner />
@@ -173,18 +174,18 @@ function AppLayout() {
 
         {/* .page-content owns the clearance for the fixed header and the
             floating chat widget (see index.css). */}
-        <main id="main-content" className="page-content flex-1 relative" style={{ zIndex: 10 }}>
+        <main id="main-content" className={isAdminLogin ? 'flex-1 relative' : 'page-content flex-1 relative'} style={{ zIndex: 10 }}>
           <Outlet />
         </main>
 
         {/* Footer */}
-        <Footer />
+        {!isAdminLogin && <Footer />}
 
         {/* Chat Widget */}
-        <ChatWidget />
+        {!isAdminLogin && <ChatWidget />}
 
         {/* Primary navigation on phones; CSS-hidden at >=768px */}
-        <MobileTabBar />
+        {!isAdminLogin && <MobileTabBar />}
 
         {/* Live Region for Screen Readers */}
         <div
