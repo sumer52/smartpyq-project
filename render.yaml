@@ -62,11 +62,4 @@ databases:
   - name: smartpyq-db
     plan: free
     databaseName: smartpyq
-    # Temporary connector-only audit access; remove after migration.
-    ipAllowList:
-      - source: 216.24.60.108/32
-        description: Temporary migration audit
-      - source: 216.24.60.109/32
-        description: Temporary migration audit
-      - source: 216.24.60.110/32
-        description: Temporary migration audit
+    ipAllowList: []
