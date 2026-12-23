@@ -59,19 +59,19 @@ class AIService:
             try:
                 genai.configure(api_key=settings.GEMINI_API_KEY)
                 # 'gemini-pro' was retired from the Gemini API; pick the first
-                # available modern model at runtime (config override > 2.0-flash >
-                # 2.5-flash > 1.5-flash) so a renamed/deprecated model never breaks chat.
+                # available modern model at runtime (config override > 2.5-flash >
+                # 2.0-flash > 1.5-flash) so a renamed/deprecated model never breaks chat.
                 self.gemini_model = getattr(settings, "GEMINI_MODEL", None) or None
                 if not self.gemini_model:
                     try:
                         available = [m.name.split("models/")[-1] for m in genai.list_models()]
-                        for candidate in ("gemini-2.0-flash", "gemini-2.5-flash", "gemini-1.5-flash"):
+                        for candidate in ("gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"):
                             if candidate in available:
                                 self.gemini_model = candidate
                                 break
                     except Exception as list_err:
                         logger.warning(f"Could not list Gemini models, using default: {list_err}")
-                self.gemini_model = self.gemini_model or "gemini-2.0-flash"
+                self.gemini_model = self.gemini_model or "gemini-2.5-flash"
                 self.gemini_client = genai.GenerativeModel(self.gemini_model)
                 logger.info(f"Gemini AI client initialized (model: {self.gemini_model})")
             except Exception as e:
@@ -605,7 +605,7 @@ async def stream_ai_response(
         yield AIResponse(
             content=chunk,
             provider=ai_service.gemini_client is not None and AIProvider.GEMINI or AIProvider.OPENAI,
-            model=getattr(ai_service, 'gemini_model', None) or 'gemini-2.0-flash',
+            model=getattr(ai_service, 'gemini_model', None) or 'gemini-2.5-flash',
             tokens_used=0,
             finish_reason="streaming"
         )

@@ -7,7 +7,6 @@ before seeding accounts or content.
 
 from sqlalchemy import select
 
-from app.core.database import AsyncSessionLocal
 from app.models.tenant import Tenant
 
 
@@ -18,6 +17,7 @@ async def ensure_default_tenant() -> int:
     IntegrityError on the unique slug, which we swallow after
     re-reading the row.
     """
+    from app.core.database import AsyncSessionLocal
     async with AsyncSessionLocal() as db:
         tenant = (await db.execute(select(Tenant).order_by(Tenant.id).limit(1))).scalars().first()
         if tenant:

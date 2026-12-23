@@ -268,7 +268,7 @@ const QuestionIntelligencePage = () => {
               <select value={strategy} onChange={(e) => setStrategy(e.target.value)} className={input}>
                 <option value="hybrid">Hybrid (RRF)</option>
                 <option value="keyword">Keyword (BM25)</option>
-                <option value="semantic">Semantic (dense)</option>
+                <option value="semantic">Similarity ranking</option>
               </select>
               <button disabled={searching || !query.trim()} className="btn btn-primary disabled:opacity-50">
                 {searching ? 'Searching…' : 'Search'}

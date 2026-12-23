@@ -24,7 +24,6 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 from sqlalchemy import select
-from app.core.database import AsyncSessionLocal
 from app.core.config import demo_account_enabled, settings
 from app.models.user import User, UserRole, UserStatus
 from app.core.auth import AuthManager
@@ -105,6 +104,7 @@ async def _upsert_user(db, *, email: str, username: str, full_name: str,
 
 async def seed_demo_user() -> None:
     """Legacy entry point: demo (student) + admin seeding."""
+    from app.core.database import AsyncSessionLocal
     from app.utils.bootstrap import ensure_default_tenant
 
     await ensure_default_tenant()

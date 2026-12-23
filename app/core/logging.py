@@ -6,9 +6,41 @@ Provides structured logging with proper formatting, handlers, and integration wi
 import logging
 import logging.config
 import sys
+import re
 from typing import Dict, Any
 
 from app.core.config import settings
+
+
+def redact_secrets(message: str) -> str:
+    """Mask configured credentials and common URL/header secret formats."""
+    for name in ("GEMINI_API_KEY", "OPENAI_API_KEY", "SUPABASE_SERVICE_ROLE_KEY",
+                 "SUPABASE_SECRET_KEY", "AWS_SECRET_ACCESS_KEY", "JWT_SECRET",
+                 "SMTP_PASSWORD"):
+        value = getattr(settings, name, None)
+        if value:
+            message = message.replace(str(value), "[REDACTED]")
+    message = re.sub(r"(?i)([?&](?:key|api_key|apikey|token|access_token|signature)=)[^\s&\"']+",
+                     r"\1[REDACTED]", message)
+    message = re.sub(r"(?i)(postgres(?:ql)?(?:\+asyncpg)?://[^:/\s]+:)[^@\s]+@",
+                     r"\1[REDACTED]@", message)
+    message = re.sub(r"(?i)((?:authorization|x-goog-api-key|apikey|api-key)[\"']?\s*[:=]\s*[\"']?(?:bearer\s+)?)[^\s,;\"'}]+",
+                     r"\1[REDACTED]", message)
+    return message
+
+
+class SecretSafeFormatter(logging.Formatter):
+    """Redact after formatting, including tracebacks and exception messages."""
+    def format(self, record: logging.LogRecord) -> str:
+        return redact_secrets(super().format(record))
+
+
+class SecretSafeFilter(logging.Filter):
+    """Sanitize message arguments before records reach file/console handlers."""
+    def filter(self, record: logging.LogRecord) -> bool:
+        record.msg = redact_secrets(record.getMessage())
+        record.args = ()
+        return True
 
 
 def setup_logging() -> None:
@@ -20,11 +52,13 @@ def setup_logging() -> None:
         "disable_existing_loggers": False,
         "formatters": {
             "default": {
-                "format": "%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+                "()": "app.core.logging.SecretSafeFormatter",
+                "fmt": "%(asctime)s - %(name)s - %(levelname)s - %(message)s",
                 "datefmt": "%Y-%m-%d %H:%M:%S"
             },
             "detailed": {
-                "format": "%(asctime)s - %(name)s - %(levelname)s - %(pathname)s:%(lineno)d - %(funcName)s - %(message)s",
+                "()": "app.core.logging.SecretSafeFormatter",
+                "fmt": "%(asctime)s - %(name)s - %(levelname)s - %(pathname)s:%(lineno)d - %(funcName)s - %(message)s",
                 "datefmt": "%Y-%m-%d %H:%M:%S"
             },
             "json": {
@@ -32,14 +66,17 @@ def setup_logging() -> None:
                 "format": "%(asctime)s %(name)s %(levelname)s %(pathname)s %(lineno)d %(funcName)s %(message)s"
             }
         },
+        "filters": {"secrets": {"()": "app.core.logging.SecretSafeFilter"}},
         "handlers": {
             "console": {
+                "filters": ["secrets"],
                 "class": "logging.StreamHandler",
                 "level": "INFO",
                 "formatter": "default",
                 "stream": sys.stdout
             },
             "file": {
+                "filters": ["secrets"],
                 "class": "logging.handlers.RotatingFileHandler",
                 "level": "INFO",
                 "formatter": "detailed",
@@ -48,6 +85,7 @@ def setup_logging() -> None:
                 "backupCount": 5
             },
             "error_file": {
+                "filters": ["secrets"],
                 "class": "logging.handlers.RotatingFileHandler",
                 "level": "ERROR",
                 "formatter": "detailed",
@@ -57,6 +95,9 @@ def setup_logging() -> None:
             }
         },
         "loggers": {
+            # HTTP client INFO logs may contain signed URLs or query credentials.
+            "httpx": {"level": "WARNING"},
+            "httpcore": {"level": "WARNING"},
             "app": {
                 "level": "DEBUG" if settings.DEBUG else "INFO",
                 "handlers": ["console", "file", "error_file"],
