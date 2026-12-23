@@ -2149,3 +2149,30 @@ html { color-scheme: dark; }
   .study-main-actions { gap:12px; margin-bottom:16px; }
   .study-desk__row { min-height:66px; }
 }
+
+/* Final SmartPYQ navigation: compact horizontal floating pill on laptops,
+   five direct destinations on phones. */
+@media (min-width: 768px) {
+  .fh__pill { border-radius: 999px; min-height: 58px; gap: 10px; padding: 7px 12px; background: #1d1a24; box-shadow: none; }
+  .fh__logo-img { height: 33px; }
+  .fh__nav-item { flex-direction: row; align-items: center; justify-content: center; gap: 6px; min-height: 40px; min-width: 0; padding: 8px 12px; border: 1px solid transparent; border-radius: 999px; color: #ccc3d8; }
+  .fh__nav-item--active { border-color: #d2bbff; background: #523787; color: #eaddff; }
+  .fh__nav-icon { width: 17px; height: 17px; flex-shrink: 0; }
+  .fh__nav-label { font-size: 13px; white-space: nowrap; }
+  .fh__nav-indicator { display: none; }
+  .fh__right { border-left: 1px solid #4a4455; padding-left: 8px; }
+}
+@media (min-width: 768px) and (max-width: 930px) {
+  .fh__pill { gap: 4px; padding: 6px 7px; }
+  .fh__logo-img { height: 28px; }
+  .fh__nav-item { padding: 7px 6px; gap: 4px; }
+  .fh__nav-label { font-size: 11px; }
+  .fh__nav-icon { width: 15px; height: 15px; }
+  .fh__right { padding-left: 4px; }
+}
+@media (max-width: 767px) {
+  .mtb { box-shadow: none; background: #100d16; }
+  .mtb__item--active { color: #d2bbff; background: transparent; }
+  .mtb__item--active .mtb__label { font-weight: 700; }
+  .mtb__label { font-size: 10px; }
+}
