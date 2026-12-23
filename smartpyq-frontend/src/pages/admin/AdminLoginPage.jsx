@@ -10,6 +10,7 @@ const AdminLoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [waitingForServer, setWaitingForServer] = useState(false);
   const { adminLogin, isAuthenticated, isLoading, isAdmin } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -21,6 +22,15 @@ const AdminLoginPage = () => {
       navigate(from, { replace: true });
     }
   }, [isLoading, isAuthenticated, isAdmin, navigate, from]);
+
+  useEffect(() => {
+    if (!isSubmitting) {
+      setWaitingForServer(false);
+      return;
+    }
+    const timer = setTimeout(() => setWaitingForServer(true), 15000);
+    return () => clearTimeout(timer);
+  }, [isSubmitting]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -138,8 +148,13 @@ const AdminLoginPage = () => {
                 disabled={isSubmitting}
                 className="w-full rounded-lg bg-linear-to-r from-emerald-500 to-accent-600 px-4 py-2.5 font-semibold text-white shadow-lg transition hover:from-emerald-400 hover:to-accent-500 disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                {isSubmitting ? 'Verifying…' : 'Sign in to Admin'}
+                {isSubmitting ? (waitingForServer ? 'Waiting for server…' : 'Verifying…') : 'Sign in to Admin'}
               </button>
+              {waitingForServer && (
+                <p className="text-sm text-gray-400" role="status">
+                  The backend may be waking from idle. Your sign-in is still running; please wait.
+                </p>
+              )}
             </form>
 
             
