@@ -95,7 +95,7 @@ const FuturisticHeader = memo(() => {
               <Link key={item.name} to={item.href} viewTransition
                 onClick={item.name === 'Home' ? handleHomeClick : undefined}
                 className={'fh__nav-item' + (active ? ' fh__nav-item--active' : '')}
-                aria-current={active ? 'page' : undefined} aria-label={item.name}>
+                aria-current={active ? 'page' : undefined} aria-label={item.description || item.name} title={item.description || undefined}>
                 <Icon className='fh__nav-icon' aria-hidden='true' />
                 <span className='fh__nav-label'>{item.name}</span>
                 {active && <motion.div className='fh__nav-indicator' layoutId='fh-indicator'

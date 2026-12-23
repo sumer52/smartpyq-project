@@ -94,20 +94,19 @@ const SearchPage = () => {
   return (
     <div className="min-h-screen">
       <main className="max-w-4xl mx-auto px-4 py-8">
-        <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
+        <motion.div initial={false} animate={{ opacity: 1, y: 0 }} className="mb-5">
           <div className="flex items-center gap-3 mb-2">
             <div className="w-10 h-10 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center">
               <Search className="h-5 w-5 text-brand-400" />
             </div>
-            <h1 className="text-3xl font-bold text-white">Search</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold text-white">Search papers &amp; questions</h1>
           </div>
           <p className="text-gray-400 sm:ml-13">
             Find question papers and the questions inside them — by subject, course, topic, or year.
           </p>
         </motion.div>
 
-        <StudyCallout title="Search in conversation" description="Let the assistant find matching papers and questions, then analyze them or start practice." mode="search" prompt={q ? "Find " + q : ""} label="Search in AI chat" />
-        <GlowEffect className="mb-8" color="rgba(210,187,255,0.12)" size={400}>
+        <GlowEffect className="mb-4" color="rgba(210,187,255,0.12)" size={400}>
           <form onSubmit={submit} role="search">
             <div className="flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
@@ -116,7 +115,7 @@ const SearchPage = () => {
                   type="search"
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
-                  placeholder="Try “DBMS 2023”, “Operating Systems”, “B.Sc”"
+                  placeholder="Try “DBMS 2023” or a topic"
                   aria-label="Search papers and questions"
                   className="w-full bg-white/5 border border-white/10 rounded-xl pl-12 pr-11 py-3.5 sm:py-3 text-white placeholder-gray-500 focus:outline-hidden focus:border-brand-500/50 min-h-[48px] transition-colors"
                 />
@@ -137,6 +136,7 @@ const SearchPage = () => {
             </div>
           </form>
         </GlowEffect>
+        <StudyCallout title="Search in conversation" description="Let the assistant find matching papers and questions, then analyze them or start practice." mode="search" prompt={q ? "Find " + q : ""} label="Search in AI chat" />
 
         {error && (
           <ErrorState
@@ -186,7 +186,7 @@ const SearchPage = () => {
                     return (
                       <motion.div
                         key={paper.id}
-                        initial={{ opacity: 0, y: 8 }}
+                        initial={false}
                         animate={{ opacity: 1, y: 0 }}
                         className="bg-white/5 backdrop-blur-sm rounded-xl border border-white/10 p-4 hover:border-brand-500/30 transition-colors"
                       >
@@ -230,7 +230,7 @@ const SearchPage = () => {
                   {questions.map((item) => (
                     <motion.div
                       key={item.id}
-                      initial={{ opacity: 0, y: 8 }}
+                      initial={false}
                       animate={{ opacity: 1, y: 0 }}
                       className="bg-white/5 backdrop-blur-sm rounded-xl border border-white/10 p-4"
                     >

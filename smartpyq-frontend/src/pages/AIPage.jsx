@@ -1,16 +1,32 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, GraduationCap, BarChart3, BookOpen, Search, MessageCircle } from 'lucide-react';
+import { Sparkles, GraduationCap, BarChart3, BookOpen, Search, MessageCircle, Download, Plus, ChevronDown, ArrowUp } from 'lucide-react';
 import { apiClient, downloadStudyPdf, isPdfRequest, pdfAnswerPrompt, syncChatPractice } from '../lib/api';
 import ChatMarkdown from '../components/chat/ChatMarkdown';
-import StudyTools, { studyPlaceholder } from '../components/chat/StudyTools';
+import StudyTools, { studyModes, studyPlaceholder } from '../components/chat/StudyTools';
 import { contextualPrompt } from '../lib/contextualPrompt';
 import { useSearchParams } from 'react-router-dom';
 import MagneticButton from '../components/ui/MagneticButton';
 import CursorGlow from '../components/ui/CursorGlow';
 import BorderBeam from '../components/ui/BorderBeam';
 import { STUDY_MODES } from '../lib/studyLinks';
+import './AIPage.css';
+
+const mobileChat = () => window.matchMedia('(max-width: 767px)').matches;
+const quickTools = [
+  { Icon: GraduationCap, mode: 'plan', title: 'Plan my exam', description: 'Section A & B', prompt: 'Plan my exam' },
+  { Icon: BarChart3, mode: 'analysis', title: 'Analyze PYQs', description: 'Repeated questions', prompt: '' },
+  { Icon: BookOpen, mode: 'practice', title: 'Practice', description: 'One question at a time', prompt: '' },
+  { Icon: Search, mode: 'search', title: 'Find papers', description: 'Search by subject or year', prompt: '' },
+];
+const mobilePlaceholders = {
+  auto: 'Ask anything…', plan: 'Tell me your stream…',
+  analysis: 'Subject and semester…', practice: 'What will you practice?',
+  search: 'Search papers or questions…', doubt: 'Ask your doubt…',
+};
+
 const AIPage = () => {
+  const [isMobile, setIsMobile] = useState(mobileChat);
   const [messages, setMessages] = useState([
     {
       id: 1,
@@ -47,6 +63,7 @@ const AIPage = () => {
   const messagesEndRef = useRef(null);
   const messagesRef = useRef(null);
   const inputRef = useRef(null);
+  const pageRef = useRef(null);
   // Monotonic id per send: a slow reply that lands after a newer one is dropped
   // instead of overwriting the newer conversation state.
   const lastRequestRef = useRef(0);
@@ -66,18 +83,63 @@ const AIPage = () => {
   // Scroll the message list itself, never the page: scrollIntoView on the end
   // marker also scrolled the document, which pushed the composer under the
   // fixed header on first load at some viewport sizes.
-  const scrollToBottom = () => {
+  const scrollToLatest = () => {
     const list = messagesRef.current;
     if (!list) return;
-    list.scrollTo({ top: list.scrollHeight, behavior: 'smooth' });
+    // A new long answer should open at its beginning, not below its
+    // conclusion. A short answer still fits at the bottom of the log.
+    if (messages.length === 1) { list.scrollTop = 0; return; }
+    const latest = list.querySelector('[data-message-id="' + messages[messages.length - 1].id + '"]');
+    if (latest && messages[messages.length - 1].type === 'ai') {
+      const top = latest.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop - 12;
+      list.scrollTop = Math.max(0, Math.min(top, list.scrollHeight - list.clientHeight));
+    } else {
+      list.scrollTop = list.scrollHeight;
+    }
   };
   useEffect(() => {
-    scrollToBottom();
+    scrollToLatest();
   }, [messages]);
   useEffect(() => {
-    // Focus input on mount, without scrolling the page to it.
-    inputRef.current?.focus({ preventScroll: true });
+    // Don't summon a mobile keyboard until the student chooses to type.
+    if (!mobileChat()) inputRef.current?.focus({ preventScroll: true });
   }, []);
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const shell = pageRef.current?.closest('.App--study-chat');
+    if (!shell) return undefined;
+    let restingHeight = window.innerHeight;
+    const resize = () => {
+      const phone = mobileChat();
+      setIsMobile(phone);
+      if (!phone) {
+        shell.style.removeProperty('--ai-visible-height');
+        shell.removeAttribute('data-ai-keyboard');
+        return;
+      }
+      const height = viewport?.height || window.innerHeight;
+      const editing = document.activeElement === inputRef.current;
+      if (!editing) restingHeight = Math.max(window.innerHeight, height);
+      const keyboard = Math.max(window.innerHeight, restingHeight) - height > 110;
+      shell.style.setProperty('--ai-visible-height', `${Math.floor(height)}px`);
+      shell.toggleAttribute('data-ai-keyboard', keyboard);
+    };
+    resize();
+    viewport?.addEventListener('resize', resize);
+    window.addEventListener('resize', resize);
+    return () => {
+      viewport?.removeEventListener('resize', resize);
+      window.removeEventListener('resize', resize);
+      shell.style.removeProperty('--ai-visible-height');
+      shell.removeAttribute('data-ai-keyboard');
+    };
+  }, []);
+  useEffect(() => {
+    const input = inputRef.current;
+    if (!input) return;
+    input.style.height = 'auto';
+    input.style.height = `${Math.min(120, Math.max(48, input.scrollHeight))}px`;
+  }, [inputMessage, isMobile]);
   const handleSendMessage = async (message = inputMessage, selectedMode = studyMode, priorState = studyStateRef.current) => {
     const text = message.trim();
     if (!text || isLoading) return;
@@ -158,7 +220,7 @@ const AIPage = () => {
     return shuffled.slice(0, 3);
   };
   const handleKeyPress = (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && !mobileChat()) {
       e.preventDefault();
       handleSendMessage();
     }
@@ -177,6 +239,7 @@ const AIPage = () => {
     setInputMessage('');
     setIsLoading(false);
     setIsTyping(false);
+    setPdfStatus('');
     setMessages([
       {
         id: 1,
@@ -193,28 +256,52 @@ const AIPage = () => {
       }
     ]);
   };
+  const canExport = !isLoading && !pdfBusy && messages.some(m => m.type === 'ai' && m.id !== 1 && !m.isError);
+  const chooseMode = (mode) => {
+    setStudyMode(mode);
+    if (mode === 'doubt') studyStateRef.current = null;
+  };
+  const openQuickTool = ({mode, prompt}) => {
+    studyStateRef.current = null;
+    chooseMode(mode);
+    if (mode === 'plan') { handleSendMessage(prompt, mode, null); return; }
+    setInputMessage(prompt);
+    inputRef.current?.focus({ preventScroll: true });
+  };
   return (
-    <div className="min-h-screen">
+    <div ref={pageRef} className="ai-page min-h-screen">
+      <div className="ai-mobile-header">
+        <div className="ai-mobile-brand">
+          <img src="/smartpyq-mark.svg" width="30" height="30" alt="" />
+          <div><h1>SmartPYQ AI</h1><p>Study assistant</p></div>
+        </div>
+        <div className="ai-mobile-actions">
+          <button type="button" aria-label="Download answers (PDF)" title="Download answers (PDF)"
+            disabled={!canExport} onClick={() => exportPdf(messages.filter(m => m.id !== 1))}><Download size={20} aria-hidden="true" /></button>
+          <button type="button" aria-label="New chat" title="New chat" onClick={clearChat}><Plus size={22} aria-hidden="true" /></button>
+        </div>
+        {pdfStatus && <p className="ai-mobile-pdf-status" role="status">{pdfStatus}</p>}
+      </div>
       {/* Header */}
-      <div className="bg-white/5 border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-6">
+      <div className="ai-desktop-header bg-white/5 border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
-                <h1 className="text-xl sm:text-3xl font-bold text-white mb-1 sm:mb-2 flex items-center gap-2">
+                <h1 className="text-xl sm:text-2xl font-bold text-white mb-1 flex items-center gap-2">
                   <Sparkles className="h-6 w-6 text-brand-400" /> SmartPYQ AI Assistant
                 </h1>
-                <p className="text-sm sm:text-lg text-gray-300">
+                <p className="text-sm text-gray-300">
                   Exam plans, PYQ analysis, practice and answers in Hindi or English.
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
               <button type="button" className="btn btn-sm btn-secondary"
-                disabled={isLoading || pdfBusy || !messages.some(m => m.type === 'ai' && m.id !== 1 && !m.isError)}
+                disabled={!canExport}
                 onClick={() => exportPdf(messages.filter(m => m.id !== 1))}>
                 {pdfBusy ? 'Preparing PDF…' : 'Download answers (PDF)'}
               </button>
@@ -223,42 +310,59 @@ const AIPage = () => {
                 onClick={clearChat}
                 className="btn btn-sm btn-ghost"
               >
-                Clear Chat
+                New chat
               </motion.button>
               </div>
             </div>
           </motion.div>
         </div>
       </div>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+      <div className="ai-layout max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
+        <div className="ai-grid grid grid-cols-1 lg:grid-cols-4 gap-8">
           {/* Chat Interface */}
-          <div className="lg:col-span-3">
-            <BorderBeam className="rounded-xl" colorFrom="rgba(124,58,237,0.2)" colorTo="rgba(246,80,59,0.15)">
+          <div className="ai-chat-column lg:col-span-3">
+            <BorderBeam className="ai-chat-frame rounded-xl" colorFrom="rgba(124,58,237,0.2)" colorTo="rgba(246,80,59,0.15)">
             <CursorGlow
-              className="bg-white/5 rounded-xl shadow-xs border border-white/10 h-[max(340px,calc(100dvh-340px))] sm:h-[clamp(440px,65dvh,660px)]"
+              className="ai-chat-surface bg-white/5 rounded-xl shadow-xs border border-white/10 h-[max(340px,calc(100dvh-340px))] sm:h-[clamp(440px,65dvh,660px)]"
               contentClassName="flex h-full min-h-0 flex-col"
               glowColor="rgba(124,58,237,0.06)"
             >
               {/* Chat Messages */}
               <div
                 ref={messagesRef}
-                className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-6 space-y-4"
+                className="ai-conversation flex-1 min-h-0 overflow-y-auto p-3 sm:p-6 space-y-4"
                 role="log"
                 aria-live="polite"
                 aria-label="AI assistant conversation"
               >
+                {messages.length === 1 && (
+                  <div className="ai-mobile-welcome">
+                    <img src="/smartpyq-mark.svg" alt="" width="48" height="48" />
+                    <h2>What are you studying?</h2>
+                    <p>Choose a study tool, or ask a question in Hindi or English.</p>
+                    <div className="ai-quick-tools">
+                      {quickTools.map(({Icon, ...tool}) => (
+                        <button key={tool.mode} type="button" onClick={() => openQuickTool(tool)}>
+                          <Icon size={19} aria-hidden="true" />
+                          <span><strong>{tool.title}</strong><small>{tool.description}</small></span>
+                        </button>
+                      ))}
+                    </div>
+                    <p className="ai-welcome-note">Model papers are revision suggestions, not guaranteed exam questions.</p>
+                  </div>
+                )}
                 <AnimatePresence>
                   {messages.map((message) => (
                     <motion.div
                       key={message.id}
-                      className={`flex ${message.type === 'user' ? 'justify-end' : 'justify-start'}`}
-                      initial={{ opacity: 0, y: 20, scale: 0.95 }}
+                      data-message-id={message.id}
+                      className={`ai-message ai-message--${message.type} ${message.id === 1 ? 'ai-message--initial' : ''} flex ${message.type === 'user' ? 'justify-end' : 'justify-start'}`}
+                      initial={false}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: -20, scale: 0.95 }}
                       transition={{ duration: 0.3 }}
                     >
-                      <div className={`max-w-[80%] ${message.type === 'user' ? 'order-2' : 'order-1'}`}>
+                      <div className={`ai-message-content max-w-[80%] ${message.type === 'user' ? 'order-2' : 'order-1'}`}>
                         {message.type === 'ai' && (
                           <div className="flex items-center mb-2">
                             <div className="w-8 h-8 bg-linear-to-r from-brand-500 to-accent-500 rounded-full flex items-center justify-center text-white text-sm font-medium mr-2">
@@ -270,7 +374,7 @@ const AIPage = () => {
                           </div>
                         )}
                         <div
-                          className={`rounded-2xl px-4 py-3 ${
+                          className={`ai-message-bubble rounded-2xl px-4 py-3 ${
                             message.type === 'user'
                               ? 'bg-linear-to-r from-brand-600 to-accent-600 text-white'
                               : message.isError
@@ -313,8 +417,8 @@ const AIPage = () => {
                         {/* AI Suggestions */}
                         {message.type === 'ai' && message.suggestions && (
                           <motion.div 
-                            className="mt-3 flex flex-wrap gap-2"
-                            initial={{ opacity: 0, y: 10 }}
+                            className="ai-followups mt-3 flex flex-wrap gap-2"
+                            initial={false}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.3, delay: 0.2 }}
                           >
@@ -322,6 +426,7 @@ const AIPage = () => {
                               <motion.button
                                 key={index}
                                 onClick={() => handleSuggestionClick(suggestion)}
+                                disabled={isLoading}
                                 className="btn btn-sm btn-ghost btn-pill"
                               >
                                 {suggestion}
@@ -338,7 +443,7 @@ const AIPage = () => {
                   {isTyping && (
                     <motion.div
                       className="flex justify-start"
-                      initial={{ opacity: 0, y: 20 }}
+                      initial={false}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -20 }}
                       transition={{ duration: 0.3 }}
@@ -364,14 +469,23 @@ const AIPage = () => {
                 <div ref={messagesEndRef} />
               </div>
               {/* Input Area */}
-              <div className="border-t border-white/10 p-2.5 sm:p-4">
-                <StudyTools mode={studyMode} disabled={isLoading} onChange={(mode) => {
-                  setStudyMode(mode);
-                  if (mode === 'doubt') studyStateRef.current = null;
-                  inputRef.current?.focus();
-                }} />
-                <div className="flex items-end space-x-3">
-                  <div className="flex-1">
+              <div className="ai-composer border-t border-white/10 p-2.5 sm:p-4">
+                <div className="ai-desktop-modes"><StudyTools mode={studyMode} disabled={isLoading} onChange={(mode) => {
+                  chooseMode(mode);
+                  inputRef.current?.focus({ preventScroll: true });
+                }} /></div>
+                <div className="ai-mobile-mode">
+                  <label htmlFor="ai-mobile-mode">Study mode</label>
+                  <div className="ai-mode-select">
+                    <select id="ai-mobile-mode" aria-label="Study mode" value={studyMode}
+                      onChange={(e) => chooseMode(e.target.value)} disabled={isLoading}>
+                      {studyModes.map(({id, label}) => <option key={id} value={id}>{id === 'auto' ? 'Auto · All tools' : label}</option>)}
+                    </select>
+                    <ChevronDown size={16} aria-hidden="true" />
+                  </div>
+                </div>
+                <div className="ai-composer-row flex items-end space-x-3">
+                  <div className="ai-input-wrap flex-1">
                     <textarea
                       ref={inputRef}
                       id="ai-page-message"
@@ -379,9 +493,10 @@ const AIPage = () => {
                       value={inputMessage}
                       onChange={(e) => setInputMessage(e.target.value)}
                       onKeyDown={handleKeyPress}
-                      placeholder={studyPlaceholder(studyMode)}
+                      placeholder={isMobile ? mobilePlaceholders[studyMode] || mobilePlaceholders.auto : studyPlaceholder(studyMode)}
                       className="w-full px-4 py-3 border border-white/15 rounded-xl focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500/50 resize-none transition-colors bg-white/5 text-white placeholder-gray-500"
                       rows={1}
+                      enterKeyHint="enter"
                       style={{ minHeight: '48px', maxHeight: '120px' }}
                       disabled={isLoading}
                     />
@@ -391,7 +506,7 @@ const AIPage = () => {
                     disabled={!inputMessage.trim() || isLoading}
                     aria-label="Send message"
                     title="Send message"
-                    className="btn btn-primary btn-lg"
+                    className="ai-send btn btn-primary btn-lg"
                   >
                     {isLoading ? (
                       <svg className="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
@@ -399,13 +514,14 @@ const AIPage = () => {
                         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                       </svg>
                     ) : (
-                      <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="ai-desktop-send h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
                       </svg>
                     )}
+                    {!isLoading && <ArrowUp className="ai-mobile-send" size={22} aria-hidden="true" />}
                   </MagneticButton>
                 </div>
-                <p className="hidden sm:block text-xs text-gray-500 mt-2">
+                <p className="ai-desktop-hint hidden sm:block text-xs text-gray-500 mt-2">
                   Press Enter to send, Shift+Enter for new line
                 </p>
               </div>
@@ -413,7 +529,7 @@ const AIPage = () => {
             </BorderBeam>
           </div>
           {/* Sidebar */}
-          <div className="space-y-6">
+          <div className="ai-sidebar space-y-6">
             
             <section className="rounded-xl border border-white/10 bg-white/5 p-4">
               <h2 className="text-lg font-semibold text-white mb-3">Start studying</h2>

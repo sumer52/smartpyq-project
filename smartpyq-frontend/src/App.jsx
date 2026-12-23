@@ -151,11 +151,12 @@ const router = createBrowserRouter([
 ]);
 
 function AppLayout() {
+  const { pathname } = useLocation();
   return (
     <AuthProvider>
       <AcademicProvider>
       <IntroExperienceProvider>
-      <div className="App min-h-screen" style={{position:"relative",zIndex:10}}>
+      <div className={`App min-h-screen${pathname === '/ai' ? ' App--study-chat' : ''}`} style={{position:"relative",zIndex:10}}>
         <SkipLink />
         <ScrollProgress />
 
