@@ -1,14 +1,14 @@
 /* The dedicated SmartPYQ study workspace follows the supplied calm laptop
    and phone designs, with one responsive conversation and one real composer. */
 .App--study-chat {
-  --ai-ink: #15121b;
-  --ai-panel: #221e28;
-  --ai-high: #2c2833;
+  --ai-ink: var(--color-surface);
+  --ai-panel: var(--color-surface-container);
+  --ai-high: var(--color-surface-high);
   --ai-rule: #352d40;
-  --ai-text: #e8dfee;
-  --ai-muted: #ccc3d8;
-  --ai-accent: #d2bbff;
-  --ai-selected: #523787;
+  --ai-text: var(--color-on-surface);
+  --ai-muted: var(--color-on-surface-variant);
+  --ai-accent: var(--color-brand-300);
+  --ai-selected: var(--color-brand-700);
   display: flex;
   flex-direction: column;
   height: 100dvh;
@@ -17,8 +17,7 @@
   background: var(--ai-ink);
 }
 .App--study-chat > footer,
-.App--study-chat .floating-chat,
-.App--study-chat .study-atmosphere { display: none; }
+.App--study-chat .floating-chat { display: none; }
 .App--study-chat .page-content {
   display: flex;
   flex-direction: column;

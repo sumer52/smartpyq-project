@@ -107,10 +107,11 @@ async def index_missing_approved(*, session_factory=None, limit=BATCH_SIZE):
 
 async def approved_index_loop():
     # Run alongside the app, not inside the startup readiness transaction.
-    await asyncio.sleep(5)
+    # Let the production worker warm up before background OCR competes with requests.
+    await asyncio.sleep(90 if is_neon_url(settings.DATABASE_URL) else 5)
     while True:
         try:
-            await index_missing_approved()
+            await index_missing_approved(limit=1 if is_neon_url(settings.DATABASE_URL) else BATCH_SIZE)
         except Exception as exc:
             logger.warning("approved_index_sweep_failed reason=%s", type(exc).__name__)
         await asyncio.sleep(sweep_interval())

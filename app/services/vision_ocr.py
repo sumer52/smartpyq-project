@@ -117,7 +117,7 @@ def _model_for(provider: Optional[str]) -> str:
     if override:
         return override
     if provider == "gemini":
-        return getattr(settings, "GEMINI_MODEL", None) or "gemini-2.0-flash"
+        return getattr(settings, "GEMINI_MODEL", None) or "gemini-2.5-flash"
     return getattr(settings, "OPENAI_MODEL", None) or "gpt-4o-mini"
 
 
@@ -177,7 +177,7 @@ def _gemini_request(image_b64: str, mime: str, timeout: float, model: str | None
     }
     response = httpx.post(
         url,
-        params={"key": settings.GEMINI_API_KEY},
+        headers={"x-goog-api-key": settings.GEMINI_API_KEY},
         json=payload,
         timeout=timeout,
     )

@@ -1,5 +1,6 @@
 """Analysis, questions, bookmarks, and practice API endpoints."""
 
+import asyncio
 import logging
 import os
 import re
@@ -144,12 +145,12 @@ async def start_analysis(
             qcnt = (await db.execute(select(func.count(Question.id)).filter(Question.paper_id == pid))).scalar() or 0
             if qcnt > 0:
                 continue
-            pdf_path, is_temp = _resolve_pdf(paper)
+            pdf_path, is_temp = await asyncio.to_thread(_resolve_pdf, paper)
             if not pdf_path:
                 logger.warning(f"Analysis: no readable PDF for paper {pid} (file_type={paper.file_type})")
                 continue
             try:
-                extracted, _meta, _pages = extract_questions_from_file(pdf_path)
+                extracted, _meta, _pages = await asyncio.to_thread(extract_questions_from_file, pdf_path)
             except Exception as ext_err:
                 # One unreadable paper must not fail the whole batch.
                 logger.warning(f"Analysis: extraction failed for paper {pid}: {ext_err}")

@@ -30,6 +30,9 @@ from PIL import Image, ImageOps
 
 try:  # pragma: no cover - exercised implicitly by the tests
     import cv2
+    from app.core.config import settings
+    if settings.ENV == "production":
+        cv2.setNumThreads(1)
 except Exception:  # noqa: BLE001 - optional dependency
     cv2 = None  # type: ignore[assignment]
 
@@ -84,7 +87,7 @@ def opencv_available() -> bool:
 def load_image(source: Any) -> Image.Image:
     """Load a path or bytes into an RGB image with EXIF rotation applied."""
     if isinstance(source, Image.Image):
-        img = source.copy()
+        img = source
     elif isinstance(source, (bytes, bytearray)):
         img = Image.open(io.BytesIO(source))
     else:
@@ -96,6 +99,15 @@ def load_image(source: Any) -> Image.Image:
             f"{MAX_PIXELS // 1_000_000} megapixels. Please upload a smaller photo."
         )
 
+    # JPEG draft reduces decoding memory for large phone photos; resize
+    # before RGB conversion/EXIF rotation/array allocation. Work on a copy
+    # if the input is an already-decoded PIL object; never modify disk files.
+    if max(img.size) > MAX_SIDE:
+        if getattr(img, "format", None) == "JPEG":
+            img.draft("RGB", (MAX_SIDE, MAX_SIDE))
+        img = _cap(img)
+    else:
+        img = img.copy()
     img = ImageOps.exif_transpose(img)
     if img.mode in ("RGBA", "LA") or (img.mode == "P" and "transparency" in img.info):
         # Flatten transparency onto white: transparent phone screenshots would

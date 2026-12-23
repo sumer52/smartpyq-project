@@ -13,6 +13,8 @@ import os
 import re
 import logging
 import tempfile
+import threading
+from functools import wraps
 from typing import Dict, List, Optional, Any, Tuple
 from dataclasses import dataclass, field, asdict
 
@@ -29,6 +31,17 @@ SUPPORTED_MIME_TYPES = {
     'image/webp',
 }
 MAX_FILE_SIZE = 50 * 1024 * 1024  # 50MB
+MAX_RASTER_SIDE = 2000
+_document_lock = threading.RLock()
+
+
+def serialized_document(fn):
+    """Single document worker per process; prevents concurrent OCR buffers."""
+    @wraps(fn)
+    def run(*args, **kwargs):
+        with _document_lock:
+            return fn(*args, **kwargs)
+    return run
 
 
 @dataclass
@@ -244,33 +257,22 @@ def ocr_pdf_page(pdf_path: str, page_num: int) -> str:
     """OCR a single page of a PDF by converting it to image first."""
     try:
         import fitz
-        doc = fitz.open(pdf_path)
-        if page_num >= len(doc):
-            doc.close()
-            return ""
-        page = doc[page_num]
-        # Render page to image (higher DPI for better OCR)
-        mat = fitz.Matrix(2, 2)  # 2x zoom for better quality
-        pix = page.get_pixmap(matrix=mat)
-        img_data = pix.tobytes("png")
-        doc.close()
-
-        # Save to temp file and OCR
-        with tempfile.NamedTemporaryFile(suffix='.png', delete=False) as tmp:
-            tmp.write(img_data)
-            tmp_path = tmp.name
-
-        try:
-            # Pages rendered from a scanned/merged PDF go through the same
-            # orientation and quality pipeline as a directly uploaded photo.
-            from PIL import Image as _PILImage
+        from PIL import Image as _PILImage
+        with fitz.open(pdf_path) as doc:
+            if page_num >= len(doc):
+                return ""
+            page = doc[page_num]
+            longest = max(page.rect.width, page.rect.height)
+            zoom = min(2.0, MAX_RASTER_SIDE / max(1, longest))
+            pix = page.get_pixmap(matrix=fitz.Matrix(zoom, zoom), colorspace=fitz.csRGB, alpha=False)
             page_img = _PILImage.frombytes("RGB", (pix.width, pix.height), pix.samples)
+            del pix
+        try:
             text, metrics = _ocr_prepared_page(page_img)
-            global _last_page_metrics
             _last_page_metrics.append(metrics)
             return text
         finally:
-            os.unlink(tmp_path)
+            page_img.close()
     except Exception as e:
         logger.warning(f"OCR failed for PDF page {page_num}: {e}")
         return ""
@@ -429,10 +431,13 @@ def _ocr_prepared_page(img) -> Tuple[str, Dict[str, Any]]:
     The original upload is never modified: this works on a decoded copy and
     returns both the text and a description of what was done to the page.
     """
-    from app.services.image_pipeline import normalize_image
+    from app.services.image_pipeline import normalize_image, load_image
     from app.services.orientation import detect_orientation
 
     from app.services.image_pipeline import ImageMetrics
+
+    # Cap the working image before orientation and enhancement allocate buffers.
+    img = load_image(img)
 
     # A preprocessing failure must not cost the upload: fall back to reading
     # the page exactly as it was sent. OCR failures, on the other hand, are
@@ -491,7 +496,10 @@ def _ocr_prepared_page(img) -> Tuple[str, Dict[str, Any]]:
 
 
 def ocr_image(image_path: str) -> str:
-    """OCR an image file using pytesseract."""
+    """OCR an image file using local engines only when explicitly enabled."""
+    from app.core.config import settings
+    if not settings.ENABLE_OCR:
+        raise ValueError("Local OCR is disabled. Use a readable PDF or configure vision OCR.")
     try:
         from PIL import Image
         import pytesseract
@@ -1019,6 +1027,7 @@ def _detect_question_type(text: str) -> str:
 
 # ─── Main Analysis Function ──────────────────────────────────────────────────
 
+@serialized_document
 def analyze_document(file_path: str, filename: str = "", source_url: str = "") -> AnalysisResult:
     """
     Analyze a PDF or image file and extract metadata and questions.
@@ -1067,8 +1076,8 @@ def analyze_document(file_path: str, filename: str = "", source_url: str = "") -
         else:
             # Photographed page: orient, rectify, clean up, then read it.
             from PIL import Image as _PILImage
-            photo = _PILImage.open(file_path)
-            raw_text, metrics = _ocr_prepared_page(photo)
+            with _PILImage.open(file_path) as photo:
+                raw_text, metrics = _ocr_prepared_page(photo)
             result.image_metrics = metrics
             result.page_count = 1
 

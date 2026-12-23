@@ -161,7 +161,8 @@ function AppLayout() {
         <ScrollProgress />
 
         <div className="study-atmosphere" aria-hidden="true">
-          <div className="study-atmosphere__light" />
+          <div className="study-atmosphere__light" key={pathname} />
+          <div className="study-atmosphere__lines" />
         </div>
         <FuturisticHeader />
         <ScrollToTop />

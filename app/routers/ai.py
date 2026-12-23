@@ -150,7 +150,6 @@ async def similar_questions(
 
     documents = corpus_documents(corpus)
     semantic = SemanticIndex(documents)
-    vectors = semantic._vectors
     index_of = {q.question_id: i for i, q in enumerate(corpus.questions)}
     target_index = index_of.get(target.question_id)
 
@@ -159,10 +158,10 @@ async def similar_questions(
         if question.question_id == target.question_id:
             continue
         cosine = None
-        if vectors is not None and target_index is not None:
+        if target_index is not None:
             other = index_of.get(question.question_id)
             if other is not None:
-                cosine = float(vectors[target_index] @ vectors[other])
+                cosine = semantic.pair_cosine(target_index, other)
         verdict = classify_pair(
             target.text, question.text,
             topic_left=target.topic, topic_right=question.topic,

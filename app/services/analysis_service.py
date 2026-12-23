@@ -2,7 +2,7 @@
 
 Async SQLAlchemy 2.x implementation. The AsyncSession is NEVER passed into a
 worker thread: database access uses ``select()`` + ``await`` on the event loop,
-while only pure-CPU work (TF-IDF matrix, cosine similarity, union-find) is
+while only pure-CPU work (sparse TF-IDF, cosine similarity, union-find) is
 offloaded to a thread via ``asyncio.to_thread``. The worker function receives
 plain Python lists and returns plain results — no session, no ORM objects.
 """
@@ -79,28 +79,32 @@ def repeat_pair(a: str, b: str) -> bool:
 def _cluster_similar(texts: List[str], threshold: float) -> List[List[int]]:
     """Complete-link clusters: each member must be a plausible repeat of
     every other member. The threshold remains a conservative similarity floor."""
-    try:
-        from sklearn.feature_extraction.text import TfidfVectorizer
-        from sklearn.metrics.pairwise import cosine_similarity
-    except ImportError:
-        logger.warning("scikit-learn not available; similar grouping disabled")
-        return []
+    from app.services.sparse_tfidf import normalized_vectors, cosine
+
     normalized = [clean_match_text(t) for t in texts]
     if len(normalized) < 2:
         return []
-    try:
-        matrix = TfidfVectorizer(max_features=5000, stop_words="english").fit_transform(normalized)
-    except ValueError:
-        return []
-    similarity = cosine_similarity(matrix)
+    vectors = normalized_vectors(normalized)
     groups: List[List[int]] = []
+    # Only groups whose first member shares a term can meet a positive
+    # cosine threshold. This avoids scanning unrelated groups and a dense
+    # quadratic matrix; complete-link evidence still applies to every member.
+    postings = defaultdict(set)
     for i, text in enumerate(normalized):
-        for group in groups:
-            if all(repeat_pair(text, normalized[j]) and similarity[i][j] >= threshold for j in group):
+        candidates = set()
+        for term in vectors[i]:
+            candidates.update(postings[term])
+        for group_id in sorted(candidates):
+            group = groups[group_id]
+            if all(cosine(vectors[i], vectors[j]) >= threshold
+                   and repeat_pair(text, normalized[j]) for j in group):
                 group.append(i)
                 break
         else:
+            group_id = len(groups)
             groups.append([i])
+            for term in vectors[i]:
+                postings[term].add(group_id)
     return [g for g in groups if len(g) >= 2]
 
 
@@ -232,7 +236,10 @@ async def group_exact(db: AsyncSession, subject: str) -> int:
         select(Question.id, Question.original_question_text, Question.normalized_question_text)
         .filter(Question.subject == subject)
     )).all()
-    grouped_ids = {qid for (qid,) in (await db.execute(select(QuestionGroupMember.question_id))).all()}
+    grouped_ids = {qid for (qid,) in (await db.execute(
+        select(QuestionGroupMember.question_id).join(Question, Question.id == QuestionGroupMember.question_id)
+        .where(Question.subject == subject)
+    )).all()}
 
     norm_map = defaultdict(list)
     for qid, original, normalized in rows:
@@ -282,7 +289,10 @@ async def group_similar(db: AsyncSession, subject: str, threshold: float = 0.65)
         select(Question.id, Question.original_question_text, Question.normalized_question_text)
         .filter(Question.subject == subject)
     )).all()
-    grouped_ids = {qid for (qid,) in (await db.execute(select(QuestionGroupMember.question_id))).all()}
+    grouped_ids = {qid for (qid,) in (await db.execute(
+        select(QuestionGroupMember.question_id).join(Question, Question.id == QuestionGroupMember.question_id)
+        .where(Question.subject == subject)
+    )).all()}
 
     ungrouped = [
         (qid, normalized, original)
