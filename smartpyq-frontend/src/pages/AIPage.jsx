@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, GraduationCap, BarChart3, BookOpen, Search, Download, Plus, ChevronDown, ArrowUp, PenSquare, UserRound, Loader2 } from 'lucide-react';
+import { Sparkles, GraduationCap, BarChart3, BookOpen, Search, Download, Plus, ChevronDown, ArrowUp, PenSquare, UserRound, Loader2, Paperclip, FileText, X, Image as ImageIcon } from 'lucide-react';
 import { apiClient, downloadStudyPdf, isPdfRequest, pdfAnswerPrompt, syncChatPractice } from '../lib/api';
 import ChatMarkdown from '../components/chat/ChatMarkdown';
 import { studyModes, studyPlaceholder } from '../components/chat/StudyTools';
@@ -8,6 +8,7 @@ import { contextualPrompt } from '../lib/contextualPrompt';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { STUDY_MODES } from '../lib/studyLinks';
+import { CHAT_FILE_LIMIT, CHAT_FILE_ACCEPT, mergeChatAttachments, fileKey, isChatImage, attachmentSize, isAttachmentPdfExport } from '../lib/chatAttachments';
 import './AIPage.css';
 
 const mobileChat = () => window.matchMedia('(max-width: 767px)').matches;
@@ -28,6 +29,25 @@ const mobilePlaceholders = {
   search: 'Search papers by subject or year…', doubt: 'Ask your doubt…',
 };
 const newSession = () => `session_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`;
+
+function AttachmentChip({ file, onRemove, disabled }) {
+  const [preview, setPreview] = useState('');
+  const image = isChatImage(file);
+  useEffect(() => {
+    if (!image) return undefined;
+    const url = URL.createObjectURL(file);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file, image]);
+  return (
+    <div className="ai-file-chip" title={file.name}>
+      {preview ? <img className="ai-file-thumbnail" src={preview} alt="" /> :
+        <span className="ai-file-icon">{image ? <ImageIcon size={18} /> : <FileText size={18} />}</span>}
+      <span className="ai-file-info"><strong>{file.name}</strong><small>{attachmentSize(file.size)}</small></span>
+      <button type="button" aria-label={`Remove ${file.name}`} disabled={disabled} onClick={onRemove}><X size={17} aria-hidden="true" /></button>
+    </div>
+  );
+}
 
 const AIPage = () => {
   const [isMobile, setIsMobile] = useState(mobileChat);
@@ -53,6 +73,27 @@ const AIPage = () => {
   const [studyMode, setStudyMode] = useState(linkedMode);
   const studyStateRef = useRef(null);
   const [inputMessage, setInputMessage] = useState(linkedPrompt);
+  const [attachments, setAttachments] = useState([]);
+  const [attachmentError, setAttachmentError] = useState('');
+  const fileInputRef = useRef(null);
+  const requestAbortRef = useRef(null);
+  const hasAttachments = attachments.length > 0;
+  const addFiles = (incoming) => {
+    if (isLoading) return;
+    const result = mergeChatAttachments(attachments, Array.from(incoming || []));
+    setAttachments(result.files);
+    setAttachmentError(result.error);
+    if (result.files.length) {
+      studyStateRef.current = null;
+      setStudyMode('doubt');
+    }
+  };
+  const removeFile = (file) => {
+    setAttachments(prev => prev.filter(f => fileKey(f) !== fileKey(file)));
+    setAttachmentError('');
+    if (attachments.length === 1) setStudyMode('auto');
+  };
+  useEffect(() => () => requestAbortRef.current?.abort(), []);
   const [isLoading, setIsLoading] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
   const [pdfBusy, setPdfBusy] = useState(false);
@@ -77,7 +118,10 @@ const AIPage = () => {
     const key = JSON.stringify([linkedMode, linkedPrompt]);
     if (key === linkedContextRef.current) return;
     linkedContextRef.current = key;
+    requestAbortRef.current?.abort();
     lastRequestRef.current += 1;
+    setAttachments([]);
+    setAttachmentError('');
     studyStateRef.current = null;
     setStudyMode(linkedMode);
     setInputMessage(linkedPrompt);
@@ -146,8 +190,13 @@ const AIPage = () => {
     input.style.height = `${Math.min(144, Math.max(isMobile ? 48 : messages.length === 1 ? 76 : 48, input.scrollHeight))}px`;
   }, [inputMessage, isMobile, messages.length]);
   const handleSendMessage = async (message = inputMessage, selectedMode = studyMode, priorState = studyStateRef.current) => {
-    const text = message.trim();
+    const files = [...attachments];
+    const text = message.trim() || (files.length ? 'Explain the attached material and help me study it.' : '');
     if (!text || isLoading) return;
+    const wantsPdf = files.length ? isAttachmentPdfExport(text) : isPdfRequest(text);
+    const controller = new AbortController();
+    requestAbortRef.current?.abort();
+    requestAbortRef.current = controller;
     const requestId = lastRequestRef.current + 1;
     lastRequestRef.current = requestId;
     const userMessage = {
@@ -155,27 +204,33 @@ const AIPage = () => {
       type: 'user',
       content: text,
       timestamp: new Date().toISOString(),
-      selectedMode, priorState
+      selectedMode, priorState,
+      attachmentNames: files.map(file => file.name)
     };
     setMessages(prev => [...prev, userMessage]);
     setInputMessage('');
+    setAttachmentError('');
     setIsLoading(true);
     setIsTyping(true);
     try {
       // apiClient (not a bare fetch) so the request has a deadline: the old
       // fetch had none, so a stalled backend left the spinner running forever.
-      const question = pdfAnswerPrompt(text);
+      const question = wantsPdf ? pdfAnswerPrompt(text) : text;
       // Preserve the original study query for exact paper lookup and guided steps.
-      const data = await apiClient.simpleChat(contextualPrompt(question, messages), sessionId, {
-        study: { study_query: text, study_mode: selectedMode, study_state: priorState }
-      });
+      const context = contextualPrompt(question, messages);
+      const data = files.length
+        ? await apiClient.chatWithFiles(context, sessionId, files, { signal: controller.signal })
+        : await apiClient.simpleChat(context, sessionId, {
+          study: { study_query: text, study_mode: selectedMode, study_state: priorState },
+          signal: controller.signal
+        });
       if (requestId !== lastRequestRef.current) return; // a newer send superseded this one
       const answer = typeof data?.response === 'string' ? data.response.trim() : '';
       if (!answer) {
         throw new Error('The AI assistant returned an empty answer.');
       }
       studyStateRef.current = data.study_state || null;
-      void syncChatPractice(data.study_state, priorState);
+      if (!files.length) void syncChatPractice(data.study_state, priorState);
       if (selectedMode === 'practice' && !data.study_state && /^\s*(stop|exit|end|quit)/i.test(text)) setStudyMode('auto');
       const reply = { id: Date.now() + 1, type: 'ai', content: answer,
         timestamp: new Date().toISOString(), suggestions: data.study_state?.mode === 'plan' ? data.study_state.guide_options || [] : data.study_state?.mode === 'practice' && data.study_state.practice_id
@@ -186,29 +241,32 @@ const AIPage = () => {
               ? ['Analyze these papers', 'Practice these papers']
               : data.study_state ? [] : generateSuggestions(text) };
       setMessages(prev => [...prev, reply]);
-      if (isPdfRequest(text)) void exportPdf([userMessage, reply]);
+      if (wantsPdf) void exportPdf([userMessage, reply]);
     } catch (error) {
       if (requestId !== lastRequestRef.current) return;
       if (import.meta.env.DEV) console.error('Chat API error:', error);
-      const reason = error?.code === 'TIMEOUT'
+      const detail = files.length && typeof error?.data?.detail === 'string' ? error.data.detail : '';
+      const reason = detail || (error?.code === 'TIMEOUT'
         ? 'The AI assistant did not respond in time.'
         : error?.name === 'BackendConfigurationError'
           ? 'The AI service is not configured for this deployment.'
           : error?.status
             ? `The AI assistant returned an error (HTTP ${error.status}).`
-            : 'The AI assistant could not be reached.';
+            : 'The AI assistant could not be reached.');
+      if (files.length) setInputMessage(text);
       setMessages(prev => [...prev, {
         id: Date.now() + 1,
         type: 'ai',
-        content: `${reason} Please try again.`,
+        content: files.length ? reason : `${reason} Please try again.`,
         timestamp: new Date().toISOString(),
         isError: true,
-        retryPrompt: text, retryMode: selectedMode, retryState: priorState
+        retryPrompt: files.length ? null : text, retryMode: selectedMode, retryState: priorState
       }]);
     } finally {
       if (requestId === lastRequestRef.current) {
         setIsLoading(false);
         setIsTyping(false);
+        requestAbortRef.current = null;
       }
     }
   };
@@ -236,10 +294,13 @@ const AIPage = () => {
     const mode = studyStateRef.current?.mode === 'plan' && studyStateRef.current.guide_options?.includes(suggestion) || /^plan my exam$/i.test(suggestion) ? 'plan' : /^(?:analyze|show marks)/i.test(suggestion) ? 'analysis'
       : /^(?:practice|show answer|reviewed|needs practice|next question|stop practice)/i.test(suggestion) ? 'practice'
       : /^find/i.test(suggestion) ? 'search' : 'auto';
-    setStudyMode(mode);
-    handleSendMessage(suggestion, mode);
+    setStudyMode(hasAttachments ? 'doubt' : mode);
+    handleSendMessage(suggestion, hasAttachments ? 'doubt' : mode);
   };
   const clearChat = () => {
+    requestAbortRef.current?.abort();
+    setAttachments([]);
+    setAttachmentError('');
     lastRequestRef.current += 1;
     studyStateRef.current = null;
     setStudyMode('auto');
@@ -266,6 +327,7 @@ const AIPage = () => {
   };
   const canExport = !isLoading && !pdfBusy && messages.some(m => m.type === 'ai' && m.id !== 1 && !m.isError);
   const chooseMode = (mode) => {
+    if (hasAttachments) return;
     if (mode !== studyMode) studyStateRef.current = null;
     setStudyMode(mode);
   };
@@ -275,7 +337,7 @@ const AIPage = () => {
   };
   const fillStarter = (starter) => {
     studyStateRef.current = null;
-    setStudyMode(starter.mode);
+    setStudyMode(hasAttachments ? 'doubt' : starter.mode);
     setInputMessage(starter.prompt);
     inputRef.current?.focus({ preventScroll: true });
   };
@@ -283,7 +345,7 @@ const AIPage = () => {
   const tools = (className) => (
     <div className={className} role="group" aria-label="Study tools">
       {quickTools.map(({Icon, mode, title}) => (
-        <button key={mode} type="button" aria-pressed={studyMode === mode} disabled={isLoading}
+        <button key={mode} type="button" aria-pressed={studyMode === mode} disabled={isLoading || hasAttachments}
           onClick={() => openQuickTool(mode)}><Icon size={17} aria-hidden="true" /><span>{title}</span></button>
       ))}
     </div>
@@ -320,7 +382,7 @@ const AIPage = () => {
             <div className="ai-welcome">
               <span className="ai-hero-mark"><Sparkles size={28} aria-hidden="true" /></span>
               <h2>What are you studying?</h2>
-              <p>Ask for an exam plan, PYQ analysis, practice questions, or past papers in Hindi or English.</p>
+              <p>Ask about your notes, upload a question photo, or get a study plan in Hindi or English.</p>
               {tools('ai-mobile-quick-tools')}
               {suggestions('ai-mobile-starters')}
             </div>
@@ -353,6 +415,9 @@ const AIPage = () => {
                           }`}
                           role={message.isError ? 'alert' : undefined}
                         >
+                          {message.attachmentNames?.length > 0 && <div className="ai-sent-files" aria-label="Attached files">
+                            {message.attachmentNames.map((name, index) => <span key={index}><Paperclip size={14} aria-hidden="true" />{name}</span>)}
+                          </div>}
                           {message.type === 'ai' && !message.isError && message.id !== 1
                             ? <ChatMarkdown content={message.content} />
                             : <div className="whitespace-pre-wrap">{message.content}</div>}
@@ -427,29 +492,50 @@ const AIPage = () => {
 
           <div ref={messagesEndRef} />
         </div>
-        <form className="ai-composer" onSubmit={(event) => { event.preventDefault(); handleSendMessage(); }}>
+        <form className="ai-composer" onSubmit={(event) => { event.preventDefault(); handleSendMessage(); }}
+          onDragOver={(event) => { if (Array.from(event.dataTransfer.types).includes('Files')) event.preventDefault(); }}
+          onDrop={(event) => { if (event.dataTransfer.files.length) { event.preventDefault(); addFiles(event.dataTransfer.files); } }}>
           <div className="ai-composer-box">
+            <input ref={fileInputRef} type="file" accept={CHAT_FILE_ACCEPT} multiple hidden
+              aria-label="Choose files or images" disabled={isLoading}
+              onChange={(event) => { addFiles(event.target.files); event.target.value = ''; }} />
+            {hasAttachments && <div className="ai-file-tray">
+              <div className="ai-file-tray-heading">
+                <span>{attachments.length} of {CHAT_FILE_LIMIT} attached</span>
+                <button type="button" disabled={isLoading} onClick={() => { setAttachments([]); setAttachmentError(''); setStudyMode('auto'); }}>Remove all</button>
+              </div>
+              <div className="ai-file-list" aria-label="Selected files">
+                {attachments.map(file => <AttachmentChip key={fileKey(file)} file={file} disabled={isLoading} onRemove={() => removeFile(file)} />)}
+              </div>
+              <p className="ai-file-note">Sent to the AI for your answers, not published. Files remain attached for follow-ups.</p>
+            </div>}
+            {attachmentError && <p className="ai-file-error" role="alert">{attachmentError}</p>}
             <textarea ref={inputRef} id="ai-page-message" aria-label="Ask the AI assistant"
               value={inputMessage} onChange={(event) => setInputMessage(event.target.value)} onKeyDown={handleKeyPress}
-              placeholder={studyMode === 'auto' ? 'Ask anything in Hindi or English, or pick a study tool…' : isMobile ? mobilePlaceholders[studyMode] : studyPlaceholder(studyMode)}
+              onPaste={event => { if (event.clipboardData.files.length) { event.preventDefault(); addFiles(event.clipboardData.files); } }}
+              placeholder={hasAttachments ? 'Ask about your attached files…' : studyMode === 'auto' ? 'Ask anything in Hindi or English, or pick a study tool…' : isMobile ? mobilePlaceholders[studyMode] : studyPlaceholder(studyMode)}
               rows={1} enterKeyHint="enter" disabled={isLoading} maxLength={3500} />
             <div className="ai-composer-controls">
-              {tools('ai-desktop-tools')}
-              <div className="ai-mobile-mode">
+              <button type="button" className="ai-attach" aria-label="Attach files or images" title="Attach up to 6 files (5 MB each, 10 MB total)"
+                disabled={isLoading || attachments.length >= CHAT_FILE_LIMIT} onClick={() => fileInputRef.current?.click()}>
+                <Paperclip size={19} aria-hidden="true" /><span>{hasAttachments ? 'Add files' : 'Attach'}</span>
+              </button>
+              {hasAttachments ? <span className="ai-file-mode"><FileText size={15} aria-hidden="true" /> File chat</span> : tools('ai-desktop-tools')}
+              {!hasAttachments && <div className="ai-mobile-mode">
                 <label className="sr-only" htmlFor="ai-mobile-mode">Study mode</label>
                 <select id="ai-mobile-mode" value={studyMode} disabled={isLoading} onChange={e => chooseMode(e.target.value)}>
                   {studyModes.map(({id,label}) => <option key={id} value={id}>{({plan:'Plan',analysis:'Analyze',practice:'Practice',search:'Search',doubt:'Ask AI',auto:'Auto'})[id] || label}</option>)}
                 </select>
                 <ChevronDown size={14} aria-hidden="true" />
-              </div>
+              </div>}
               <div className="ai-composer-actions">
-                <button type="submit" className="ai-send" aria-label="Send message" title="Send message" disabled={!inputMessage.trim() || isLoading}>
+                <button type="submit" className="ai-send" aria-label="Send message" title="Send message" disabled={(!inputMessage.trim() && !hasAttachments) || isLoading}>
                   {isLoading ? <Loader2 size={20} className="animate-spin" aria-hidden="true" /> : <ArrowUp size={22} aria-hidden="true" />}
                 </button>
               </div>
             </div>
           </div>
-          {empty && suggestions('ai-desktop-starters')}
+          {empty && !hasAttachments && suggestions('ai-desktop-starters')}
         </form>
       </div>
       <p className="ai-footer-note">Model papers are revision suggestions, not guaranteed exam questions.<span> · Enter to send</span></p>

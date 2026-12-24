@@ -236,6 +236,20 @@ async def ask_once(payload: AskRequest, request: Request, db: AsyncSession = Dep
         "X-Accel-Buffering": "no",
     })
 
+@router.post("/with-files", response_model=SimpleChatResponse, responses=RATE_LIMITED)
+@limiter.limit("3/minute;12/hour")
+async def chat_with_files(request: Request):
+    """Public, stateless file questions; attachments are never published or stored."""
+    from app.services.chat_attachments import attachment_slot, read_attachments, answer_attachments
+
+    if attachment_slot.locked():
+        raise HTTPException(429, "Another file request is being processed. Try again in a moment.")
+    async with attachment_slot:
+        prompt, session_id, parts = await read_attachments(request)
+        answer = await answer_attachments(prompt, parts)
+    return SimpleChatResponse(response=answer, session_id=session_id)
+
+
 @router.post("/simple", response_model=SimpleChatResponse, responses=RATE_LIMITED)
 @limiter.limit("20/hour")
 async def simple_chat(payload: SimpleChatRequest, request: Request, db: AsyncSession = Depends(get_db)):

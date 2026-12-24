@@ -447,6 +447,19 @@ class ApiClient {
     });
   }
 
+  // Files are sent only for this message; the browser retains the selected
+  // files for follow-ups. The server does not publish them to the PYQ library.
+  async chatWithFiles(prompt, sessionId, files, options = {}) {
+    const body = new FormData();
+    body.append('prompt', prompt);
+    if (sessionId) body.append('session_id', sessionId);
+    for (const file of files) body.append('files', file, file.name);
+    return this.request('/api/v1/chat/with-files', {
+      method: 'POST', body, timeoutMs: 115000,
+      ...(options.signal ? { signal: options.signal } : {}),
+    });
+  }
+
 
 
   // Analysis API
