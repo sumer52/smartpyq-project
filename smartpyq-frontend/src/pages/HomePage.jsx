@@ -15,7 +15,7 @@ const tools = [
   { Icon: Layers, name: 'Analyze PYQs', desc: 'See repeated questions, marks and year-wise source evidence.', mode: 'analysis' },
   { Icon: Target, name: 'Practice questions', desc: 'Revise one question at a time; review and track progress.', mode: 'practice' },
   { Icon: Search, name: 'Search the paper library', desc: 'Find papers and extracted questions by topic or year.', mode: 'search' },
-  { Icon: MessageCircle, name: 'Ask any subject', desc: 'Step-by-step solutions and Hindi or English exam answers; export as PDF.', mode: 'doubt' },
+  { Icon: MessageCircle, name: 'Ask any subject', desc: 'Attach up to 6 PDFs, images or notes; get step-by-step answers in Hindi or English.', mode: 'doubt' },
 ];
 const wrap = 'study-wrap';
 const countText = new Intl.NumberFormat('en-IN');
