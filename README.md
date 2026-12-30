@@ -18,6 +18,11 @@ AI-assisted previous-year question paper platform for Osmania University, helpin
 
 [Live application](https://smartpyq-project.vercel.app/) · [Production operations](docs/PRODUCTION_OPERATIONS.md)
 
+### Isolated preview validation
+
+The staging workflow uses a disposable SQLite fixture with generated, watermarked practice papers, no real student records, no production Neon/Supabase connection, and no external AI credentials. The preview separates sample and non-sample library records, filters by academic specialization, and shows explicit service errors rather than silently treating them as an empty result. Historical exam insights require eligible non-sample sources; practice predictions are not official papers. Staging disables account and write actions, and preview builds require a separate backend origin. Full production validation of storage, OCR and provider-backed AI responses requires a separately approved environment.
+
+
 
 [![CI](https://github.com/sumer52/smartpyq-project/actions/workflows/ci.yml/badge.svg)](https://github.com/sumer52/smartpyq-project/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)

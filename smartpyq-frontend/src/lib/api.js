@@ -512,6 +512,7 @@ class ApiClient {
     const params = new URLSearchParams();
     if (filters.subject) params.set('subject', filters.subject);
     if (filters.stream) params.set('stream', filters.stream);
+    if (filters.specialization) params.set('specialization', filters.specialization);
     if (filters.semester) params.set('semester', filters.semester);
     const qs = params.toString();
     return this.request('/api/v1/papers/years' + (qs ? '?' + qs : ''));

@@ -1,3 +1,4 @@
+import { formatFileSize, isSamplePaper, sampleLabel } from '../lib/paperPresentation';
 import { paperStudyPrompt } from '../lib/studyLinks';
 import StudyCallout from '../components/chat/StudyCallout';
 import { useCallback, useEffect, useState } from 'react';
@@ -20,7 +21,6 @@ const prettySemester = (name) => {
   return match ? `Semester ${match[1]}` : name || '';
 };
 
-const formatFileSize = (bytes) => (bytes ? `${(bytes / 1048576).toFixed(1)} MB` : '');
 
 const examLabel = (value) => {
   if (!value) return 'Exam';
@@ -86,7 +86,7 @@ const PaperPage = () => {
   ].filter(Boolean);
 
   const description = paper
-    ? `${paper.subject}${paper.year ? ` ${paper.year}` : ''} previous year question paper` +
+    ? `${paper.subject}${paper.year ? ` ${paper.year}` : ''} ${isSamplePaper(paper) ? 'sample practice paper' : 'previous year question paper'}` +
       `${paper.stream ? ` for ${paper.stream}` : ''}` +
       `${questions.length === 1 ? ' with 1 extracted question' : questions.length ? ` with ${questions.length} extracted questions` : ''}. ` +
       'Preview or download the PDF free on SmartPYQ.'
@@ -224,6 +224,7 @@ const PaperPage = () => {
           <h1 className="text-2xl sm:text-3xl font-bold text-white leading-tight mb-3">{paper.title}</h1>
 
           <div className="flex flex-wrap items-center gap-2 mb-4">
+            {sampleLabel(paper) && <span className="sample-paper-label">{sampleLabel(paper)}</span>}
             {paperMeta.map((item) => (
               <span key={item} className="bg-white/10 text-gray-300 text-xs px-2.5 py-1 rounded-full">{item}</span>
             ))}
@@ -237,7 +238,7 @@ const PaperPage = () => {
           </p>
         </motion.header>
 
-        <StudyCallout title="Study this paper with AI" description="Analyze this exact paper, then ask for practice questions or explanations." mode="analysis" prompt={paperStudyPrompt("Analyze", [paper.id])} label="Analyze in AI chat" />
+        <StudyCallout title="Study this paper with AI" description={isSamplePaper(paper) ? "Use this sample for practice only; it is not historical exam evidence." : "Analyze this exact paper, then ask for practice questions or explanations."} mode="analysis" prompt={paperStudyPrompt("Analyze", [paper.id])} label="Analyze in AI chat" />
         <GlowEffect className="mb-8" color="rgba(210,187,255,0.12)" size={420}>
           <div className="bg-white/5 border border-white/10 rounded-2xl p-4 flex flex-col sm:flex-row gap-3 sm:items-center">
             <div className="flex-1 text-sm text-gray-400">

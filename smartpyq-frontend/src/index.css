@@ -2218,3 +2218,24 @@ html { color-scheme: dark; }
   border-color: #352d40;
 }
 .App :where(.fh__pill, .fh__right, .mtb) { border-color: #352d40; }
+
+/* Academic workspace: quiet ruled archive, restrained interactions. */
+.study-hero{position:relative;isolation:isolate;overflow:hidden}
+.study-academic-grid{position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(90deg,rgba(132,151,191,.07) 1px,transparent 1px),linear-gradient(rgba(132,151,191,.07) 1px,transparent 1px);background-size:36px 36px;mask-image:linear-gradient(to bottom,#0008,transparent);opacity:.75}
+.study-hero h1{letter-spacing:-.035em;line-height:1.12}
+.study-academic-panel,.study-prep-panel{border:1px solid #8894ae38;border-radius:16px;padding:clamp(16px,3vw,28px);background:rgba(92,111,147,.08)}
+.study-academic-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}
+.study-academic-fields label{display:grid;gap:7px;font-size:.875rem;font-weight:600;min-width:0}
+.study-academic-fields select{width:100%;max-width:100%;min-height:44px;padding:10px;border-radius:8px;border:1px solid #8490ad66;background:rgba(84,102,139,.12);color:inherit}
+.study-academic-fields option{color:#101827;background:#f4f7fc}
+.study-academic-panel button:disabled{opacity:.45;cursor:not-allowed}
+.study-prep-panel{margin-top:18px}
+.study-prompt-list{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+.study-prompt-list .study-link{border:1px solid #8894ae50;padding:10px 12px;border-radius:8px}
+.sample-paper-label{display:inline-block;background:#e0ab4030;border:1px solid #d5a653a0;color:inherit;padding:3px 8px;border-radius:6px;font-size:.75rem;font-weight:600;white-space:normal}
+.study-home :is(a,button,select,input):focus-visible{outline:2px solid #6e9fe9;outline-offset:3px}
+@media(max-width:1024px){.study-academic-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.study-academic-fields{grid-template-columns:1fr}.study-academic-grid{background-size:44px 44px;opacity:.35}.study-status{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.study-home *{animation:none!important;transition:none!important}}
+
+.sample-staging-banner{position:relative;z-index:1;max-width:1200px;margin:0 auto 16px;padding:12px 16px;border:1px solid #a16207;border-radius:10px;background:#fef3c7;color:#713f12;font-size:13px;font-weight:600;line-height:1.5;overflow-wrap:anywhere}

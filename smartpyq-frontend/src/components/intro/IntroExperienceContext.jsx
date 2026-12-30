@@ -12,6 +12,7 @@ const IntroExperienceContext = createContext(null);
 // relied on for CORS, and a relative path would hit the Vercel domain (which
 // has no such route — 405/404) instead of the FastAPI backend.
 const trackIntroEvent = (eventType, scene = 0) => {
+  if (import.meta.env.VITE_SAMPLE_ONLY === 'true') return;
   if (!BACKEND_URL) return; // degraded mode: no backend, no beacons
   try {
     const payload = JSON.stringify({ event_type: eventType, scene });

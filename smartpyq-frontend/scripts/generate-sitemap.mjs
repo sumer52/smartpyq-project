@@ -16,7 +16,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.resolve(HERE, '..', 'public');
 
 const SITE_URL = (process.env.VITE_SITE_URL || 'https://smartpyq-project.vercel.app').replace(/\/+$/, '');
-const BACKEND_URL = (process.env.VITE_BACKEND_URL || 'https://smartpyq-backend.onrender.com').replace(/\/+$/, '');
+const BACKEND_URL = (process.env.VITE_BACKEND_URL || '').replace(/\/+$/, '');
 
 // Static routes that are worth indexing. Excluded on purpose: /admin*, /upload
 // (admin-only), /my-papers (per-visitor), /analysis-history (client state) and
@@ -109,6 +109,7 @@ function buildSitemap(paperUrls) {
 }
 
 function buildRobots() {
+  if (process.env.VERCEL_ENV === 'preview') return 'User-agent: *\nDisallow: /\n';
   return [
     'User-agent: *',
     'Allow: /',
@@ -127,11 +128,12 @@ async function main() {
 
   let paperUrls = [];
   try {
+    if (!BACKEND_URL || process.env.VERCEL_ENV === 'preview') throw new Error('Paper sitemap disabled without configured backend or in preview');
     const papers = await fetchApprovedPapers();
     const seen = new Set();
     paperUrls = papers
       .filter((paper) => {
-        if (!paper || paper.id === undefined || paper.id === null) return false;
+        if (!paper || paper.is_demo !== false || paper.id === undefined || paper.id === null) return false;
         if (seen.has(paper.id)) return false;
         seen.add(paper.id);
         return true;

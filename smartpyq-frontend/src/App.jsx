@@ -175,6 +175,7 @@ function AppLayout() {
         {/* .page-content owns the clearance for the fixed header and the
             floating chat widget (see index.css). */}
         <main id="main-content" className={isAdminLogin ? 'flex-1 relative' : 'page-content flex-1 relative'} style={{ zIndex: 10 }}>
+          {import.meta.env.VITE_SAMPLE_ONLY === 'true' && <div role="status" className="sample-staging-banner">Sample-only staging preview · No real student data. Account, submission, upload and other write actions are disabled here. Do not enter personal information.</div>}
           <Outlet />
         </main>
 

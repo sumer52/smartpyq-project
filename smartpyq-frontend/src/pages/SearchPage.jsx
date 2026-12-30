@@ -1,3 +1,4 @@
+import { formatFileSize, isSamplePaper, sampleLabel } from '../lib/paperPresentation';
 import StudyCallout from '../components/chat/StudyCallout';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
@@ -30,7 +31,6 @@ const prettySemester = (name) => {
   return match ? `Sem ${match[1]}` : name || '';
 };
 
-const formatFileSize = (bytes) => (bytes ? `${(bytes / 1048576).toFixed(1)} MB` : '');
 
 const SearchPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -199,6 +199,7 @@ const SearchPage = () => {
                           </p>
                         )}
                         <div className="flex flex-wrap items-center gap-2 mb-3">
+                          {sampleLabel(paper) && <span className="sample-paper-label">{sampleLabel(paper)}</span>}
                           {meta.map((item) => (
                             <span key={item} className="bg-white/10 text-gray-300 text-xs px-2 py-1 rounded-full">{item}</span>
                           ))}
@@ -207,9 +208,9 @@ const SearchPage = () => {
                           <Link to={paper.href} className="btn btn-sm btn-primary">
                             <ExternalLink className="h-4 w-4" aria-hidden="true" /> View paper
                           </Link>
-                          <Link to={`/analyze?papers=${paper.id}`} className="btn btn-sm btn-secondary">
+                          {!isSamplePaper(paper) && <Link to={`/analyze?papers=${paper.id}`} className="btn btn-sm btn-secondary">
                             <Flame className="h-4 w-4" aria-hidden="true" /> Analyze
-                          </Link>
+                          </Link>}
                         </div>
                       </motion.div>
                     );
@@ -240,7 +241,8 @@ const SearchPage = () => {
                       <div className="flex flex-wrap items-center gap-2 mb-3">
                         {item.subject && <span className="bg-brand-500/20 text-brand-400 text-xs px-2 py-1 rounded-full">{item.subject}</span>}
                         {item.marks && <span className="bg-white/10 text-gray-400 text-xs px-2 py-1 rounded-full">{item.marks} marks</span>}
-                        {item.frequency > 1 && <span className="bg-orange-500/15 text-orange-300 text-xs px-2 py-1 rounded-full">asked {item.frequency}×</span>}
+                        {item.is_demo === true && <span className="sample-paper-label">Sample source</span>}
+                        {item.is_demo === false && item.frequency > 1 && <span className="bg-orange-500/15 text-orange-300 text-xs px-2 py-1 rounded-full">asked {item.frequency}×</span>}
                         {item.has_answer && <span className="bg-emerald-500/15 text-emerald-300 text-xs px-2 py-1 rounded-full">answer available</span>}
                         {item.paper_year && <span className="bg-white/10 text-gray-400 text-xs px-2 py-1 rounded-full">{item.paper_year}</span>}
                       </div>
