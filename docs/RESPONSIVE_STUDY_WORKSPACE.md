@@ -64,3 +64,6 @@ Mobile LCP still exceeds 2.5s; no claim of real-user INP, physical device perfor
 ## Deployment
 
 The existing Vercel project is Git-connected, frontend root smartpyq-frontend. Keep existing production environment variables unchanged and run a preview before merging. The service worker caches shell and static assets only. Revert the frontend commit or roll back to the previous production deployment if a release regression appears.
+
+### Preview gate — December 30, 2026
+The initial GitHub preview failed explicitly because the new branch had no preview backend origin. A branch-specific preview variable was set to the already-existing isolated sample staging origin; no production variable, data, or other staging branch was modified. Retried Git-linked preview reached READY and returned HTTP 200. Frontend build, backend pytest, DevTools policy guard and intro CDP checks completed successfully on the tested frontend commit.
