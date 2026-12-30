@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react';
+import { Suspense } from 'react';
 import { Outlet, RouterProvider, Navigate, useLocation, createBrowserRouter } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { AcademicProvider } from './contexts/AcademicContext';
@@ -8,7 +8,7 @@ import FuturisticHeader from './components/FuturisticHeader';
 import Footer from './components/Footer';
 import ErrorBoundary from './components/ErrorBoundary';
 import { lazyWithRetry } from './lib/lazyWithRetry';
-import ChatWidget from './components/ChatWidget';
+import DeferredChatWidget from './components/DeferredChatWidget';
 import MobileTabBar from './components/MobileTabBar';
 import ScrollToTop from './components/ScrollToTop';
 import SessionExpiredBanner from './components/SessionExpiredBanner';
@@ -17,7 +17,7 @@ import OfflineBanner from './components/OfflineBanner';
 import MaintenanceBanner from './components/MaintenanceBanner';
 import ScrollProgress from './components/ui/ScrollProgress';
 
-const HomePage = lazyWithRetry(() => import('./pages/HomePage'));
+import HomePage from './pages/HomePage';
 const PYQPage = lazyWithRetry(() => import('./pages/PYQPage'));
 const PaperPage = lazyWithRetry(() => import('./pages/PaperPage'));
 const UploadPage = lazyWithRetry(() => import('./pages/UploadPage'));
@@ -174,7 +174,7 @@ function AppLayout() {
 
         {/* .page-content owns the clearance for the fixed header and the
             floating chat widget (see index.css). */}
-        <main id="main-content" className={isAdminLogin ? 'flex-1 relative' : 'page-content flex-1 relative'} style={{ zIndex: 10 }}>
+        <main id="main-content" className={isAdminLogin ? 'flex-1 relative' : 'page-content flex-1 relative'} tabIndex={-1} style={{ zIndex: 10 }}>
           <Outlet />
         </main>
 
@@ -182,7 +182,7 @@ function AppLayout() {
         {!isAdminLogin && <Footer />}
 
         {/* Chat Widget */}
-        {!isAdminLogin && <ChatWidget />}
+        {!isAdminLogin && <DeferredChatWidget />}
 
         {/* Primary navigation on phones; CSS-hidden at >=768px */}
         {!isAdminLogin && <MobileTabBar />}

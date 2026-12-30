@@ -1,6 +1,6 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, lazy, Suspense, useMemo, useRef, useState } from 'react';
 import { BACKEND_URL } from '../../lib/backendUrl';
-import SmartPYQIntro from './SmartPYQIntro';
+const SmartPYQIntro = lazy(() => import('./SmartPYQIntro'));
 
 const STORAGE_KEY = 'smartpyq_intro_seen';
 const IntroExperienceContext = createContext(null);
@@ -48,39 +48,37 @@ class IntroErrorBoundary extends React.Component {
   }
 }
 
-const shouldShowFirstVisitIntro = () => {
-  if (typeof window === 'undefined' || window.location.pathname !== '/') return false;
-  try { return localStorage.getItem(STORAGE_KEY) !== 'true'; }
-  catch { return false; }
-};
-
 export function IntroExperienceProvider({ children }) {
-  const [showIntro, setShowIntro] = useState(shouldShowFirstVisitIntro);
+  const [showIntro, setShowIntro] = useState(false);
   const [replayToken, setReplayToken] = useState(0);
   // One analytics event per first-visit session; replays and double-fires
   // (finish racing an error-boundary crash) stay out of the stats.
-  const countedSessionRef = useRef(0);
+  const firstWatchRef = useRef(false);
+  const openingRef = useRef(false);
 
   const completeIntro = useCallback(() => {
     try { localStorage.setItem(STORAGE_KEY, 'true'); } catch { /* storage may be unavailable */ }
+    openingRef.current = false;
     setShowIntro(false);
   }, []);
 
-  // Count 'viewed' once, on the first-visit display only.
-  useEffect(() => {
-    if (showIntro && replayToken === 0) trackIntroEvent('viewed');
-  }, [showIntro, replayToken]);
-
+  // The introduction is optional rather than an automatic interstitial.
+  // Count only the first opted-in viewing; returning visitors can still replay.
   const handleIntroFinish = useCallback((reason, scene = 0) => {
-    if (replayToken === 0 && countedSessionRef.current === 0) {
-      countedSessionRef.current += 1;
+    if (firstWatchRef.current) {
+      firstWatchRef.current = false;
       trackIntroEvent(reason, scene);
     }
     completeIntro();
-  }, [completeIntro, replayToken]);
+  }, [completeIntro]);
 
   const replayIntro = useCallback(() => {
-    setReplayToken((value) => value + 1);
+    if (openingRef.current) return;
+    openingRef.current = true;
+    try { firstWatchRef.current = localStorage.getItem(STORAGE_KEY) !== 'true'; }
+    catch { firstWatchRef.current = false; }
+    if (firstWatchRef.current) trackIntroEvent('viewed');
+    setReplayToken(value => value + 1);
     setShowIntro(true);
   }, []);
 
@@ -91,7 +89,9 @@ export function IntroExperienceProvider({ children }) {
       {children}
       {showIntro && (
         <IntroErrorBoundary key={replayToken} onFailure={() => handleIntroFinish('skipped', 0)}>
-          <SmartPYQIntro onFinish={handleIntroFinish} />
+          <Suspense fallback={<div className="intro-loading" role="status">Loading intro… <button type="button" onClick={() => handleIntroFinish('skipped')}>Cancel</button></div>}>
+            <SmartPYQIntro onFinish={handleIntroFinish} />
+          </Suspense>
         </IntroErrorBoundary>
       )}
     </IntroExperienceContext.Provider>

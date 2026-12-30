@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
 import { Search, BookOpen, Layers, GraduationCap, Bot, Upload, ArrowRight, Play, CheckCircle, Bookmark, Target, MessageCircle } from 'lucide-react';
 import { apiClient } from '../lib/api';
 import { getStreams } from '../data/pyqData';
 import { getStreamIcon } from '../data/streamIcons';
 import { useSmartPYQIntroSafe } from '../components/intro/IntroExperienceContext';
-import AuroraGradient from '../components/ui/AuroraGradient';
+import './HomePage.css';
 import { studyLink } from '../lib/studyLinks';
 
 const courses = Object.entries(getStreams()).map(([key, course]) => ({ key, ...course }));
@@ -19,11 +18,11 @@ const tools = [
 ];
 const wrap = 'study-wrap';
 const countText = new Intl.NumberFormat('en-IN');
+const normalizeStream = name => String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
 export default function HomePage() {
   const navigate = useNavigate();
   const replayIntro = useSmartPYQIntroSafe()?.replayIntro ?? null;
-  const reducedMotion = useReducedMotion();
   const [query, setQuery] = useState('');
   const [library, setLibrary] = useState({ papers: 0, subjects: 0, counts: {} });
   const [status, setStatus] = useState('loading');
@@ -39,7 +38,7 @@ export default function HomePage() {
         const counts = {};
         const subjects = new Set();
         streams.forEach(s => {
-          counts[s.name] = Number(s.paper_count) || 0;
+          counts[normalizeStream(s.name)] = Number(s.paper_count) || 0;
           (s.specializations || []).forEach(sp => (sp.semesters || []).forEach(se =>
             (se.subjects || []).forEach(sub => { if (sub?.name) subjects.add(sub.name); })));
         });
@@ -62,19 +61,18 @@ export default function HomePage() {
   return (
     <div className="study-home">
       <section className="study-hero" aria-labelledby="home-title">
-        <AuroraGradient />
         <div className={wrap + ' study-hero__grid'}>
-          <motion.div className="study-hero__copy" initial={reducedMotion ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+          <div className="study-hero__copy">
             <p className="study-eyebrow"><BookOpen size={17} aria-hidden="true" /> Osmania University exam preparation</p>
-            <h1 id="home-title">Your exam preparation,<br /><span>made personal.</span></h1>
-            <p className="study-description">Choose your stream, course and semester. SmartPYQ AI uses approved previous-year papers to organize your revision, find repeated questions and create practice model papers.</p>
+            <h1 id="home-title">Study with a plan.<br /><span>Prepare with evidence.</span></h1>
+            <p className="study-description">Find Osmania University previous-year papers, identify repeated questions and turn them into focused revision with your AI study assistant.</p>
             <div className="study-main-actions">
-              <Link to={studyLink('plan')} viewTransition className="study-primary"><GraduationCap size={19} aria-hidden="true" /> Plan My Exam</Link>
+              <Link to={studyLink('plan')} viewTransition className="study-primary"><GraduationCap size={19} aria-hidden="true" /> Plan my exam <ArrowRight size={16} aria-hidden="true" /></Link>
               <Link to={studyLink('doubt')} viewTransition className="study-link"><MessageCircle size={18} aria-hidden="true" /> Ask a doubt</Link>
             </div>
             <form onSubmit={search} className="study-search" role="search" aria-label="Search papers and questions">
               <Search size={21} aria-hidden="true" />
-              <input type="search" name="q" autoComplete="off" value={query} onChange={e => setQuery(e.target.value)} aria-label="Search papers and questions" placeholder="Search a subject or topic" />
+              <input type="search" name="q" autoComplete="off" value={query} onChange={e => setQuery(e.target.value)} aria-label="Search papers and questions" placeholder="Subject or topic" />
               <button type="submit" className="study-primary">Search <ArrowRight size={17} aria-hidden="true" /></button>
             </form>
             <div className="study-hero__actions">
@@ -82,17 +80,30 @@ export default function HomePage() {
               {replayIntro && <button onClick={replayIntro} type="button" className="study-quiet"><Play size={16} aria-hidden="true" /> Watch intro</button>}
             </div>
             <div className="study-status" role="status" aria-live="polite">
-              {status === 'loading' && <span>Checking paper library…</span>}
+              {status === 'loading' && <span>Checking paper availability…</span>}
               {status === 'ready' && <><CheckCircle size={17} className="text-success" aria-hidden="true" /><span><strong>{countText.format(library.papers)}</strong> approved {library.papers === 1 ? 'paper' : 'papers'}</span><span className="study-status__separator" /><span><strong>{countText.format(library.subjects)}</strong> {library.subjects === 1 ? 'subject' : 'subjects'}</span></>}
               {status === 'empty' && <span>No approved papers yet. <Link to="/my-papers">Contribute a paper</Link>.</span>}
               {status === 'error' && <span>Couldn't load library availability. <button type="button" onClick={() => setReload(n => n + 1)}>Retry</button></span>}
             </div>
-          </motion.div>
+          </div>
+
+          <section className="study-section study-courses" aria-labelledby="course-title">
+            <div className="study-section__head"><div><h2 id="course-title">Browse by course</h2><p>Start with your degree.</p></div><Link to="/pyq" viewTransition className="study-link">All papers <ArrowRight size={17} aria-hidden="true" /></Link></div>
+            <div className="study-course-grid">
+              {courses.map(course => {
+                const count = library.counts[normalizeStream(course.displayName)] || 0;
+                const available = status === 'ready' && count > 0;
+                const knownEmpty = (status === 'ready' || status === 'empty') && count === 0;
+                const Icon = getStreamIcon(course.key);
+                return <Link key={course.key} to={'/pyq?stream=' + encodeURIComponent(course.key)} viewTransition className="study-course" data-available={available ? 'yes' : knownEmpty ? 'empty' : 'unknown'}><span className="study-course__icon"><Icon size={24} aria-hidden="true" /></span><span className="study-course__text"><strong>{course.displayName}</strong><span>{available ? countText.format(count) + (count === 1 ? ' paper' : ' papers') : knownEmpty ? 'No approved papers yet' : 'Browse course'}</span></span><ArrowRight className="study-course__arrow" size={16} aria-hidden="true" /></Link>;
+              })}
+            </div>
+          </section>
 
           <aside className="study-desk" aria-labelledby="desk-title">
             <div className="study-desk__top">
               <div className="study-desk__mark"><img src="/smartpyq-mark.svg" width="40" height="40" alt="" /></div>
-              <div><h2 id="desk-title">Your AI study desk</h2><p>One assistant, five ways to prepare.</p></div>
+              <div><h2 id="desk-title">AI study desk</h2><p>Choose how you want to prepare.</p></div>
             </div>
             <div className="study-desk__paper">
               {tools.map(({ Icon, name, desc, mode }) =>
@@ -109,17 +120,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className={wrap + ' study-section'} aria-labelledby="course-title">
-        <div className="study-section__head"><div><h2 id="course-title">Browse by course</h2><p>Choose your degree to see available papers.</p></div><Link to="/pyq" viewTransition className="study-link">All papers <ArrowRight size={17} aria-hidden="true" /></Link></div>
-        <div className="study-course-grid">
-          {courses.map(course => {
-            const count = library.counts[course.displayName] || 0;
-            const available = status === 'ready' && count > 0;
-            const Icon = getStreamIcon(course.key);
-            return <button key={course.key} type="button" disabled={!available} onClick={() => navigate('/pyq?stream=' + encodeURIComponent(course.key), { viewTransition: true })} className="study-course"><span className="study-course__icon"><Icon size={24} aria-hidden="true" /></span><span className="study-course__text"><strong>{course.displayName}</strong><span>{status === 'loading' ? 'Checking…' : status === 'error' ? 'Unavailable' : available ? countText.format(count) + (count === 1 ? ' paper' : ' papers') + ' available' : 'Coming soon'}</span></span>{available && <ArrowRight className="study-course__arrow" size={16} aria-hidden="true" />}</button>;
-          })}
-        </div>
-      </section>
 
       <section className={wrap + ' study-section study-bottom'} aria-label="Contribute to SmartPYQ">
         <div className="study-contribute"><div className="study-contribute__icon"><Upload size={25} aria-hidden="true" /></div><div><h2>Help grow the paper library</h2><p>Share an original Osmania University paper. Once approved and its questions extracted, the paper automatically improves AI search, analysis, exam plans and practice.</p></div><Link to="/my-papers" viewTransition className="study-primary">Contribute a paper <ArrowRight size={17} aria-hidden="true" /></Link></div>

@@ -2218,3 +2218,30 @@ html { color-scheme: dark; }
   border-color: #352d40;
 }
 .App :where(.fh__pill, .fh__right, .mtb) { border-color: #352d40; }
+
+/* Shared low-cost navigation and reading polish. Opaque surfaces avoid
+   repainting the content beneath the fixed chrome during every scroll. */
+.fh, .fh__pill, .mtb, .fh__dropdown { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.fh__pill, .fh--scrolled .fh__pill { background: #1b1821; transition: border-color 180ms, box-shadow 180ms; }
+.fh__nav-item { min-height: 44px; }
+.fh__nav-item:focus-visible, .mtb__item:focus-visible { outline: 2px solid #d2bbff; outline-offset: -2px; }
+.fh__dd-item { min-height: 44px; }
+.study-atmosphere__light { animation: none; inset: 0; background: radial-gradient(ellipse at 95% 0%, #2a203c 0%, transparent 52%); }
+.study-atmosphere__lines { display: none; }
+.site-footer { position: relative; }
+.chat-load-error, .intro-loading { color: #f6f0fa; background: #221e28; border: 1px solid #665285; padding: 12px; border-radius: 12px; }
+.chat-load-error button, .intro-loading button { color: #d2bbff; min-height: 44px; text-decoration: underline; padding: 0 7px; }
+.intro-loading { position: fixed; z-index: 999; left: 50%; bottom: max(80px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); }
+@media (max-width: 767px) {
+  .fh { background: #15121b; }
+  .mtb { background: #15121b; }
+  .mtb__item--active { background: #302343; }
+  .mtb__item:active { background: #382b49; }
+  .mtb__label { font-size: 11px; letter-spacing: 0; }
+}
+@media (max-width: 350px) { .mtb__label { font-size: 10px; } }
+@media (prefers-reduced-motion: reduce) { .fh, .fh__pill, .fh__nav-item, .mtb__item { transition: none; } }
+.sp-glow { isolation: isolate; }
+.sp-glow__accent { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; z-index: -1; background: radial-gradient(circle at 100% 0%, var(--sp-glow-color), transparent var(--sp-glow-size)); transition: opacity 180ms; }
+@media (hover: hover) and (pointer: fine) { .sp-glow:hover .sp-glow__accent, .sp-glow:focus-within .sp-glow__accent { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sp-glow__accent { transition: none; } }
