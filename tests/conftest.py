@@ -289,6 +289,13 @@ async def sample_question_group(db_session, sample_question):
         is_exact_match=True,
     )
     db_session.add(m)
+    await db_session.commit()
+    return g
+
+
+@pytest_asyncio.fixture
+async def historical_question_group(db_session, sample_question, sample_question_group):
+    g = sample_question_group
     original = await db_session.get(Paper, sample_question.paper_id)
     for year in (2022, 2023):
         other = Paper(title=f"DBMS Final {year}", subject=original.subject,

@@ -91,8 +91,14 @@ async def test_library_failure_sanitized():
     from unittest.mock import AsyncMock
     db = AsyncMock()
     db.execute.side_effect = TimeoutError('synthetic private SQL details')
-    for call in (papers.get_available_years(subject=None,stream=None,specialization=None,semester=None,db=db),
-                 papers.get_paper_catalog(db=db)):
+    import inspect
+    scope = {"subject": None, "stream": None, "semester": None, "db": db}
+    if "specialization" in inspect.signature(papers.get_available_years).parameters:
+        scope["specialization"] = None
+    for call in (papers.get_available_years(**scope), papers.get_paper_catalog(db=db),
+                 papers.get_papers(page=1, per_page=20, subject=None, university=None, stream=None,
+                                   specialization=None, year=None, semester=None, q=None,
+                                   paper_status=PaperStatus.APPROVED, current_user=None, db=db)):
         with pytest.raises(HTTPException) as ex:
             await call
         assert ex.value.status_code == 503 and 'private SQL' not in ex.value.detail
@@ -120,3 +126,37 @@ async def test_staging_read_only_guard(monkeypatch):
         assert (await client.post('/fixture', json={})).status_code == 403
         monkeypatch.setattr(settings, 'ENV', 'production')
         assert (await client.post('/fixture', json={})).status_code == 200
+
+@pytest.mark.asyncio
+async def test_repeated_questions_excludes_sample_members(client, db_session, historical_question_group):
+    from app.models.question import QuestionGroupMember
+    members = (await db_session.execute(select(QuestionGroupMember).where(
+        QuestionGroupMember.group_id == historical_question_group.id
+    ))).scalars().all()
+    for member in members[1:]:
+        question = await db_session.get(Question, member.question_id)
+        paper = await db_session.get(Paper, question.paper_id)
+        paper.tags = ['demo']
+    await db_session.commit()
+    response = await client.get('/api/v1/analysis/repeated-questions')
+    assert response.status_code == 200 and response.json() == []
+    detail = await client.get(f'/api/v1/analysis/repeated-questions/{historical_question_group.id}')
+    assert detail.status_code == 404
+
+@pytest.mark.asyncio
+async def test_years_database_failure_distinguishes_retry_and_empty(client, db_session, monkeypatch):
+    from sqlalchemy.exc import OperationalError
+    from app.main import app
+    from app.core.database import get_db
+    original_execute = db_session.execute
+    async def override_db():
+        yield db_session
+    monkeypatch.setitem(app.dependency_overrides, get_db, override_db)
+    async def failing_execute(*args, **kwargs):
+        raise OperationalError("synthetic statement", {}, RuntimeError("private connection details"))
+    monkeypatch.setattr(db_session, 'execute', failing_execute)
+    failed = await client.get('/api/v1/papers/years')
+    assert failed.status_code == 503 and "private connection" not in failed.text
+    monkeypatch.setattr(db_session, 'execute', original_execute)
+    retry = await client.get('/api/v1/papers/years')
+    assert retry.status_code == 200 and retry.json()['years'] == []

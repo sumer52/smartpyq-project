@@ -169,7 +169,7 @@ class TestRepeatedQuestions:
         assert resp.status_code == 200
         assert isinstance(resp.json(), list)
 
-    async def test_repeated_questions_with_data(self, authed_client, sample_question_group):
+    async def test_repeated_questions_with_data(self, authed_client, historical_question_group):
         """Groups in DB are returned."""
         resp = await authed_client.get("/api/v1/analysis/repeated-questions")
         assert resp.status_code == 200
@@ -177,7 +177,7 @@ class TestRepeatedQuestions:
         assert len(data) >= 1
         assert data[0]["frequency"] >= 2
 
-    async def test_repeated_questions_filter_by_subject(self, authed_client, sample_question_group):
+    async def test_repeated_questions_filter_by_subject(self, authed_client, historical_question_group):
         """Filter by subject works."""
         resp = await authed_client.get(
             "/api/v1/analysis/repeated-questions?subject=Database Management Systems"
@@ -193,10 +193,10 @@ class TestRepeatedQuestions:
 class TestRepeatedQuestionDetail:
     """Tests for repeated question detail with evidence."""
 
-    async def test_detail_success(self, authed_client, sample_question_group):
+    async def test_detail_success(self, authed_client, historical_question_group):
         """Get detail for existing group."""
         resp = await authed_client.get(
-            f"/api/v1/analysis/repeated-questions/{sample_question_group.id}"
+            f"/api/v1/analysis/repeated-questions/{historical_question_group.id}"
         )
         assert resp.status_code == 200
         data = resp.json()
