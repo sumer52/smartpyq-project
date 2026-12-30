@@ -26,6 +26,8 @@ const ContactPage = () => {
   };
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
+    setSubmitStatus(null);
     setIsSubmitting(true);
     try {
       // Recorded server-side by POST /api/v1/support/message. Success is only
@@ -47,7 +49,6 @@ const ContactPage = () => {
       setSubmitStatus('error');
     } finally {
       setIsSubmitting(false);
-      setTimeout(() => setSubmitStatus(null), 5000);
     }
   };
   const contactMethods = [
@@ -143,7 +144,7 @@ const ContactPage = () => {
               <h2 className="text-2xl font-bold text-white mb-6 text-center">
                 Send us a Message
               </h2>
-              <form onSubmit={handleSubmit} className="space-y-6">
+              <form onSubmit={handleSubmit} className="space-y-6" aria-busy={isSubmitting}>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
                     <label htmlFor="name" className="block text-sm font-medium text-gray-300 mb-2">

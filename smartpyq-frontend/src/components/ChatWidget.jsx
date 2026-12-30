@@ -64,6 +64,8 @@ const ChatWidget = ({ className = '' }) => {
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
   const chatAbortRef = useRef(null);
+  const chatTrigger = useRef(null);
+  const launcherRef = useRef(null);
   // Guards against double submits: state updates are async, so Enter held down
   // (or a double click) could otherwise fire two requests for one question.
   const sendingRef = useRef(false);
@@ -82,6 +84,18 @@ const ChatWidget = ({ className = '' }) => {
     }
     if (isOpen) setUnreadCount({ count: 0 });
   }, [isOpen, isMinimized]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const listener = (event) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || !event.target?.closest?.('.floating-chat')) return;
+      event.preventDefault();
+      setChatOpen(false);
+      (chatTrigger.current?.isConnected ? chatTrigger.current : launcherRef.current)?.focus();
+    };
+    document.addEventListener('keydown', listener);
+    return () => document.removeEventListener('keydown', listener);
+  }, [isOpen]);
 
   // Abort any in-flight stream when the widget unmounts.
   useEffect(() => () => chatAbortRef.current?.abort(), []);
@@ -104,6 +118,7 @@ const ChatWidget = ({ className = '' }) => {
     const watchdog = setTimeout(() => controller.abort(), STREAM_TIMEOUT_MS);
 
     const upsertBotMessage = (content, extra = {}) => {
+      if (chatAbortRef.current !== controller) return;
       setMessages(prev => {
         const existing = prev.find(m => m.id === botMessageId);
         if (existing) {
@@ -117,6 +132,7 @@ const ChatWidget = ({ className = '' }) => {
       if (settled) return;
       settled = true;
       clearTimeout(watchdog);
+      if (chatAbortRef.current !== controller) return;
       sendingRef.current = false;
       setIsTyping(false);
       setIsLoading(false);
@@ -167,6 +183,7 @@ const ChatWidget = ({ className = '' }) => {
                   reader.cancel().catch(() => {});
                   return;
                 } else if (data.type === 'done') {
+                  if (chatAbortRef.current !== controller) { reader.cancel().catch(() => {}); finish(); return; }
                   sawDone = true;
                   studyStateRef.current = data.study_state || null;
                   void syncChatPractice(data.study_state, priorState, question);
@@ -192,6 +209,7 @@ const ChatWidget = ({ className = '' }) => {
         }
       })
       .catch((err) => {
+        if (chatAbortRef.current !== controller) { clearTimeout(watchdog); return; }
         if (err?.name === 'AbortError') {
           clearTimeout(watchdog);
           if (stopRequestedRef.current) {
@@ -258,15 +276,19 @@ Question: ${raw.slice(0, 3400)}`
     }
   };
 
-  const toggleChat = () => {
+  const toggleChat = (event) => {
+    if (!isOpen) { chatTrigger.current = event?.currentTarget || document.activeElement; setIsMinimized(false); }
     requestChatToggle();
-    if (!isOpen) setIsMinimized(false);
+    if (isOpen) (chatTrigger.current?.isConnected ? chatTrigger.current : launcherRef.current)?.focus();
   };
   const toggleMinimize = () => setIsMinimized(!isMinimized);
 
   const clearChat = () => {
+    if ((messages.length || inputValue.trim()) && !window.confirm('Clear this conversation? This cannot be undone.')) return;
     stopRequestedRef.current = true;
-    chatAbortRef.current?.abort();
+    const previous = chatAbortRef.current;
+    chatAbortRef.current = null;
+    previous?.abort();
     sendingRef.current = false;
     setIsLoading(false);
     setIsTyping(false);
@@ -374,7 +396,7 @@ Question: ${raw.slice(0, 3400)}`
             initial={reduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.8, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.8, y: 20 }}
-            transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 300, damping: 20 }}
+            transition={reduceMotion ? { duration: 0 } : { duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             style={{
               width: 'min(384px, calc(100vw - 32px))',
               // Fixed height (not max-height) so the composer can never be
@@ -666,6 +688,7 @@ Question: ${raw.slice(0, 3400)}`
       </AnimatePresence>
       {/* Chat toggle button */}
       <button
+        ref={launcherRef}
         type="button"
         className={`floating-chat__trigger btn btn-icon btn-lg w-14 h-14 ${isOpen ? 'btn-secondary' : 'btn-primary'}`}
         onClick={toggleChat}

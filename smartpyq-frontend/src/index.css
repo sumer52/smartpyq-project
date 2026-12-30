@@ -2289,3 +2289,49 @@ html { color-scheme: dark; }
 @media (prefers-reduced-motion: reduce) {
   .sliding-nav[data-pill-ready="true"][data-pill-animated="true"] > .sliding-nav__pill { transition: none; }
 }
+
+/* Premium site audit — feedback tokens; no new theme or dependencies. */
+:root {
+  --interaction-ease: cubic-bezier(.22,1,.36,1);
+  --interaction-press: 120ms;
+  --interaction-toggle: 220ms;
+}
+.App { font-variant-numeric: tabular-nums; }
+:where(button, a[href], input, select, textarea, summary, [role="tab"]) {
+  touch-action: manipulation;
+}
+:where(button:not(:disabled), a.btn, [role="tab"]) {
+  transition: background-color var(--interaction-press) ease, color var(--interaction-press) ease,
+    border-color var(--interaction-press) ease, opacity var(--interaction-press) ease,
+    scale var(--interaction-press) var(--interaction-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  :where(button:not(:disabled), a.btn):hover { opacity: .94; }
+}
+:where(button:not(:disabled), a.btn):active { scale: .98; }
+:where(button, a[href], input, select, textarea, summary, [role="tab"]):focus-visible {
+  outline: 2px solid var(--text-accent);
+  outline-offset: 3px;
+}
+#main-content:focus { outline: none; }
+.premium-tabs { position: relative; isolation: isolate; display: flex; flex-wrap: wrap; gap: .5rem; }
+.premium-tabs > [role="tab"] {
+  position: relative; z-index: 1; min-height: 44px; border-radius: .5rem;
+  border: 1px solid transparent; color: var(--text-secondary);
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  padding: .5rem .75rem; font-size: .875rem; white-space: normal;
+}
+.premium-tabs > [role="tab"]:hover { color: var(--text-primary); background: rgba(232,223,238,.06); }
+.premium-tabs > [role="tab"][aria-selected="true"] { color: white; background: #523787; }
+.premium-tabs[data-pill-ready="true"] > [role="tab"][aria-selected="true"] { background: transparent; }
+.premium-tabs > .sliding-nav__pill { border-radius: .5rem; }
+.premium-tabs[data-pill-ready="true"][data-pill-animated="true"] > .sliding-nav__pill {
+  transition: transform var(--interaction-toggle) var(--interaction-ease),
+    width var(--interaction-toggle) var(--interaction-ease), height var(--interaction-toggle) var(--interaction-ease);
+}
+.premium-tab-panel { animation: premium-panel-in 240ms var(--interaction-ease) both; }
+@keyframes premium-panel-in { from { opacity: .65; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  :where(button:not(:disabled), a.btn):active { scale: 1; }
+  .premium-tab-panel { animation: none; }
+}

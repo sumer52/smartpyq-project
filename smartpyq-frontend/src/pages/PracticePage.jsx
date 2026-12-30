@@ -235,7 +235,7 @@ const PracticePage = () => {
   if (loading) {
     return (
       <div className="min-h-screen">
-        <main className="max-w-4xl mx-auto px-4 py-8">
+        <div className="max-w-4xl mx-auto px-4 py-8">
           <h1 className="text-3xl font-bold text-white mb-2">Exam Practice Mode</h1>
           <p className="text-gray-300 mb-8">Sharpen your preparation with real questions from previous year exams.</p>
           <LoadingState
@@ -243,7 +243,7 @@ const PracticePage = () => {
             hint="Fetching extracted questions from the paper library"
             rows={3}
           />
-        </main>
+        </div>
       </div>
     );
   }
@@ -251,7 +251,7 @@ const PracticePage = () => {
   if (loadError) {
     return (
       <div className="min-h-screen">
-        <main className="max-w-4xl mx-auto px-4 py-8">
+        <div className="max-w-4xl mx-auto px-4 py-8">
           <h1 className="text-3xl font-bold text-white mb-2">Exam Practice Mode</h1>
           <p className="text-gray-300 mb-8">Sharpen your preparation with real questions from previous year exams.</p>
           <ErrorState
@@ -259,14 +259,14 @@ const PracticePage = () => {
             onRetry={() => setReloadKey((n) => n + 1)}
           />
           {papersParam && <Link to="/practice" className="btn btn-secondary mt-4">Open general practice instead</Link>}
-        </main>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="min-h-screen">
-      <main className="max-w-4xl mx-auto px-4 py-8">
+      <div className="max-w-4xl mx-auto px-4 py-8">
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
           <h1 className="text-3xl font-bold text-white mb-2">Exam Practice Mode</h1>
           <p className="text-gray-400">Sharpen your preparation by practicing with real questions extracted from previous year examinations.</p>
@@ -415,7 +415,7 @@ const PracticePage = () => {
             )}
           </>
         )}
-      </main>
+      </div>
     </div>
   );
 };

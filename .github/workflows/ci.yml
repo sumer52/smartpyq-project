@@ -115,6 +115,23 @@ jobs:
           kill $SERVER_PID || true
           [ $HARNESS_EXIT -eq 0 ] || exit $HARNESS_EXIT
 
+      - name: Premium site interaction audit
+        working-directory: smartpyq-frontend
+        run: |
+          python ../.agents/skills/premium-site-audit/scripts/audit.py src
+          npm test
+          npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/smartpyq-premium-preview.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:4173/ > /dev/null && break
+            sleep 1
+          done
+          curl -sf http://127.0.0.1:4173/ > /dev/null
+          node tests/premium-audit-smoke.cjs
+          node tests/premium-route-smoke.cjs
+          node tests/navbar-motion-smoke.cjs
+
       - name: Job summary
         if: always() && steps.intro.outcome == 'failure'
         run: cat tmp/intro_summary.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true

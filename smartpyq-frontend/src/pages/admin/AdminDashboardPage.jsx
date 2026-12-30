@@ -220,7 +220,7 @@ const AdminDashboardPage = () => {
 
   return (
     <div className="min-h-screen">
-      <main className="max-w-6xl mx-auto px-4 py-8">
+      <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
           <div className="flex items-center gap-3">
@@ -487,7 +487,7 @@ const AdminDashboardPage = () => {
           Every action is enforced server-side by admin role checks — this UI cannot bypass backend authorization.
           Unpublishing hides a paper from the public PYQ Hub without deleting it.
         </p>
-      </main>
+      </div>
 
       {/* ---- Review modal ---- */}
       {reviewItem && (
