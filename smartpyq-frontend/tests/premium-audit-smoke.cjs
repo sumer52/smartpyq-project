@@ -59,6 +59,7 @@ const group = {id:1,subject:'Java',frequency:3,representative_text:'Explain inhe
       await modal.getByRole('button',{name:'Try again'}).waitFor();
       await page.keyboard.press('Escape');
       await modal.waitFor({state:'detached'});
+      await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Preview Fixture Java 2023');
       assert.equal(await preview.evaluate(el=>document.activeElement===el),true,'preview restores focus');
       await page.goto(base+'/repeated-questions');
       await page.getByText('Could not load repeated questions. Try again.').waitFor();
