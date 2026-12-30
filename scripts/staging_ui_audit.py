@@ -47,8 +47,52 @@ with sync_playwright() as p:
                     page.add_script_tag(path=str(AXE))
                     scan = page.evaluate("async () => (await axe.run()).violations.map(({id,impact,nodes})=>({id,impact,count:nodes.length}))")
                     scans.append({"route":route,"width":width,"violations":scan})
+    # Fresh touch visit with normal motion, separately from the reduced-motion matrix.
+    touch = []
+    phone_context = browser.new_context(
+        viewport={"width":390,"height":844}, is_mobile=True, has_touch=True,
+        device_scale_factor=2, reduced_motion="no-preference", accept_downloads=True,
+    )
+    phone = phone_context.new_page()
+    phone.on("pageerror", lambda exc: errors.append(str(exc)))
+    try:
+        phone.goto(FRONT + "/", wait_until="domcontentloaded")
+        phone.locator(".sp-intro").wait_for(timeout=20000)
+        touch.append("Fresh mobile intro shown")
+        phone.get_by_role("button", name="Skip Intro", exact=False).tap()
+        phone.locator(".sp-intro").wait_for(state="hidden", timeout=20000)
+        phone.locator(".study-hero").wait_for(timeout=20000)
+        assert phone.evaluate("document.documentElement.scrollWidth") <= 391
+        phone.screenshot(path=str(out/"fresh-touch-home.png"), full_page=True)
+        phone.evaluate("window.__auditBackground = document.querySelector('.study-atmosphere')")
+        search_box = phone.locator(".study-search input")
+        search_box.fill("Computer Science")
+        phone.locator(".study-search button[type=submit]").tap()
+        phone.wait_for_url("**/search?*", timeout=20000)
+        assert phone.evaluate("window.__auditBackground === document.querySelector('.study-atmosphere')"), "Background remounted on navigation"
+        touch.append("Background retained across search navigation")
+        paper_link = phone.locator('a[href^="/paper/"]').first
+        paper_link.wait_for(timeout=20000)
+        paper_link.tap()
+        phone.wait_for_url("**/paper/*", timeout=20000)
+        phone.locator(".sample-paper-label").first.wait_for(timeout=20000)
+        assert phone.evaluate("window.__auditBackground === document.querySelector('.study-atmosphere')"), "Background remounted on paper route"
+        assert phone.evaluate("document.documentElement.scrollWidth") <= 391
+        touch.append("Search result opens clearly labeled sample paper")
+        phone.screenshot(path=str(out/"fresh-touch-paper.png"), full_page=True)
+        with phone.expect_download(timeout=30000) as download_info:
+            phone.get_by_role("button",name="Download PDF",exact=True).tap()
+        pdf = download_info.value.path()
+        assert pdf.read_bytes().startswith(b"%PDF"), "Download was not a PDF"
+        touch.append("Sample PDF download works from touch UI")
+    except Exception as exc:
+        errors.append("Fresh touch journey: " + str(exc))
+        phone.screenshot(path=str(out/"fresh-touch-failure.png"))
+    finally:
+        phone_context.close()
+    print("Fresh normal-motion touch journey:", touch)
     browser.close()
-result = {"layout": checks, "accessibility": scans, "javascript_errors": errors}
+result = {"layout": checks, "accessibility": scans, "javascript_errors": errors, "normal_motion_touch": touch}
 (out / "browser-audit.json").write_text(json.dumps(result, indent=2))
 print(f"Staging UI: {len(checks)} viewport checks, {len(scans)} axe scans, {len(errors)} JavaScript errors")
 print(json.dumps({"overflow":[c for c in checks if not c["ok"]],"axe":[s for s in scans if s["violations"]]}, indent=2))
