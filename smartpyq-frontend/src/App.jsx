@@ -17,7 +17,7 @@ import OfflineBanner from './components/OfflineBanner';
 import MaintenanceBanner from './components/MaintenanceBanner';
 import ScrollProgress from './components/ui/ScrollProgress';
 
-const HomePage = lazyWithRetry(() => import('./pages/HomePage'));
+import HomePage from './pages/HomePage';
 const PYQPage = lazyWithRetry(() => import('./pages/PYQPage'));
 const PaperPage = lazyWithRetry(() => import('./pages/PaperPage'));
 const UploadPage = lazyWithRetry(() => import('./pages/UploadPage'));
@@ -162,7 +162,7 @@ function AppLayout() {
         {!isAdminLogin && <ScrollProgress />}
 
         <div className="study-atmosphere" aria-hidden="true">
-          <div className="study-atmosphere__light" key={pathname} />
+          <div className="study-atmosphere__light" />
           <div className="study-atmosphere__lines" />
         </div>
         {!isAdminLogin && <FuturisticHeader />}

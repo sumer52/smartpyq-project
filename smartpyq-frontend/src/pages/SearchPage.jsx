@@ -93,7 +93,7 @@ const SearchPage = () => {
 
   return (
     <div className="min-h-screen">
-      <main className="max-w-4xl mx-auto px-4 py-8">
+      <div className="max-w-4xl mx-auto px-4 py-8">
         <motion.div initial={false} animate={{ opacity: 1, y: 0 }} className="mb-5">
           <div className="flex items-center gap-3 mb-2">
             <div className="w-10 h-10 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center">
@@ -299,14 +299,14 @@ const SearchPage = () => {
               ].map((item) => (
                 <div key={item.title} className={`p-4 rounded-xl border border-white/5 ${item.bg}`}>
                   <item.icon className={`h-6 w-6 ${item.color} mx-auto mb-2`} aria-hidden="true" />
-                  <h4 className="text-sm font-medium text-white mb-1">{item.title}</h4>
+                  <h2 className="text-sm font-medium text-white mb-1">{item.title}</h2>
                   <p className="text-xs text-gray-400">{item.desc}</p>
                 </div>
               ))}
             </div>
           </motion.div>
         )}
-      </main>
+      </div>
     </div>
   );
 };

@@ -137,7 +137,7 @@ const PaperPage = () => {
   if (status === 'missing') {
     return (
       <div className="min-h-screen">
-        <main className="max-w-3xl mx-auto px-4 py-20 text-center">
+        <div className="max-w-3xl mx-auto px-4 py-20 text-center">
           <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-5">
             <FileText className="h-8 w-8 text-gray-500" aria-hidden="true" />
           </div>
@@ -147,7 +147,7 @@ const PaperPage = () => {
             listed in the paper library.
           </p>
           <Link to="/pyq" className="btn btn-primary">Browse papers</Link>
-        </main>
+        </div>
       </div>
     );
   }
@@ -155,13 +155,13 @@ const PaperPage = () => {
   if (status === 'error') {
     return (
       <div className="min-h-screen">
-        <main className="max-w-3xl mx-auto px-4 py-20 text-center">
+        <div className="max-w-3xl mx-auto px-4 py-20 text-center">
           <h1 className="text-2xl font-bold text-white mb-2">Couldn&apos;t load this paper</h1>
           <p className="text-gray-400 mb-6">The library isn&apos;t responding right now. Please try again.</p>
           <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>
             Retry
           </button>
-        </main>
+        </div>
       </div>
     );
   }
@@ -170,7 +170,7 @@ const PaperPage = () => {
   if (status === 'loading' || !paper) {
     return (
       <div className="min-h-screen">
-        <main className="max-w-4xl mx-auto px-4 py-10" aria-busy="true" aria-label="Loading paper">
+        <div className="max-w-4xl mx-auto px-4 py-10" aria-busy="true" aria-label="Loading paper">
           <SkeletonBlock className="h-4 w-48 mb-6" />
           <SkeletonBlock className="h-9 w-3/4 mb-3" />
           <SkeletonBlock className="h-4 w-1/2 mb-6" />
@@ -180,7 +180,7 @@ const PaperPage = () => {
           <div className="space-y-3">
             {[1, 2, 3, 4].map((i) => <SkeletonBlock key={i} className="h-20 w-full rounded-xl" />)}
           </div>
-        </main>
+        </div>
       </div>
     );
   }
@@ -191,7 +191,7 @@ const PaperPage = () => {
 
   return (
     <div className="min-h-screen">
-      <main className="max-w-4xl mx-auto px-4 py-8">
+      <div className="max-w-4xl mx-auto px-4 py-8">
         {/* Breadcrumb: the browsable path this paper sits on */}
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-gray-400 mb-5 flex-wrap">
           <Link to="/pyq" className="hover:text-white transition-colors">Papers</Link>
@@ -395,7 +395,7 @@ const PaperPage = () => {
             <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to papers
           </Link>
         </div>
-      </main>
+      </div>
     </div>
   );
 };

@@ -1,6 +1,6 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import React, { lazy, Suspense, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { BACKEND_URL } from '../../lib/backendUrl';
-import SmartPYQIntro from './SmartPYQIntro';
+const SmartPYQIntro = lazy(() => import('./SmartPYQIntro'));
 
 const STORAGE_KEY = 'smartpyq_intro_seen';
 const IntroExperienceContext = createContext(null);
@@ -92,7 +92,7 @@ export function IntroExperienceProvider({ children }) {
       {children}
       {showIntro && (
         <IntroErrorBoundary key={replayToken} onFailure={() => handleIntroFinish('skipped', 0)}>
-          <SmartPYQIntro onFinish={handleIntroFinish} />
+          <Suspense fallback={null}><SmartPYQIntro onFinish={handleIntroFinish} /></Suspense>
         </IntroErrorBoundary>
       )}
     </IntroExperienceContext.Provider>
