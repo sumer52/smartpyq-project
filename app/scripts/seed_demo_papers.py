@@ -15,6 +15,7 @@ Requires an admin user to exist (seed_demo_user creates one). Run:
 import asyncio
 import os
 import sys
+import tempfile
 from datetime import datetime
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
@@ -116,11 +117,12 @@ def _write_pdf(path: str, year: int) -> None:
     doc = fitz.open()
     page = doc.new_page()  # A4 default
     y = 60
-    page.insert_text((60, y), f"{UNIVERSITY}", fontsize=16, fontname="hebo")
+    page.insert_text((60, 35), "SAMPLE — NOT AN OFFICIAL UNIVERSITY PAPER", fontsize=14, fontname="hebo", color=(0.75, 0.05, 0.05))
+    page.insert_text((60, y), f"{UNIVERSITY} — sample practice", fontsize=16, fontname="hebo")
     y += 24
     page.insert_text((60, y), f"B.Sc {SPECIALIZATION} — {SUBJECT} — Semester V", fontsize=12, fontname="helv")
     y += 18
-    page.insert_text((60, y), f"Main Examination {YEAR_LABELS[year]}", fontsize=12, fontname="helv")
+    page.insert_text((60, y), f"Practice sample {YEAR_LABELS[year]}", fontsize=12, fontname="helv")
     y += 18
     page.insert_text((60, y), "Time: 3 hours", fontsize=11, fontname="helv")
     page.insert_text((420, y), f"Max Marks: {MAX_MARKS}", fontsize=11, fontname="helv")
@@ -145,7 +147,9 @@ def _write_pdf(path: str, year: int) -> None:
 
     write_block(PART_A_HEADER, 1, PART_A_COUNT, PART_A_MARKS)
     write_block(PART_B_HEADER, PART_A_COUNT + 1, PART_B_COUNT, PART_B_MARKS)
+    page.insert_text((60, 810), "SAMPLE - Synthetic practice questions only", fontsize=11, fontname="hebo", color=(0.75, 0.05, 0.05))
     doc.save(path)
+    doc.close()
 
 
 def _paper_pdf_path(year: int) -> str:
@@ -157,6 +161,21 @@ def _paper_pdf_path(year: int) -> str:
     return os.path.join(base, f"demo_pyq_{year}.pdf")
 
 
+def _write_missing_pdf(path: str, year: int) -> bool:
+    """Publish only a newly generated file, never replace an existing one."""
+    fd, temporary = tempfile.mkstemp(suffix=".pdf", dir=os.path.dirname(path) or ".")
+    os.close(fd)
+    try:
+        _write_pdf(temporary, year)
+        try:
+            os.link(temporary, path)
+        except FileExistsError:
+            return False
+        return True
+    finally:
+        os.unlink(temporary)
+
+
 async def seed() -> None:
     # Owner: any existing admin (created by seed_demo_user or the operator).
     # The default tenant row must exist first: papers carry a tenant FK.
@@ -165,7 +184,7 @@ async def seed() -> None:
     await ensure_default_tenant()
     async with AsyncSessionLocal() as db:
         admin = (await db.execute(
-            select(User).filter(User.role.in_([UserRole.ADMIN, UserRole.TENANT_ADMIN, UserRole.SUPER_ADMIN]))
+            select(User).filter(User.tenant_id == TENANT_ID, User.role.in_([UserRole.ADMIN, UserRole.TENANT_ADMIN, UserRole.SUPER_ADMIN]))
             .order_by(User.id).limit(1)
         )).scalars().first()
         if admin is None:
@@ -174,35 +193,48 @@ async def seed() -> None:
 
         created = 0
         for year in sorted(PAPER_QUESTIONS):
-            existing = (await db.execute(
+            scoped = (await db.execute(
                 select(Paper).filter(
+                    Paper.tenant_id == TENANT_ID,
+                    Paper.university == UNIVERSITY,
+                    Paper.course == COURSE,
+                    Paper.stream == STREAM,
+                    Paper.specialization == SPECIALIZATION,
                     Paper.subject == SUBJECT,
                     Paper.year == year,
                     Paper.semester == SEMESTER,
-                    Paper.status == PaperStatus.APPROVED,
                 )
-            )).scalars().first()
-            if existing:
-                # The filesystem may be ephemeral (Render): regenerate the
-                # PDF when it is gone, and normalize legacy "./storage/..."
-                # file_url values to the bare storage key the download
-                # endpoint actually resolves.
-                pdf_path = _paper_pdf_path(year)
-                if not os.path.isfile(pdf_path):
-                    _write_pdf(pdf_path, year)
-                bare = f"demo_pyq_{year}.pdf"
-                if existing.file_url != bare:
-                    existing.file_url = bare
-                    await db.commit()
-                print(f"[OK] Paper ready: {SUBJECT} {YEAR_LABELS[year]} (id={existing.id})")
-                continue
-
+            )).scalars().all()
+            bare = f"demo_pyq_{year}.pdf"
+            # Never rewrite any persisted URL. Only exact legacy/generated
+            # metadata + the expected bare local storage key is seed-owned.
+            def seed_owned(row):
+                return (
+                    row.status == PaperStatus.APPROVED
+                    and row.file_url == bare
+                    and row.file_name == bare
+                    and "demo" in [str(t).casefold() for t in (row.tags or [])]
+                    and row.description == f"Demo previous-year question paper ({YEAR_LABELS[year]})"
+                )
             pdf_path = _paper_pdf_path(year)
-            _write_pdf(pdf_path, year)
+            all_links = (await db.execute(select(Paper.id, Paper.file_url, Paper.file_name))).all()
+            linked_ids = {pid for pid, url, name in all_links if bare in (str(url or "").split("/")[-1], str(name or ""))}
+            if scoped:
+                if len(scoped) == 1 and seed_owned(scoped[0]) and linked_ids == {scoped[0].id} and not os.path.exists(pdf_path):
+                    _write_missing_pdf(pdf_path, year)
+                # Ambiguous rows and even legacy path values are preserved.
+                continue
+            # Never allocate a seed filename already referenced by another row.
+            if linked_ids:
+                continue
+            if os.path.exists(pdf_path):
+                continue
+            if not _write_missing_pdf(pdf_path, year) or not os.path.isfile(pdf_path):
+                continue
             size = os.path.getsize(pdf_path)
 
             paper = Paper(
-                title=f"{SUBJECT} — Semester V PYQ {YEAR_LABELS[year]}",
+                title=f"SAMPLE — {SUBJECT} Semester V Practice {YEAR_LABELS[year]}",
                 description=f"Demo previous-year question paper ({YEAR_LABELS[year]})",
                 subject=SUBJECT,
                 university=UNIVERSITY,

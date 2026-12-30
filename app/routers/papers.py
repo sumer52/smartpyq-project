@@ -57,6 +57,7 @@ from ..services.paper_service import PaperService
 from ..services.paper_extraction import extract_text_in_background
 from ..services.approved_index import index_approved_paper
 from app.utils.cache import app_cache
+from app.services.paper_provenance import is_demo_paper
 from ..services.document_analyzer import (
     analyze_document,
     validate_file,
@@ -165,6 +166,7 @@ class PaperResponse(BaseModel):
     semester: str = ""
     exam_type: str = ""
     tags: List[str] = []
+    is_demo: bool = False
     status: str = "approved"
     uploader_name: str = ""
     created_at: datetime = None
@@ -361,6 +363,7 @@ async def get_papers(
                 semester=p.semester or "",
                 exam_type=p.exam_type.value if p.exam_type else "final",
                 tags=p.tags or [],
+                is_demo=is_demo_paper(p),
                 status=p.status.value if p.status else "approved",
                 uploader_name="Student",
                 created_at=p.created_at,
@@ -375,13 +378,17 @@ async def get_papers(
             per_page=per_page,
             total_pages=(total + per_page - 1) // per_page
         )
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to retrieve papers: {str(e)}")
+    except HTTPException:
+        raise
+    except Exception:
+        logger.exception("Paper list temporarily unavailable")
+        raise HTTPException(status_code=503, detail="Paper library temporarily unavailable. Please retry.")
 
 @router.get("/years")
 async def get_available_years(
     subject: Optional[str] = Query(None, description="Filter by subject"),
     stream: Optional[str] = Query(None, description="Filter by stream"),
+    specialization: Optional[str] = Query(None, description="Filter by specialization"),
     semester: Optional[str] = Query(None, description="Filter by semester"),
     db: AsyncSession = Depends(get_db)
 ):
@@ -399,26 +406,27 @@ async def get_available_years(
             conditions.append(PaperModel.subject.ilike(f"%{subject}%"))
         if stream:
             conditions.append(_level_condition(PaperModel.stream, stream))
+        if specialization:
+            conditions.append(_level_condition(PaperModel.specialization, specialization))
         if semester:
             conditions.append(_level_condition(PaperModel.semester, semester))
 
-        # Per-year counts (used by the PYQ Hub year cards).
-        counts_result = await db.execute(
-            select(PaperModel.year, func.count(PaperModel.id))
-            .where(*conditions)
-            .group_by(PaperModel.year)
-            .order_by(PaperModel.year)
-        )
-        year_counts = [
-            {"year": y, "paper_count": c}
-            for y, c in counts_result.all() if y is not None
-        ]
+        rows = (await db.execute(select(PaperModel.year, PaperModel.tags, PaperModel.file_name, PaperModel.description).where(*conditions))).all()
+        counts = {}
+        for row in rows:
+            if row.year is None:
+                continue
+            item = counts.setdefault(row.year, {"year": row.year, "paper_count": 0, "sample_count": 0, "non_sample_count": 0})
+            item["paper_count"] += 1
+            item["sample_count" if is_demo_paper(row) else "non_sample_count"] += 1
+        year_counts = [counts[y] for y in sorted(counts)]
         return {
             "years": [yc["year"] for yc in year_counts],
             "year_counts": year_counts,
         }
-    except Exception as e:
-        return {"years": [], "year_counts": [], "error": str(e)}
+    except Exception:
+        logger.exception("Paper years temporarily unavailable")
+        raise HTTPException(status_code=503, detail="Paper years temporarily unavailable. Please retry.")
 
 @router.get("/catalog")
 async def get_paper_catalog(db: AsyncSession = Depends(get_db)):
@@ -438,44 +446,41 @@ async def get_paper_catalog(db: AsyncSession = Depends(get_db)):
         from app.models.paper import Paper as PaperModel
 
         rows = await db.execute(
-            select(
-                PaperModel.stream,
-                PaperModel.specialization,
-                PaperModel.semester,
-                PaperModel.subject,
-                func.count(PaperModel.id),
-            )
+            select(PaperModel.stream, PaperModel.specialization, PaperModel.semester,
+                   PaperModel.subject, PaperModel.tags, PaperModel.file_name, PaperModel.description)
             .where(PaperModel.status == PaperStatus.APPROVED)
-            .group_by(
-                PaperModel.stream,
-                PaperModel.specialization,
-                PaperModel.semester,
-                PaperModel.subject,
-            )
         )
-
         streams: dict = {}
-        total = 0
-        for stream, spec, sem, subject, count in rows.all():
+        total = sample_total = 0
+        def increment(node, sample):
+            node["paper_count"] = node.get("paper_count", 0) + 1
+            node["sample_count"] = node.get("sample_count", 0) + int(sample)
+            node["non_sample_count"] = node.get("non_sample_count", 0) + int(not sample)
+        for row in rows.all():
+            stream, spec, sem, subject = row.stream, row.specialization, row.semester, row.subject
+            sample = is_demo_paper(row)
             # Missing levels get the placeholder name so they stay selectable
             # (the filters above map it back to NULL/empty).
             stream_name = (stream or "").strip() or UNSPECIFIED_LEVEL
             spec_name = (spec or "").strip() or UNSPECIFIED_LEVEL
             sem_name = (sem or "").strip() or UNSPECIFIED_LEVEL
             subject_name = (subject or "").strip() or UNSPECIFIED_LEVEL
-            total += count
+            total += 1
+            sample_total += int(sample)
 
             s = streams.setdefault(stream_name, {"name": stream_name, "paper_count": 0, "specializations": {}})
-            s["paper_count"] += count
+            increment(s, sample)
             sp = s["specializations"].setdefault(spec_name, {"name": spec_name, "paper_count": 0, "semesters": {}})
-            sp["paper_count"] += count
+            increment(sp, sample)
             se = sp["semesters"].setdefault(sem_name, {"name": sem_name, "paper_count": 0, "subjects": []})
-            se["paper_count"] += count
+            increment(se, sample)
             existing = next((x for x in se["subjects"] if x["name"] == subject_name), None)
             if existing:
-                existing["paper_count"] += count
+                increment(existing, sample)
             else:
-                se["subjects"].append({"name": subject_name, "paper_count": count})
+                entry = {"name": subject_name}
+                increment(entry, sample)
+                se["subjects"].append(entry)
 
         def _sem_key(name: str):
             # sem1..sem6 first, in numeric order, then anything custom.
@@ -496,12 +501,10 @@ async def get_paper_catalog(db: AsyncSession = Depends(get_db)):
                 specializations.append({**spec_entry, "semesters": semesters})
             catalog.append({**stream_entry, "specializations": specializations})
 
-        return {"streams": catalog, "paper_count": total}
-    except Exception as e:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to build the paper catalog: {type(e).__name__}",
-        )
+        return {"streams": catalog, "paper_count": total, "sample_count": sample_total, "non_sample_count": total - sample_total}
+    except Exception:
+        logger.exception("Paper catalog temporarily unavailable")
+        raise HTTPException(status_code=503, detail="Paper catalog temporarily unavailable. Please retry.")
 
 @router.post("/analyze", response_model=AnalyzeResponse)
 async def analyze_paper(
@@ -1003,6 +1006,7 @@ async def get_paper_detail(
             "year": p.year,
             "exam_type": p.exam_type.value if p.exam_type else None,
             "file_size": p.file_size,
+            "is_demo": is_demo_paper(p),
         }
 
     same_subject = (await db.execute(
@@ -1056,6 +1060,7 @@ async def get_paper_detail(
             "year": paper.year,
             "exam_type": paper.exam_type.value if paper.exam_type else "",
             "tags": paper.tags or [],
+            "is_demo": is_demo_paper(paper),
             "file_name": paper.file_name,
             "file_size": paper.file_size,
             "page_count": paper.page_count,
@@ -1094,6 +1099,8 @@ async def get_paper(
             
         return paper
         
+    except HTTPException:
+        raise
     except NotFoundError:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -1109,8 +1116,8 @@ async def get_paper(
         _plog.getLogger(__name__).error(f"Get paper error: {type(e).__name__}")
         _plog.getLogger(__name__).debug("Traceback omitted")
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to retrieve paper."
+            status_code=503,
+            detail="Paper temporarily unavailable. Please retry."
         )
 
 @router.post("/upload", response_model=PaperUploadResponse, status_code=status.HTTP_201_CREATED,
@@ -1394,8 +1401,9 @@ async def download_paper(
                     if signed and signed.get('signedURL'):
                         from starlette.responses import RedirectResponse
                         from sqlalchemy import text as _sa_text
-                        await db.execute(_sa_text('UPDATE papers SET download_count = download_count + 1 WHERE id = :pid'), {'pid': paper_id})
-                        await db.commit()
+                        if settings.ENV != 'staging':
+                            await db.execute(_sa_text('UPDATE papers SET download_count = download_count + 1 WHERE id = :pid'), {'pid': paper_id})
+                            await db.commit()
                         return RedirectResponse(url=signed['signedURL'], status_code=307)
                 except Exception as e:
                     # Log type only — never the exception detail (it can embed
@@ -1467,15 +1475,16 @@ async def download_paper(
     mime_type = mime_map.get(ext, "application/octet-stream")
     
     # Increment download count atomically (no race condition)
-    try:
-        from sqlalchemy import text
-        await db.execute(
-            text('UPDATE papers SET download_count = download_count + 1 WHERE id = :pid'),
-            {'pid': paper_id}
-        )
-        await db.commit()
-    except Exception:
-        pass  # Don't fail download if counter update fails
+    if settings.ENV != 'staging':
+        try:
+            from sqlalchemy import text
+            await db.execute(
+                text('UPDATE papers SET download_count = download_count + 1 WHERE id = :pid'),
+                {'pid': paper_id}
+            )
+            await db.commit()
+        except Exception:
+            pass  # Don't fail download if counter update fails
     
     return FileResponse(
         file_path,

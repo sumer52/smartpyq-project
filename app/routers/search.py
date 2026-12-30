@@ -339,13 +339,21 @@ async def search_library(db: AsyncSession, q: str, limit: int = MAX_RESULTS, *,
     frequencies: dict = {}
     question_ids = [question.id for question, _paper in question_rows]
     if question_ids:
-        member_rows = (await db.execute(
-            select(QuestionGroupMember.question_id, QuestionGroup.frequency)
-            .join(QuestionGroup, QuestionGroupMember.group_id == QuestionGroup.id)
-            .where(QuestionGroupMember.question_id.in_(question_ids))
-        )).all()
-        for question_id, frequency in member_rows:
-            frequencies[question_id] = max(frequencies.get(question_id, 0), frequency or 0)
+        groups = (await db.execute(select(QuestionGroupMember.question_id, QuestionGroupMember.group_id)
+            .where(QuestionGroupMember.question_id.in_(question_ids)))).all()
+        group_ids = {gid for _, gid in groups}
+        members = (await db.execute(select(QuestionGroupMember.group_id, Question, Paper)
+            .join(Question, QuestionGroupMember.question_id == Question.id)
+            .join(Paper, Question.paper_id == Paper.id)
+            .where(QuestionGroupMember.group_id.in_(group_ids), Paper.status == PaperStatus.APPROVED))).all()
+        group_papers = {}
+        for gid, question, paper in members:
+            if not is_demo_paper(paper):
+                group_papers.setdefault(gid, set()).add(paper.id)
+        demo_qids = {question.id for question, paper in question_rows if is_demo_paper(paper)}
+        for qid, gid in groups:
+            if qid not in demo_qids:
+                frequencies[qid] = max(frequencies.get(qid, 1), len(group_papers.get(gid, set())))
 
     scored_questions = []
     for question, paper in question_rows:
