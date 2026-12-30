@@ -34,7 +34,7 @@ with sync_playwright() as p:
         for route in routes:
             page.goto(FRONT + route, wait_until="domcontentloaded")
             page.get_by_text("Sample-only staging preview", exact=False).wait_for(timeout=20000)
-            page.locator("main").wait_for()
+            page.locator("#main-content").wait_for()
             page.wait_for_timeout(600)
             width_actual = page.evaluate("document.documentElement.scrollWidth")
             checks.append({"route": route, "width": width, "scroll_width": width_actual, "ok": width_actual <= width + 1})
