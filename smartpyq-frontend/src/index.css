@@ -256,8 +256,8 @@
   --fw-body: 400;
   --fw-sub: 500;
   --fw-heading: 600;
-  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
-  --font-body: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: Georgia, 'Times New Roman', serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
   /* Semantic text tokens — lavender on plum midnight surfaces. */
   --text-primary: #E8DFEE;
@@ -781,7 +781,7 @@ display: none;
 /* Wordmark beside the emblem: the brand name has to read on every page,
    and the badge's baked-in lettering is illegible below ~60px. */
 .fh__wordmark {
-  font-family: 'Fraunces', Georgia, serif;
+  font-family: Georgia, serif;
   font-size: 19px; font-weight: 600; line-height: 1;
   letter-spacing: -0.01em; color: #EDE0FF; white-space: nowrap;
 }
@@ -2264,3 +2264,33 @@ html { color-scheme: dark; }
 @media(max-width:1024px){.study-academic-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:767px){.study-recent-grid{grid-template-columns:1fr}}
 @media(max-width:480px){.study-academic-fields{grid-template-columns:1fr}.study-ask-form{flex-wrap:wrap}.study-ask-form button{min-height:44px}.study-search-suggestions a{min-height:36px}}
+
+/* First-visit phone/reduced-motion introduction: an immediately painted,
+   accessible dialog with no external assets or continuous effects. */
+.sp-intro.sp-intro--compact {
+  position:fixed;inset:0;z-index:10000;display:grid;place-items:center;
+  background:#141c29;overflow:auto;padding:clamp(14px,4vw,32px);
+  font-family:var(--font-body);color:#f0f4ff;isolation:isolate;
+}
+.compact-intro-card {
+  width:min(100%,420px);min-width:0;border:1px solid #465777;border-radius:18px;
+  padding:clamp(18px,5vw,30px);background:#1d293a;
+  box-shadow:0 8px 28px #0004;overflow-wrap:anywhere;
+}
+.compact-intro-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}
+.compact-intro-header span,.compact-intro-label{font-size:.82rem;color:#b5c9e9;font-weight:600}
+.compact-intro-card h2{font-size:clamp(1.55rem,7vw,2rem);font-weight:700;line-height:1.15;margin:10px 0 12px;color:#fff}
+.compact-intro-description{font-size:1rem;line-height:1.55;min-height:6.2em;color:#d2dbeb}
+.compact-intro-progress{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:18px 0}
+.compact-intro-progress span{height:4px;border-radius:4px;background:#465777}
+.compact-intro-progress span.active{background:#a3c5ff}
+.compact-intro-controls{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.compact-intro-card button{min-height:44px;min-width:44px;padding:9px 12px;border-radius:8px;font-weight:600;border:1px solid #6e87ad;color:#f0f4ff;background:transparent}
+.compact-intro-card button.compact-intro-next{background:#c5dcff;color:#14223a;border-color:#c5dcff}
+.compact-intro-card button:focus-visible{outline:3px solid #e7f1ff;outline-offset:3px}
+.compact-intro-card button.compact-intro-skip{position:static;display:block;width:100%;margin-top:12px;opacity:1;transform:none;animation:none}
+.study-hero-suggestions{align-content:center;min-height:44px}
+@media(max-width:767px){
+  .study-hero-suggestions{min-height:72px}
+  .study-status{min-height:58px;align-content:center}
+}

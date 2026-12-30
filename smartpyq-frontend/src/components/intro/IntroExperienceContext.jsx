@@ -1,5 +1,6 @@
 import React, { lazy, Suspense, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { BACKEND_URL } from '../../lib/backendUrl';
+import CompactIntro from './CompactIntro';
 const SmartPYQIntro = lazy(() => import('./SmartPYQIntro'));
 
 const STORAGE_KEY = 'smartpyq_intro_seen';
@@ -57,6 +58,8 @@ const shouldShowFirstVisitIntro = () => {
 
 export function IntroExperienceProvider({ children }) {
   const [showIntro, setShowIntro] = useState(shouldShowFirstVisitIntro);
+  const compactForDevice = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px), (prefers-reduced-motion: reduce)').matches;
+  const [compact, setCompact] = useState(compactForDevice);
   const [replayToken, setReplayToken] = useState(0);
   // One analytics event per first-visit session; replays and double-fires
   // (finish racing an error-boundary crash) stay out of the stats.
@@ -81,6 +84,7 @@ export function IntroExperienceProvider({ children }) {
   }, [completeIntro, replayToken]);
 
   const replayIntro = useCallback(() => {
+    setCompact(compactForDevice());
     setReplayToken((value) => value + 1);
     setShowIntro(true);
   }, []);
@@ -92,7 +96,7 @@ export function IntroExperienceProvider({ children }) {
       {children}
       {showIntro && (
         <IntroErrorBoundary key={replayToken} onFailure={() => handleIntroFinish('skipped', 0)}>
-          <Suspense fallback={null}><SmartPYQIntro onFinish={handleIntroFinish} /></Suspense>
+          {compact ? <CompactIntro onFinish={handleIntroFinish} /> : <Suspense fallback={null}><SmartPYQIntro onFinish={handleIntroFinish} /></Suspense>}
         </IntroErrorBoundary>
       )}
     </IntroExperienceContext.Provider>

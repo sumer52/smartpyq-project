@@ -80,7 +80,7 @@ export default function HomePage() {
               <input type="search" name="q" autoComplete="off" value={query} onChange={e => setQuery(e.target.value)} aria-label="Search papers and questions" placeholder="Search a subject or topic" />
               <button type="submit" className="study-primary">Search <ArrowRight size={17} aria-hidden="true" /></button>
             </form>
-            {status === 'ready' && <div className="study-search-suggestions" aria-label="Suggested searches">{Array.from(new Set(library.streams.flatMap(s=>s.specializations||[]).flatMap(sp=>sp.semesters||[]).flatMap(se=>se.subjects||[]).filter(s=>s.paper_count>0 && s.name).map(s=>s.name))).slice(0,3).map(name=><Link key={name} to={'/search?q='+encodeURIComponent(name)}>{name}</Link>)}</div>}
+            <div className="study-search-suggestions study-hero-suggestions" aria-label="Suggested searches">{status === 'ready' && (Array.from(new Set(library.streams.flatMap(s=>s.specializations||[]).flatMap(sp=>sp.semesters||[]).flatMap(se=>se.subjects||[]).filter(s=>s.paper_count>0 && s.name).map(s=>s.name))).slice(0,3).map(name=><Link key={name} to={'/search?q='+encodeURIComponent(name)}>{name}</Link>))}</div>
             <div className="study-hero__actions">
               <Link to="/pyq" viewTransition className="study-link"><BookOpen size={18} aria-hidden="true" /> Browse all papers <ArrowRight size={15} aria-hidden="true" /></Link>
               {replayIntro && <button onClick={replayIntro} type="button" className="study-quiet"><Play size={16} aria-hidden="true" /> Watch intro</button>}
