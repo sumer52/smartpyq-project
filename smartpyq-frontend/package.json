@@ -9,6 +9,7 @@
     "prebuild": "node scripts/generate-sitemap.mjs",
     "build": "vite build",
     "preview": "vite preview",
+    "test": "node --test tests/*.test.mjs",
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 200"
   },
   "dependencies": {

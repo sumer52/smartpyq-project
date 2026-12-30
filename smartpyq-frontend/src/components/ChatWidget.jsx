@@ -169,7 +169,7 @@ const ChatWidget = ({ className = '' }) => {
                 } else if (data.type === 'done') {
                   sawDone = true;
                   studyStateRef.current = data.study_state || null;
-                  void syncChatPractice(data.study_state, priorState);
+                  void syncChatPractice(data.study_state, priorState, question);
                   if (selectedMode === 'practice' && !data.study_state && /^\s*(stop|exit|end|quit)/i.test(question)) setStudyMode('auto');
                   upsertBotMessage(accumulated || '…', { streaming: false });
                   if (accumulated && isPdfRequest(question)) void exportPdf([{ type: 'user', content: question }, { type: 'bot', content: accumulated }]);

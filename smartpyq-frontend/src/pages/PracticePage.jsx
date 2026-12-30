@@ -2,8 +2,9 @@ import { paperStudyPrompt } from '../lib/studyLinks';
 import StudyCallout from '../components/chat/StudyCallout';
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import api from '../lib/api';
+import { listLocalPractice, recordLocalPractice } from '../lib/practiceHistory';
 import practiceQuestions from '../data/practiceQuestions.json';
 import { Counter } from '../components/ui/Loaders';
 import { Button } from '@/components/ui/button';
@@ -18,7 +19,7 @@ const PracticePage = () => {
   const [loading, setLoading] = useState(true);
   const [showAnswer, setShowAnswer] = useState(false);
   const [userAnswer, setUserAnswer] = useState('');
-  const [history, setHistory] = useState([]);
+  const [history, setHistory] = useState(() => api.isAuthenticated() ? [] : listLocalPractice());
   const [searchParams] = useSearchParams();
   const subjectParam = searchParams.get('subject') || '';
   const [subjectFilter, setSubjectFilter] = useState(subjectParam);
@@ -48,6 +49,7 @@ const PracticePage = () => {
     // Load local practice questions from question bank
     const loadQuestions = async () => {
       setLoading(true);
+      setCurrentIdx(0); setShowAnswer(false); setUserAnswer('');
       setLoadError('');
       setUsingFallback(false);
       let loadedFromPapers = false;
@@ -55,8 +57,10 @@ const PracticePage = () => {
         try {
           const qs = await api.getQuestions({ paper_ids: papersParam, limit: 300 });
           if (cancelled) return;
-          if (Array.isArray(qs) && qs.length > 0) {
-            const sorted = [...qs].sort((a, b) => (b.frequency || 1) - (a.frequency || 1));
+          const sourceIds = new Set(papersParam.split(',').map(id => id.trim()));
+          const scoped = Array.isArray(qs) ? qs.filter(q => sourceIds.has(String(q.paper_id))) : [];
+          if (scoped.length > 0) {
+            const sorted = [...scoped].sort((a, b) => (b.frequency || 1) - (a.frequency || 1));
             setAllQuestions(sorted);
             setQuestions(sorted);
             if (focusQuestionId) {
@@ -65,9 +69,11 @@ const PracticePage = () => {
             }
             loadedFromPapers = true;
           }
-        } catch (e) { /* fall through to the general question bank */ }
+        } catch (e) { if (!cancelled) setLoadError('Selected paper questions could not be loaded. Retry, or choose General practice explicitly.'); }
+        if (!loadedFromPapers && !cancelled) { setAllQuestions([]); setQuestions([]); if (!cancelled) setUsingFallback(false); }
+        if (cancelled) return;
       }
-      if (!loadedFromPapers) {
+      if (!papersParam && !loadedFromPapers) {
         try {
           // Try backend first
           const qs = await api.getQuestions({ limit: 200 });
@@ -113,7 +119,7 @@ const PracticePage = () => {
       // Practice history is account-scoped. Without a token the call always
       // returns 401, so skip it and render the empty history state.
       if (!api.isAuthenticated()) {
-        setHistory([]);
+        setHistory(listLocalPractice());
       } else {
         try {
           const hist = await api.getPracticeHistory();
@@ -203,14 +209,20 @@ const PracticePage = () => {
     if (!current) return;
     // Record the attempt locally first so anonymous visitors keep full
     // practice functionality; the server sync is best-effort (guests get 401).
-    setHistory(prev => [...prev, { question_id: current.id, status, question_text: current.question_text, subject: current.subject }]);
+    const record = { question_id: typeof current.id === 'number' ? 'db:' + current.id : current.id, status, question_text: current.question_text, subject: current.subject };
+    if (!api.isAuthenticated()) {
+      recordLocalPractice(record);
+      setHistory(prev => [{ ...record, created_at: new Date().toISOString() }, ...prev.filter(item => String(item.question_id) !== String(record.question_id))]);
+    } else {
+      setHistory(prev => [...prev, { ...record, created_at: new Date().toISOString() }]);
+    }
     setShowAnswer(false);
     setUserAnswer('');
     if (currentIdx < questions.length - 1) {
       setCurrentIdx(currentIdx + 1);
     }
     try {
-      await api.startPractice(current.id);
+      if (api.isAuthenticated() && typeof current.id === 'number') { const attempt = await api.startPractice(current.id); if (attempt?.id && status === 'reviewed') await api.updatePractice(attempt.id, 'reviewed'); }
     } catch (err) { /* anonymous users have no server-side history — fine */ }
   };
 
@@ -246,6 +258,7 @@ const PracticePage = () => {
             message={loadError}
             onRetry={() => setReloadKey((n) => n + 1)}
           />
+          {papersParam && <Link to="/practice" className="btn btn-secondary mt-4">Open general practice instead</Link>}
         </main>
       </div>
     );
@@ -268,7 +281,7 @@ const PracticePage = () => {
 
         {usingFallback && (
           <div role="status" className="bg-amber-500/10 border border-amber-500/30 text-amber-200 rounded-xl p-4 text-sm mb-6">
-            Showing the built-in practice set — the live question library could not be reached.
+            Showing the built-in practice set — not verified PYQs. No live extracted questions were available.
           </div>
         )}
 
@@ -388,10 +401,10 @@ const PracticePage = () => {
               <div className="mt-12">
                 <h2 className="text-xl font-bold text-white mb-4">Your Practice History</h2>
                 <div className="space-y-2">
-                  {history.slice(-10).reverse().map((h, i) => (
+                  {(api.isAuthenticated() ? history.slice(-10).reverse() : history.slice(0,10)).map((h, i) => (
                     <div key={i} className="bg-white/5 rounded-xl p-3 border border-white/5 flex items-center gap-3">
                       <span className={"text-xs px-2 py-1 rounded " + (h.status === 'reviewed' ? 'bg-green-500/20 text-green-400' : 'bg-orange-500/20 text-orange-400')}>
-                        {h.status}
+                        {h.status === 'reviewed' ? 'Reviewed' : 'Needs practice'}
                       </span>
                       <p className="text-white text-sm flex-1 min-w-0 truncate">{h.question_text}</p>
                       <span className="text-gray-500 text-xs">{h.subject}</span>

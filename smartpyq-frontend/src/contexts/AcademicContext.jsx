@@ -49,16 +49,16 @@ export const AcademicProvider = ({ children }) => {
     setSelection((current) => {
       const next = { ...current, ...patch };
       if ('stream' in patch && patch.stream !== current.stream) {
-        next.specialization = '';
-        next.semester = '';
-        next.subject = '';
+        if (!('specialization' in patch)) next.specialization = '';
+        if (!('semester' in patch)) next.semester = '';
+        if (!('subject' in patch)) next.subject = '';
       }
       if ('specialization' in patch && patch.specialization !== current.specialization) {
-        next.semester = '';
-        next.subject = '';
+        if (!('semester' in patch)) next.semester = '';
+        if (!('subject' in patch)) next.subject = '';
       }
       if ('semester' in patch && patch.semester !== current.semester) {
-        next.subject = '';
+        if (!('subject' in patch)) next.subject = '';
       }
       return next;
     });
