@@ -9,7 +9,7 @@ export function useSlidingNavPill(pathname, variant) {
     if (!nav) return;
     let frame = 0;
     const measure = () => {
-      const active = nav.querySelector('[aria-current="page"]');
+      const active = nav.querySelector('[aria-current="page"], [role="tab"][aria-selected="true"]');
       if (!active || !active.offsetWidth || !nav.offsetWidth) {
         nav.dataset.pillReady = 'false';
         nav.dataset.pillAnimated = 'false';

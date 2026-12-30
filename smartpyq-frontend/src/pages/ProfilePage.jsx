@@ -9,6 +9,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useAcademicContext } from '../contexts/AcademicContext';
 import { listSavedPapers, subscribeSavedPapers, toggleSavedPaper } from '../lib/savedPapers';
 import AcademicPicker from '../components/AcademicPicker';
+import SectionTabs from '../components/ui/SectionTabs';
 import { academicLink, cachedAcademicCatalog, mergeAcademicCatalog, rememberAcademicCatalog, resolveAcademic, semesterLabel, validateCatalog } from '../lib/academicCatalog';
 import { listLocalPractice, clearLocalPractice, subscribeLocalPractice } from '../lib/practiceHistory';
 
@@ -87,7 +88,7 @@ const ProfilePage = () => {
 
   return (
     <div className="min-h-screen">
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
         <header className="mb-6">
           <div className="flex items-center gap-3 mb-2">
             <div className="w-10 h-10 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center">
@@ -104,31 +105,12 @@ const ProfilePage = () => {
           </div>
         </header>
 
-        <div className="flex flex-wrap gap-2 mb-6" role="tablist" aria-label="Profile sections">
-          {TABS.map((item) => {
-            const Icon = item.icon;
-            const active = tab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setTab(item.id)}
-                className={`inline-flex items-center gap-2 min-h-[40px] px-3 rounded-lg text-sm border transition-colors ${
-                  active
-                    ? 'bg-brand-600 text-white border-brand-500'
-                    : 'bg-white/5 text-gray-300 border-white/10 hover:bg-white/10'
-                }`}
-              >
-                <Icon className="h-4 w-4" aria-hidden="true" /> {item.label}
-              </button>
-            );
-          })}
-        </div>
+        <SectionTabs items={TABS} value={tab} onChange={setTab} id="profile" label="Profile sections" className="mb-6" />
+        {/* Keep destinations for aria-controls available for inactive tabs. */}
+        {TABS.filter(item => item.id !== tab).map(item => <section key={item.id} role="tabpanel" id={`profile-panel-${item.id}`} aria-labelledby={`profile-tab-${item.id}`} hidden />)}
 
         {tab === 'saved' && (
-          <section aria-labelledby="saved-tab-heading">
+          <section role="tabpanel" id="profile-panel-saved" aria-labelledby="profile-tab-saved" tabIndex={0} className="premium-tab-panel">
             <h2 id="saved-tab-heading" className="sr-only">Saved papers</h2>
             {saved.length === 0 ? (
               <div className="rounded-xl bg-white/[0.03] border border-white/10 p-6 text-sm text-gray-300">
@@ -152,7 +134,7 @@ const ProfilePage = () => {
                     </div>
                     <button
                       type="button"
-                      onClick={() => toggleSavedPaper(paper)}
+                      onClick={() => { if (window.confirm(`Remove “${paper.title}” from your saved papers?`)) toggleSavedPaper(paper); }}
                       className="inline-flex items-center gap-1.5 text-xs text-gray-400 hover:text-red-300 min-h-[36px] px-2"
                       aria-label={`Remove ${paper.title} from saved papers`}
                     >
@@ -166,7 +148,7 @@ const ProfilePage = () => {
         )}
 
         {tab === 'academic' && (
-          <section aria-labelledby="academic-tab-heading">
+          <section role="tabpanel" id="profile-panel-academic" aria-labelledby="profile-tab-academic" tabIndex={0} className="premium-tab-panel">
             <h2 id="academic-tab-heading" className="text-base font-semibold text-white mb-1">Academic information</h2>
             <p className="text-sm text-gray-400 mb-5">
               This selection is stored in this browser and used across Home, Papers,
@@ -184,7 +166,7 @@ const ProfilePage = () => {
         )}
 
         {tab === 'activity' && (
-          <section aria-labelledby="activity-tab-heading">
+          <section role="tabpanel" id="profile-panel-activity" aria-labelledby="profile-tab-activity" tabIndex={0} className="premium-tab-panel">
             <h2 id="activity-tab-heading" className="sr-only">My activity</h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
@@ -239,7 +221,7 @@ const ProfilePage = () => {
         )}
 
         {tab === 'settings' && (
-          <section aria-labelledby="settings-tab-heading">
+          <section role="tabpanel" id="profile-panel-settings" aria-labelledby="profile-tab-settings" tabIndex={0} className="premium-tab-panel">
             <h2 id="settings-tab-heading" className="text-base font-semibold text-white mb-4">Settings</h2>
 
             <div className="space-y-3">
@@ -248,7 +230,7 @@ const ProfilePage = () => {
                 <p className="text-xs text-gray-400 mt-1">{saved.length} saved</p>
                 <button
                   type="button"
-                  onClick={() => saved.forEach((paper) => toggleSavedPaper(paper))}
+                  onClick={() => { if (window.confirm("Clear all saved papers on this device?")) saved.forEach(paper => toggleSavedPaper(paper)); }}
                   disabled={saved.length === 0}
                   className="mt-3 text-sm text-red-300 disabled:text-gray-600 min-h-[36px]"
                 >
@@ -273,7 +255,7 @@ const ProfilePage = () => {
 
               {!isAuthenticated && <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10">
                 <p className="text-sm text-white font-medium">Practice progress on this device</p><p className="text-xs text-gray-400 mt-1">{localHistory.length} recorded questions</p>
-                <button type="button" onClick={clearLocalPractice} disabled={!localHistory.length} className="mt-3 text-sm text-red-300 disabled:text-gray-600 min-h-[44px]">Clear practice history</button>
+                <button type="button" onClick={() => { if (window.confirm("Clear all practice progress on this device? This cannot be undone.")) clearLocalPractice(); }} disabled={!localHistory.length} className="mt-3 text-sm text-red-300 disabled:text-gray-600 min-h-[44px]">Clear practice history</button>
               </div>}
               {isAdmin ? (
                 <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10">
@@ -309,7 +291,7 @@ const ProfilePage = () => {
           Need help? <Link to="/contact" className="underline underline-offset-2">Contact us</Link>
           {' '}or read the <Link to="/faq" className="underline underline-offset-2">FAQ</Link>.
         </p>
-      </main>
+      </div>
     </div>
   );
 };

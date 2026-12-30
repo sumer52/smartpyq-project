@@ -87,10 +87,10 @@ export const useReducedMotionSafe = () => {
   return prefersReduced || noHover;
 };
 
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState } from 'react';
 
 function usePrefersReducedMotion() {
-  const [reduced, setReduced] = useState(false);
+  const [reduced, setReduced] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     setReduced(mq.matches);
@@ -102,7 +102,7 @@ function usePrefersReducedMotion() {
 }
 
 function useNoHoverPointer() {
-  const [noHover, setNoHover] = useState(false);
+  const [noHover, setNoHover] = useState(() => typeof window !== 'undefined' && window.matchMedia('(hover: none)').matches);
   useEffect(() => {
     const mq = window.matchMedia('(hover: none)');
     setNoHover(mq.matches);

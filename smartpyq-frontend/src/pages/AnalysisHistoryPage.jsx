@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import api from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
+import { ErrorState, LoadingState } from '../components/feedback/States';
 
 const fadeUp = { hidden: { opacity: 0, y: 24 }, visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.22,1,0.36,1] } } };
 const stagger = { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.06 } } };
@@ -12,30 +13,37 @@ const cardUp = { hidden: { opacity: 0, y: 16 }, visible: { opacity: 1, y: 0, tra
 const AnalysisHistoryPage = () => {
   const [analyses, setAnalyses] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [deleting, setDeleting] = useState(null);
+  const [notice, setNotice] = useState('');
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
 
   // Analysis history is account-scoped: an anonymous visitor would always
   // get a 401 here, so show the empty state instead of firing the request.
   useEffect(() => {
-    if (!isAuthenticated) { setLoading(false); return; }
+    if (!isAuthenticated) { setAnalyses([]); setError(''); setLoading(false); return; }
     loadAnalyses();
   }, [isAuthenticated]);
 
   const loadAnalyses = async () => {
+    setLoading(true); setError('');
     try {
       const data = await api.getAnalyses();
-      setAnalyses(data || []);
-    } catch (err) { console.error(err); }
+      setAnalyses(Array.isArray(data) ? data : []);
+    } catch { setError('Could not load analysis history. Try again.'); }
     finally { setLoading(false); }
   };
 
   const handleDelete = async (id) => {
-    if (!confirm('Delete this analysis?')) return;
+    if (deleting !== null || !window.confirm('Delete this analysis? This cannot be undone.')) return;
+    setDeleting(id); setNotice('');
     try {
       await api.deleteAnalysis(id);
-      setAnalyses(analyses.filter(a => a.id !== id));
-    } catch (err) { console.error(err); }
+      setAnalyses(prev => prev.filter(a => a.id !== id));
+      setNotice('Analysis deleted.');
+    } catch { setNotice('Could not delete analysis. Please try again.'); }
+    finally { setDeleting(null); }
   };
 
   const statusColors = {
@@ -48,15 +56,16 @@ const AnalysisHistoryPage = () => {
 
   return (
     <div className="min-h-screen">
-      <main className="max-w-4xl mx-auto px-4 py-8">
+      <div className="max-w-4xl mx-auto px-4 py-8">
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
           <h1 className="text-3xl font-bold text-white mb-2">Your Analysis <span className="text-brand-gradient">History</span></h1>
           <p className="text-gray-400">Browse past analyses to review extracted questions, repeated patterns, and exam insights.</p>
         </motion.div>
 
+        {notice && <p role="status" className="mb-3 text-gray-300 text-sm">{notice}</p>}
         {loading ? (
-          <div className="text-center py-12"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-brand-500 mx-auto"></div></div>
-        ) : analyses.length === 0 ? (
+          <LoadingState label="Loading analysis history…" rows={2} />
+        ) : error ? <ErrorState message={error} onRetry={loadAnalyses} /> : analyses.length === 0 ? (
           <div className="text-center py-16 bg-white/5 rounded-2xl border border-white/10">
             <p className="text-gray-400 text-lg">No analyses yet</p>
             <button onClick={() => navigate('/analyze')}
@@ -90,15 +99,15 @@ const AnalysisHistoryPage = () => {
                       <button onClick={() => navigate('/repeated-questions')}
                         className="text-brand-400 hover:text-brand-300 text-sm">View</button>
                     )}
-                    <button onClick={() => handleDelete(a.id)}
-                      className="text-gray-500 hover:text-red-400 text-sm">Delete</button>
+                    <button onClick={() => handleDelete(a.id)} disabled={deleting !== null}
+                      className="text-gray-400 hover:text-red-400 text-sm min-h-[44px]">{deleting === a.id ? 'Deleting…' : 'Delete'}</button>
                   </div>
                 </div>
               </motion.div>
             ))}
           </div>
         )}
-      </main>
+      </div>
     </div>
   );
 };

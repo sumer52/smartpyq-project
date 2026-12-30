@@ -1,5 +1,5 @@
 import StudyCallout from './chat/StudyCallout';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Search, BookOpen, Calendar, GraduationCap, FileText, Download, Eye, Flame, CheckSquare, Loader2, X } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -11,7 +11,7 @@ import SpotlightCard from './ui/SpotlightCard';
 import MagneticButton from './ui/MagneticButton';
 import { Skeleton } from './ui/Loaders';
 import { ErrorState, LoadingState } from './feedback/States';
-import { backdrop, modalPanel, sheetPanel } from '../lib/motion';
+import { Dialog, DialogContent, DialogTitle } from './ui/dialog';
 
 // ---------------------------------------------------------------------------
 // URL contract
@@ -94,6 +94,7 @@ const PYQNavigator = () => {
 
   const [queryDraft, setQueryDraft] = useState(searchParams.get('q') || '');
   const [previewPaper, setPreviewPaper] = useState(null);
+  const previewTrigger = useRef(null);
   const [previewUrl, setPreviewUrl] = useState(null);
   const [previewError, setPreviewError] = useState('');
   const [previewReload, setPreviewReload] = useState(0);
@@ -227,18 +228,19 @@ const PYQNavigator = () => {
   // --- preview ------------------------------------------------------------
   useEffect(() => {
     if (!previewPaper) {
-      if (previewUrl) { URL.revokeObjectURL(previewUrl); setPreviewUrl(null); }
+      setPreviewUrl(null);
       setPreviewError('');
       return;
     }
     let cancelled = false;
-    setPreviewError('');
+    let objectUrl;
+    setPreviewUrl(null); setPreviewError('');
     const fetchPreview = async () => {
       try {
         // getFileBlob sends the auth header and enforces a deadline, so a server
         // that never answers shows an error instead of a permanent skeleton.
         const blob = await apiClient.getFileBlob(`/api/v1/papers/${previewPaper.id}/download`);
-        if (!cancelled) setPreviewUrl(URL.createObjectURL(blob));
+        if (!cancelled) { objectUrl = URL.createObjectURL(blob); setPreviewUrl(objectUrl); }
       } catch (e) {
         if (cancelled) return;
         if (import.meta.env.DEV) console.error('Preview fetch failed:', e);
@@ -246,7 +248,7 @@ const PYQNavigator = () => {
       }
     };
     fetchPreview();
-    return () => { cancelled = true; };
+    return () => { cancelled = true; if (objectUrl) URL.revokeObjectURL(objectUrl); };
   }, [previewPaper, previewReload]);
 
   // --- handlers -----------------------------------------------------------
@@ -604,7 +606,7 @@ const PYQNavigator = () => {
                         state: { context: { stream: paper.stream, semester: paper.semester, subject: paper.subject, years: [paper.year] } },
                       });
                     }}><Flame className="h-4 w-4" /> <span>Analyze</span></button>
-                    <button className="btn btn-icon btn-sm btn-secondary" onClick={(e) => { e.stopPropagation(); setPreviewPaper(paper); }} aria-label={`Preview ${paper.title}`}>
+                    <button className="btn btn-icon btn-sm btn-secondary" onClick={(e) => { e.stopPropagation(); previewTrigger.current = e.currentTarget; setPreviewPaper(paper); }} aria-label={`Preview ${paper.title}`}>
                       <Eye className="h-4 w-4" />
                     </button>
                   </div>
@@ -740,44 +742,25 @@ const PYQNavigator = () => {
         </AnimatePresence>
       </div>
 
-      <AnimatePresence>
+      <Dialog open={Boolean(previewPaper)} onOpenChange={open => { if (!open) setPreviewPaper(null); }}>
         {previewPaper && (
-          <motion.div
-            className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4"
-            onClick={() => setPreviewPaper(null)}
-            {...backdrop}
-          >
-            <motion.div
-              className="relative bg-gray-900 rounded-t-2xl sm:rounded-2xl border border-white/20 shadow-2xl w-full max-w-4xl h-[85vh] mx-0 sm:mx-4 flex flex-col"
-              onClick={(e) => e.stopPropagation()}
-              {...(typeof window !== 'undefined' && window.innerWidth < 640 ? sheetPanel : modalPanel)}
-            >
-              <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
-                <h3 className="text-white font-semibold text-lg truncate">{previewPaper.title}</h3>
-                <button onClick={() => setPreviewPaper(null)} className="text-gray-400 hover:text-white text-2xl leading-none px-2" aria-label="Close preview">&times;</button>
+          <DialogContent aria-describedby={undefined} hideClose
+            onCloseAutoFocus={event => { event.preventDefault(); previewTrigger.current?.focus(); }}
+            className="!w-[calc(100%-1rem)] !max-w-4xl !h-[85dvh] !p-0 !gap-0 !flex !flex-col overflow-hidden !bg-surface-container">
+              <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-white/10">
+                <DialogTitle className="min-w-0 break-words">{previewPaper.title}</DialogTitle>
+                <button type="button" onClick={() => setPreviewPaper(null)} className="btn btn-icon btn-secondary shrink-0" aria-label="Close preview"><X className="h-5 w-5" aria-hidden="true" /></button>
               </div>
-              <div className="flex-1 overflow-hidden rounded-b-2xl">
+              <div className="flex-1 min-h-0 overflow-hidden rounded-b-2xl">
                 {previewUrl ? <iframe src={previewUrl} className="w-full h-full border-0" title={previewPaper.title} /> : previewError ? (
-                  <div className="p-6 space-y-4 text-center" role="alert">
-                    <p className="text-gray-200">{previewError}</p>
-                    <button
-                      type="button"
-                      className="btn btn-sm btn-secondary"
-                      onClick={() => { setPreviewUrl(null); setPreviewReload((n) => n + 1); }}
-                    >
-                      Retry preview
-                    </button>
-                  </div>
+                  <ErrorState message={previewError} className="m-4" onRetry={() => { setPreviewUrl(null); setPreviewReload(n => n + 1); }} />
                 ) : (
-                  <div className="p-6 space-y-4" aria-busy="true" aria-label="Loading paper preview">
-                    <Skeleton className="h-full w-full min-h-[50vh]" />
-                  </div>
+                  <LoadingState label="Loading paper preview…" rows={3} className="m-4 !w-auto" />
                 )}
               </div>
-            </motion.div>
-          </motion.div>
+          </DialogContent>
         )}
-      </AnimatePresence>
+      </Dialog>
     </div>
   );
 };

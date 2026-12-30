@@ -206,7 +206,7 @@ const AnalysisPage = () => {
   if (!paperIds.length && !insights) {
     return (
       <div className="min-h-screen">
-        <main className="max-w-7xl mx-auto px-4 py-8">
+        <div className="max-w-7xl mx-auto px-4 py-8">
           <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
             <h1 className="text-2xl sm:text-3xl font-bold text-white mb-2">PYQ <span className="text-brand-gradient">Analysis</span></h1>
             <p className="text-gray-400">Select papers from the <button onClick={() => navigate('/pyq')} className="text-brand-300 underline">PYQ Hub</button> — pick the years you want, then analyze them together.</p>
@@ -218,14 +218,14 @@ const AnalysisPage = () => {
               (large checkboxes on each year card), and press <span className="text-white font-medium">Analyze Selected Papers</span>.
             </p>
           </div>
-        </main>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="min-h-screen">
-      <main className="max-w-7xl mx-auto px-4 py-8">
+      <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Header */}
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
@@ -564,7 +564,7 @@ const AnalysisPage = () => {
             </div>
           </motion.div>
         )}
-      </main>
+      </div>
 
       {/* Question detail modal (spec section 17).
           z-[70] keeps it above the phone tab bar (z 60): at z-50 this bottom

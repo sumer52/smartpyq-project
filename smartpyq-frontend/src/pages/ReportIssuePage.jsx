@@ -48,6 +48,8 @@ const ReportIssuePage = () => {
   };
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
+    setSubmitStatus(null);
     setIsSubmitting(true);
     try {
       // Recorded server-side by POST /api/v1/support/message. File contents are
@@ -88,7 +90,6 @@ const ReportIssuePage = () => {
       setSubmitStatus('error');
     } finally {
       setIsSubmitting(false);
-      setTimeout(() => setSubmitStatus(null), 5000);
     }
   };
   const categories = [
@@ -189,7 +190,7 @@ const ReportIssuePage = () => {
             transition={{ duration: 0.6, delay: 0.4 }}
             className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-2xl p-8"
           >
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmit} className="space-y-6" aria-busy={isSubmitting}>
               {/* Title and Priority */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div className="md:col-span-2">

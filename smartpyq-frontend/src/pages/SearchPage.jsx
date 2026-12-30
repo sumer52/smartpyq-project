@@ -93,7 +93,7 @@ const SearchPage = () => {
 
   return (
     <div className="min-h-screen">
-      <main className="max-w-4xl mx-auto px-4 py-8">
+      <div className="max-w-4xl mx-auto px-4 py-8">
         <motion.div initial={false} animate={{ opacity: 1, y: 0 }} className="mb-5">
           <div className="flex items-center gap-3 mb-2">
             <div className="w-10 h-10 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center">
@@ -107,7 +107,7 @@ const SearchPage = () => {
         </motion.div>
 
         <GlowEffect className="mb-4" color="rgba(210,187,255,0.12)" size={400}>
-          <form onSubmit={submit} role="search">
+          <form onSubmit={submit} role="search" aria-busy={loading}>
             <div className="flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400 pointer-events-none" aria-hidden="true" />
@@ -154,7 +154,7 @@ const SearchPage = () => {
         {/* Results */}
         {!loading && results && (
           <div className="space-y-8">
-            <div className="flex items-center justify-between text-sm text-gray-400">
+            <div className="flex items-center justify-between text-sm text-gray-400" role="status">
               <p>
                 {totalShown > 0
                   ? <><span className="text-white font-medium">{totalShown}</span> result{totalShown === 1 ? '' : 's'} for <span className="text-white">“{results.query}”</span></>
@@ -304,7 +304,7 @@ const SearchPage = () => {
             </div>
           </motion.div>
         )}
-      </main>
+      </div>
     </div>
   );
 };

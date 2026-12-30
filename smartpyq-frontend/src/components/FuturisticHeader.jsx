@@ -1,4 +1,4 @@
-import { useState, useEffect, memo } from 'react';
+import { useState, useEffect, useRef, memo } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CloudArrowUpIcon, UserIcon, ArrowRightOnRectangleIcon, Cog6ToothIcon, ShieldCheckIcon, BookmarkIcon } from '@heroicons/react/24/outline';
@@ -8,6 +8,8 @@ import { useAuth } from '../contexts/AuthContext';
 import { useChatOpen, requestChatToggle } from '../lib/chatLauncher';
 const FuturisticHeader = memo(() => {
   const [showUserMenu, setShowUserMenu] = useState(false);
+  const userMenuRef = useRef(null);
+  const userMenuButtonRef = useRef(null);
   const [scrolled, setScrolled] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
@@ -39,9 +41,21 @@ const FuturisticHeader = memo(() => {
   }, [location.pathname, location.search]);
   useEffect(() => {
     if (!showUserMenu) return;
-    const closeOnEscape = event => { if (event.key === 'Escape') setShowUserMenu(false); };
-    window.addEventListener('keydown', closeOnEscape);
-    return () => window.removeEventListener('keydown', closeOnEscape);
+    const closeOnEscape = event => {
+      if (event.key === 'Escape') {
+        setShowUserMenu(false);
+        userMenuButtonRef.current?.focus();
+      }
+    };
+    const closeOutside = event => {
+      if (!userMenuRef.current?.contains(event.target)) setShowUserMenu(false);
+    };
+    document.addEventListener('keydown', closeOnEscape);
+    document.addEventListener('pointerdown', closeOutside);
+    return () => {
+      document.removeEventListener('keydown', closeOnEscape);
+      document.removeEventListener('pointerdown', closeOutside);
+    };
   }, [showUserMenu]);
   const handleLogout = () => {
     logout();
@@ -100,16 +114,16 @@ const FuturisticHeader = memo(() => {
 
         <div className='fh__right'>
           {isAuthenticated && isAdmin ? (
-            <div className='relative flex items-center gap-2'>
+            <div ref={userMenuRef} className='relative flex items-center gap-2'>
               <Link to='/admin' viewTransition className='fh__login' aria-label='Admin Dashboard' style={{ background: 'linear-gradient(135deg, rgba(16,185,129,0.25), rgba(5,150,105,0.2))', borderColor: 'rgba(16,185,129,0.4)', color: '#34D399' }}>
                 DASHBOARD
               </Link>
-              <button onClick={() => setShowUserMenu(!showUserMenu)} className='fh__avatar-btn' aria-label='Admin menu' aria-expanded={showUserMenu}>
+              <button ref={userMenuButtonRef} type='button' onClick={() => setShowUserMenu(!showUserMenu)} className='fh__avatar-btn' aria-label='Admin menu' aria-expanded={showUserMenu}>
                 <div className='fh__avatar'>{user?.name?.charAt(0)?.toUpperCase() || 'A'}</div>
               </button>
               <AnimatePresence>
                 {showUserMenu && (
-                  <motion.div className='fh__dropdown' initial={{ opacity: 0, y: -8, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8, scale: 0.95 }} transition={{ duration: 0.15 }}>
+                  <motion.div className='fh__dropdown' initial={{ opacity: 0, y: -8, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8, scale: 0.95 }} style={{ transformOrigin: 'top right' }} transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}>
                     <div className='fh__dd-head'>
                       <p className='fh__dd-name'>{user?.name}</p>
                       <p className='fh__dd-course'>Administrator</p>
@@ -123,13 +137,13 @@ const FuturisticHeader = memo(() => {
               </AnimatePresence>
             </div>
           ) : isAuthenticated ? (
-            <div className='relative flex items-center gap-2'>
-              <button onClick={() => setShowUserMenu(!showUserMenu)} className='fh__avatar-btn' aria-label='Profile menu' aria-expanded={showUserMenu}>
+            <div ref={userMenuRef} className='relative flex items-center gap-2'>
+              <button ref={userMenuButtonRef} type='button' onClick={() => setShowUserMenu(!showUserMenu)} className='fh__avatar-btn' aria-label='Profile menu' aria-expanded={showUserMenu}>
                 <div className='fh__avatar'>{user?.name?.charAt(0)?.toUpperCase() || 'S'}</div>
               </button>
               <AnimatePresence>
                 {showUserMenu && (
-                  <motion.div className='fh__dropdown' initial={{ opacity: 0, y: -8, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8, scale: 0.95 }} transition={{ duration: 0.15 }}>
+                  <motion.div className='fh__dropdown' initial={{ opacity: 0, y: -8, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8, scale: 0.95 }} style={{ transformOrigin: 'top right' }} transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}>
                     <div className='fh__dd-head'>
                       <p className='fh__dd-name'>{user?.name}</p>
                       <p className='fh__dd-course'>{user?.email || 'Student'}</p>
@@ -150,7 +164,6 @@ const FuturisticHeader = memo(() => {
           )}
         </div>
       </div>
-      {showUserMenu && <div className='fixed inset-0 z-40' onClick={() => setShowUserMenu(false)} />}
     </header>
   );
 });

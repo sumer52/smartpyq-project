@@ -157,3 +157,5 @@
 .study-progress-link { color:#d3baff; font-size:13px; display:flex; align-items:center; gap:8px; min-height:44px; flex-wrap:wrap; }
 @media(max-width:767px) { .study-shelves { grid-template-columns:minmax(0,1fr); } .study-home .study-hero__grid { row-gap:18px; } .study-home .study-desk { scroll-margin-top:90px; } }
 @media(max-width:350px) { .academic-fields { gap:8px; } .academic-fields select { font-size:13px; padding:6px; } .study-home .study-section__head { flex-wrap:wrap; } }
+
+.study-paper-placeholder { display:grid; grid-template-columns:23px minmax(0,1fr) 18px; gap:13px; align-items:center; min-height:65px; padding:10px 5px; }

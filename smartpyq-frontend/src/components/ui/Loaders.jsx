@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useInView } from 'framer-motion';
+import { useReducedMotionSafe } from '../../lib/motion';
 
 /** Shimmer skeleton block — size it with Tailwind classes. */
 export const Skeleton = ({ className = '' }) => (
@@ -16,34 +17,33 @@ export const SkeletonCard = ({ lines = 2 }) => (
   </div>
 );
 
-/** Animated number counter — counts up when scrolled into view. */
-export const Counter = ({ value, duration = 900, className = '' }) => {
+/** Count between real values, from the last displayed number, never a fake placeholder. */
+export const Counter = ({ value, duration = 350, className = '' }) => {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: '-40px' });
-  const [display, setDisplay] = useState(0);
-  const target = typeof value === 'number' ? value : 0;
-  const isNumeric = typeof value === 'number' && !Number.isNaN(value);
+  const reduced = useReducedMotionSafe();
+  const isNumeric = typeof value === 'number' && Number.isFinite(value);
+  const target = isNumeric ? value : 0;
+  const current = useRef(target);
+  const [display, setDisplay] = useState(target);
 
   useEffect(() => {
-    if (!inView || !isNumeric || target === 0) {
-      if (target === 0) setDisplay(0);
-      return;
+    if (!inView || !isNumeric || reduced || duration <= 0) {
+      current.current = target; setDisplay(target); return;
     }
-    let raf;
+    const from = current.current;
+    if (from === target) return;
+    let frame;
     const start = performance.now();
-    const tick = (now) => {
-      const p = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(1 - p, 3);
-      setDisplay(Math.round(target * eased));
-      if (p < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [inView, target, duration, isNumeric]);
+    function tick(now) {
+      const progress = Math.min(1, (now - start) / duration);
+      current.current = Math.round(from + (target - from) * (1 - (1 - progress) ** 3));
+      setDisplay(current.current);
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [inView, target, duration, isNumeric, reduced]);
 
-  return (
-    <span ref={ref} className={`stat-number ${className}`}>
-      {isNumeric ? display : (value ?? '-')}
-    </span>
-  );
+  return <span ref={ref} className={`stat-number ${className}`}>{isNumeric ? (reduced ? target : display) : (value ?? '–')}</span>;
 };

@@ -79,25 +79,27 @@ export const GradientKeyword = ({ children, className = '', active = true, glow 
  * no-JS environments and animates 0 -> value once in view. Optional
  * `suffix`/`prefix` and gradient styling via `gradient`.
  */
-export const AnimatedCounter = ({ value, duration = 1.2, prefix = '', suffix = '', gradient = true, className = '' }) => {
+export const AnimatedCounter = ({ value, duration = 0.35, prefix = '', suffix = '', gradient = true, className = '' }) => {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, amount: 0.6 });
   const reduced = useReducedMotionSafe();
-  const [display, setDisplay] = useState(reduced ? value : 0);
+  const [display, setDisplay] = useState(value);
+  const current = useRef(value);
 
   useEffect(() => {
-    if (!inView || reduced) { setDisplay(value); return; }
-    const controls = animate(0, value, {
+    if (!inView || reduced) { current.current = value; setDisplay(value); return; }
+    if (current.current === value) return;
+    const controls = animate(current.current, value, {
       duration,
       ease: EASE_OUT,
-      onUpdate: (v) => setDisplay(Math.round(v)),
+      onUpdate: (v) => { current.current = Math.round(v); setDisplay(current.current); },
     });
     return () => controls.stop();
   }, [inView, value, duration, reduced]);
 
   return (
     <span ref={ref} className={`stat-value ${gradient ? 'stat-value--gradient' : ''} ${className}`}>
-      {prefix}{display.toLocaleString()}{suffix}
+      {prefix}{(reduced ? value : display).toLocaleString()}{suffix}
     </span>
   );
 };

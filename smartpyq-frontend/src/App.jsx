@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { MotionConfig } from 'framer-motion';
 import { Outlet, RouterProvider, Navigate, useLocation, createBrowserRouter } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { AcademicProvider } from './contexts/AcademicContext';
@@ -46,10 +47,10 @@ const ProfilePage = lazyWithRetry(() => import('./pages/ProfilePage'));
 
 // Loading component with skeleton
 const SpinLoader = () => (
-  <div className="min-h-screen flex items-center justify-center">
+  <div className="min-h-[65vh] flex items-center justify-center" role="status" aria-live="polite" aria-busy="true">
     <div className="text-center">
-      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-500 mx-auto mb-4"></div>
-      <p className="text-muted-500">Loading...</p>
+      <div aria-hidden="true" className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-500 mx-auto mb-4"></div>
+      <p className="text-muted-400">Loading page…</p>
     </div>
   </div>
 );
@@ -202,7 +203,7 @@ function AppLayout() {
 }
 
 function App() {
-  return <RouterProvider router={router} />;
+  return <MotionConfig reducedMotion="user"><RouterProvider router={router} /></MotionConfig>;
 }
 
 export default App;

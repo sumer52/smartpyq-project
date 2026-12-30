@@ -24,8 +24,15 @@ const number = n => countText.format(n || 0);
 const paperText = n => `${number(n)} ${n === 1 ? 'paper' : 'papers'}`;
 const subjectCount = catalog => new Set(catalog.flatMap(s => s.specializations.flatMap(sp => sp.semesters.flatMap(se => se.subjects.filter(sub => sub.paper_count > 0).map(sub => sub.name.toLowerCase()))))).size;
 
-function PaperList({ papers, empty, loading, error }) {
-  if (loading) return <p className="study-list-state" role="status">Loading recent papers…</p>;
+function PaperList({ papers, empty, loading, error, expectedCount }) {
+  if (loading) return <div role="status" aria-busy="true">
+    <span className="sr-only">Loading recent papers…</span>
+    <ul className="study-paper-list" aria-hidden="true">
+      {Array.from({length: Math.min(3, Math.max(1, expectedCount || 3))}, (_, index) => <li key={index} className="study-paper-placeholder">
+        <span className="skeleton h-5 w-5" /><span className="min-w-0"><span className="skeleton block h-4 w-3/4 mb-2" /><span className="skeleton block h-3 w-1/2" /></span><span className="skeleton h-4 w-4" />
+      </li>)}
+    </ul>
+  </div>;
   if (error) return <p className="study-list-state" role="status">Recent papers could not be loaded. <Link to="/pyq">Browse the library</Link>.</p>;
   if (!papers.length) return <p className="study-list-state">{empty}</p>;
   return <ul className="study-paper-list">{papers.map(paper => <li key={paper.id}><Link to={'/paper/' + encodeURIComponent(paper.id)} viewTransition><FileText size={20} aria-hidden="true"/><span><strong>{paper.title || 'Question paper'}</strong><small>{[paper.subject, paper.year, paper.specialization].filter(Boolean).join(' · ')}</small></span><ArrowRight size={16} aria-hidden="true"/></Link></li>)}</ul>;
@@ -160,7 +167,7 @@ export default function HomePage() {
           <div className="study-selection-status" role="status">{label ? <><span>{ready ? selectedCount ? paperText(selectedCount) + ' for your selection' : 'No approved papers for this selection' : 'Availability not confirmed'}</span><button type="button" onClick={() => { scopeRequest.current?.abort(); clear(); setBusy(''); setNotice(''); }}>Clear selection</button></> : <span>Your selection is remembered in this browser.</span>}</div>
           {notice && <p className="study-guide-notice" role="alert">{notice}</p>}
           {ready && resolved.subject && selectedCount === 1 && <p className="study-evidence">One paper is enough for review, not enough to establish repetition across years.</p>}
-          <div className="study-desk__paper">{tools.map(({ Icon, name, desc, mode }) => <button key={mode} type="button" onClick={() => start(mode)} disabled={Boolean(busy)} className={'study-desk__row' + (mode === 'plan' ? ' study-desk__row--primary' : '')}><Icon size={21} aria-hidden="true"/><div><strong>{busy === mode ? 'Finding approved papers…' : name}</strong><span>{desc}</span></div><ArrowRight size={17} aria-hidden="true"/></button>)}</div>
+          <div className="study-desk__paper" aria-busy={Boolean(busy)}>{tools.map(({ Icon, name, desc, mode }) => <button key={mode} type="button" onClick={() => start(mode)} disabled={Boolean(busy)} className={'study-desk__row' + (mode === 'plan' ? ' study-desk__row--primary' : '')}><Icon size={21} aria-hidden="true"/><div><strong>{busy === mode ? 'Finding approved papers…' : name}</strong><span>{desc}</span></div><ArrowRight size={17} aria-hidden="true"/></button>)}</div>
           <div className="study-desk__footer"><Link to="/practice" viewTransition><Target size={16} aria-hidden="true"/> General practice</Link><Link to="/ai" viewTransition><Bot size={17} aria-hidden="true"/> Open AI assistant</Link></div>
         </aside>
       </div>
@@ -168,7 +175,7 @@ export default function HomePage() {
     <section className="study-wrap study-section study-shelves" aria-label="Paper collection">
       <div className="study-shelf">
         <div className="study-section__head"><div><h2>Recently added papers</h2><p>Latest approved additions to the library.</p></div><Link to="/pyq" className="study-link">View library <ArrowRight size={15} aria-hidden="true"/></Link></div>
-        <PaperList papers={recent} loading={recentStatus === 'loading'} error={recentStatus === 'error'} empty="No approved papers have been added yet."/>
+        <PaperList papers={recent} expectedCount={papers} loading={recentStatus === 'loading'} error={recentStatus === 'error'} empty="No approved papers have been added yet."/>
       </div>
       <div className="study-shelf">
         <div className="study-section__head"><div><h2>Saved papers</h2><p>Keep frequently used papers close.</p></div><Link to="/profile?tab=saved" className="study-link"><Bookmark size={16} aria-hidden="true"/> View saved</Link></div>

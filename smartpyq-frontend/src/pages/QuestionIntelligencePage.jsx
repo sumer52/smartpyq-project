@@ -162,7 +162,7 @@ const QuestionIntelligencePage = () => {
 
   return (
     <div className="min-h-screen">
-      <main className="max-w-7xl mx-auto px-4 py-8">
+      <div className="max-w-7xl mx-auto px-4 py-8">
         <motion.header initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
           <h1 className="text-2xl sm:text-3xl font-bold text-white mb-2">
             AI <span className="text-brand-gradient">Question Intelligence</span>
@@ -555,7 +555,7 @@ const QuestionIntelligencePage = () => {
           <Link to="/repeated-questions" className="btn btn-secondary">Repeated Questions</Link>
           <Link to="/pyq" className="btn btn-secondary">Browse PYQ Hub</Link>
         </div>
-      </main>
+      </div>
     </div>
   );
 };

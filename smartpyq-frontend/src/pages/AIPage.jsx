@@ -303,6 +303,8 @@ const AIPage = () => {
     handleSendMessage(suggestion, hasAttachments ? 'doubt' : mode);
   };
   const clearChat = () => {
+    if ((messages.length > 1 || inputMessage.trim() || attachments.length) &&
+      !window.confirm('Start a new chat? Your current conversation and attachments will be cleared.')) return;
     requestAbortRef.current?.abort();
     setAttachments([]);
     setAttachmentError('');

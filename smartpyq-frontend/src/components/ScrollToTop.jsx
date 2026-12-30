@@ -1,14 +1,16 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 
-const ScrollToTop = () => {
+// Move keyboard focus with navigations, but never steal it from a control
+// when a search/filter changes only the query string or on initial load.
+export default function ScrollToTop() {
   const { pathname } = useLocation();
-
+  const previous = useRef(pathname);
   useEffect(() => {
-    window.scrollTo(0, 0);
+    if (previous.current === pathname) return;
+    previous.current = pathname;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    document.getElementById('main-content')?.focus({ preventScroll: true });
   }, [pathname]);
-
   return null;
-};
-
-export default ScrollToTop;
+}
