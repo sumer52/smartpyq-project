@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import {
@@ -10,6 +10,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { api, ApiError } from '../../lib/api';
 import { useAuth } from '../../contexts/AuthContext';
+import { Dialog, DialogContent, DialogTitle } from '../../components/ui/dialog';
 import { AnimatedCounter, RevealText } from '../../components/text/TextReveals';
 
 /**
@@ -52,6 +53,9 @@ const AdminDashboardPage = () => {
   const [reviewItem, setReviewItem] = useState(null);   // queue row under review
   const [reviewUrl, setReviewUrl] = useState(null);     // blob URL of the file
   const [reviewLoadingFile, setReviewLoadingFile] = useState(false);
+  const [reviewReload, setReviewReload] = useState(0);
+  const reviewTrigger = useRef(null);
+  const queueHeading = useRef(null);
   const [reviewNote, setReviewNote] = useState('');
   const [rejectMode, setRejectMode] = useState(false);
   const [rejectReason, setRejectReason] = useState('');
@@ -98,22 +102,35 @@ const AdminDashboardPage = () => {
   // Fetch the submitted file as an authenticated blob for the review preview
   // (pending papers require an Authorization header, so a plain iframe src
   // pointing at the download endpoint would 401).
-  const openReview = useCallback(async (item) => {
+  const openReview = useCallback((item, trigger) => {
+    reviewTrigger.current = trigger;
     setReviewItem(item);
     setReviewUrl(null);
     setReviewNote('');
     setRejectMode(false);
     setRejectReason('');
-    setReviewLoadingFile(true);
-    try {
-      const blob = await api.getFileBlob(`/api/v1/papers/${item.id}/download`);
-      setReviewUrl({ url: URL.createObjectURL(blob), type: blob.type, name: item.file_name || 'paper' });
-    } catch (e) {
-      setReviewUrl(null);
-    } finally {
-      setReviewLoadingFile(false);
-    }
   }, []);
+
+  useEffect(() => {
+    if (!reviewItem) return;
+    let active = true;
+    let objectUrl;
+    setReviewUrl(null);
+    setReviewLoadingFile(true);
+    api.getFileBlob(`/api/v1/papers/${reviewItem.id}/download`).then(blob => {
+      if (!active) return;
+      objectUrl = URL.createObjectURL(blob);
+      setReviewUrl({ url: objectUrl, type: blob.type, name: reviewItem.file_name || 'paper' });
+    }).catch(() => {
+      if (active) setReviewUrl(null);
+    }).finally(() => {
+      if (active) setReviewLoadingFile(false);
+    });
+    return () => {
+      active = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [reviewItem, reviewReload]);
 
   const act = async (paperId, verb) => {
     setBusyId(paperId);
@@ -259,7 +276,7 @@ const AdminDashboardPage = () => {
           {(stats ? statCards : [...Array(8)].map((_, i) => null)).map((s, i) => s ? (
             <motion.div
               key={s.label}
-              initial={{ opacity: 0, y: 14 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.04 }}
               className="rounded-xl border border-white/10 bg-white/5 p-4"
@@ -327,7 +344,7 @@ const AdminDashboardPage = () => {
         {/* Student paper verification queue */}
         <section className="rounded-xl border border-yellow-500/20 bg-yellow-500/[0.03] overflow-hidden mb-8">
           <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-yellow-500/20">
-            <h2 className="font-semibold text-white flex items-center gap-2">
+            <h2 ref={queueHeading} tabIndex={-1} className="font-semibold text-white flex items-center gap-2">
               <ClipboardDocumentCheckIcon className="h-5 w-5 text-yellow-400" /> PYQ Paper Verification
               <span className="ml-1 rounded-full bg-yellow-500/15 px-2 py-0.5 text-xs text-yellow-300">{pendingQueue.length} pending</span>
             </h2>
@@ -370,7 +387,7 @@ const AdminDashboardPage = () => {
                       <td className="px-3 py-3 text-gray-300 hidden lg:table-cell">{p.year}</td>
                       <td className="px-3 py-3"><span className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-semibold bg-yellow-500/15 text-yellow-300 border-yellow-500/30">🟠 Pending</span></td>
                       <td className="px-5 py-3 text-right">
-                        <button onClick={() => openReview(p)} disabled={busyId === p.id}
+                        <button onClick={event => openReview(p, event.currentTarget)} disabled={busyId === p.id}
                           className="inline-flex items-center gap-1 rounded-lg bg-brand-500/15 border border-brand-500/30 px-2.5 py-1.5 text-xs text-brand-300 hover:bg-brand-500/25 disabled:opacity-50">
                           <EyeIcon className="h-3.5 w-3.5" /> Review
                         </button>
@@ -490,13 +507,14 @@ const AdminDashboardPage = () => {
       </div>
 
       {/* ---- Review modal ---- */}
-      {reviewItem && (
-        <div className="fixed inset-0 z-[80] bg-black/80 backdrop-blur-sm flex items-start justify-center overflow-y-auto p-4">
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
-            className="w-full max-w-5xl my-6 rounded-2xl border border-white/10 bg-gray-900 shadow-2xl">
+      <Dialog open={Boolean(reviewItem)} onOpenChange={open => { if (!open && !reviewBusy) setReviewItem(null); }}>
+        {reviewItem && (
+          <DialogContent hideClose aria-describedby={undefined}
+            onCloseAutoFocus={event => { event.preventDefault(); (reviewTrigger.current?.isConnected ? reviewTrigger.current : queueHeading.current)?.focus(); }}
+            className="!max-w-5xl !w-[calc(100%-1rem)] !max-h-[90dvh] !overflow-y-auto !p-0 !gap-0 !bg-surface-container">
             <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
-              <h3 className="font-semibold text-white">Review submission · #{reviewItem.id}</h3>
-              <button onClick={() => setReviewItem(null)} className="p-2 rounded-lg text-gray-400 hover:bg-white/10" aria-label="Close review">✕</button>
+              <DialogTitle>Review submission · #{reviewItem.id}</DialogTitle>
+              <button disabled={reviewBusy} onClick={() => setReviewItem(null)} className="p-2 rounded-lg text-gray-400 hover:bg-white/10" aria-label="Close review">✕</button>
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-5 gap-5 p-5">
               {/* Metadata + actions */}
@@ -589,8 +607,8 @@ const AdminDashboardPage = () => {
                     <div className="text-center p-6">
                       <ExclamationTriangleIcon className="h-8 w-8 text-amber-400 mx-auto" />
                       <p className="text-gray-400 text-sm mt-3">Preview unavailable.</p>
-                      <a href={`/api/v1/papers/${reviewItem.id}/download`} target="_blank" rel="noreferrer"
-                        className="text-brand-300 text-sm underline mt-2 inline-block">Try opening the file directly</a>
+                      <button type="button" onClick={() => setReviewReload(value => value + 1)}
+                        className="text-brand-300 text-sm underline mt-2 inline-block">Retry preview</button>
                     </div>
                   )}
                 </div>
@@ -601,9 +619,9 @@ const AdminDashboardPage = () => {
                 )}
               </div>
             </div>
-          </motion.div>
-        </div>
-      )}
+          </DialogContent>
+        )}
+      </Dialog>
     </div>
   );
 };

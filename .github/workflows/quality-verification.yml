@@ -1,0 +1,90 @@
+name: Quality verification
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  cross-browser:
+    name: Accessibility and admin UX (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    defaults:
+      run:
+        working-directory: smartpyq-frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: smartpyq-frontend/package-lock.json
+      - run: npm ci
+      - run: npm install --no-save --package-lock=false axe-core@4.14.1
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npx vite build
+        env:
+          VITE_BACKEND_URL: https://smartpyq-backend.onrender.com
+      - name: Run route and authenticated UI audits against fixtures
+        env:
+          AUDIT_FIXTURE: '1'
+          AUDIT_OUTPUT: quality-reports
+        run: |
+          set -o pipefail
+          npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/smartpyq-audit-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          audit_rc=0
+          node tests/cross-browser-audit.mjs ${{ matrix.browser }} | tee cross-browser-results.log || audit_rc=$?
+          node tests/admin-workflow-smoke.cjs ${{ matrix.browser }} || audit_rc=$?
+          exit "$audit_rc"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: accessibility-${{ matrix.browser }}
+          path: |
+            smartpyq-frontend/quality-reports/
+            smartpyq-frontend/cross-browser-results.log
+  lighthouse:
+    name: Live Lighthouse (${{ matrix.mode }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [mobile, desktop]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: browser-actions/setup-chrome@v1
+        id: chrome
+      - name: Benchmark real public production pages
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+          AUDIT_FORM_FACTOR: ${{ matrix.mode }}
+          AUDIT_OUTPUT: reports
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/lighthouse-audit"
+          cp smartpyq-frontend/tests/lighthouse-benchmark.mjs "$RUNNER_TEMP/lighthouse-audit/"
+          cd "$RUNNER_TEMP/lighthouse-audit"
+          npm install --no-audit --no-fund lighthouse@13.9.1 chrome-launcher@1.2.3
+          node lighthouse-benchmark.mjs | tee lighthouse-results.log
+          grep '^RESULT' lighthouse-results.log >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-${{ matrix.mode }}
+          path: |
+            ${{ runner.temp }}/lighthouse-audit/reports/
+            ${{ runner.temp }}/lighthouse-audit/lighthouse-results.log

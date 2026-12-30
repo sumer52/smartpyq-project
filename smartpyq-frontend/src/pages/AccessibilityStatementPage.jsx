@@ -5,7 +5,7 @@ import { CheckCircleIcon, ExclamationCircleIcon } from "@heroicons/react/24/outl
 
 const items=[{t:"Semantic HTML",d:"We use proper HTML5 semantic elements for screen reader navigation."},{t:"Keyboard Navigation",d:"All interactive elements are operable via keyboard."},{t:"Focus Indicators",d:"Visible focus indicators on all interactive elements."},{t:"Color Contrast",d:"Sufficient contrast ratios for readability."},{t:"Alt Text",d:"All meaningful images include descriptive alt text."},{t:"Form Accessibility",d:"All form fields include labels and aria attributes."},{t:"Responsive Design",d:"Works across all device sizes."},{t:"Reduced Motion",d:"Respects prefers-reduced-motion media query."}];
 const lims=["Uploaded PDFs may not meet accessibility standards.","AI responses may not always use accessible formatting.","Some third-party content may not be fully accessible."];
-export default function AccessibilityStatementPage(){return(<div className="min-h-screen py-12 px-4 sm:px-6 lg:px-8"><div className="max-w-4xl mx-auto"><motion.div initial={{opacity:0,y:20}} animate={{opacity:1,y:0}} transition={{duration:0.6}}>
+export default function AccessibilityStatementPage(){return(<div className="min-h-screen py-12 px-4 sm:px-6 lg:px-8"><div className="max-w-4xl mx-auto"><motion.div initial={false} animate={{opacity:1,y:0}} transition={{duration:0.6}}>
 <h1 className="text-4xl font-bold text-white mb-2"><span className="text-brand-300 ">Accessibility Statement</span></h1>
 <p className="text-gray-400 mb-8">Last updated: September 2, 2026</p>
 <div className="space-y-8">

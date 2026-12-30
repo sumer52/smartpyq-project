@@ -14,7 +14,7 @@ const NotFoundPage = () => {
 
       <motion.div
         className="relative z-10 max-w-lg w-full text-center"
-        initial={{ opacity: 0, y: 20 }}
+        initial={false}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
       >
@@ -32,7 +32,7 @@ const NotFoundPage = () => {
 
         {/* Message */}
         <motion.div
-          initial={{ opacity: 0, y: 10 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
         >
@@ -46,7 +46,7 @@ const NotFoundPage = () => {
         {/* Actions */}
         <motion.div
           className="flex flex-col sm:flex-row gap-4 justify-center"
-          initial={{ opacity: 0, y: 10 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4 }}
         >
@@ -70,7 +70,7 @@ const NotFoundPage = () => {
         {/* Helpful links */}
         <motion.div
           className="mt-12 bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6"
-          initial={{ opacity: 0 }}
+          initial={false}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.6 }}
         >
