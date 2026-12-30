@@ -13,7 +13,8 @@ from typing import Dict, List, Optional
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.paper import Paper
+from app.models.paper import Paper, PaperStatus
+from app.services.paper_provenance import is_demo_paper
 from app.models.question import Question, QuestionGroup, QuestionGroupMember
 
 logger = logging.getLogger(__name__)
@@ -79,11 +80,18 @@ def _confidence_label(papers_ratio: float) -> str:
 
 async def build_insights(db: AsyncSession, paper_ids: List[int], analysis_id: Optional[int] = None) -> Dict:
     """Aggregate analysis data for the given papers into dashboard JSON."""
+    papers = (await db.execute(
+        select(Paper).filter(Paper.id.in_(paper_ids), Paper.status == PaperStatus.APPROVED)
+    )).scalars().all()
+    sample_ids = {p.id for p in papers if is_demo_paper(p)}
+    actual = [p for p in papers if p.id not in sample_ids]
+    sample_only = bool(papers and not actual)
+    # A mixed selection never allows samples into historical metrics. An
+    # intentionally sample-only selection is practice, not genuine history.
+    papers = actual or papers
+    paper_ids = [p.id for p in papers]
     q_rows = (await db.execute(
         select(Question).filter(Question.paper_id.in_(paper_ids))
-    )).scalars().all()
-    papers = (await db.execute(
-        select(Paper).filter(Paper.id.in_(paper_ids))
     )).scalars().all()
     paper_by_id = {p.id: p for p in papers}
 
@@ -257,7 +265,7 @@ async def build_insights(db: AsyncSession, paper_ids: List[int], analysis_id: Op
             topic_paper_hits[q.topic].add(q.paper_id)
     multi_paper = len(paper_ids) >= 2
     predictions = []
-    if multi_paper:
+    if multi_paper and not sample_only:
         for topic, pids in topic_paper_hits.items():
             ratio = len(pids) / max(1, len(paper_ids))
             if len(pids) < 2:
@@ -325,6 +333,10 @@ async def build_insights(db: AsyncSession, paper_ids: List[int], analysis_id: Op
 
     return {
         "analysis_id": analysis_id,
+        "evidence_kind": "sample_practice" if sample_only else "approved_non_sample",
+        "sample_only": sample_only,
+        "excluded_sample_count": 0 if sample_only else len(sample_ids),
+        "evidence_warning": "Generated sample questions are practice only; not historical exam evidence." if sample_only else "Approved non-sample records are not independently authenticated.",
         "papers_analyzed": len(paper_ids),
         "multi_paper": multi_paper,
         "total_questions": total_questions,

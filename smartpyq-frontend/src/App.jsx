@@ -17,7 +17,7 @@ import OfflineBanner from './components/OfflineBanner';
 import MaintenanceBanner from './components/MaintenanceBanner';
 import ScrollProgress from './components/ui/ScrollProgress';
 
-const HomePage = lazyWithRetry(() => import('./pages/HomePage'));
+import HomePage from './pages/HomePage';
 const PYQPage = lazyWithRetry(() => import('./pages/PYQPage'));
 const PaperPage = lazyWithRetry(() => import('./pages/PaperPage'));
 const UploadPage = lazyWithRetry(() => import('./pages/UploadPage'));
@@ -162,7 +162,7 @@ function AppLayout() {
         {!isAdminLogin && <ScrollProgress />}
 
         <div className="study-atmosphere" aria-hidden="true">
-          <div className="study-atmosphere__light" key={pathname} />
+          <div className="study-atmosphere__light" />
           <div className="study-atmosphere__lines" />
         </div>
         {!isAdminLogin && <FuturisticHeader />}
@@ -175,6 +175,7 @@ function AppLayout() {
         {/* .page-content owns the clearance for the fixed header and the
             floating chat widget (see index.css). */}
         <main id="main-content" className={isAdminLogin ? 'flex-1 relative' : 'page-content flex-1 relative'} style={{ zIndex: 10 }}>
+          {import.meta.env.VITE_SAMPLE_ONLY === 'true' && <div role="status" className="sample-staging-banner">Sample-only staging preview · No real student data. Account, submission, upload and other write actions are disabled here. Do not enter personal information.</div>}
           <Outlet />
         </main>
 

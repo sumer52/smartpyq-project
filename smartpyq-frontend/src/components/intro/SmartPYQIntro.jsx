@@ -19,10 +19,10 @@ export default function SmartPYQIntro({ onFinish }) {
   // Read the preference at each intro mount (including Replay Intro) and
   // subscribe to changes rather than relying on a cached animation value.
   const [reducedMotion, setReducedMotion] = useState(() =>
-    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce), (max-width: 767px)').matches
   );
   useEffect(() => {
-    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce), (max-width: 767px)');
     const sync = () => setReducedMotion(preference.matches);
     sync();
     preference.addEventListener('change', sync);

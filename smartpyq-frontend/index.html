@@ -39,36 +39,9 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="color-scheme" content="dark" />
     
-    <!-- Preconnect for performance -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- Warm the API origin so the first XHR skips DNS+TLS (~100-300ms) -->
-    <link rel="preconnect" href="https://smartpyq-backend.onrender.com" crossorigin />
-    <!-- The splash logo is what paints first, so it is the high-priority
-         preload. The intro background is deliberately NOT preloaded: it is only
-         needed once React mounts the intro (first visit, home page), and a
-         preload made the image download twice — the low-priority preload and
-         the <img> were issued as separate requests — while its bytes competed
-         with the render-blocking CSS. The <img> now fetches it once, after
-         mount, on an already-warm connection. -->
-    <link rel="preload" as="image" href="/smartpyq-logo.svg" fetchpriority="high" />
+    <!-- Serve the compact mobile experience without a third-party font or
+         production API preconnect. The application retains its local title font. -->
     <link rel="preload" as="font" href="/fonts/oxanium-latin.woff2" type="font/woff2" crossorigin />
-    <!-- Brand typography: Fraunces (display serif) + IBM Plex Sans (body), swap for fast FCP.
-         Loaded asynchronously so font CSS never blocks first paint; the
-         text renders immediately in the fallback stack and swaps in. -->
-    <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
-      rel="stylesheet"
-      media="print"
-      onload="this.media='all'"
-    />
-    <noscript>
-      <link
-        href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
-        rel="stylesheet"
-      />
-    </noscript>
-    
     <title>SmartPYQ - Intelligent Previous Year Papers Platform</title>
   </head>
   <body>

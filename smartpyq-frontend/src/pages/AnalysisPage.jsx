@@ -279,6 +279,11 @@ const AnalysisPage = () => {
 
         {!analyzing && insights && (
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
+            {(insights.evidence_warning || insights.sample_only || insights.excluded_sample_count > 0) && (
+              <div role="status" className="bg-amber-500/10 border border-amber-500/40 text-amber-100 rounded-xl p-4 text-sm">
+                {insights.evidence_warning || (insights.sample_only ? "Sample practice only. These questions are not evidence of historical exam patterns." : `${insights.excluded_sample_count} sample paper(s) were excluded from historical analysis.`)}
+              </div>
+            )}
             {insights.single_paper_note && (
               <div className="bg-brand-500/10 border border-brand-500/30 text-brand-200 rounded-xl p-4 text-sm">{insights.single_paper_note}</div>
             )}
@@ -295,7 +300,7 @@ const AnalysisPage = () => {
             <div className="grid lg:grid-cols-2 gap-6">
               {/* Repeated questions (spec section 7) */}
               <div className={card}>
-                <h2 className="text-lg font-semibold text-white mb-4">🔥 Frequently Repeated</h2>
+                <h2 className="text-lg font-semibold text-white mb-4">{insights.sample_only ? "Sample practice questions" : "Frequently Repeated"}</h2>
                 {insights.repeated_questions.length === 0 ? (
                   <p className="text-gray-400 text-sm">
                     {insights.multi_paper ? 'No repeated questions found across these papers.' : insights.single_paper_note}
@@ -452,7 +457,7 @@ const AnalysisPage = () => {
 
             {/* Year-wise pattern (spec section 11) */}
             <div className={card}>
-              <h2 className="text-lg font-semibold text-white mb-4">Year-wise Pattern</h2>
+              <h2 className="text-lg font-semibold text-white mb-4">{insights.sample_only ? "Sample practice breakdown — not historical evidence" : "Year-wise Pattern"}</h2>
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {insights.year_wise.map(y => (
                   <div key={y.paper_id} className="bg-white/5 rounded-xl p-4">
@@ -468,10 +473,10 @@ const AnalysisPage = () => {
             </div>
 
             {/* Exam focus areas (spec section 15) */}
-            {insights.multi_paper && (
+            {insights.multi_paper && !insights.sample_only && (
               <div className={card}>
                 <h2 className="text-lg font-semibold text-white mb-1">🎯 Exam Focus Areas</h2>
-                <p className="text-gray-500 text-xs mb-4">High priority based on historical PYQ recurrence — this is not a guaranteed prediction.</p>
+                <p className="text-gray-500 text-xs mb-4">Priority based on available non-sample paper recurrence — this is not a guaranteed prediction.</p>
                 {insights.predictions.length ? (
                   <div className="space-y-2">
                     {insights.predictions.map(p => (

@@ -170,6 +170,30 @@ class MigrationMaintenanceMiddleware:
 
 app.add_middleware(MigrationMaintenanceMiddleware)
 
+class StagingReadOnlyMiddleware:
+    """Public sample-only staging cannot accept accounts, files or mutations."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if settings.ENV == "staging":
+            if scope["type"] == "websocket":
+                await send({"type": "websocket.close", "code": 1008})
+                return
+            if scope["type"] == "http" and scope["method"] not in ("GET", "HEAD", "OPTIONS"):
+                response = JSONResponse(
+                    {"detail": "Sample-only staging is read-only. Account registration, uploads and analysis submissions are disabled."},
+                    status_code=403,
+                    headers={"Cache-Control": "no-store"},
+                )
+                await response(scope, receive, send)
+                return
+        await self.app(scope, receive, send)
+
+
+app.add_middleware(StagingReadOnlyMiddleware)
+
 # Add CORS middleware
 # Effective origins = ALLOWED_ORIGINS + CORS_ORIGINS + FRONTEND_URL (merged,
 # deduplicated). All three are accepted as comma-separated strings or lists;
@@ -198,7 +222,7 @@ logger.info(f"CORS allow-list: {cors_origins}")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=cors_origins,
-    allow_origin_regex=r"https://[a-z0-9-]+\.vercel\.app",
+    allow_origin_regex=None if settings.ENV == "staging" else r"https://[a-z0-9-]+\.vercel\.app",
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE", "PATCH"],
     allow_headers=["*"],

@@ -358,6 +358,7 @@ const AIPage = () => {
   const pdfClick = () => exportPdf(messages.filter(m => m.id !== 1));
   return (
     <div ref={pageRef} className="ai-page">
+      <h1 className="sr-only">SmartPYQ AI</h1>
       <header className="ai-mobile-header">
         <Link className="ai-mobile-brand" to="/" aria-label="SmartPYQ Home">
           <img src="/smartpyq-logo.svg" width="458" height="112" alt="SmartPYQ" />
@@ -369,7 +370,7 @@ const AIPage = () => {
         </div>
       </header>
       <div className="ai-desktop-header">
-        <div className="ai-desktop-title"><h1>SmartPYQ AI</h1><span>Hindi &amp; English</span></div>
+        <div className="ai-desktop-title"><strong aria-hidden="true">SmartPYQ AI</strong><span>Hindi &amp; English</span></div>
         <div className="ai-desktop-actions">
           <button type="button" disabled={!canExport} onClick={pdfClick}><Download size={16} aria-hidden="true" /> {pdfBusy ? 'Preparing PDF…' : 'Download PDF'}</button>
           <button type="button" onClick={clearChat}><Plus size={18} aria-hidden="true" /> New chat</button>

@@ -419,12 +419,17 @@ async def list_questions(
     )).all()
     group_year_map = defaultdict(list)
     group_paper_hit_map = defaultdict(set)
+    from app.services.paper_provenance import is_demo_paper
     paper_years = {}
-    paper_ids_needed = {q.paper_id for _m, q in group_members}
+    source_papers = {}
+    paper_ids_needed = {q.paper_id for _m, q in group_members} | {q.paper_id for q in rows}
     if paper_ids_needed:
         prows = (await db.execute(select(PaperModel).filter(PaperModel.id.in_(paper_ids_needed)))).scalars().all()
-        paper_years = {p.id: p.year for p in prows}
+        source_papers = {p.id: p for p in prows}
+        paper_years = {p.id: p.year for p in prows if p.status == PaperStatus.APPROVED and not is_demo_paper(p)}
     for _m, q in group_members:
+        if q.paper_id not in paper_years:
+            continue
         y = paper_years.get(q.paper_id)
         group_year_map[_m.group_id].append(y)
         group_paper_hit_map[_m.group_id].add(q.paper_id)
@@ -439,27 +444,27 @@ async def list_questions(
         except ValueError:
             analyzed_ids = set()
     subject_denominators = {}
+    if analyzed_ids:
+        selected = (await db.execute(select(PaperModel).filter(PaperModel.id.in_(analyzed_ids), PaperModel.status == PaperStatus.APPROVED))).scalars().all()
+        analyzed_ids = {p.id for p in selected if not is_demo_paper(p)}
     if not analyzed_ids:
         for subj in {x.subject for x in rows if x.subject}:
-            subject_denominators[subj] = (await db.execute(
-                select(func.count(PaperModel.id)).filter(
-                    PaperModel.subject == subj,
-                    PaperModel.status == PaperStatus.APPROVED,
-                )
-            )).scalar() or 1
+            subject_rows = (await db.execute(select(PaperModel).filter(PaperModel.subject == subj, PaperModel.status == PaperStatus.APPROVED))).scalars().all()
+            subject_denominators[subj] = len([p for p in subject_rows if not is_demo_paper(p)]) or 1
     for x in rows:
         item = {
             "id": x.id, "paper_id": x.paper_id, "question_number": x.question_number,
             "question_text": x.question_text, "section": x.section, "marks": x.marks,
             "question_type": x.question_type, "subject": x.subject, "topic": x.topic,
             "frequency": 1, "years_asked": [], "group_id": None,
+            "is_demo": is_demo_paper(source_papers.get(x.paper_id)),
             "priority": None, "priority_label": None,
         }
         m = member_by_qid.get(x.id)
-        if m:
+        if m and x.paper_id in paper_years:
             _mem, g = m
             hits = group_paper_hit_map.get(g.id, set())
-            freq = len(group_year_map.get(g.id, [])) or g.frequency
+            freq = len(group_year_map.get(g.id, [])) or 1
             item["frequency"] = freq
             item["years_asked"] = sorted({y for y in group_year_map.get(g.id, []) if y})
             item["group_id"] = g.id
@@ -517,6 +522,7 @@ async def question_detail(qid: int, papers: Optional[str] = None, db: AsyncSessi
     """
     from app.models.paper import PaperStatus
     from app.services.insights_service import PRIORITY_LABELS, history_priority
+    from app.services.paper_provenance import is_demo_paper
     x = (await db.execute(select(Question).filter(Question.id == qid))).scalar_one_or_none()
     if not x:
         raise HTTPException(status_code=404, detail="Question not found")
@@ -539,7 +545,7 @@ async def question_detail(qid: int, papers: Optional[str] = None, db: AsyncSessi
     priority = None
     priority_label = None
     group_paper_hits = set()
-    if mem:
+    if mem and paper and not is_demo_paper(paper):
         g = (await db.execute(select(QuestionGroup).filter(QuestionGroup.id == mem.group_id))).scalar_one_or_none()
         siblings = (await db.execute(
             select(QuestionGroupMember, Question)
@@ -550,6 +556,8 @@ async def question_detail(qid: int, papers: Optional[str] = None, db: AsyncSessi
         pmap = {p.id: p for p in paper_rows}
         for _m, q in siblings:
             p = pmap.get(q.paper_id)
+            if not p or p.status != PaperStatus.APPROVED or is_demo_paper(p):
+                continue
             group_paper_hits.add(q.paper_id)
             if p and p.year:
                 years_asked.append(p.year)
@@ -569,15 +577,12 @@ async def question_detail(qid: int, papers: Optional[str] = None, db: AsyncSessi
                 analyzed_ids = {int(v) for v in papers.split(",") if v.strip()}
             except ValueError:
                 analyzed_ids = set()
+        denom_q = select(Paper).filter(Paper.status == PaperStatus.APPROVED)
         if analyzed_ids:
-            denom = len(analyzed_ids)
+            denom_q = denom_q.filter(Paper.id.in_(analyzed_ids))
         else:
-            denom = (await db.execute(
-                select(func.count(Paper.id)).filter(
-                    Paper.subject == x.subject,
-                    Paper.status == PaperStatus.APPROVED,
-                )
-            )).scalar() or 1
+            denom_q = denom_q.filter(Paper.subject == x.subject)
+        denom = len([p for p in (await db.execute(denom_q)).scalars().all() if not is_demo_paper(p)]) or 1
         priority = history_priority(len(group_paper_hits) / max(1, denom), frequency)
         priority_label = PRIORITY_LABELS[priority]
     related.sort(key=lambda r: (r["year"] is None, r["year"] or 0))
@@ -591,6 +596,7 @@ async def question_detail(qid: int, papers: Optional[str] = None, db: AsyncSessi
         "marks": x.marks,
         "question_type": x.question_type,
         "paper_id": x.paper_id,
+        "is_demo": is_demo_paper(paper),
         "paper_year": paper.year if paper else None,
         "paper_title": paper.title if paper else None,
         "group_id": group_id,
@@ -612,39 +618,52 @@ async def search_questions(q: str = "", subject: Optional[str] = None, db: Async
     r = await db.execute(query.limit(50))
     return [{"id": x.id, "question_text": x.question_text, "subject": x.subject, "marks": x.marks} for x in r.scalars().all()]
 
+def _historical_group_members(group):
+    from app.models.paper import PaperStatus
+    from app.services.paper_provenance import is_demo_paper
+    return [m for m in group.members if m.question and m.question.paper
+            and m.question.paper.status == PaperStatus.APPROVED
+            and not is_demo_paper(m.question.paper)]
+
+
 @router.get("/repeated-questions")
 async def get_repeated_questions(subject: Optional[str] = None, min_frequency: int = 2, db: AsyncSession = Depends(get_db)):
-    cache_key = f"repeated_q:public:{subject}:{min_frequency}"
-    cached = app_cache.get(cache_key)
-    if cached is not None:
-        return cached
-    q = select(QuestionGroup).filter(QuestionGroup.frequency >= min_frequency)
-    if subject: q = q.filter(QuestionGroup.subject == subject)
-    r = await db.execute(q.order_by(desc(QuestionGroup.frequency)))
-    result = [{"id": g.id, "representative_text": g.representative_text, "subject": g.subject, "frequency": g.frequency, "similarity_method": g.similarity_method.value if g.similarity_method else None} for g in r.scalars().all()]
-    app_cache.set(cache_key, result, ttl=120)
-    return result
+    from sqlalchemy.orm import selectinload
+    q = select(QuestionGroup).options(selectinload(QuestionGroup.members).selectinload(QuestionGroupMember.question).selectinload(Question.paper))
+    if subject:
+        q = q.filter(QuestionGroup.subject == subject)
+    groups = (await db.execute(q)).scalars().unique().all()
+    result = []
+    for g in groups:
+        members = _historical_group_members(g)
+        if len({m.question.paper_id for m in members}) < max(2, min_frequency):
+            continue
+        result.append({"id": g.id, "representative_text": members[0].question.question_text, "subject": g.subject,
+                       "frequency": len(members), "similarity_method": g.similarity_method.value if g.similarity_method else None})
+    return sorted(result, key=lambda x: -x["frequency"])
+
 
 @router.get("/repeated-questions/{gid}")
 async def get_repeated_question_detail(gid: int, db: AsyncSession = Depends(get_db)):
     from sqlalchemy.orm import selectinload
-    r = await db.execute(
-        select(QuestionGroup)
-        .filter(QuestionGroup.id == gid)
-        .options(
-            selectinload(QuestionGroup.members).selectinload(QuestionGroupMember.question).selectinload(Question.paper)
-        )
-    )
-    g = r.scalars().unique().one_or_none()
-    if not g: raise HTTPException(404, "Question group not found")
+    g = (await db.execute(select(QuestionGroup).filter(QuestionGroup.id == gid).options(
+        selectinload(QuestionGroup.members).selectinload(QuestionGroupMember.question).selectinload(Question.paper)
+    ))).scalars().unique().one_or_none()
+    if not g:
+        raise HTTPException(404, "Question group not found")
+    members = _historical_group_members(g)
+    if len({m.question.paper_id for m in members}) < 2:
+        raise HTTPException(404, "No approved non-sample recurrence evidence")
     evidence = []
-    for m in g.members:
+    for m in members:
         q = m.question
-        p = q.paper if q else None
-        if q:
-            evidence.append({"question_id": q.id, "question_text": q.question_text, "paper_year": p.year if p else None, "paper_title": p.title if p else None, "similarity_score": m.similarity_score, "is_exact_match": m.is_exact_match})
+        p = q.paper
+        evidence.append({"question_id": q.id, "question_text": q.question_text, "paper_year": p.year,
+                         "paper_title": p.title, "similarity_score": m.similarity_score, "is_exact_match": m.is_exact_match})
     evidence.sort(key=lambda x: x.get("paper_year") or 0)
-    return {"id": g.id, "representative_text": g.representative_text, "subject": g.subject, "frequency": g.frequency, "evidence": evidence, "years": [e["paper_year"] for e in evidence if e.get("paper_year")]}
+    return {"id": g.id, "representative_text": members[0].question.question_text,
+            "subject": g.subject, "frequency": len(members), "evidence": evidence,
+            "years": [e["paper_year"] for e in evidence if e.get("paper_year")]}
 
 @router.post("/bookmarks")
 async def create_bookmark(question_id: Optional[int] = None, paper_id: Optional[int] = None, group_id: Optional[int] = None, bookmark_type: str = "question", db: AsyncSession = Depends(get_db), cu: User = Depends(get_current_active_user)):
@@ -721,9 +740,8 @@ async def get_dashboard(db: AsyncSession = Depends(get_db), cu: User = Depends(g
         return cached
     pc = (await db.execute(select(func.count(Paper.id)).filter(Paper.uploader_id == cu.id))).scalar() or 0
     qc = (await db.execute(select(func.count(Question.id)).join(Paper).filter(Paper.uploader_id == cu.id))).scalar() or 0
-    rc = (await db.execute(select(func.count(QuestionGroup.id)).filter(QuestionGroup.frequency >= 2))).scalar() or 0
-    mr = await db.execute(select(QuestionGroup).filter(QuestionGroup.frequency >= 2).order_by(desc(QuestionGroup.frequency)).limit(5))
-    result = {"papers_analyzed": pc, "questions_extracted": qc, "repeated_groups": rc, "most_repeated": [{"id": g.id, "text": g.representative_text, "frequency": g.frequency, "subject": g.subject} for g in mr.scalars().all()]}
+    historical = await get_repeated_questions(db=db)
+    result = {"papers_analyzed": pc, "questions_extracted": qc, "repeated_groups": len(historical), "most_repeated": [{"id": g["id"], "text": g["representative_text"], "frequency": g["frequency"], "subject": g["subject"]} for g in historical[:5]]}
     app_cache.set(cache_key, result, ttl=60)
     return result
 

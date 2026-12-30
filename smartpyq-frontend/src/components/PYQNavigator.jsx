@@ -1,3 +1,4 @@
+import { formatFileSize, isSamplePaper, sampleLabel } from '../lib/paperPresentation';
 import StudyCallout from './chat/StudyCallout';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -35,7 +36,6 @@ const prettySemester = (name) => {
   return match ? `Sem ${match[1]}` : displayName(name);
 };
 
-const formatFileSize = (bytes) => (bytes ? `${(bytes / 1048576).toFixed(1)} MB` : '');
 
 // ---------------------------------------------------------------------------
 // Course catalogue vs. live papers
@@ -170,6 +170,9 @@ const PYQNavigator = () => {
 
   const [yearCounts, setYearCounts] = useState({});
   const [yearsLoading, setYearsLoading] = useState(false);
+  const [yearError, setYearError] = useState('');
+  const [yearsReload, setYearsReload] = useState(0);
+  const [yearMeta, setYearMeta] = useState({});
 
   const [queryDraft, setQueryDraft] = useState(searchParams.get('q') || '');
   const [previewPaper, setPreviewPaper] = useState(null);
@@ -265,19 +268,25 @@ const PYQNavigator = () => {
     if (level !== 'years' || !subject) return;
     let cancelled = false;
     setYearsLoading(true);
+    setYearError('');
+    setYearCounts({});
+    setYearMeta({});
+    setSelectedYears([]);
     apiClient.getYearAvailability({
       subject: subject.name,
       stream: stream?.name,
+      specialization: specialization?.name,
       semester: semester?.name,
     }).then((data) => {
       if (cancelled) return;
       const map = {};
       for (const entry of data?.year_counts || []) map[entry.year] = entry.paper_count;
       setYearCounts(map);
-    }).catch(() => { if (!cancelled) setYearCounts({}); })
+      setYearMeta(Object.fromEntries((data?.year_counts || []).map(entry => [entry.year, entry])));
+    }).catch(() => { if (!cancelled) { setYearCounts({}); setYearError('Could not load available years. Please try again.'); } })
       .finally(() => { if (!cancelled) setYearsLoading(false); });
     return () => { cancelled = true; };
-  }, [level, subject, stream, semester]);
+  }, [level, subject, stream, specialization, semester, yearsReload]);
 
   useEffect(() => {
     if (level !== 'papers' && level !== 'search') {
@@ -295,6 +304,7 @@ const PYQNavigator = () => {
     } else {
       params.subject = subject?.name;
       params.stream = stream?.name;
+      params.specialization = specialization?.name;
       params.semester = semester?.name;
       params.year = yearParam;
     }
@@ -312,7 +322,7 @@ const PYQNavigator = () => {
       })
       .finally(() => { if (!cancelled) setPapersLoading(false); });
     return () => { cancelled = true; };
-  }, [level, q, subject, stream, semester, yearParam, papersReload]);
+  }, [level, q, subject, stream, specialization, semester, yearParam, papersReload]);
 
   // Keep the input in sync when the URL changes (Back/Forward, shared link).
   useEffect(() => { setQueryDraft(q); }, [q]);
@@ -376,12 +386,13 @@ const PYQNavigator = () => {
         const data = await apiClient.getPapers({
           subject: subject?.name,
           stream: stream?.name,
+          specialization: specialization?.name,
           semester: semester?.name,
           year,
           per_page: 100,
           paper_status: 'approved',
         });
-        const list = data?.papers || [];
+        const list = (data?.papers || []).filter(p => p.is_demo === false && !isSamplePaper(p));
         if (list.length) { ids.push(...list.map((p) => p.id)); yearsWithPapers.push(year); }
       }
       if (!ids.length) {
@@ -574,7 +585,7 @@ const PYQNavigator = () => {
           <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-3" aria-busy="true">
             {[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-32 w-full rounded-2xl" />)}
           </div>
-        ) : years.length === 0 ? (
+        ) : yearError ? (<ErrorState message={yearError} onRetry={() => setYearsReload(n => n + 1)} />) : years.length === 0 ? (
           <div className="text-center py-12 bg-white/5 rounded-xl border border-white/10">
             <FileText className="h-14 w-14 text-gray-500 mx-auto mb-4" />
             <h3 className="text-xl font-semibold text-white mb-2">No papers for this subject yet</h3>
@@ -595,7 +606,7 @@ const PYQNavigator = () => {
                     setParam({ year: String(year) });
                   }}>
                   <label data-year-checkbox className="absolute top-0 right-0 z-10 cursor-pointer rounded-bl-lg bg-black/40 p-2 hover:bg-black/60 transition-colors">
-                    <input type="checkbox" className="sr-only" checked={isSelected} onChange={() => toggleYearSelect(year)} aria-label={`Select ${year} for analysis`} />
+                    <input type="checkbox" className="sr-only" disabled={yearMeta[year]?.non_sample_count === 0} checked={isSelected} onChange={() => toggleYearSelect(year)} aria-label={`Select ${year} for analysis`} />
                     <span className={`inline-flex items-center justify-center w-7 h-7 rounded-md border-2 transition-colors ${isSelected ? 'bg-brand-500 border-brand-400 text-white' : 'border-white/40 bg-white/10 text-transparent hover:border-brand-300'}`}>
                       <CheckSquare className="w-5 h-5" strokeWidth={3} />
                     </span>
@@ -604,7 +615,7 @@ const PYQNavigator = () => {
                     <Calendar className="w-6 h-6 text-white" />
                   </div>
                   <h3 className="text-lg font-bold text-white">{year}</h3>
-                  <p className="text-gray-400 text-xs mt-1">{count} paper{count === 1 ? '' : 's'}</p>
+                  <p className="text-gray-400 text-xs mt-1">{count} paper{count === 1 ? '' : 's'}</p>{Number.isFinite(yearMeta[year]?.sample_count) && <p className="text-xs text-gray-400">{yearMeta[year].sample_count} sample</p>}
                 </motion.div>
               );
             })}
@@ -691,6 +702,7 @@ const PYQNavigator = () => {
                   </h4>
                   <div className="flex items-center gap-3 text-xs text-gray-400 mb-3 flex-wrap">
                     <span className="bg-accent-500/20 text-accent-400 px-2 py-1 rounded">{paper.exam_type || 'Exam'}</span>
+                    {sampleLabel(paper) && <span className="sample-paper-label">{sampleLabel(paper)}</span>}
                     {paper.year && <span>{paper.year}</span>}
                     {paper.semester && <span>{prettySemester(paper.semester)}</span>}
                     {paper.file_size && <span>{formatFileSize(paper.file_size)}</span>}
@@ -699,7 +711,7 @@ const PYQNavigator = () => {
                     <MagneticButton className="btn btn-sm btn-primary flex-1 justify-center" onClick={(e) => { e.stopPropagation(); handleDownload(paper); }}>
                       <Download className="h-4 w-4" /> <span>Download</span>
                     </MagneticButton>
-                    <button className="btn btn-sm btn-secondary flex-1 justify-center" onClick={(e) => {
+                    <button className="btn btn-sm btn-secondary flex-1 justify-center" disabled={isSamplePaper(paper)} onClick={(e) => {
                       e.stopPropagation();
                       navigate(`/analyze?papers=${paper.id}`, {
                         state: { context: { stream: paper.stream, semester: paper.semester, subject: paper.subject, years: [paper.year] } },

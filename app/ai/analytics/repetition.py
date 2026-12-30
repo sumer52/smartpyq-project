@@ -80,6 +80,7 @@ async def load_corpus(
     """Load approved-paper questions for the AI views."""
     from app.models.paper import Paper, PaperStatus
     from app.models.question import Question
+    from app.services.paper_provenance import is_demo_paper
 
     conditions = [Paper.status == PaperStatus.APPROVED]
     if subject:
@@ -90,6 +91,14 @@ async def load_corpus(
         conditions.append(Paper.year.in_(list(years)))
     if paper_ids:
         conditions.append(Paper.id.in_(list(paper_ids)))
+
+    # Apply provenance before the corpus cap so older samples cannot crowd
+    # genuine reviewed questions out of historical intelligence.
+    approved = (await db.execute(select(Paper).where(*conditions))).scalars().all()
+    historical_ids = [paper.id for paper in approved if not is_demo_paper(paper)]
+    if not historical_ids:
+        return Corpus()
+    conditions.append(Paper.id.in_(historical_ids))
 
     rows = (await db.execute(
         select(Question, Paper)

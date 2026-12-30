@@ -293,6 +293,32 @@ async def sample_question_group(db_session, sample_question):
     return g
 
 
+@pytest_asyncio.fixture
+async def historical_question_group(db_session, sample_question, sample_question_group):
+    g = sample_question_group
+    original = await db_session.get(Paper, sample_question.paper_id)
+    for year in (2022, 2023):
+        other = Paper(title=f"DBMS Final {year}", subject=original.subject,
+                      university=original.university, stream=original.stream,
+                      specialization=original.specialization, year=year,
+                      semester=original.semester, exam_type=ExamType.FINAL,
+                      status=PaperStatus.APPROVED, tenant_id=original.tenant_id,
+                      uploader_id=original.uploader_id, tags=[])
+        db_session.add(other)
+        await db_session.flush()
+        q = Question(paper_id=other.id, question_number="Q1",
+                     question_text=sample_question.question_text,
+                     original_question_text=sample_question.original_question_text,
+                     normalized_question_text=sample_question.normalized_question_text,
+                     subject=sample_question.subject)
+        db_session.add(q)
+        await db_session.flush()
+        db_session.add(QuestionGroupMember(question_id=q.id, group_id=g.id,
+                                           similarity_score=1.0, is_exact_match=True))
+    await db_session.commit()
+    return g
+
+
 # ---------------------------------------------------------------------------
 # Helper: create a tiny in-memory PDF
 # ---------------------------------------------------------------------------

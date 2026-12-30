@@ -74,9 +74,9 @@ jobs:
       - name: Production build
         working-directory: smartpyq-frontend
         env:
-          # A production bundle throws at runtime without this (backendUrl.js
-          # assertBackendConfigured). CI has no .env, so mirror production.
-          VITE_BACKEND_URL: https://smartpyq-backend.onrender.com
+          # CI must never use the live backend or collect actual visitor data.
+          VITE_BACKEND_URL: http://127.0.0.1:8000
+          VITE_SAMPLE_ONLY: 'true'
         run: npm run build
 
       - name: Set up Python
@@ -152,7 +152,8 @@ jobs:
       - name: Production build
         working-directory: smartpyq-frontend
         env:
-          VITE_BACKEND_URL: https://smartpyq-backend.onrender.com
+          VITE_BACKEND_URL: http://127.0.0.1:8000
+          VITE_SAMPLE_ONLY: 'true'
         run: npm run build
 
       - name: Set up Python
@@ -200,3 +201,81 @@ jobs:
             tmp/devtools_summary.md
           if-no-files-found: ignore
           retention-days: 7
+
+  disposable-staging-ui:
+    name: Isolated sample-only staging UI audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      ENV: staging
+      DATABASE_URL: sqlite+aiosqlite:///./ci-staging.db
+      JWT_SECRET: ci-only-disposable-fixture-0123456789abcdef0123456789abcdef
+      ENABLE_DEMO_ACCOUNT: 'false'
+      DEV_EMAIL_LOG_OTP: 'false'
+      STORAGE_BACKEND: local
+      USE_SUPABASE_STORAGE: 'false'
+      ENABLE_OCR: 'false'
+      ENABLE_VISION_OCR: 'false'
+      ALLOWED_HOSTS: 127.0.0.1,localhost
+      ALLOWED_ORIGINS: http://127.0.0.1:5175
+      CORS_ORIGINS: http://127.0.0.1:5175
+      FRONTEND_URL: http://127.0.0.1:5175
+      VITE_BACKEND_URL: http://127.0.0.1:8000
+      VITE_SAMPLE_ONLY: 'true'
+      VERCEL_ENV: preview
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: smartpyq-frontend/package-lock.json
+      - run: pip install -r requirements.txt playwright
+      - run: python -m playwright install --with-deps chromium
+      - name: Install and build frontend without production data
+        working-directory: smartpyq-frontend
+        run: |
+          npm ci
+          node --test tests/*.test.mjs
+          npm run build
+          npm install --no-save --package-lock=false axe-core@4.10.3 lighthouse@12.4.0
+      - name: Start disposable sample-only backend and frontend
+        run: |
+          alembic upgrade head
+          python -m app.scripts.seed_staging_fixture
+          python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 > /tmp/pyq-stage-api.log 2>&1 &
+          python serve_dist.py 5175 > /tmp/pyq-stage-ui.log 2>&1 &
+          for i in {1..60}; do curl -fsS http://127.0.0.1:8000/health && curl -fsS http://127.0.0.1:5175/ >/dev/null && exit 0; sleep 1; done
+          cat /tmp/pyq-stage-api.log
+          exit 1
+      - name: Responsive browser and accessibility checks
+        run: python scripts/staging_ui_audit.py
+      - name: Lighthouse mobile and desktop
+        if: always()
+        working-directory: smartpyq-frontend
+        run: |
+          mkdir -p ../tmp/staging-audit
+          npx --no-install lighthouse http://127.0.0.1:5175/ --chrome-flags="--headless --no-sandbox" --output=json --output-path=../tmp/staging-audit/lighthouse-mobile.json --quiet
+          npx --no-install lighthouse http://127.0.0.1:5175/ --preset=desktop --chrome-flags="--headless --no-sandbox" --output=json --output-path=../tmp/staging-audit/lighthouse-desktop.json --quiet
+      - name: Report measured Lighthouse
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          for device in ("mobile","desktop"):
+              p=Path(f"tmp/staging-audit/lighthouse-{device}.json")
+              if p.exists():
+                  d=json.loads(p.read_text())
+                  print("Lighthouse", device, {k: round(v["score"]*100) for k,v in d["categories"].items() if v["score"] is not None})
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sample-only-staging-audit
+          path: tmp/staging-audit/
+          if-no-files-found: ignore
