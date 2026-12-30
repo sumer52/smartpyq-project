@@ -1,5 +1,16 @@
 # Smart PYQ Project
 
+## Portfolio overview and current scope
+
+[Project case study](https://sumer-ai-engineering-lab.vercel.app/projects/smartpyq/) · [Developer portfolio](https://sumer-ai-engineering-lab.vercel.app/)
+
+**Documented stack:** Python, FastAPI, React, Vite, Tailwind CSS, Neon PostgreSQL, Supabase Storage, Gemini/OpenAI-compatible provider.
+
+**Status:** Academic platform under development; extraction quality depends on source material and AI outputs require review. This documentation refresh does not constitute a new deployment or fresh end-to-end validation.
+
+[Live application](https://smartpyq-project.vercel.app/) · [Production operations](docs/PRODUCTION_OPERATIONS.md)
+
+
 [![CI](https://github.com/sumer52/smartpyq-project/actions/workflows/ci.yml/badge.svg)](https://github.com/sumer52/smartpyq-project/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Node](https://img.shields.io/badge/node-18%2B-green)
@@ -52,7 +63,7 @@ flowchart TD
 | Layer | Technology |
 | --- | --- |
 | Backend | Python 3.10+ · FastAPI · SQLAlchemy (async) |
-| Database | SQLite (development) / Supabase PostgreSQL (production, via Alembic migrations) |
+| Database | SQLite (development) / Neon PostgreSQL (production, via Alembic migrations) |
 | Storage | Local filesystem (development) / Supabase Storage (production) |
 | Auth | JWT (admin-only login) — the student platform requires no account |
 | Frontend | React 18 · Vite · React Router v6 · Tailwind CSS · Framer Motion · Lucide/Heroicons · shadcn-style UI primitives (Radix Dialog) |
@@ -126,7 +137,7 @@ cd smartpyq-frontend && npm run dev
 
 Or run `start.bat` on Windows to launch both.
 
-**Demo student login** (dev only, frontend demo session): `demo@smartpyq.com` / `demo123`.
+**Demo access:** development-only seed accounts are configured through the local ignored environment. Do not publish or reuse shared demo credentials.
 **Admin login** (`/admin/login`, reached via footer → Admin Login or the Upload page): requires an admin account — set `ADMIN_EMAIL` + `ADMIN_PASSWORD` before seeding, or promote a user in the database.
 
 ## Testing
@@ -170,7 +181,7 @@ The live stack deploys automatically from `main`:
 
 - **Frontend** — Vercel (root directory `smartpyq-frontend`, SPA rewrite from `vercel.json`). Deploys on every push to `main`.
 - **Backend** — Render free tier (`render.yaml`): build `pip install -r requirements.txt`, start `alembic upgrade head && seed scripts && uvicorn ...`, health check `/health`. Auto-deploy on push to `main`.
-- **Database** — Supabase Postgres (production `DATABASE_URL`), migrations via Alembic on every backend deploy.
+- **Database** — Neon PostgreSQL (production `DATABASE_URL`); migrations via Alembic. Supabase is separate private object storage.
 - **Storage** — Supabase Storage bucket `question-papers` (`STORAGE_BACKEND=supabase`).
 
 Operational notes: the free Render instance has 512 MB RAM — keep `ENABLE_OCR=false` there (see Environment Variables). Health endpoints `/health` and `/ready` bypass the host allowlist so platform probes never see 400s. The free tier also spins the instance down after ~15 min idle; a scheduled GitHub Actions workflow (`.github/workflows/keep-warm.yml`) pings `/health` every 5 minutes to prevent cold-start delays — remove it once the backend is on a paid plan.
@@ -186,7 +197,7 @@ Names only — set real values in your host's environment, never in the repo.
 **Backend (`.env`):**
 
 - `ENV`, `DEBUG`, `PORT`, `HOST`, `APP_NAME`, `APP_VERSION`, `API_PREFIX`
-- `DATABASE_URL` (Supabase Postgres in production)
+- `DATABASE_URL` (Neon PostgreSQL in production)
 - `DB_POOL_SIZE`, `DB_MAX_OVERFLOW`, `DB_POOL_TIMEOUT`, `DB_POOL_RECYCLE`
 - `REDIS_URL` (optional cache/queue), `REDIS_*`
 - `JWT_SECRET`, `JWT_ALGORITHM`, `JWT_ACCESS_EXPIRE_SECONDS`, `JWT_REFRESH_EXPIRE_SECONDS`
