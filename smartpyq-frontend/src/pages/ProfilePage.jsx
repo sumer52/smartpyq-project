@@ -8,14 +8,9 @@ import api from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 import { useAcademicContext } from '../contexts/AcademicContext';
 import { listSavedPapers, subscribeSavedPapers, toggleSavedPaper } from '../lib/savedPapers';
-import {
-  getStreams, getSpecializations, getSemesters, getSubjects,
-} from '../data/pyqData';
-
-const prettySemester = (value) => {
-  const match = /^sem(?:ester)?\s*(\d+)$/i.exec(value || '');
-  return match ? `Semester ${match[1]}` : value || '';
-};
+import AcademicPicker from '../components/AcademicPicker';
+import { academicLink, cachedAcademicCatalog, mergeAcademicCatalog, rememberAcademicCatalog, resolveAcademic, semesterLabel, validateCatalog } from '../lib/academicCatalog';
+import { listLocalPractice, clearLocalPractice, subscribeLocalPractice } from '../lib/practiceHistory';
 
 const TABS = [
   { id: 'saved', label: 'Saved papers', icon: Bookmark },
@@ -32,12 +27,23 @@ const ProfilePage = () => {
   const [saved, setSaved] = useState(() => listSavedPapers());
   const [attempts, setAttempts] = useState([]);
   const [attemptsState, setAttemptsState] = useState('idle');
+  const [localHistory, setLocalHistory] = useState(listLocalPractice);
+  const [rawCatalog, setRawCatalog] = useState(cachedAcademicCatalog);
 
   const tab = TABS.some((item) => item.id === searchParams.get('tab'))
     ? searchParams.get('tab')
     : 'saved';
 
   useEffect(() => subscribeSavedPapers(() => setSaved(listSavedPapers())), []);
+  useEffect(() => subscribeLocalPractice(() => setLocalHistory(listLocalPractice())), []);
+  useEffect(() => {
+    if (tab !== 'academic') return;
+    let active = true;
+    api.getPaperCatalog().then(validateCatalog).then(data => {
+      if (active) { rememberAcademicCatalog(data); setRawCatalog(data); }
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [tab]);
 
   // Practice attempts are stored by the backend and need a signed-in session.
   // A guest sees a clear explanation instead of an invented history.
@@ -65,23 +71,8 @@ const ProfilePage = () => {
     return () => { cancelled = true; };
   }, [tab, isAuthenticated]);
 
-  const streams = useMemo(() => Object.values(getStreams()), []);
-  const specializations = useMemo(
-    () => (selection.stream ? Object.values(getSpecializations(selection.stream)) : []),
-    [selection.stream],
-  );
-  const semesters = useMemo(
-    () => (selection.stream && selection.specialization
-      ? Object.values(getSemesters(selection.stream, selection.specialization))
-      : []),
-    [selection.stream, selection.specialization],
-  );
-  const subjects = useMemo(
-    () => (selection.stream && selection.specialization && selection.semester
-      ? getSubjects(selection.stream, selection.specialization, selection.semester)
-      : []),
-    [selection.stream, selection.specialization, selection.semester],
-  );
+  const streams = useMemo(() => mergeAcademicCatalog(rawCatalog), [rawCatalog]);
+  const resolved = useMemo(() => resolveAcademic(streams, selection), [streams, selection]);
 
   const setTab = (next) => {
     const params = new URLSearchParams(searchParams);
@@ -155,7 +146,7 @@ const ProfilePage = () => {
                         {paper.title}
                       </Link>
                       <p className="mt-1 text-xs text-gray-400">
-                        {[paper.subject, paper.stream, prettySemester(paper.semester), paper.year]
+                        {[paper.subject, paper.stream, semesterLabel(paper.semester), paper.year]
                           .filter(Boolean).join(' · ')}
                       </p>
                     </div>
@@ -182,70 +173,10 @@ const ProfilePage = () => {
               Practice and AI Analysis. Change it at any time.
             </p>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <label className="block text-xs text-gray-400">
-                Course
-                <select
-                  value={selection.stream}
-                  onChange={(event) => update({ stream: event.target.value })}
-                  className="mt-1 w-full min-h-[44px] bg-white/5 border border-white/10 rounded-lg px-3 text-sm text-white focus:outline-hidden focus:border-brand-500/50"
-                >
-                  <option value="">Select course</option>
-                  {streams.map((stream) => (
-                    <option key={stream.id} value={stream.id}>{stream.displayName}</option>
-                  ))}
-                </select>
-              </label>
-
-              <label className="block text-xs text-gray-400">
-                Specialization
-                <select
-                  value={selection.specialization}
-                  onChange={(event) => update({ specialization: event.target.value })}
-                  disabled={!specializations.length}
-                  className="mt-1 w-full min-h-[44px] bg-white/5 border border-white/10 rounded-lg px-3 text-sm text-white disabled:opacity-50 focus:outline-hidden focus:border-brand-500/50"
-                >
-                  <option value="">Select specialization</option>
-                  {specializations.map((spec) => (
-                    <option key={spec.id} value={spec.id}>{spec.displayName}</option>
-                  ))}
-                </select>
-              </label>
-
-              <label className="block text-xs text-gray-400">
-                Semester
-                <select
-                  value={selection.semester}
-                  onChange={(event) => update({ semester: event.target.value })}
-                  disabled={!semesters.length}
-                  className="mt-1 w-full min-h-[44px] bg-white/5 border border-white/10 rounded-lg px-3 text-sm text-white disabled:opacity-50 focus:outline-hidden focus:border-brand-500/50"
-                >
-                  <option value="">Select semester</option>
-                  {semesters.map((sem) => (
-                    <option key={sem.id} value={sem.id}>{prettySemester(sem.id)}</option>
-                  ))}
-                </select>
-              </label>
-
-              <label className="block text-xs text-gray-400">
-                Subject
-                <select
-                  value={selection.subject}
-                  onChange={(event) => update({ subject: event.target.value })}
-                  disabled={!subjects.length}
-                  className="mt-1 w-full min-h-[44px] bg-white/5 border border-white/10 rounded-lg px-3 text-sm text-white disabled:opacity-50 focus:outline-hidden focus:border-brand-500/50"
-                >
-                  <option value="">Any subject</option>
-                  {subjects.map((subject) => (
-                    <option key={subject} value={subject}>{subject}</option>
-                  ))}
-                </select>
-              </label>
-            </div>
-
+            <AcademicPicker streams={streams} resolved={resolved} update={update}/>
             {hasContext && (
               <div className="mt-5 flex flex-wrap gap-3">
-                <Link to="/pyq" className="btn btn-primary">Show my papers</Link>
+                <Link to={academicLink(resolved)} className="btn btn-primary">Show my papers</Link>
                 <button type="button" onClick={clear} className="btn btn-secondary">Clear selection</button>
               </div>
             )}
@@ -275,10 +206,12 @@ const ProfilePage = () => {
             )}
             {attemptsState === 'guest' && (
               <p className="text-sm text-gray-400">
-                Practice attempts are saved to a signed-in account. Guest practice still
-                works; this browser does not keep a history.
+                Your latest review status per question is saved only in this browser. It is not synchronized to an account.
               </p>
             )}
+            {attemptsState === 'guest' && (localHistory.length ? (
+              <ul className="space-y-2 mt-3">{localHistory.slice(0,20).map(record => <li key={record.id} className="p-3 rounded-lg bg-white/[0.03] border border-white/10 text-sm text-gray-200"><span>{record.question_text || record.subject || 'Practice question'}</span><span className="block text-xs text-gray-400 mt-1">{record.status === 'reviewed' ? 'Reviewed' : 'Needs practice'} · {new Date(record.created_at).toLocaleDateString()}</span></li>)}</ul>
+            ) : <p className="text-sm text-gray-400 mt-2">No recorded practice yet. <Link to="/practice" className="text-brand-300 underline">Start practising</Link>.</p>)}
             {attemptsState === 'error' && (
               <p role="alert" className="text-sm text-amber-200">
                 Could not load practice history just now.
@@ -338,6 +271,10 @@ const ProfilePage = () => {
                 </button>
               </div>
 
+              {!isAuthenticated && <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10">
+                <p className="text-sm text-white font-medium">Practice progress on this device</p><p className="text-xs text-gray-400 mt-1">{localHistory.length} recorded questions</p>
+                <button type="button" onClick={clearLocalPractice} disabled={!localHistory.length} className="mt-3 text-sm text-red-300 disabled:text-gray-600 min-h-[44px]">Clear practice history</button>
+              </div>}
               {isAdmin ? (
                 <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10">
                   <p className="text-sm text-white font-medium">Administrator</p>

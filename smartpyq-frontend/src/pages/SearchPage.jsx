@@ -79,7 +79,7 @@ const SearchPage = () => {
   const submit = useCallback((e) => {
     e?.preventDefault();
     const next = draft.trim();
-    if (!next) return;
+    if (!next) { setSearchParams({}); return; }
     setSearchParams({ q: next });
   }, [draft, setSearchParams]);
 

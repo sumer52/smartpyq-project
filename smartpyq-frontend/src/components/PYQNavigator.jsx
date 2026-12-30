@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight, Search, BookOpen, Calendar, GraduationCap, F
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { getStreamIcon } from '../data/streamIcons';
 import { useAcademicContext } from '../contexts/AcademicContext';
-import { pyqData } from '../data/pyqData';
+import { academicScope, levelKey, listScopedPapers, mergeAcademicCatalog, rememberAcademicCatalog, validateCatalog, yearCountsFor } from '../lib/academicCatalog';
 import { apiClient } from '../lib/api';
 import SpotlightCard from './ui/SpotlightCard';
 import MagneticButton from './ui/MagneticButton';
@@ -26,7 +26,7 @@ const PARAM_KEYS = ['q', 'stream', 'specialization', 'semester', 'subject', 'yea
 
 // Compare catalog values loosely: HomePage still links with catalog ids like
 // "bsc"/"sem3", while the database stores "B.Sc"/"sem3".
-const slug = (value) => String(value ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const slug = levelKey;
 
 const displayName = (name, fallback = 'Unspecified') => (name && name.trim() ? name : fallback);
 
@@ -37,92 +37,11 @@ const prettySemester = (name) => {
 
 const formatFileSize = (bytes) => (bytes ? `${(bytes / 1048576).toFixed(1)} MB` : '');
 
-// ---------------------------------------------------------------------------
-// Course catalogue vs. live papers
-//   The backend catalog only contains courses that already have an approved
-//   paper, so a young library showed a single stream and B.Com / BCA / BBA
-//   looked missing. The static course catalogue supplies the full tree; the
-//   backend fills in live paper counts, matched level by level by name. Every
-//   level is a union, so a paper uploaded under a course the static tree does
-//   not list stays reachable instead of disappearing from the hub.
-// ---------------------------------------------------------------------------
-
-const staticTree = () => Object.values(pyqData.streams).map((stream) => ({
-  name: stream.displayName || stream.name,
-  specializations: Object.values(stream.specializations || {}).map((spec) => ({
-    name: spec.displayName || spec.name,
-    semesters: Object.entries(spec.semesters || {}).map(([semesterName, subjects]) => ({
-      name: semesterName,
-      subjects: subjects.map((subject) => ({ name: subject, paper_count: 0 })),
-    })),
-  })),
-}));
-
-const countPapers = (items) => items.reduce((total, item) => total + (item.paper_count || 0), 0);
-
-const mergeSubjects = (staticSubjects = [], liveSubjects = []) => {
-  const merged = staticSubjects.map((subject) => {
-    const live = liveSubjects.find((item) => slug(item.name) === slug(subject.name));
-    return { name: subject.name, paper_count: live?.paper_count || 0 };
-  });
-  liveSubjects.forEach((live) => {
-    if (!merged.some((item) => slug(item.name) === slug(live.name))) {
-      merged.push({ name: displayName(live.name), paper_count: live.paper_count || 0 });
-    }
-  });
-  return merged;
-};
-
-const mergeSemesters = (staticSemesters = [], liveSemesters = []) => {
-  const merged = staticSemesters.map((semester) => {
-    const live = liveSemesters.find((item) => slug(item.name) === slug(semester.name));
-    const subjects = mergeSubjects(semester.subjects, live?.subjects || []);
-    return { name: semester.name, subjects, paper_count: countPapers(subjects) };
-  });
-  liveSemesters.forEach((live) => {
-    if (!merged.some((item) => slug(item.name) === slug(live.name))) {
-      const subjects = mergeSubjects([], live.subjects || []);
-      merged.push({ name: displayName(live.name), subjects, paper_count: countPapers(subjects) });
-    }
-  });
-  return merged;
-};
-
-const mergeSpecializations = (staticSpecializations = [], liveSpecializations = []) => {
-  const merged = staticSpecializations.map((spec) => {
-    const live = liveSpecializations.find((item) => slug(item.name) === slug(spec.name));
-    const semesters = mergeSemesters(spec.semesters, live?.semesters || []);
-    return { name: spec.name, semesters, paper_count: countPapers(semesters) };
-  });
-  liveSpecializations.forEach((live) => {
-    if (!merged.some((item) => slug(item.name) === slug(live.name))) {
-      const semesters = mergeSemesters([], live.semesters || []);
-      merged.push({ name: displayName(live.name), semesters, paper_count: countPapers(semesters) });
-    }
-  });
-  return merged;
-};
-
-const mergeCatalogStreams = (liveStreams = []) => {
-  const streams = staticTree().map((stream) => {
-    const live = liveStreams.find((item) => slug(item.name) === slug(stream.name));
-    const specializations = mergeSpecializations(stream.specializations, live?.specializations || []);
-    return { name: stream.name, specializations, paper_count: countPapers(specializations) };
-  });
-  liveStreams.forEach((live) => {
-    if (!streams.some((item) => slug(item.name) === slug(live.name))) {
-      const specializations = mergeSpecializations([], live.specializations || []);
-      streams.push({ name: displayName(live.name), specializations, paper_count: countPapers(specializations) });
-    }
-  });
-  return streams;
-};
-
 // The last catalog the API returned, kept in the browser so the library opens
 // with real paper counts instead of waiting for a (possibly sleeping) backend
 // on every visit. Six hours is short enough that counts stay credible; the
 // background fetch replaces them on every mount anyway.
-const CATALOG_CACHE_KEY = 'smartpyq.catalog.v1';
+const CATALOG_CACHE_KEY = 'smartpyq.catalog.v2';
 const CATALOG_CACHE_TTL = 6 * 60 * 60 * 1000;
 
 const readCachedCatalog = () => {
@@ -155,7 +74,7 @@ const PYQNavigator = () => {
   // "Browse the library" cards paint on the first frame instead of after the
   // catalog request — that wait is what made the page feel late.
   const [catalog, setCatalog] = useState(
-    () => readCachedCatalog() || { streams: mergeCatalogStreams([]), paper_count: 0 },
+    () => readCachedCatalog() || { streams: mergeAcademicCatalog(null), paper_count: 0 },
   );
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [catalogError, setCatalogError] = useState('');
@@ -170,6 +89,8 @@ const PYQNavigator = () => {
 
   const [yearCounts, setYearCounts] = useState({});
   const [yearsLoading, setYearsLoading] = useState(false);
+  const [yearsError, setYearsError] = useState('');
+  const [yearsReload, setYearsReload] = useState(0);
 
   const [queryDraft, setQueryDraft] = useState(searchParams.get('q') || '');
   const [previewPaper, setPreviewPaper] = useState(null);
@@ -194,9 +115,10 @@ const PYQNavigator = () => {
     let cancelled = false;
     setCatalogLoading(true);
     apiClient.getPaperCatalog()
-      .then((data) => {
+      .then(validateCatalog).then((data) => {
         if (cancelled) return;
-        const next = { streams: mergeCatalogStreams(data?.streams || []), paper_count: data?.paper_count || 0 };
+        rememberAcademicCatalog(data);
+        const next = { streams: mergeAcademicCatalog(data), paper_count: data?.paper_count || 0 };
         setCatalog(next);
         setCatalogError('');
         writeCachedCatalog(next);
@@ -220,7 +142,7 @@ const PYQNavigator = () => {
   );
   const specialization = useMemo(() => {
     if (!stream || !specParam) return null;
-    return stream.specializations.find((s) => slug(s.name) === slug(specParam)) || null;
+    return stream.specializations.find((s) => (slug(s.name) === slug(specParam) || slug(s.id) === slug(specParam))) || null;
   }, [stream, specParam]);
   const semester = useMemo(() => {
     if (!specialization || !semParam) return null;
@@ -260,24 +182,22 @@ const PYQNavigator = () => {
     setSearchParams(next);
   }, [searchParams, setSearchParams]);
 
+  const scope = useMemo(() => academicScope({ stream, specialization, semester, subject }), [stream, specialization, semester, subject]);
+  useEffect(() => { setSelectedYears([]); setAnalyzeError(''); }, [scope]);
+
   // --- data for the current level -----------------------------------------
   useEffect(() => {
     if (level !== 'years' || !subject) return;
-    let cancelled = false;
-    setYearsLoading(true);
-    apiClient.getYearAvailability({
-      subject: subject.name,
-      stream: stream?.name,
-      semester: semester?.name,
-    }).then((data) => {
-      if (cancelled) return;
-      const map = {};
-      for (const entry of data?.year_counts || []) map[entry.year] = entry.paper_count;
-      setYearCounts(map);
-    }).catch(() => { if (!cancelled) setYearCounts({}); })
-      .finally(() => { if (!cancelled) setYearsLoading(false); });
-    return () => { cancelled = true; };
-  }, [level, subject, stream, semester]);
+    const controller = new AbortController();
+    setYearsLoading(true); setYearsError(''); setYearCounts({});
+    // The legacy /years endpoint omits specialization. Derive accurate
+    // year counts from the existing specialization-aware approved list.
+    listScopedPapers(apiClient, scope, { signal: controller.signal })
+      .then(list => { if (!controller.signal.aborted) setYearCounts(yearCountsFor(list)); })
+      .catch(() => { if (!controller.signal.aborted) setYearsError('Could not load year availability for this selection.'); })
+      .finally(() => { if (!controller.signal.aborted) setYearsLoading(false); });
+    return () => controller.abort();
+  }, [level, subject, scope, yearsReload]);
 
   useEffect(() => {
     if (level !== 'papers' && level !== 'search') {
@@ -286,33 +206,20 @@ const PYQNavigator = () => {
       setPaperError('');
       return;
     }
-    let cancelled = false;
-    setPapersLoading(true);
-    setPaperError('');
-    const params = { per_page: 50, paper_status: 'approved' };
-    if (level === 'search') {
-      params.q = q;
-    } else {
-      params.subject = subject?.name;
-      params.stream = stream?.name;
-      params.semester = semester?.name;
-      params.year = yearParam;
-    }
-    apiClient.getPapers(params)
-      .then((data) => {
-        if (cancelled) return;
-        setPapers(data?.papers || []);
-        setPaperTotal(data?.total ?? (data?.papers || []).length);
-      })
-      .catch((err) => {
-        if (cancelled) return;
-        if (import.meta.env.DEV) console.error('Failed to load papers:', err);
-        setPapers([]);
-        setPaperError('Could not load papers right now. Please try again.');
-      })
-      .finally(() => { if (!cancelled) setPapersLoading(false); });
-    return () => { cancelled = true; };
-  }, [level, q, subject, stream, semester, yearParam, papersReload]);
+    const controller = new AbortController();
+    setPapersLoading(true); setPaperError(''); setPapers([]);
+    const request = level === 'search'
+      ? apiClient.getPapers({ per_page: 50, paper_status: 'approved', q }, { signal: controller.signal }).then(data => ({ list: data.papers || [], total: data.total }))
+      : listScopedPapers(apiClient, { ...scope, year: yearParam }, { signal: controller.signal }).then(list => ({ list, total: list.length }));
+    request.then(({ list, total }) => {
+      if (controller.signal.aborted) return;
+      setPapers(list); setPaperTotal(total ?? list.length);
+    }).catch(() => {
+      if (controller.signal.aborted) return;
+      setPapers([]); setPaperError('Could not load papers right now. Please try again.');
+    }).finally(() => { if (!controller.signal.aborted) setPapersLoading(false); });
+    return () => controller.abort();
+  }, [level, q, scope, yearParam, papersReload]);
 
   // Keep the input in sync when the URL changes (Back/Forward, shared link).
   useEffect(() => { setQueryDraft(q); }, [q]);
@@ -373,21 +280,14 @@ const PYQNavigator = () => {
       const ids = [];
       const yearsWithPapers = [];
       for (const year of selectedYears) {
-        const data = await apiClient.getPapers({
-          subject: subject?.name,
-          stream: stream?.name,
-          semester: semester?.name,
-          year,
-          per_page: 100,
-          paper_status: 'approved',
-        });
-        const list = data?.papers || [];
+        const list = await listScopedPapers(apiClient, { ...scope, year });
         if (list.length) { ids.push(...list.map((p) => p.id)); yearsWithPapers.push(year); }
       }
       if (!ids.length) {
         setAnalyzeError('No analyzable papers found for the selected year(s). Upload approved papers first.');
         return;
       }
+      if (ids.length > 6) { setAnalyzeError('Choose years containing at most six papers, or open a paper individually.'); return; }
       navigate(`/analyze?papers=${ids.join(',')}`, {
         state: {
           context: {
@@ -538,7 +438,7 @@ const PYQNavigator = () => {
           </div>
           <h3 className="text-xl font-bold text-white mb-1">{prettySemester(sem.name)}</h3>
           <p className="text-gray-400 text-xs">
-            {sem.subjects.length} subject{sem.subjects.length === 1 ? '' : 's'}
+            {catalogLoading || catalogError ? 'Browse semester' : `${sem.paper_count} paper${sem.paper_count === 1 ? '' : 's'}`}
           </p>
         </motion.button>
       ))}
@@ -559,7 +459,7 @@ const PYQNavigator = () => {
           </div>
           <div>
             <h3 className="text-lg font-bold text-white">{displayName(sub.name)}</h3>
-            <p className="text-gray-400 text-sm">{sub.paper_count} paper{sub.paper_count === 1 ? '' : 's'}</p>
+            <p className="text-gray-400 text-sm">{catalogLoading || catalogError ? 'Browse subject' : `${sub.paper_count} paper${sub.paper_count === 1 ? '' : 's'}`}</p>
           </div>
         </motion.button>
       ))}
@@ -574,6 +474,8 @@ const PYQNavigator = () => {
           <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-3" aria-busy="true">
             {[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-32 w-full rounded-2xl" />)}
           </div>
+        ) : yearsError ? (
+          <ErrorState title="Unable to confirm paper availability" message={yearsError} onRetry={() => setYearsReload(n => n + 1)} />
         ) : years.length === 0 ? (
           <div className="text-center py-12 bg-white/5 rounded-xl border border-white/10">
             <FileText className="h-14 w-14 text-gray-500 mx-auto mb-4" />
@@ -588,23 +490,20 @@ const PYQNavigator = () => {
               const count = yearCounts[year];
               return (
                 <motion.div key={year} variants={card}
-                  className={`card-nav p-5 cursor-pointer text-center relative transition-colors ${isSelected ? 'ring-2 ring-brand-400 bg-brand-500/10' : ''}`}
-                  onClick={(e) => {
-                    // The checkbox owns its own toggle; the rest of the card browses.
-                    if (e.target.closest('[data-year-checkbox]')) return;
-                    setParam({ year: String(year) });
-                  }}>
+                  className={`card-nav p-2 text-center relative transition-colors ${isSelected ? 'ring-2 ring-brand-400 bg-brand-500/10' : ''}`}>
                   <label data-year-checkbox className="absolute top-0 right-0 z-10 cursor-pointer rounded-bl-lg bg-black/40 p-2 hover:bg-black/60 transition-colors">
                     <input type="checkbox" className="sr-only" checked={isSelected} onChange={() => toggleYearSelect(year)} aria-label={`Select ${year} for analysis`} />
                     <span className={`inline-flex items-center justify-center w-7 h-7 rounded-md border-2 transition-colors ${isSelected ? 'bg-brand-500 border-brand-400 text-white' : 'border-white/40 bg-white/10 text-transparent hover:border-brand-300'}`}>
                       <CheckSquare className="w-5 h-5" strokeWidth={3} />
                     </span>
                   </label>
+                  <button type="button" aria-label={`Browse papers from ${year}`} onClick={() => setParam({year: String(year)})} className="w-full p-2 pt-8 rounded-lg focus-visible:outline-2 focus-visible:outline-brand-300">
                   <div className="w-12 h-12 bg-linear-to-r from-orange-500 to-red-600 rounded-full flex items-center justify-center mx-auto mb-2">
                     <Calendar className="w-6 h-6 text-white" />
                   </div>
                   <h3 className="text-lg font-bold text-white">{year}</h3>
                   <p className="text-gray-400 text-xs mt-1">{count} paper{count === 1 ? '' : 's'}</p>
+                  </button>
                 </motion.div>
               );
             })}
@@ -616,7 +515,7 @@ const PYQNavigator = () => {
         <div className="mt-6 z-20 sm:sticky sm:bottom-4">
           <div className="bg-gray-900/95 border border-white/15 rounded-2xl shadow-xl p-4 flex flex-col sm:flex-row items-center gap-3 backdrop-blur">
             <div className="text-white font-semibold whitespace-nowrap">
-              {selectedYears.length > 0 ? `${selectedYears.length} Paper${selectedYears.length > 1 ? 's' : ''} Selected` : 'Select years to analyze'}
+              {selectedYears.length > 0 ? `${selectedYears.reduce((sum, year) => sum + (yearCounts[year] || 0), 0)} papers selected` : 'Select years to analyze'}
             </div>
             <div className="flex-1 text-xs text-gray-400 hidden sm:block">
               {selectedYears.length ? `Selected: ${selectedYears.join(', ')}` : 'Tick the checkbox on a year card, or tap a card to browse its papers.'}
@@ -761,7 +660,7 @@ const PYQNavigator = () => {
             ? catalog.streams.find((s) => slug(s.name) === slug(selection.stream))
             : null;
           const savedSpec = savedStream && selection.specialization
-            ? savedStream.specializations.find((s) => slug(s.name) === slug(selection.specialization))
+            ? savedStream.specializations.find((s) => (slug(s.name) === slug(selection.specialization) || slug(s.id) === slug(selection.specialization)))
             : null;
           const savedSem = savedSpec && selection.semester
             ? savedSpec.semesters.find((s) => slug(s.name) === slug(selection.semester))

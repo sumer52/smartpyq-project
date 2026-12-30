@@ -237,3 +237,7 @@ See `.env.example` for the full template.
 ## License
 
 MIT License — see [LICENSE](LICENSE) for details.
+
+### Guided academic study workflow
+
+See [guided academic homepage and study workflow](docs/GUIDED_ACADEMIC_HOME.md) for the academic selection, scoped papers, study history and regression checks.

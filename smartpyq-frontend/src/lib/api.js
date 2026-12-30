@@ -2,6 +2,7 @@
 // Backend origin comes from the single config module (backendUrl.js).
 import { BACKEND_URL, isBackendConfigured, MISSING_BACKEND_URL_MESSAGE } from './backendUrl';
 
+import { recordChatPractice } from './practiceHistory';
 import { isDemoSessionActive, attachDemoBackendSession } from './demoSession';
 
 // Typed failure for API calls in a misconfigured production build: callers
@@ -340,9 +341,9 @@ class ApiClient {
     return this.request('/api/v1/features/');
   }
 
-  async getPapers(params = {}) {
+  async getPapers(params = {}, options = {}) {
     const queryString = new URLSearchParams(params).toString();
-    return this.request(`/api/v1/papers/?${queryString}`);
+    return this.request(`/api/v1/papers/?${queryString}`, options);
   }
 
   async searchPapers(query = '', filters = {}) {
@@ -836,7 +837,8 @@ export async function downloadStudyPdf(messages) {
 
 // Chat practice uses the same account history as PracticePage. Guests keep
 // their session progress in chat; an unavailable sync never blocks the quiz.
-export async function syncChatPractice(state, previous) {
+export async function syncChatPractice(state, previous, query) {
+  if (!apiClient.isAuthenticated()) { recordChatPractice(state, previous, query); return; }
   const id = state?.last_attempt_id;
   if (!id?.startsWith('db:') || id !== previous?.practice_id || !apiClient.isAuthenticated()) return;
   try {

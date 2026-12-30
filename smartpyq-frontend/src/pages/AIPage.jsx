@@ -6,6 +6,8 @@ import ChatMarkdown from '../components/chat/ChatMarkdown';
 import { studyModes, studyPlaceholder } from '../components/chat/StudyTools';
 import { contextualPrompt } from '../lib/contextualPrompt';
 import { Link, useSearchParams } from 'react-router-dom';
+import { useAcademicContext } from '../contexts/AcademicContext';
+import { academicLabel, cachedAcademicCatalog, mergeAcademicCatalog, resolveAcademic, scopedStudyPrompt } from '../lib/academicCatalog';
 import { useAuth } from '../contexts/AuthContext';
 import { STUDY_MODES } from '../lib/studyLinks';
 import { CHAT_FILE_LIMIT, CHAT_FILE_ACCEPT, mergeChatAttachments, fileKey, isChatImage, attachmentSize, isAttachmentPdfExport } from '../lib/chatAttachments';
@@ -52,6 +54,9 @@ function AttachmentChip({ file, onRemove, disabled }) {
 const AIPage = () => {
   const [isMobile, setIsMobile] = useState(mobileChat);
   const { isAdmin } = useAuth();
+  const { selection } = useAcademicContext();
+  const academic = React.useMemo(() => resolveAcademic(mergeAcademicCatalog(cachedAcademicCatalog()), selection), [selection]);
+  const academicName = academicLabel(academic);
   const [messages, setMessages] = useState([
     {
       id: 1,
@@ -69,7 +74,7 @@ const AIPage = () => {
   ]);
   const [params] = useSearchParams();
   const linkedMode = STUDY_MODES.includes(params.get('mode')) ? params.get('mode') : 'auto';
-  const linkedPrompt = (params.get('prompt') || (linkedMode === 'plan' ? 'Plan my exam' : '')).slice(0, 3500);
+  const linkedPrompt = (params.get('prompt') || scopedStudyPrompt(linkedMode, academic)).slice(0, 3500);
   const [studyMode, setStudyMode] = useState(linkedMode);
   const studyStateRef = useRef(null);
   const [inputMessage, setInputMessage] = useState(linkedPrompt);
@@ -230,7 +235,7 @@ const AIPage = () => {
         throw new Error('The AI assistant returned an empty answer.');
       }
       studyStateRef.current = data.study_state || null;
-      if (!files.length) void syncChatPractice(data.study_state, priorState);
+      if (!files.length) void syncChatPractice(data.study_state, priorState, text);
       if (selectedMode === 'practice' && !data.study_state && /^\s*(stop|exit|end|quit)/i.test(text)) setStudyMode('auto');
       const reply = { id: Date.now() + 1, type: 'ai', content: answer,
         timestamp: new Date().toISOString(), suggestions: data.study_state?.mode === 'plan' ? data.study_state.guide_options || [] : data.study_state?.mode === 'practice' && data.study_state.practice_id
@@ -332,7 +337,9 @@ const AIPage = () => {
     setStudyMode(mode);
   };
   const openQuickTool = (mode) => {
-    chooseMode(studyMode === mode ? 'auto' : mode);
+    const next = studyMode === mode ? 'auto' : mode;
+    chooseMode(next);
+    if (!inputMessage.trim()) setInputMessage(scopedStudyPrompt(next, academic));
     if (!isMobile) inputRef.current?.focus({ preventScroll: true });
   };
   const fillStarter = (starter) => {
@@ -382,7 +389,8 @@ const AIPage = () => {
             <div className="ai-welcome">
               <span className="ai-hero-mark"><Sparkles size={28} aria-hidden="true" /></span>
               <h2>What are you studying?</h2>
-              <p>Ask about your notes, upload a question photo, or get a study plan in Hindi or English.</p>
+              <p>{academicName ? `Your saved selection: ${academicName}. Choose a study tool or ask a question.` : 'Ask about your notes, upload a question photo, or get a study plan in Hindi or English.'}</p>
+              {studyMode !== 'auto' && studyMode !== 'doubt' && <Link to="/" className="text-brand-300 text-sm underline underline-offset-4">Choose course, semester and source papers on the home study desk</Link>}
               {tools('ai-mobile-quick-tools')}
               {suggestions('ai-mobile-starters')}
             </div>
