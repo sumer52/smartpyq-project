@@ -1,32 +1,18 @@
-import { useState, useEffect, useCallback, memo } from 'react';
+import { useState, useEffect, memo } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CloudArrowUpIcon, UserIcon, ArrowRightOnRectangleIcon, Cog6ToothIcon, FireIcon, ShieldCheckIcon, BookmarkIcon } from '@heroicons/react/24/outline';
+import { CloudArrowUpIcon, UserIcon, ArrowRightOnRectangleIcon, Cog6ToothIcon, ShieldCheckIcon, BookmarkIcon } from '@heroicons/react/24/outline';
 import { buildNavItems } from '../lib/navItems';
 import { useAuth } from '../contexts/AuthContext';
 import { useChatOpen, requestChatToggle } from '../lib/chatLauncher';
 const FuturisticHeader = memo(() => {
   const [showUserMenu, setShowUserMenu] = useState(false);
-  const [entered, setEntered] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, isAuthenticated, logout, isDemoUser, isAdmin } = useAuth();
+  const { user, isAuthenticated, logout, isAdmin } = useAuth();
   const chatOpen = useChatOpen();
   
-  const handleHomeClick = useCallback(
-    (e) => {
-      e.preventDefault();
-      navigate('/', { viewTransition: true });
-    },
-    [navigate]
-  );
-  
-  useEffect(() => {
-    const t = setTimeout(() => setEntered(true), 100);
-    return () => clearTimeout(t);
-  }, []);
-
   // Scrolled state: pill gains a stronger surface + shadow once the page
   // scrolls past the hero fold. rAF-throttled scroll listener.
   useEffect(() => {
@@ -49,6 +35,12 @@ const FuturisticHeader = memo(() => {
   useEffect(() => {
     setShowUserMenu(false);
   }, [location.pathname, location.search]);
+  useEffect(() => {
+    if (!showUserMenu) return;
+    const closeOnEscape = event => { if (event.key === 'Escape') setShowUserMenu(false); };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [showUserMenu]);
   const handleLogout = () => {
     logout();
     setShowUserMenu(false);
@@ -66,10 +58,10 @@ const FuturisticHeader = memo(() => {
   const isActive = (item) => location.pathname === item.href || (item.href === '/pyq' && location.pathname.startsWith('/paper/'));
 
   return (
-    <header className={'fh ' + (entered ? 'fh--entered' : '') + (scrolled ? ' fh--scrolled' : '')} role='banner'
+    <header className={'fh fh--entered' + (scrolled ? ' fh--scrolled' : '')} role='banner'
       style={{ viewTransitionName: 'site-header' }}>
       <div className='fh__pill'>
-        <Link to='/' onClick={handleHomeClick} className='fh__logo' aria-label='SmartPYQ Home'>
+        <Link to='/' className='fh__logo' viewTransition aria-label='SmartPYQ Home'>
           <img src='/smartpyq-logo.svg' alt='SmartPYQ' className='fh__logo-img' width='458' height='112' />
         </Link>
 
@@ -93,13 +85,11 @@ const FuturisticHeader = memo(() => {
             }
             return (
               <Link key={item.name} to={item.href} viewTransition
-                onClick={item.name === 'Home' ? handleHomeClick : undefined}
                 className={'fh__nav-item' + (active ? ' fh__nav-item--active' : '')}
                 aria-current={active ? 'page' : undefined} aria-label={item.description || item.name} title={item.description || undefined}>
                 <Icon className='fh__nav-icon' aria-hidden='true' />
                 <span className='fh__nav-label'>{item.name}</span>
-                {active && <motion.div className='fh__nav-indicator' layoutId='fh-indicator'
-                  transition={{ type: 'spring', stiffness: 350, damping: 30 }} />}
+
               </Link>
             );
           })}

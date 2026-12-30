@@ -4,6 +4,12 @@ AI-assisted previous-year question paper platform for Osmania University, helpin
 
 [Project case study](https://sumer-ai-engineering-lab.vercel.app/projects/smartpyq/) · [Developer portfolio](https://sumer-ai-engineering-lab.vercel.app/)
 
+## Responsive study workspace
+
+The homepage prioritizes course browsing and search on phones, with a two-column exam-preparation workspace on laptop/desktop. The five AI study actions, optional cinematic intro, saved papers, community upload and existing admin flows remain available. The intro and floating chat are loaded on demand rather than blocking first use.
+
+[Responsive frontend and measured verification](docs/RESPONSIVE_STUDY_WORKSPACE.md) · [Browser regression harness](smartpyq-frontend/tests/responsive-smoke.cjs)
+
 ## Project snapshot
 
 | Area | Overview |
