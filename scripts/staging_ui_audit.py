@@ -65,9 +65,9 @@ with sync_playwright() as p:
         assert phone.evaluate("document.documentElement.scrollWidth") <= 391
         phone.screenshot(path=str(out/"fresh-touch-home.png"), full_page=True)
         phone.evaluate("window.__auditBackground = document.querySelector('.study-atmosphere')")
-        search_box = phone.locator(".study-search input")
+        search_box = phone.get_by_role("searchbox", name="Search papers and questions", exact=True)
         search_box.fill("Computer Science")
-        phone.locator(".study-search button[type=submit]").tap()
+        phone.locator("form.study-search").filter(has=search_box).locator("button[type=submit]").tap()
         phone.wait_for_url("**/search?*", timeout=20000)
         assert phone.evaluate("window.__auditBackground === document.querySelector('.study-atmosphere')"), "Background remounted on navigation"
         touch.append("Background retained across search navigation")
