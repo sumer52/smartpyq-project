@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CloudArrowUpIcon, UserIcon, ArrowRightOnRectangleIcon, Cog6ToothIcon, ShieldCheckIcon, BookmarkIcon } from '@heroicons/react/24/outline';
 import { buildNavItems } from '../lib/navItems';
+import { useSlidingNavPill } from '../lib/useSlidingNavPill';
 import { useAuth } from '../contexts/AuthContext';
 import { useChatOpen, requestChatToggle } from '../lib/chatLauncher';
 const FuturisticHeader = memo(() => {
@@ -12,6 +13,7 @@ const FuturisticHeader = memo(() => {
   const location = useLocation();
   const { user, isAuthenticated, logout, isAdmin } = useAuth();
   const chatOpen = useChatOpen();
+  const navRef = useSlidingNavPill(location.pathname, isAdmin);
   
   // Scrolled state: pill gains a stronger surface + shadow once the page
   // scrolls past the hero fold. rAF-throttled scroll listener.
@@ -65,7 +67,8 @@ const FuturisticHeader = memo(() => {
           <img src='/smartpyq-logo.svg' alt='SmartPYQ' className='fh__logo-img' width='458' height='112' />
         </Link>
 
-        <nav className='fh__nav' role='navigation' aria-label='Main navigation'>
+        <nav ref={navRef} className='fh__nav sliding-nav' role='navigation' aria-label='Main navigation'>
+          <span className='sliding-nav__pill' aria-hidden='true' />
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = isActive(item);
@@ -84,7 +87,7 @@ const FuturisticHeader = memo(() => {
               );
             }
             return (
-              <Link key={item.name} to={item.href} viewTransition
+              <Link key={item.name} to={item.href}
                 className={'fh__nav-item' + (active ? ' fh__nav-item--active' : '')}
                 aria-current={active ? 'page' : undefined} aria-label={item.description || item.name} title={item.description || undefined}>
                 <Icon className='fh__nav-icon' aria-hidden='true' />

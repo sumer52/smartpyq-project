@@ -2217,12 +2217,20 @@ html { color-scheme: dark; }
   [class^="border-b-white/"], [class*=" border-b-white/"]) {
   border-color: #352d40;
 }
-.App :where(.fh__pill, .fh__right, .mtb) { border-color: #352d40; }
+.App :where(.fh__right, .mtb) { border-color: #352d40; }
 
 /* Shared low-cost navigation and reading polish. Opaque surfaces avoid
    repainting the content beneath the fixed chrome during every scroll. */
 .fh, .fh__pill, .mtb, .fh__dropdown { backdrop-filter: none; -webkit-backdrop-filter: none; }
-.fh__pill, .fh--scrolled .fh__pill { background: #1b1821; transition: border-color 180ms, box-shadow 180ms; }
+/* Match the outer edge to the solid navbar surface, not the contrasting
+   page-divider token. Keep the 1px border for identical layout and preserve
+   active-item borders, keyboard focus and the mobile bottom navigation. */
+.fh__pill, .fh--scrolled .fh__pill {
+  --nav-surface: #1b1821;
+  background: var(--nav-surface);
+  border-color: var(--nav-surface);
+  transition: border-color 180ms, box-shadow 180ms;
+}
 .fh__nav-item { min-height: 44px; }
 .fh__nav-item:focus-visible, .mtb__item:focus-visible { outline: 2px solid #d2bbff; outline-offset: -2px; }
 .fh__dd-item { min-height: 44px; }
@@ -2245,3 +2253,39 @@ html { color-scheme: dark; }
 .sp-glow__accent { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; z-index: -1; background: radial-gradient(circle at 100% 0%, var(--sp-glow-color), transparent var(--sp-glow-size)); transition: opacity 180ms; }
 @media (hover: hover) and (pointer: fine) { .sp-glow:hover .sp-glow__accent, .sp-glow:focus-within .sp-glow__accent { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .sp-glow__accent { transition: none; } }
+
+/* Shared floating tab highlight. A single small, absolute capsule moves
+   beneath actual links; hover/focus and aria-current remain independent. */
+.fh__nav.sliding-nav { position: relative; isolation: isolate; }
+.mtb.sliding-nav { isolation: isolate; }
+.sliding-nav > .fh__nav-item, .sliding-nav > .mtb__item { position: relative; z-index: 1; }
+.sliding-nav__pill {
+  position: absolute;
+  top: 0; left: 0;
+  width: var(--pill-w, 0px); height: var(--pill-h, 0px);
+  transform: translate3d(var(--pill-x, 0px), var(--pill-y, 0px), 0);
+  border-radius: 999px;
+  background: #523787;
+  border: 1px solid #624398;
+  pointer-events: none;
+  visibility: hidden;
+  z-index: 0;
+}
+.sliding-nav[data-pill-ready="true"] > .sliding-nav__pill { visibility: visible; }
+.sliding-nav[data-pill-ready="true"][data-pill-animated="true"] > .sliding-nav__pill {
+  transition: transform 240ms cubic-bezier(.22,1,.36,1), width 240ms cubic-bezier(.22,1,.36,1), height 180ms ease-out;
+}
+.fh__nav[data-pill-ready="true"] > .fh__nav-item--active,
+.fh__nav[data-pill-ready="true"] > .fh__nav-item--active:hover {
+  background: transparent; border-color: transparent;
+}
+@media (max-width: 767px) {
+  .mtb .sliding-nav__pill { border-radius: 10px; background: #302343; border-color: transparent; }
+  .mtb[data-pill-ready="true"] > .mtb__item--active { background: transparent; }
+  .mtb[data-pill-ready="true"][data-pill-animated="true"] > .sliding-nav__pill {
+    transition-duration: 180ms, 180ms, 150ms;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sliding-nav[data-pill-ready="true"][data-pill-animated="true"] > .sliding-nav__pill { transition: none; }
+}
