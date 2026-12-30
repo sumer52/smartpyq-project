@@ -1,12 +1,20 @@
-# Smart PYQ Project
+# SmartPYQ — AI-Assisted Exam Preparation
 
-## Portfolio overview and current scope
+AI-assisted previous-year question paper platform for Osmania University, helping students discover papers, identify recurring questions and prioritize practice.
 
 [Project case study](https://sumer-ai-engineering-lab.vercel.app/projects/smartpyq/) · [Developer portfolio](https://sumer-ai-engineering-lab.vercel.app/)
 
-**Documented stack:** Python, FastAPI, React, Vite, Tailwind CSS, Neon PostgreSQL, Supabase Storage, Gemini/OpenAI-compatible provider.
+## Project snapshot
 
-**Status:** Academic platform under development; extraction quality depends on source material and AI outputs require review. This documentation refresh does not constitute a new deployment or fresh end-to-end validation.
+| Area | Overview |
+| --- | --- |
+| **Engineering focus** | Document processing and OCR, TF-IDF question similarity, evidence-aware study support, responsive React UI and a PostgreSQL-backed FastAPI service. |
+| **Technology stack** | Python, FastAPI, React, Vite, Tailwind CSS, Neon PostgreSQL, Supabase Storage, Gemini/OpenAI-compatible provider. |
+| **Current scope** | Active academic platform; AI extraction and recommendations require review. The existing deployment link below is not a fresh verification. |
+
+**Explore the repository:** [Backend](app/) · [Frontend](smartpyq-frontend/) · [Tests](tests/) · [Technical documentation](docs/)
+
+> Documentation and source manifest review only. Existing test results and deployment links are historical evidence; no new runtime verification or production promotion is implied.
 
 [Live application](https://smartpyq-project.vercel.app/) · [Production operations](docs/PRODUCTION_OPERATIONS.md)
 
