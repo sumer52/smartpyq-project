@@ -10,7 +10,7 @@ export default function NumberRoll({value,format=v=>new Intl.NumberFormat('en-IN
         <span className="number-roll__slot" key={text.length-i}>
           <AnimatePresence initial={false} mode="sync">
             <motion.span key={char} initial={{y:reduced?0:'100%',opacity:0}} animate={{y:0,opacity:1}}
-              exit={{y:reduced?0:'-100%',opacity:0}} transition={reduced?{duration:.08}:{y:spring,opacity:{duration:.14}} data-digit={char}/>
+              exit={{y:reduced?0:'-100%',opacity:0}} transition={reduced?{duration:.08}:{y:spring,opacity:{duration:.14}}} data-digit={char}/>
           </AnimatePresence>
         </span> : <span key={text.length-i} data-digit={char}/>)}
     </span>
