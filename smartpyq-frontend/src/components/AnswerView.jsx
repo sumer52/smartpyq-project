@@ -1,6 +1,7 @@
+import { tickSelection, zoomDetent } from '../lib/selectionFeedback';
 import { flushSync } from 'react-dom';
 import { usePrefersReducedMotion } from '../lib/motion';
-import React, { useState, useEffect, useId } from 'react';
+import React, { useState, useEffect, useId, useRef } from 'react';
 import { Dialog, DialogContent, DialogTitle, DialogClose } from '@/components/ui/dialog';
 import {
   PhotoIcon, DocumentTextIcon, DocumentIcon, ArrowsPointingOutIcon,
@@ -112,30 +113,34 @@ export const FormattedText = ({ text }) => {
 // ---------------------------------------------------------------------------
 const ImageLightbox = ({ src, name, open, onOpenChange, transitionName }) => {
   const [zoom, setZoom] = useState(1);
-  // Reset zoom each time the lightbox opens.
-  useEffect(() => { if (open) setZoom(1); }, [open]);
+  const currentZoom=useRef(1);
+  const changeZoom=(value)=>{
+    const next=zoomDetent(value);
+    if(next!==currentZoom.current){currentZoom.current=next;setZoom(next);tickSelection();}
+  };
+  useEffect(() => { if (open) {currentZoom.current=1;setZoom(1);} }, [open]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent hideClose className="flex max-w-[95vw] flex-col gap-0 p-0 sm:max-w-[95vw]"
         aria-describedby={undefined}>
-        <div className="flex items-center justify-between px-4 py-3 bg-black/60 rounded-t-2xl">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-3 bg-black/60 rounded-t-2xl">
           <DialogTitle className="text-gray-300 text-sm font-normal truncate max-w-[50%]">{name || 'Answer image'}</DialogTitle>
           <div className="flex items-center gap-2">
-            <button onClick={() => setZoom(z => Math.max(0.5, +(z - 0.25).toFixed(2)))}
-              className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white" aria-label="Zoom out"><MinusIcon className="h-4 w-4" /></button>
+            <button onClick={() => changeZoom(currentZoom.current-.25)}
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 text-white" aria-label="Zoom out"><MinusIcon className="h-4 w-4" /></button>
             <span className="text-gray-300 text-xs w-12 text-center tabular-nums">{Math.round(zoom * 100)}%</span>
-            <button onClick={() => setZoom(z => Math.min(4, +(z + 0.25).toFixed(2)))}
-              className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white" aria-label="Zoom in"><PlusIcon className="h-4 w-4" /></button>
+            <button onClick={() => changeZoom(currentZoom.current+.25)}
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 text-white" aria-label="Zoom in"><PlusIcon className="h-4 w-4" /></button>
             <a href={src} target="_blank" rel="noreferrer"
-              className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white" aria-label="Open original"><ArrowTopRightOnSquareIcon className="h-4 w-4" /></a>
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 text-white" aria-label="Open original"><ArrowTopRightOnSquareIcon className="h-4 w-4" /></a>
             <DialogClose
-              className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-400/60"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 text-white focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-400/60"
               aria-label="Close image viewer"><XMarkIcon className="h-4 w-4" /></DialogClose>
           </div>
         </div>
         <div className="flex-1 overflow-auto flex items-start justify-center p-4 min-h-[60vh]"
-          onWheel={(e) => { if (e.ctrlKey) { e.preventDefault(); setZoom(z => Math.min(4, Math.max(0.5, +(z - e.deltaY * 0.002).toFixed(2)))); } }}>
+          onWheel={(e) => { if (e.ctrlKey) { e.preventDefault(); changeZoom(currentZoom.current-Math.sign(e.deltaY)*.25); } }}>
           <img src={src} alt={name || 'Teacher answer'} style={{ transform: `scale(${zoom})`, viewTransitionName: transitionName }}
             className="max-w-full origin-top transition-transform duration-150 rounded-lg shadow-2xl" />
         </div>
@@ -153,7 +158,7 @@ const PdfModal = ({ src, name, open, onOpenChange }) => {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent hideClose className="flex max-w-[95vw] flex-col gap-0 p-0 sm:max-w-[95vw]"
         aria-describedby={undefined}>
-        <div className="flex items-center justify-between px-4 py-3 bg-black/60 rounded-t-2xl">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-3 bg-black/60 rounded-t-2xl">
           <DialogTitle className="text-gray-300 text-sm font-normal truncate max-w-[50%]">{name || 'Answer document'}</DialogTitle>
           <div className="flex items-center gap-2">
             <a href={src} target="_blank" rel="noreferrer"
@@ -161,7 +166,7 @@ const PdfModal = ({ src, name, open, onOpenChange }) => {
               <ArrowTopRightOnSquareIcon className="h-4 w-4" /> Open in new tab
             </a>
             <DialogClose
-              className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-400/60"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 text-white focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-400/60"
               aria-label="Close document viewer"><XMarkIcon className="h-4 w-4" /></DialogClose>
           </div>
         </div>
