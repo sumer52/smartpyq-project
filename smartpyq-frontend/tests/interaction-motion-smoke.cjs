@@ -1,4 +1,6 @@
-const { chromium } = require('playwright');
+const browsers = require('playwright');
+const browserName=process.env.BROWSER||'chromium';
+const engine=browsers[browserName];
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -11,10 +13,10 @@ const target=process.env.ITEM || 'all', phase=process.env.PHASE || 'after';
 const routes={foundation:'/',skeleton:'/pyq?q=Java',tabs:'/profile?tab=saved',bookmark:'/paper/123',shared:'/pyq?q=Java',detents:'/',roll:'/profile?tab=settings',sheet:'/pyq?q=Java',confirm:'/profile?tab=settings',progress:'/ai',polish:'/'};
 const selected=target==='all'?Object.keys(routes):[target];
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+ const browser=await engine.launch({executablePath:browserName==='chromium'?process.env.CHROME_PATH||undefined:undefined,headless:true,...(browserName==='chromium'?{args:['--no-sandbox','--disable-dev-shm-usage']}:{})});
  try{
- for(const item of selected)for(const scenario of (phase==='before'?['normal']:['normal','slow','reduced'])){
- const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:1,reducedMotion:scenario==='reduced'?'reduce':'no-preference',serviceWorkers:'block'});
+ for(const item of selected)for(const scenario of (phase==='before'?['normal']:(process.env.SCENARIO?[process.env.SCENARIO]:['normal','slow','reduced']))){
+ const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:browserName!=='firefox',deviceScaleFactor:1,reducedMotion:scenario==='reduced'?'reduce':'no-preference',serviceWorkers:'block'});
  let chatRequests=0;
  await context.addInitScript(p=>{localStorage.setItem('smartpyq.savedPapers.v1',JSON.stringify([p]));},paper);
  await context.route('**/*',async route=>{
@@ -51,7 +53,7 @@ const selected=target==='all'?Object.keys(routes):[target];
  if(item==='sheet'){await page.getByRole('button',{name:'Preview Fixture Java 2023'}).click();await page.getByRole('dialog').waitFor();}
  if(item==='confirm'&&phase==='after'){await page.getByRole('button',{name:'Clear saved papers'}).click();await page.getByRole('dialog').waitFor();}
  await page.waitForTimeout(450);
- await page.screenshot({path:path.join(out,item+'-'+phase+'-'+scenario+'.png')});
+ await page.screenshot({path:path.join(out,item+'-'+phase+'-'+scenario+(browserName==='chromium'?'':'-'+browserName)+'.png')});
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'horizontal overflow');
  if(phase==='after'){
   if(item==='bookmark'){

@@ -34,7 +34,7 @@ const base = process.env.SMARTPYQ_TEST_URL || 'http://127.0.0.1:4173';
       assert.ok(Math.abs(final.x-before)>40, 'active capsule moved');
       if(reduced) assert.ok(final.duration.split(',').every(d=>parseFloat(d)<=0.001),'motion is disabled');
       else {
-        assert.notEqual(final.duration,'0s');
+        assert.ok(final.duration.split(',').every(d=>parseFloat(d)<=.001),'no CSS layout-size transition; JS drives the transform spring');
         assert.ok(points.some(x=>x>Math.min(before,final.x)+5&&x<Math.max(before,final.x)-5),'observed intermediate animation frames');
       }
       await page.goBack();
