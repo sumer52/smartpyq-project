@@ -1,6 +1,5 @@
 import { useLoadingHandoff } from './lib/useLoadingHandoff';
 import { Suspense } from 'react';
-import { MotionConfig } from 'framer-motion';
 import { Outlet, RouterProvider, Navigate, useLocation, createBrowserRouter } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { AcademicProvider } from './contexts/AcademicContext';
@@ -20,30 +19,39 @@ import MaintenanceBanner from './components/MaintenanceBanner';
 import ScrollProgress from './components/ui/ScrollProgress';
 
 import HomePage from './pages/HomePage';
-const PYQPage = lazyWithRetry(() => import('./pages/PYQPage'));
-const PaperPage = lazyWithRetry(() => import('./pages/PaperPage'));
-const UploadPage = lazyWithRetry(() => import('./pages/UploadPage'));
-const AIPage = lazyWithRetry(() => import('./pages/AIPage'));
-const QuestionIntelligencePage = lazyWithRetry(() => import('./pages/QuestionIntelligencePage'));
-const ContactPage = lazyWithRetry(() => import('./pages/ContactPage'));
-const FAQPage = lazyWithRetry(() => import('./pages/FAQPage'));
-const PrivacyPage = lazyWithRetry(() => import('./pages/PrivacyPage'));
-const TermsPage = lazyWithRetry(() => import('./pages/TermsPage'));
-const ReportIssuePage = lazyWithRetry(() => import('./pages/ReportIssuePage'));
-const RepeatedQuestionsPage = lazyWithRetry(() => import('./pages/RepeatedQuestionsPage'));
-const AnalysisPage = lazyWithRetry(() => import('./pages/AnalysisPage'));
-const PracticePage = lazyWithRetry(() => import('./pages/PracticePage'));
+
+// Keep the motion runtime out of the common shell; pages that actually
+// animate load it alongside their route, with the same user preference.
+const lazyMotionPage = (factory) => lazyWithRetry(async () => {
+  const [{ default: Page }, { withMotionPreference }] = await Promise.all([
+    factory(), import('./components/MotionPreference'),
+  ]);
+  return { default: withMotionPreference(Page) };
+});
+const PYQPage = lazyMotionPage(() => import('./pages/PYQPage'));
+const PaperPage = lazyMotionPage(() => import('./pages/PaperPage'));
+const UploadPage = lazyMotionPage(() => import('./pages/UploadPage'));
+const AIPage = lazyMotionPage(() => import('./pages/AIPage'));
+const QuestionIntelligencePage = lazyMotionPage(() => import('./pages/QuestionIntelligencePage'));
+const ContactPage = lazyMotionPage(() => import('./pages/ContactPage'));
+const FAQPage = lazyMotionPage(() => import('./pages/FAQPage'));
+const PrivacyPage = lazyMotionPage(() => import('./pages/PrivacyPage'));
+const TermsPage = lazyMotionPage(() => import('./pages/TermsPage'));
+const ReportIssuePage = lazyMotionPage(() => import('./pages/ReportIssuePage'));
+const RepeatedQuestionsPage = lazyMotionPage(() => import('./pages/RepeatedQuestionsPage'));
+const AnalysisPage = lazyMotionPage(() => import('./pages/AnalysisPage'));
+const PracticePage = lazyMotionPage(() => import('./pages/PracticePage'));
 const SearchPage = lazyWithRetry(() => import('./pages/SearchPage'));
-const AnalysisHistoryPage = lazyWithRetry(() => import('./pages/AnalysisHistoryPage'));
-const NotFoundPage = lazyWithRetry(() => import('./pages/NotFoundPage'));
-const CookiePolicyPage = lazyWithRetry(() => import('./pages/CookiePolicyPage'));
-const ErrorPage = lazyWithRetry(() => import('./pages/ErrorPage'));
-const AccessibilityStatementPage = lazyWithRetry(() => import('./pages/AccessibilityStatementPage'));
-const AcceptableUsePage = lazyWithRetry(() => import('./pages/AcceptableUsePage'));
+const AnalysisHistoryPage = lazyMotionPage(() => import('./pages/AnalysisHistoryPage'));
+const NotFoundPage = lazyMotionPage(() => import('./pages/NotFoundPage'));
+const CookiePolicyPage = lazyMotionPage(() => import('./pages/CookiePolicyPage'));
+const ErrorPage = lazyMotionPage(() => import('./pages/ErrorPage'));
+const AccessibilityStatementPage = lazyMotionPage(() => import('./pages/AccessibilityStatementPage'));
+const AcceptableUsePage = lazyMotionPage(() => import('./pages/AcceptableUsePage'));
 const AdminLoginPage = lazyWithRetry(() => import('./pages/admin/AdminLoginPage'));
-const AdminDashboardPage = lazyWithRetry(() => import('./pages/admin/AdminDashboardPage'));
-const AdminAnswersPage = lazyWithRetry(() => import('./pages/admin/AdminAnswersPage'));
-const MySubmissionsPage = lazyWithRetry(() => import('./pages/MySubmissionsPage'));
+const AdminDashboardPage = lazyMotionPage(() => import('./pages/admin/AdminDashboardPage'));
+const AdminAnswersPage = lazyMotionPage(() => import('./pages/admin/AdminAnswersPage'));
+const MySubmissionsPage = lazyMotionPage(() => import('./pages/MySubmissionsPage'));
 const ProfilePage = lazyWithRetry(() => import('./pages/ProfilePage'));
 
 // Loading component with skeleton
@@ -205,7 +213,7 @@ function AppLayout() {
 }
 
 function App() {
-  return <MotionConfig reducedMotion="user"><RouterProvider router={router} /></MotionConfig>;
+  return <RouterProvider router={router} />;
 }
 
 export default App;

@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { WifiIcon } from '@heroicons/react/24/outline';
 
 const OfflineBanner = () => {
@@ -32,14 +31,14 @@ const OfflineBanner = () => {
   }, []);
 
   return (
-    <AnimatePresence>
+    <>
       {showBanner && (
-        <motion.div
+        <div
           className="fixed top-0 left-0 right-0 z-[100] bg-amber-600/90 backdrop-blur-sm border-b border-amber-500/30"
-          initial={{ y: -60, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: -60, opacity: 0 }}
-          transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+
+
+
+
         >
           <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-center space-x-3">
             <WifiIcon className="h-5 w-5 text-amber-200 shrink-0" />
@@ -53,9 +52,9 @@ const OfflineBanner = () => {
               Retry
             </button>
           </div>
-        </motion.div>
+        </div>
       )}
-    </AnimatePresence>
+    </>
   );
 };
 

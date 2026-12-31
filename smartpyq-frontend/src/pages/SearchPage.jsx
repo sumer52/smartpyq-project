@@ -1,11 +1,9 @@
 import StudyCallout from '../components/chat/StudyCallout';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Search, FileText, BookOpen, Flame, ExternalLink, ArrowRight, X } from 'lucide-react';
 import api from '../lib/api';
 import GlowEffect from '../components/ui/GlowEffect';
-import MagneticButton from '../components/ui/MagneticButton';
 import { EmptyState, ErrorState, LoadingState } from '../components/feedback/States';
 
 const EXAMPLES = ['DBMS 2023', 'Data Structures', 'Computer Networks', 'Physics'];
@@ -38,7 +36,7 @@ const SearchPage = () => {
 
   const [draft, setDraft] = useState(q);
   const [results, setResults] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(() => Boolean(q.trim()));
   const [error, setError] = useState('');
   const [retryKey, setRetryKey] = useState(0);
   const abortRef = useRef(null);
@@ -58,6 +56,7 @@ const SearchPage = () => {
     let cancelled = false;
 
     setLoading(true);
+    setResults(null);
     setError('');
     api.searchAll(q.trim(), { signal: controller.signal })
       .then((data) => { if (!cancelled) setResults(data); })
@@ -94,7 +93,7 @@ const SearchPage = () => {
   return (
     <div className="min-h-screen">
       <div className="max-w-4xl mx-auto px-4 py-8">
-        <motion.div initial={false} animate={{ opacity: 1, y: 0 }} className="mb-5">
+        <div className="mb-5">
           <div className="flex items-center gap-3 mb-2">
             <div className="w-10 h-10 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center">
               <Search className="h-5 w-5 text-brand-400" />
@@ -104,7 +103,7 @@ const SearchPage = () => {
           <p className="text-gray-400 sm:ml-13">
             Find question papers and the questions inside them — by subject, course, topic, or year.
           </p>
-        </motion.div>
+        </div>
 
         <GlowEffect className="mb-4" color="rgba(210,187,255,0.12)" size={400}>
           <form onSubmit={submit} role="search" aria-busy={loading}>
@@ -130,9 +129,9 @@ const SearchPage = () => {
                   </button>
                 )}
               </div>
-              <MagneticButton type="submit" disabled={loading} className="btn btn-primary btn-lg w-full sm:w-auto">
+              <button type="submit" disabled={loading} className="btn btn-primary btn-lg w-full sm:w-auto">
                 {loading ? 'Searching…' : 'Search'}
-              </MagneticButton>
+              </button>
             </div>
           </form>
         </GlowEffect>
@@ -184,10 +183,10 @@ const SearchPage = () => {
                       formatFileSize(paper.file_size),
                     ].filter(Boolean);
                     return (
-                      <motion.div
+                      <div
                         key={paper.id}
-                        initial={false}
-                        animate={{ opacity: 1, y: 0 }}
+
+
                         className="bg-white/5 backdrop-blur-sm rounded-xl border border-white/10 p-4 hover:border-brand-500/30 transition-colors"
                       >
                         <h3 className="text-white font-semibold leading-snug mb-1">
@@ -211,7 +210,7 @@ const SearchPage = () => {
                             <Flame className="h-4 w-4" aria-hidden="true" /> Analyze
                           </Link>
                         </div>
-                      </motion.div>
+                      </div>
                     );
                   })}
                 </div>
@@ -228,10 +227,10 @@ const SearchPage = () => {
                 </div>
                 <div className="space-y-3">
                   {questions.map((item) => (
-                    <motion.div
+                    <div
                       key={item.id}
-                      initial={false}
-                      animate={{ opacity: 1, y: 0 }}
+
+
                       className="bg-white/5 backdrop-blur-sm rounded-xl border border-white/10 p-4"
                     >
                       <p className="text-white text-sm leading-relaxed mb-2">
@@ -254,7 +253,7 @@ const SearchPage = () => {
                           <ArrowRight className="h-4 w-4" aria-hidden="true" /> View paper
                         </Link>
                       </div>
-                    </motion.div>
+                    </div>
                   ))}
                 </div>
               </section>
@@ -275,7 +274,7 @@ const SearchPage = () => {
 
         {/* Initial state */}
         {!loading && !results && !error && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center py-12">
+          <div className="text-center py-12">
             <p className="text-gray-400 text-sm mb-6">Search across every published paper and its extracted questions.</p>
             <div className="flex flex-wrap justify-center gap-2">
               {EXAMPLES.map((example) => (
@@ -302,7 +301,7 @@ const SearchPage = () => {
                 </div>
               ))}
             </div>
-          </motion.div>
+          </div>
         )}
       </div>
     </div>

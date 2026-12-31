@@ -1,4 +1,5 @@
 import lighthouse from 'lighthouse';
+import desktopConfig from 'lighthouse/core/config/desktop-config.js';
 import { launch } from 'chrome-launcher';
 import {mkdirSync, writeFileSync} from 'node:fs';
 const base=process.env.AUDIT_URL||'https://smartpyq-project.vercel.app';
@@ -10,8 +11,9 @@ mkdirSync(output,{recursive:true});
 for (const path of routes) for(const formFactor of mode?[mode]:['mobile','desktop']){
  const chrome=await launch({chromePath:process.env.CHROME_PATH||undefined,chromeFlags:['--headless','--no-sandbox','--disable-dev-shm-usage',...(process.env.AUDIT_PROXY?['--ignore-certificate-errors',`--proxy-server=${process.env.AUDIT_PROXY}`]:[])]});
  try{
- const result=await lighthouse(base+path,{port:chrome.port,output:'json',logLevel:'error',...(formFactor==='desktop'?{preset:'desktop'}:{})});
+ const result=await lighthouse(base+path,{port:chrome.port,output:'json',logLevel:'error'},formFactor==='desktop'?desktopConfig:undefined);
  const lhr=result.lhr;
+ if(lhr.configSettings.formFactor!==formFactor||lhr.configSettings.screenEmulation.mobile!==(formFactor==='mobile'))throw new Error('Lighthouse form-factor mismatch');
  if(lhr.runtimeError)failed=true;
  let id=path==='/'?'home':path.replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'');
  writeFileSync(`${output}/${id}-${formFactor}.json`,result.report);

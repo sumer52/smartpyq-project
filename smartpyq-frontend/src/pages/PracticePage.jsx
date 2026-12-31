@@ -1,15 +1,15 @@
 import { paperStudyPrompt } from '../lib/studyLinks';
 import StudyCallout from '../components/chat/StudyCallout';
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useSearchParams } from 'react-router-dom';
 import api from '../lib/api';
 import { listLocalPractice, recordLocalPractice } from '../lib/practiceHistory';
-import practiceQuestions from '../data/practiceQuestions.json';
 import { Counter } from '../components/ui/Loaders';
 import { Button } from '@/components/ui/button';
-import AnswerView from '../components/AnswerView';
-import { stagger, cardUp, EASE } from '../lib/motion';
+import { lazyWithRetry } from '../lib/lazyWithRetry';
+const AnswerView = lazyWithRetry(() => import('../components/AnswerView'));
+import { EASE } from '../lib/motion';
 import { EmptyState, ErrorState, LoadingState } from '../components/feedback/States';
 
 const PracticePage = () => {
@@ -87,6 +87,18 @@ const PracticePage = () => {
         } catch (e) {
           if (cancelled) return;
           if (import.meta.env.DEV) console.warn('[practice] question library unreachable, using the built-in set:', e?.message);
+          // Only download the built-in bank when the live library has no questions.
+          let practiceQuestions;
+          try { ({ default: practiceQuestions } = await import('../data/practiceQuestions.json')); }
+          catch {
+            if (!cancelled) {
+              setAllQuestions([]); setQuestions([]);
+              setLoadError('The built-in practice set could not be loaded. Please retry.');
+              setLoading(false);
+            }
+            return;
+          }
+          if (cancelled) return;
           setUsingFallback(true);
           // Fall back to local question bank
           const localQs = [];
@@ -237,7 +249,7 @@ const PracticePage = () => {
       <div className="min-h-screen">
         <div className="max-w-4xl mx-auto px-4 py-8">
           <h1 className="text-3xl font-bold text-white mb-2">Exam Practice Mode</h1>
-          <p className="text-gray-300 mb-8">Sharpen your preparation with real questions from previous year exams.</p>
+          <p className="text-gray-400 mb-8">Sharpen your preparation by practicing with real questions extracted from previous year examinations.</p>
           <LoadingState
             label="Loading questions…"
             hint="Fetching extracted questions from the paper library"
@@ -253,7 +265,7 @@ const PracticePage = () => {
       <div className="min-h-screen">
         <div className="max-w-4xl mx-auto px-4 py-8">
           <h1 className="text-3xl font-bold text-white mb-2">Exam Practice Mode</h1>
-          <p className="text-gray-300 mb-8">Sharpen your preparation with real questions from previous year exams.</p>
+          <p className="text-gray-400 mb-8">Sharpen your preparation by practicing with real questions extracted from previous year examinations.</p>
           <ErrorState
             message={loadError}
             onRetry={() => setReloadKey((n) => n + 1)}
@@ -267,10 +279,10 @@ const PracticePage = () => {
   return (
     <div className="min-h-screen">
       <div className="max-w-4xl mx-auto px-4 py-8">
-        <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
+        <div className="mb-8">
           <h1 className="text-3xl font-bold text-white mb-2">Exam Practice Mode</h1>
           <p className="text-gray-400">Sharpen your preparation by practicing with real questions extracted from previous year examinations.</p>
-        </motion.div>
+        </div>
 
         <StudyCallout title="Practice with the AI assistant" description="Review questions one at a time, ask for explanations and continue at your own pace." mode="practice" prompt={papersParam ? paperStudyPrompt("Practice", papersParam) : subjectFilter ? "Practice " + subjectFilter : ""} label="Practice in AI chat" />
         {papersParam && (
@@ -293,18 +305,18 @@ const PracticePage = () => {
         ) : (
           <>
             {/* Stats Bar */}
-            <motion.div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 mb-6" variants={stagger(0.06)} initial="hidden" animate="visible">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 mb-6">
               {[ 
                 { val: stats.total, label: 'Total Questions', color: 'text-white' },
                 { val: stats.reviewed, label: 'Reviewed', color: 'text-green-400' },
                 { val: stats.needsPractice, label: 'Needs Practice', color: 'text-orange-400' },
               ].map((s, i) => (
-                <motion.div key={i} variants={cardUp} className="bg-white/5 rounded-xl border border-white/10 p-4 text-center">
+                <div key={i} className="bg-white/5 rounded-xl border border-white/10 p-4 text-center">
                   <p className={`text-2xl font-bold ${s.color}`}><Counter value={s.val} /></p>
                   <p className="text-xs text-gray-400 mt-1">{s.label}</p>
-                </motion.div>
+                </div>
               ))}
-            </motion.div>
+            </div>
 
             {/* Subject Filter */}
             <div className="flex flex-wrap gap-2 mb-6">
@@ -337,7 +349,7 @@ const PracticePage = () => {
                 </div>
 
                 {current && (
-                  <AnimatePresence mode="popLayout">
+                  <AnimatePresence mode="popLayout" initial={false}>
                   <motion.div key={current.id} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.25, ease: EASE }}
                     className="bg-white/5 backdrop-blur-xl rounded-2xl border border-white/10 p-8 mb-6">
                     <div className="flex items-center gap-2 mb-4">
@@ -363,7 +375,9 @@ const PracticePage = () => {
                               <p className="text-green-300 text-sm">Loading answer…</p>
                             </div>
                           ) : (
-                            <AnswerView answer={answerDetail} answerUrl={api.answerFileUrl(current.id)} />
+                            <Suspense fallback={<p role="status" className="text-green-300 text-sm">Loading answer viewer…</p>}>
+                              <AnswerView answer={answerDetail} answerUrl={api.answerFileUrl(current.id)} />
+                            </Suspense>
                           )
                         ) : null}
                         <a className="block text-sm text-brand-300 underline mb-3" href={'/ai?prompt=' + encodeURIComponent('Provide an exam-ready model answer, with reasoning and marks-appropriate detail, for: ' + current.question_text)}>Ask AI for a model answer (not teacher-verified)</a>

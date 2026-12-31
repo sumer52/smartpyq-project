@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { ExclamationCircleIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { isBackendConfigured, MISSING_BACKEND_URL_MESSAGE } from '../lib/backendUrl';
 
@@ -17,14 +16,14 @@ const BackendConfigBanner = () => {
   }, []);
 
   return (
-    <AnimatePresence>
+    <>
       {visible && (
-        <motion.div
+        <div
           className="fixed top-20 left-1/2 transform -translate-x-1/2 z-50 max-w-lg w-[calc(100%-2rem)]"
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -20 }}
-          transition={{ duration: 0.3 }}
+
+
+
+
           role="alert"
         >
           <div className="bg-amber-500/15 backdrop-blur-xl border border-amber-500/30 rounded-xl p-4 shadow-2xl flex items-start space-x-3">
@@ -45,9 +44,9 @@ const BackendConfigBanner = () => {
               <XMarkIcon className="h-4 w-4" />
             </button>
           </div>
-        </motion.div>
+        </div>
       )}
-    </AnimatePresence>
+    </>
   );
 };
 

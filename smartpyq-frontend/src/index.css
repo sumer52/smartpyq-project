@@ -2406,3 +2406,16 @@ html { color-scheme: dark; }
   }
 }
 @media (prefers-reduced-motion: reduce) { .scroll-progress { display: none; } }
+
+/* Header menus use native CSS rather than loading the animation engine on every page. */
+.fh__dropdown-enter {
+  transform-origin: top right;
+  animation: fh-dropdown-enter 200ms cubic-bezier(.22, 1, .36, 1) both;
+}
+@keyframes fh-dropdown-enter {
+  from { opacity: 0; transform: translateY(-8px) scale(.95); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fh__dropdown-enter { animation: none; }
+}
