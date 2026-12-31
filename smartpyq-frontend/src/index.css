@@ -2372,3 +2372,7 @@ html { color-scheme: dark; }
 .paper-mobile-sheet { height:85dvh; padding-bottom:env(safe-area-inset-bottom,0px); }
 .sheet-handle { width:100%; min-height:44px; display:grid; place-items:center; touch-action:none; cursor:grab; flex-shrink:0; }
 .sheet-handle span { width:40px;height:4px;border-radius:999px;background:#958da1; }
+
+.hold-confirm { position:relative;overflow:hidden;touch-action:none;user-select:none;min-width:148px; }
+.hold-confirm__fill { position:absolute;inset:0;background:rgba(255,255,255,.24);transform-origin:left;animation:hold-fill 1000ms linear forwards;pointer-events:none; }
+@keyframes hold-fill { from { transform:scaleX(0); } to { transform:scaleX(1); } }

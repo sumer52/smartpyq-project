@@ -18,7 +18,7 @@ export function recordLocalPractice(record) {
   } catch { /* storage blocked: in-session progress still works */ }
 }
 export function clearLocalPractice() {
-  try { localStorage.removeItem(KEY); window.dispatchEvent(new CustomEvent(EVENT)); } catch { /* private mode */ }
+  localStorage.removeItem(KEY); if(typeof window!=="undefined")window.dispatchEvent(new CustomEvent(EVENT));
 }
 export function subscribeLocalPractice(listener) {
   window.addEventListener(EVENT, listener);

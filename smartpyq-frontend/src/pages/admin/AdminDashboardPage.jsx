@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import HoldConfirm from '../../components/ui/HoldConfirm';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import {
@@ -43,6 +44,8 @@ const AdminDashboardPage = () => {
   const [listLoading, setListLoading] = useState(true);
   const [actionError, setActionError] = useState('');
   const [busyId, setBusyId] = useState(null);
+  const actLock=useRef(false);
+  const [deleteTarget,setDeleteTarget]=useState(null);
   const [notice, setNotice] = useState('');
   const [analyzeResult, setAnalyzeResult] = useState(null);
 
@@ -116,6 +119,8 @@ const AdminDashboardPage = () => {
   }, []);
 
   const act = async (paperId, verb) => {
+    if(actLock.current) return;
+    actLock.current=true;
     setBusyId(paperId);
     setActionError('');
     setNotice('');
@@ -126,10 +131,6 @@ const AdminDashboardPage = () => {
       } else if (verb === 'unpublish') {
         result = await api.request(`/api/v1/papers/${paperId}/unpublish`, { method: 'POST' });
       } else if (verb === 'delete') {
-        if (!window.confirm('Permanently delete this paper and its file? This cannot be undone.')) {
-          setBusyId(null);
-          return;
-        }
         result = await api.request(`/api/v1/papers/${paperId}`, { method: 'DELETE' });
       }
       setNotice(result?.message || 'Done.');
@@ -137,7 +138,9 @@ const AdminDashboardPage = () => {
       loadStats();
     } catch (e) {
       setActionError(e?.message || 'Action failed.');
+      if(verb==='delete')throw e;
     } finally {
+      actLock.current=false;
       setBusyId(null);
     }
   };
@@ -220,6 +223,7 @@ const AdminDashboardPage = () => {
 
   return (
     <div className="min-h-screen">
+      {deleteTarget&&<HoldConfirm action={{title:"Permanently delete paper?",description:`${deleteTarget.title} and its file will be permanently removed. This cannot be undone.`,run:()=>act(deleteTarget.id,'delete')}} onClose={()=>setDeleteTarget(null)}/>}
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
@@ -465,7 +469,7 @@ const AdminDashboardPage = () => {
                             <SparklesIcon className="h-3.5 w-3.5" /> Analyze
                           </button>
                           <button
-                            onClick={() => act(p.id, 'delete')}
+                            onClick={() => setDeleteTarget(p)}
                             disabled={busyId === p.id}
                             className="inline-flex items-center rounded-lg bg-red-500/15 border border-red-500/30 px-2 py-1.5 text-xs text-red-300 hover:bg-red-500/25 disabled:opacity-50"
                             aria-label={`Delete ${p.title}`}

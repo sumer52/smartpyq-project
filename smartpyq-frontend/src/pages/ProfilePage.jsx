@@ -1,3 +1,4 @@
+import HoldConfirm from '../components/ui/HoldConfirm';
 import NumberRoll from '../components/ui/NumberRoll';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -8,7 +9,7 @@ import {
 import api from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 import { useAcademicContext } from '../contexts/AcademicContext';
-import { listSavedPapers, subscribeSavedPapers, toggleSavedPaper } from '../lib/savedPapers';
+import { listSavedPapers, subscribeSavedPapers, setPaperSaved, clearSavedPapers } from '../lib/savedPapers';
 import AcademicPicker from '../components/AcademicPicker';
 import SectionTabs from '../components/ui/SectionTabs';
 import TabContent from '../components/ui/TabContent';
@@ -27,6 +28,7 @@ const ProfilePage = () => {
   const navigate = useNavigate();
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const { selection, update, clear, hasContext } = useAcademicContext();
+  const [confirmAction,setConfirmAction]=useState(null);
   const [saved, setSaved] = useState(() => listSavedPapers());
   const [attempts, setAttempts] = useState([]);
   const [attemptsState, setAttemptsState] = useState('idle');
@@ -137,8 +139,8 @@ const ProfilePage = () => {
                     </div>
                     <button
                       type="button"
-                      onClick={() => { if (window.confirm(`Remove “${paper.title}” from your saved papers?`)) toggleSavedPaper(paper); }}
-                      className="inline-flex items-center gap-1.5 text-xs text-gray-400 hover:text-red-300 min-h-[36px] px-2"
+                      onClick={() => setConfirmAction({title:"Remove saved paper?",description:paper.title,run:()=>setPaperSaved(paper,false)})}
+                      className="inline-flex items-center gap-1.5 text-xs text-gray-400 hover:text-red-300 min-h-[44px] px-2"
                       aria-label={`Remove ${paper.title} from saved papers`}
                     >
                       <Trash2 className="h-4 w-4" aria-hidden="true" /> Remove
@@ -233,9 +235,9 @@ const ProfilePage = () => {
                 <p className="text-xs text-gray-400 mt-1"><NumberRoll value={saved.length} announce/> saved</p>
                 <button
                   type="button"
-                  onClick={() => { if (window.confirm("Clear all saved papers on this device?")) saved.forEach(paper => toggleSavedPaper(paper)); }}
+                  onClick={() => setConfirmAction({title:"Clear saved papers?",description:"This removes all saved papers from this browser.",run:clearSavedPapers})}
                   disabled={saved.length === 0}
-                  className="mt-3 text-sm text-red-300 disabled:text-gray-600 min-h-[36px]"
+                  className="mt-3 text-sm text-red-300 disabled:text-gray-600 min-h-[44px]"
                 >
                   Clear saved papers
                 </button>
@@ -250,7 +252,7 @@ const ProfilePage = () => {
                   type="button"
                   onClick={clear}
                   disabled={!hasContext}
-                  className="mt-3 text-sm text-gray-300 disabled:text-gray-600 min-h-[36px]"
+                  className="mt-3 text-sm text-gray-300 disabled:text-gray-600 min-h-[44px]"
                 >
                   Clear course selection
                 </button>
@@ -258,12 +260,12 @@ const ProfilePage = () => {
 
               {!isAuthenticated && <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10">
                 <p className="text-sm text-white font-medium">Practice progress on this device</p><p className="text-xs text-gray-400 mt-1"><NumberRoll value={localHistory.length}/> recorded questions</p>
-                <button type="button" onClick={() => { if (window.confirm("Clear all practice progress on this device? This cannot be undone.")) clearLocalPractice(); }} disabled={!localHistory.length} className="mt-3 text-sm text-red-300 disabled:text-gray-600 min-h-[44px]">Clear practice history</button>
+                <button type="button" onClick={() => setConfirmAction({title:"Clear practice history?",description:"All practice progress on this device will be removed. This cannot be undone.",run:clearLocalPractice})} disabled={!localHistory.length} className="mt-3 text-sm text-red-300 disabled:text-gray-600 min-h-[44px]">Clear practice history</button>
               </div>}
               {isAdmin ? (
                 <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10">
                   <p className="text-sm text-white font-medium">Administrator</p>
-                  <Link to="/admin" className="mt-2 inline-flex items-center gap-2 text-sm text-emerald-300 min-h-[36px]">
+                  <Link to="/admin" className="mt-2 inline-flex items-center gap-2 text-sm text-emerald-300 min-h-[44px]">
                     <ShieldCheck className="h-4 w-4" aria-hidden="true" /> Open admin dashboard
                   </Link>
                 </div>
@@ -271,7 +273,7 @@ const ProfilePage = () => {
                 <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10">
                   <p className="text-sm text-white font-medium">Administrator access</p>
                   <p className="text-xs text-gray-400 mt-1">Review uploads and manage papers.</p>
-                  <Link to="/admin/login" className="mt-2 inline-flex items-center gap-2 text-sm text-brand-300 min-h-[36px]">
+                  <Link to="/admin/login" className="mt-2 inline-flex items-center gap-2 text-sm text-brand-300 min-h-[44px]">
                     <ShieldCheck className="h-4 w-4" aria-hidden="true" /> Admin login
                   </Link>
                 </div>
@@ -291,6 +293,7 @@ const ProfilePage = () => {
         )}
 
         </TabContent>
+        {confirmAction&&<HoldConfirm action={confirmAction} onClose={()=>setConfirmAction(null)}/>}
         <p className="mt-8 text-xs text-gray-500">
           Need help? <Link to="/contact" className="underline underline-offset-2">Contact us</Link>
           {' '}or read the <Link to="/faq" className="underline underline-offset-2">FAQ</Link>.
