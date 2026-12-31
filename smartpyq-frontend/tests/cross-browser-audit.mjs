@@ -17,7 +17,7 @@ try {
  for(const width of [375,1440]){
  const ctx=await browser.newContext({viewport:{width,height:844},reducedMotion:'reduce',ignoreHTTPSErrors:!!proxy,serviceWorkers:'block',hasTouch:width===375});
  if(fixture) {
-  await ctx.route('https://smartpyq-backend.onrender.com/**',route=>{
+  await ctx.route((process.env.SMARTPYQ_FIXTURE_API || 'https://smartpyq-backend.onrender.com/**'),route=>{
    const path=new URL(route.request().url()).pathname;
    const headers={'access-control-allow-origin':'*'};
    if(path.endsWith('/catalog'))return route.fulfill({json:{paper_count:0,streams:[]},headers});

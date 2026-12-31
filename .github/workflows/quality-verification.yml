@@ -31,10 +31,11 @@ jobs:
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npx vite build
         env:
-          VITE_BACKEND_URL: https://smartpyq-backend.onrender.com
+          VITE_BACKEND_URL: http://127.0.0.1:9999
       - name: Run route and authenticated UI audits against fixtures
         env:
           AUDIT_FIXTURE: '1'
+          SMARTPYQ_FIXTURE_API: 'http://127.0.0.1:9999/**'
           AUDIT_OUTPUT: quality-reports
         run: |
           set -o pipefail
@@ -45,6 +46,14 @@ jobs:
           audit_rc=0
           node tests/cross-browser-audit.mjs ${{ matrix.browser }} | tee cross-browser-results.log || audit_rc=$?
           node tests/admin-workflow-smoke.cjs ${{ matrix.browser }} || audit_rc=$?
+          if [ "${{ matrix.browser }}" = chromium ]; then
+            export SMARTPYQ_SCREENSHOTS=quality-reports/motion
+            npm test || audit_rc=$?
+            node tests/interaction-motion-smoke.cjs || audit_rc=$?
+            node tests/mutation-motion-smoke.cjs || audit_rc=$?
+            node tests/answer-motion-smoke.cjs || audit_rc=$?
+            node tests/keyboard-motion-smoke.cjs || audit_rc=$?
+          fi
           exit "$audit_rc"
       - uses: actions/upload-artifact@v4
         if: always()
@@ -54,6 +63,8 @@ jobs:
             smartpyq-frontend/quality-reports/
             smartpyq-frontend/cross-browser-results.log
   lighthouse:
+    # Preview PR checks must not benchmark production or access live data.
+    if: github.event_name != 'pull_request'
     name: Live Lighthouse (${{ matrix.mode }})
     runs-on: ubuntu-latest
     timeout-minutes: 25
