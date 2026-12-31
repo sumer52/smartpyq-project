@@ -41,6 +41,8 @@ class Settings(BaseSettings):
     ALLOWED_HOSTS: str = "localhost,127.0.0.1"
     ALLOWED_ORIGINS: str = "http://localhost:3000,http://localhost:5173,http://127.0.0.1:3000,http://127.0.0.1:5173"
     CORS_ORIGINS: str = "http://localhost:3000,http://127.0.0.1:3000"
+    # One exact preview origin; honored only in read-only staging.
+    STAGING_PREVIEW_ORIGIN: str = ""
     
     # AI APIs
     GEMINI_API_KEY: Optional[str] = None

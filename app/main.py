@@ -19,6 +19,7 @@ from slowapi.middleware import SlowAPIMiddleware
 
 from .core.limiter import limiter
 from .core.config import settings, validate_production_settings
+from .core.staging_cors import with_staging_preview_origin
 from .core.database import get_db, AsyncSession
 from .core.database import engine, Base
 from .core.db_connection import is_neon_url
@@ -213,6 +214,7 @@ for _src in (settings.ALLOWED_ORIGINS, settings.CORS_ORIGINS, settings.FRONTEND_
         if _o not in cors_origins:
             cors_origins.append(_o)
 
+cors_origins = with_staging_preview_origin(cors_origins, settings.ENV, settings.STAGING_PREVIEW_ORIGIN)
 logger.info(f"CORS allow-list: {cors_origins}")
 
 # Vercel preview deployments get a unique subdomain per build (e.g.
