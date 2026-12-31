@@ -8,7 +8,7 @@ import { usePrefersReducedMotion } from '../../lib/motion';
 // protects against duplicate requests before React has painted disabled state.
 export default function HoldConfirm({action,onClose}) {
   const [holding,setHolding]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[success,setSuccess]=useState(false);
-  const timer=useRef(null),locked=useRef(false),origin=useRef(null);
+  const timer=useRef(null),locked=useRef(false),origin=useRef(null),trigger=useRef(document.activeElement);
   const reduced=usePrefersReducedMotion();
   const cancel=()=>{clearTimeout(timer.current);timer.current=null;setHolding(false);origin.current=null;};
   useEffect(()=>()=>clearTimeout(timer.current),[]);
@@ -26,7 +26,7 @@ export default function HoldConfirm({action,onClose}) {
     timer.current=setTimeout(complete,1000);
   };
   return <Dialog open={Boolean(action)} onOpenChange={open=>{if(!open&&!locked.current){cancel();onClose();}}}>
-    {action&&<DialogContent hideClose className="!bg-surface-container">
+    {action&&<DialogContent hideClose className="!bg-surface-container" onCloseAutoFocus={e=>{e.preventDefault();trigger.current?.isConnected&&trigger.current.focus();}}>
       <DialogTitle>{action.title}</DialogTitle>
       <DialogDescription>{action.description}</DialogDescription>
       <p className="text-sm text-gray-300">Hold for one second to confirm, or use Enter or Space on the confirmation button.</p>

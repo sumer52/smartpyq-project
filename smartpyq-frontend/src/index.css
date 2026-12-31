@@ -2385,3 +2385,5 @@ html { color-scheme: dark; }
 .study-home .study-contribute { border-left:1px solid #352d40; }
 .study-home .study-course, .card-nav { box-shadow:none; }
 :where(.btn,.premium-tabs button,.sheet-handle,.ai-send):focus-visible { outline:2px solid #d2bbff;outline-offset:3px; }
+
+.number-roll__visual [data-digit]::before { content:attr(data-digit); }

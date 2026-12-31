@@ -18,7 +18,7 @@ export default function SectionTabs({ items, value, onChange, id, label, classNa
       <span className="sliding-nav__pill" aria-hidden="true" />
       {items.map(({ id: key, icon: Icon, label: text }, index) => (
         <button key={key} type="button" role="tab" id={`${id}-tab-${key}`}
-          aria-controls={`${id}-panel-${key}`} aria-selected={key === value}
+          aria-controls={key===value?`${id}-panel-${key}`:undefined} aria-selected={key === value}
           tabIndex={key === value ? 0 : -1} onClick={() => onChange(key)}
           onKeyDown={event => onKeyDown(event, index)}>
           {Icon && <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />}{text}

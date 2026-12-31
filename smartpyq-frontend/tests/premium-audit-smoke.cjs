@@ -42,9 +42,9 @@ const group = {id:1,subject:'Java',frequency:3,representative_text:'Explain inhe
       assert.equal(await page.getByRole('tab',{name:'Settings'}).getAttribute('aria-selected'),'true');
       assert.equal(await page.getByRole('tabpanel').count(),1);
       const clear=page.getByRole('button',{name:'Clear saved papers'});
-      page.once('dialog',d=>d.dismiss());await clear.click();
+      await clear.click();await page.getByRole('button',{name:'Cancel'}).click();
       assert.equal(await page.getByText('1 saved',{exact:true}).count(),1,'cancel protects saved papers');
-      page.once('dialog',d=>d.accept());await clear.click();
+      await clear.click();await page.getByRole('button',{name:'Confirm action'}).press('Enter');
       await page.getByText('0 saved',{exact:true}).waitFor();
       if(reduced) {
         assert.equal(await page.locator('.premium-tab-panel').evaluate(el=>getComputedStyle(el).animationName),'none');

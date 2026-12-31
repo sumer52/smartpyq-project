@@ -552,7 +552,7 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
         setIsUploading(false);
         setUploadProgress(0);
         onUploadComplete?.({ ...uploadData, ...response });
-      }, 900);
+      }, 350);
     } catch (error) {
       // An uncertain outcome is not a failure. If the paper is already in the
       // uploader's submission list, report success instead of a false error.
@@ -571,7 +571,7 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
             setIsUploading(false);
             setUploadProgress(0);
             onUploadComplete?.({ ...uploadData, ...found, recovered: true });
-          }, 600);
+          }, 350);
           return;
         }
       }
@@ -1210,7 +1210,7 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
                   <div className="flex-1 min-w-0">
                     <p className="break-words">{errors.submit}</p>
                     <button type="button" onClick={handleSubmit} disabled={isUploading}
-                      className="mt-1 -ml-2 inline-flex min-h-[40px] items-center gap-1.5 px-2 text-xs font-semibold text-red-100 hover:text-white underline underline-offset-2 rounded-lg hover:bg-red-500/10 disabled:opacity-50">
+                      className="mt-1 -ml-2 inline-flex min-h-[44px] items-center gap-1.5 px-2 text-xs font-semibold text-red-100 hover:text-white underline underline-offset-2 rounded-lg hover:bg-red-500/10 disabled:opacity-50">
                       <ArrowPathIcon className="h-4 w-4" /> Retry upload
                     </button>
                   </div>

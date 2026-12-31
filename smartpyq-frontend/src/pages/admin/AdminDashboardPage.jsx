@@ -119,7 +119,7 @@ const AdminDashboardPage = () => {
   }, []);
 
   const act = async (paperId, verb) => {
-    if(actLock.current) return;
+    if(actLock.current){if(verb==='delete')throw new Error('Another action is still running');return;}
     actLock.current=true;
     setBusyId(paperId);
     setActionError('');
@@ -470,7 +470,7 @@ const AdminDashboardPage = () => {
                           </button>
                           <button
                             onClick={() => setDeleteTarget(p)}
-                            disabled={busyId === p.id}
+                            disabled={busyId !== null}
                             className="inline-flex items-center rounded-lg bg-red-500/15 border border-red-500/30 px-2 py-1.5 text-xs text-red-300 hover:bg-red-500/25 disabled:opacity-50"
                             aria-label={`Delete ${p.title}`}
                             title="Delete permanently"

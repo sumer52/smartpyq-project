@@ -110,7 +110,6 @@ const ProfilePage = () => {
         </header>
 
         <SectionTabs items={TABS} value={tab} onChange={setTab} id="profile" label="Profile sections" className="mb-6" />
-        {/* Keep destinations for aria-controls available for inactive tabs. */}
 
 
         <TabContent value={tab} index={TABS.findIndex(item => item.id === tab)}>

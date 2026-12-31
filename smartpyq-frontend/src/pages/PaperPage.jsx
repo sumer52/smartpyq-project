@@ -312,7 +312,7 @@ const PaperPage = () => {
         </div>
 
         <div className="mb-8 -mt-6">
-          <Link to={`/report-issue?paper=${paper.id}`} className="inline-flex items-center gap-2 text-sm text-gray-400 hover:text-white min-h-[40px]">
+          <Link to={`/report-issue?paper=${paper.id}`} className="inline-flex items-center gap-2 text-sm text-gray-400 hover:text-white min-h-[44px]">
             <Flag className="h-4 w-4" aria-hidden="true" /> Report a problem with this paper
           </Link>
         </div>
