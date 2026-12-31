@@ -40,6 +40,7 @@ export SMARTPYQ_SCREENSHOTS=./test-results/motion
 node tests/interaction-motion-smoke.cjs
 node tests/mutation-motion-smoke.cjs
 node tests/answer-motion-smoke.cjs
+node tests/keyboard-motion-smoke.cjs
 node tests/motion-performance.cjs
 node tests/premium-audit-smoke.cjs
 node tests/premium-route-smoke.cjs
@@ -50,10 +51,10 @@ node tests/responsive-smoke.cjs
 For the baseline screenshots, build baseline commit in a separate worktree with the same fixture URL and run the current interaction test with `PHASE=before` against that build.
 
 ## Release gates
-- 10 frontend unit tests pass; the 33 main phone-width scenarios (390 × 844, normal / 650ms API delay / reduced motion), synthetic admin and upload tests, and earlier route, navbar, home and responsive regression suites passed.
+- 10 frontend unit tests pass; the 33 main phone-width scenarios (390 × 844, normal / 650ms API delay / reduced motion), synthetic admin and upload tests, and final route (29 routes × 2 widths), navbar, home and responsive regression suites passed.
 - The answer-image fixture covers normal, slow, reduced and unavailable View Transitions API modes; admin fixtures exercise deletion and save errors/failure, retry and duplicate prevention.
 - A headless Chromium recording at 4× CPU slowdown is useful as a regression probe, not a real-phone certification. The recorded average was **39.2 FPS** and p95 frame time **66.6ms**. Do not claim 60 FPS; investigate on the user's physical phone. The earlier headless run was 36.6 FPS.
-- Keyboard tab navigation, confirmation, Escape, and some keyboard-only workflows were checked. An exhaustive keyboard and screen-reader walk-through and full WCAG 4.5:1 / 44px target audit remain release gates.
+- Keyboard tab navigation, confirmation, Escape and 25 consecutive Tab presses over each of 24 public/login screens passed with no hidden/inert focus target. Selected action workflows were also checked. An exhaustive keyboard and screen-reader walk-through and full WCAG 4.5:1 / 44px target audit remain release gates.
 - Firefox earlier passed selected workflows (tabs, sheet, progress); WebKit could not launch due missing GTK/Graphene runtime libraries. Real iOS Safari behavior and actual device vibration remain unverified.
 - Frontend build passed and lint has no errors; existing warnings remain. No backend changes or production migration.
 - Local commits are separate and reversible. Do not merge or deploy without an approved remote handoff and preview review.
