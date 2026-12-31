@@ -736,7 +736,7 @@ const PYQNavigator = () => {
 
         <motion.h2 className="text-2xl md:text-3xl font-bold text-white text-center mb-8" key={level} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>{title}</motion.h2>
 
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="sync">
           {level === 'search' && renderPapers()}
           {level === 'streams' && renderStreams()}
           {level === 'specializations' && renderSpecializations()}

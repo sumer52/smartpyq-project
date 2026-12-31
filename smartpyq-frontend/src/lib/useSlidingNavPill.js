@@ -1,41 +1,45 @@
 import { useLayoutEffect, useRef } from 'react';
+import { animate } from 'framer-motion';
+import { spring, usePrefersReducedMotion } from './motion';
 
-// One persistent decorative capsule follows the actual current route.
-// The absolutely positioned element does not affect link layout or hit targets.
-export function useSlidingNavPill(pathname, variant) {
+// A fixed-size capsule is translated and scaled on the compositor. A new
+// selection stops the old spring and retargets from its current position.
+export function useSlidingNavPill(value, variant) {
   const navRef = useRef(null);
+  const geometry = useRef(null);
+  const controls = useRef([]);
+  const reduced = usePrefersReducedMotion();
   useLayoutEffect(() => {
     const nav = navRef.current;
-    if (!nav) return;
-    let frame = 0;
-    const measure = () => {
+    const pill = nav?.querySelector('.sliding-nav__pill');
+    if (!nav || !pill) return;
+    const stop = () => { controls.current.forEach(c => c.stop()); controls.current = []; };
+    const paint = () => {
+      const g = geometry.current;
+      pill.style.transform = `translate3d(${g.x}px,${g.y}px,0) scale(${g.w/g.baseW},${g.h/g.baseH})`;
+    };
+    const measure = (instant = false) => {
       const active = nav.querySelector('[aria-current="page"], [role="tab"][aria-selected="true"]');
-      if (!active || !active.offsetWidth || !nav.offsetWidth) {
-        nav.dataset.pillReady = 'false';
-        nav.dataset.pillAnimated = 'false';
-        return;
+      if (!active?.offsetWidth || !nav.offsetWidth) { nav.dataset.pillReady = 'false'; geometry.current = null; stop(); return; }
+      const target = {x:active.offsetLeft,y:active.offsetTop,w:active.offsetWidth,h:active.offsetHeight};
+      stop();
+      if (!geometry.current || instant || reduced) {
+        geometry.current = {...target,baseW:target.w,baseH:target.h};
+        pill.style.width = target.w+'px'; pill.style.height = target.h+'px'; paint();
+      } else {
+        const g = geometry.current;
+        controls.current = Object.keys(target).map(key => animate(g[key],target[key],{...spring,onUpdate:n=>{g[key]=n;paint();}}));
       }
-      nav.style.setProperty('--pill-x', active.offsetLeft + 'px');
-      nav.style.setProperty('--pill-y', active.offsetTop + 'px');
-      nav.style.setProperty('--pill-w', active.offsetWidth + 'px');
-      nav.style.setProperty('--pill-h', active.offsetHeight + 'px');
       nav.dataset.pillReady = 'true';
-      // Do not slide into position on the first paint or when changing breakpoints.
-      if (nav.dataset.pillAnimated !== 'true') {
-        cancelAnimationFrame(frame);
-        frame = requestAnimationFrame(() => { nav.dataset.pillAnimated = 'true'; });
-      }
+      nav.dataset.pillAnimated = 'true';
     };
     measure();
-    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    let width = nav.offsetWidth;
+    const resize = () => { if (width !== nav.offsetWidth) { width=nav.offsetWidth; measure(true); } };
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null;
     observer?.observe(nav);
-    Array.from(nav.children).filter(el => el.matches('a,button')).forEach(el => observer?.observe(el));
-    window.addEventListener('resize', measure, { passive: true });
-    return () => {
-      cancelAnimationFrame(frame);
-      observer?.disconnect();
-      window.removeEventListener('resize', measure);
-    };
-  }, [pathname, variant]);
+    window.addEventListener('resize', resize);
+    return () => {stop();observer?.disconnect();window.removeEventListener('resize',resize);};
+  }, [value, variant, reduced]);
   return navRef;
 }

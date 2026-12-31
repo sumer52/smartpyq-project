@@ -10,6 +10,7 @@ import { useAcademicContext } from '../contexts/AcademicContext';
 import { listSavedPapers, subscribeSavedPapers, toggleSavedPaper } from '../lib/savedPapers';
 import AcademicPicker from '../components/AcademicPicker';
 import SectionTabs from '../components/ui/SectionTabs';
+import TabContent from '../components/ui/TabContent';
 import { academicLink, cachedAcademicCatalog, mergeAcademicCatalog, rememberAcademicCatalog, resolveAcademic, semesterLabel, validateCatalog } from '../lib/academicCatalog';
 import { listLocalPractice, clearLocalPractice, subscribeLocalPractice } from '../lib/practiceHistory';
 
@@ -107,8 +108,9 @@ const ProfilePage = () => {
 
         <SectionTabs items={TABS} value={tab} onChange={setTab} id="profile" label="Profile sections" className="mb-6" />
         {/* Keep destinations for aria-controls available for inactive tabs. */}
-        {TABS.filter(item => item.id !== tab).map(item => <section key={item.id} role="tabpanel" id={`profile-panel-${item.id}`} aria-labelledby={`profile-tab-${item.id}`} hidden />)}
 
+
+        <TabContent value={tab} index={TABS.findIndex(item => item.id === tab)}>
         {tab === 'saved' && (
           <section role="tabpanel" id="profile-panel-saved" aria-labelledby="profile-tab-saved" tabIndex={0} className="premium-tab-panel">
             <h2 id="saved-tab-heading" className="sr-only">Saved papers</h2>
@@ -287,6 +289,7 @@ const ProfilePage = () => {
           </section>
         )}
 
+        </TabContent>
         <p className="mt-8 text-xs text-gray-500">
           Need help? <Link to="/contact" className="underline underline-offset-2">Contact us</Link>
           {' '}or read the <Link to="/faq" className="underline underline-offset-2">FAQ</Link>.

@@ -2360,3 +2360,6 @@ html { color-scheme: dark; }
 @keyframes handoff-in { from { opacity: 0; } to { opacity: 1; } }
 .paper-result-reservation { min-height: 152px; }
 @media(prefers-reduced-motion:reduce) { .motion-handoff > * { animation-duration: 80ms; animation-delay: 0ms; } }
+
+.sliding-nav > .sliding-nav__pill { transform-origin: top left; transition: none !important; }
+.premium-tab-panel { animation: none; }
