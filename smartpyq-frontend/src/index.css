@@ -2353,3 +2353,10 @@ html { color-scheme: dark; }
   :where(button:not(:disabled), a.btn, .study-course, .study-desk__row, .mtb__item):active { scale: 1; }
   :where(button, a) { transition-duration: 80ms; }
 }
+
+[data-motion-skeleton="reserved"] { visibility: hidden; }
+[data-motion-skeleton="shown"] .skeleton { animation: none; background: #35313b; }
+.motion-handoff > * { animation: handoff-in 200ms ease-out both; animation-delay: calc(var(--handoff-index, 0) * 50ms); }
+@keyframes handoff-in { from { opacity: 0; } to { opacity: 1; } }
+.paper-result-reservation { min-height: 152px; }
+@media(prefers-reduced-motion:reduce) { .motion-handoff > * { animation-duration: 80ms; animation-delay: 0ms; } }

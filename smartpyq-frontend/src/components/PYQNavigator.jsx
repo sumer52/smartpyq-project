@@ -1,3 +1,4 @@
+import { useLoadingHandoff } from '../lib/useLoadingHandoff';
 import StudyCallout from './chat/StudyCallout';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -86,6 +87,7 @@ const PYQNavigator = () => {
   const [paperTotal, setPaperTotal] = useState(0);
   const [papersLoading, setPapersLoading] = useState(false);
   const [paperError, setPaperError] = useState('');
+  const papersHandoff = useLoadingHandoff(papersLoading);
 
   const [yearCounts, setYearCounts] = useState({});
   const [yearsLoading, setYearsLoading] = useState(false);
@@ -536,7 +538,10 @@ const PYQNavigator = () => {
 
   const renderPapers = () => {
     if (papersLoading) {
-      return <LoadingState label="Loading papers…" rows={3} />;
+      return <div className="space-y-6" role="status" aria-busy="true" data-motion-skeleton={papersHandoff.visible ? 'shown' : 'reserved'}>
+        <span className="sr-only">Loading papers…</span>
+        <div className="skeleton h-[104px] rounded-2xl" aria-hidden="true" />
+        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4" aria-hidden="true">{[0,1,2].map(i => <div key={i} className="paper-result-reservation border border-white/10 p-4 rounded-xl"><Skeleton className="h-5 w-3/4 mb-3"/><Skeleton className="h-5 w-1/2 mb-3"/><Skeleton className="h-11 w-full"/></div>)}</div></div>;
     }
     const heading = level === 'search' ? 'Matching papers' : displayName(subject?.name);
     const subheading = level === 'search'
@@ -578,9 +583,9 @@ const PYQNavigator = () => {
               : <MagneticButton className="btn btn-primary" onClick={() => navigate('/my-papers')}>Upload a paper</MagneticButton>}
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
-            {papers.map((paper) => (
-              <SpotlightCard key={paper.id} className="group bg-white/5 border border-white/10 rounded-xl p-4" spotlightColor="rgba(210,187,255,0.1)">
+          <div className={`grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 ${papersHandoff.arrived ? "motion-handoff" : ""}`}>
+            {papers.map((paper,index) => (
+              <SpotlightCard key={paper.id} className="group paper-result-reservation bg-white/5 border border-white/10 rounded-xl p-4" style={{"--handoff-index":Math.min(index,5)}} spotlightColor="rgba(210,187,255,0.1)">
                 <motion.div variants={card}>
                   <h4 className="font-semibold mb-2 line-clamp-2">
                     <Link

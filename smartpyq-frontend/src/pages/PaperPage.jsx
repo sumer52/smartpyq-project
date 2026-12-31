@@ -13,6 +13,7 @@ import { isPaperSaved, toggleSavedPaper } from '../lib/savedPapers';
 import { BACKEND_URL } from '../lib/backendUrl';
 import { usePageMeta } from '../lib/seo';
 import GlowEffect from '../components/ui/GlowEffect';
+import { useLoadingHandoff } from '../lib/useLoadingHandoff';
 import MagneticButton from '../components/ui/MagneticButton';
 
 const prettySemester = (name) => {
@@ -38,6 +39,7 @@ const PaperPage = () => {
   const [downloading, setDownloading] = useState(false);
   const [actionError, setActionError] = useState('');
   const [saved, setSaved] = useState(false);
+  const { visible: showSkeleton, arrived } = useLoadingHandoff(status === 'loading');
 
   useEffect(() => {
     let cancelled = false;
@@ -170,7 +172,7 @@ const PaperPage = () => {
   if (status === 'loading' || !paper) {
     return (
       <div className="min-h-screen">
-        <div className="max-w-4xl mx-auto px-4 py-10" aria-busy="true" aria-label="Loading paper">
+        <div className="max-w-4xl mx-auto px-4 py-10" aria-busy="true" aria-label="Loading paper" data-motion-skeleton={showSkeleton ? "shown" : "reserved"}>
           <SkeletonBlock className="h-4 w-48 mb-6" />
           <SkeletonBlock className="h-9 w-3/4 mb-3" />
           <SkeletonBlock className="h-4 w-1/2 mb-6" />
@@ -191,7 +193,7 @@ const PaperPage = () => {
 
   return (
     <div className="min-h-screen">
-      <div className="max-w-4xl mx-auto px-4 py-8">
+      <div className={`max-w-4xl mx-auto px-4 py-8 ${arrived ? "motion-handoff" : ""}`}>
         {/* Breadcrumb: the browsable path this paper sits on */}
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-gray-400 mb-5 flex-wrap">
           <Link to="/pyq" className="hover:text-white transition-colors">Papers</Link>

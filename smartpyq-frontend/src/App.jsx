@@ -1,3 +1,4 @@
+import { useLoadingHandoff } from './lib/useLoadingHandoff';
 import { Suspense } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { Outlet, RouterProvider, Navigate, useLocation, createBrowserRouter } from 'react-router-dom';
@@ -46,14 +47,15 @@ const MySubmissionsPage = lazyWithRetry(() => import('./pages/MySubmissionsPage'
 const ProfilePage = lazyWithRetry(() => import('./pages/ProfilePage'));
 
 // Loading component with skeleton
-const SpinLoader = () => (
-  <div className="min-h-[65vh] flex items-center justify-center" role="status" aria-live="polite" aria-busy="true">
-    <div className="text-center">
-      <div aria-hidden="true" className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-500 mx-auto mb-4"></div>
-      <p className="text-muted-400">Loading page…</p>
-    </div>
-  </div>
-);
+const SpinLoader = () => {
+  const { visible } = useLoadingHandoff(true);
+  const { pathname } = useLocation();
+  return <div className="route-reservation max-w-5xl mx-auto px-4 py-8 min-h-[65vh]" role="status" aria-live="polite" aria-busy="true" data-motion-skeleton={visible ? 'shown' : 'reserved'}>
+    <span className="sr-only">Loading page…</span>
+    <div className="skeleton h-8 w-2/3 mb-5" aria-hidden="true" />
+    {pathname === '/ai' ? <div className="skeleton h-64 rounded-xl" aria-hidden="true" /> : <div className="grid gap-4 sm:grid-cols-2" aria-hidden="true">{[0,1,2,3].map(i => <div key={i} className="skeleton h-32 rounded-xl" />)}</div>}
+  </div>;
+};
 
 const SkipLink = () => (
   <a href="#main-content" className="skip-link">

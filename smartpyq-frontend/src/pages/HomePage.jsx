@@ -11,6 +11,7 @@ import { listSavedPapers, subscribeSavedPapers } from '../lib/savedPapers';
 import { listLocalPractice, subscribeLocalPractice } from '../lib/practiceHistory';
 import { studyLink, paperStudyPrompt } from '../lib/studyLinks';
 import './HomePage.css';
+import { useLoadingHandoff } from '../lib/useLoadingHandoff';
 
 const tools = [
   { Icon: GraduationCap, name: 'Plan my exam', desc: 'Build section-wise revision and model-paper suggestions.', mode: 'plan' },
@@ -25,7 +26,8 @@ const paperText = n => `${number(n)} ${n === 1 ? 'paper' : 'papers'}`;
 const subjectCount = catalog => new Set(catalog.flatMap(s => s.specializations.flatMap(sp => sp.semesters.flatMap(se => se.subjects.filter(sub => sub.paper_count > 0).map(sub => sub.name.toLowerCase()))))).size;
 
 function PaperList({ papers, empty, loading, error, expectedCount }) {
-  if (loading) return <div role="status" aria-busy="true">
+  const { visible, arrived } = useLoadingHandoff(Boolean(loading));
+  if (loading) return <div role="status" aria-busy="true" data-motion-skeleton={visible ? 'shown' : 'reserved'}>
     <span className="sr-only">Loading recent papers…</span>
     <ul className="study-paper-list" aria-hidden="true">
       {Array.from({length: Math.min(3, Math.max(1, expectedCount || 3))}, (_, index) => <li key={index} className="study-paper-placeholder">
@@ -35,7 +37,7 @@ function PaperList({ papers, empty, loading, error, expectedCount }) {
   </div>;
   if (error) return <p className="study-list-state" role="status">Recent papers could not be loaded. <Link to="/pyq">Browse the library</Link>.</p>;
   if (!papers.length) return <p className="study-list-state">{empty}</p>;
-  return <ul className="study-paper-list">{papers.map(paper => <li key={paper.id}><Link to={'/paper/' + encodeURIComponent(paper.id)} viewTransition><FileText size={20} aria-hidden="true"/><span><strong>{paper.title || 'Question paper'}</strong><small>{[paper.subject, paper.year, paper.specialization].filter(Boolean).join(' · ')}</small></span><ArrowRight size={16} aria-hidden="true"/></Link></li>)}</ul>;
+  return <ul className={`study-paper-list ${arrived ? "motion-handoff" : ""}`}>{papers.map((paper,index) => <li key={paper.id} style={{"--handoff-index":Math.min(index,5)}}><Link to={'/paper/' + encodeURIComponent(paper.id)} viewTransition><FileText size={20} aria-hidden="true"/><span><strong>{paper.title || 'Question paper'}</strong><small>{[paper.subject, paper.year, paper.specialization].filter(Boolean).join(' · ')}</small></span><ArrowRight size={16} aria-hidden="true"/></Link></li>)}</ul>;
 }
 
 export default function HomePage() {
