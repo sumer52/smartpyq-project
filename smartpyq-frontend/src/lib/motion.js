@@ -42,7 +42,11 @@ export const fadeUp = {
 export const hoverLift = { y: -3, transition: { duration: 0.25, ease: EASE } };
 
 /** Shared spring for layout indicators (nav pills, selected states) */
-export const spring = { type: 'spring', stiffness: 350, damping: 30 };
+export const spring = { type: 'spring', stiffness: 420, damping: 38, mass: 0.8 };
+export const sheetSpring = { type: 'spring', stiffness: 260, damping: 31, mass: 1 };
+export const pressScale = 0.97;
+export const handoffMs = 200;
+export const staggerMs = 50;
 
 /** Page-level enter/exit (matches App.jsx route transitions) */
 export const pageIn = {
@@ -59,15 +63,15 @@ export const backdrop = {
 };
 export const modalPanel = {
   initial: { opacity: 0, scale: 0.96, y: 12 },
-  animate: { opacity: 1, scale: 1, y: 0, transition: { duration: 0.25, ease: EASE } },
-  exit: { opacity: 0, scale: 0.96, y: 8, transition: { duration: 0.15 } },
+  animate: { opacity: 1, scale: 1, y: 0, transition: spring },
+  exit: { opacity: 0, scale: 0.96, y: 8, transition: spring },
 };
 
 /** Bottom sheet (mobile-first modals): slide up from the bottom edge */
 export const sheetPanel = {
   initial: { opacity: 0, y: '100%' },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.3, ease: EASE } },
-  exit: { opacity: 0, y: '100%', transition: { duration: 0.2, ease: EASE } },
+  animate: { opacity: 1, y: 0, transition: sheetSpring },
+  exit: { opacity: 0, y: '100%', transition: sheetSpring },
 };
 
 /** List/table row entrance: tighter than cardUp, for use inside stagger containers */
@@ -89,7 +93,7 @@ export const useReducedMotionSafe = () => {
 
 import { useEffect, useState } from 'react';
 
-function usePrefersReducedMotion() {
+export function usePrefersReducedMotion() {
   const [reduced, setReduced] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
