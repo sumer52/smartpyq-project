@@ -2,7 +2,6 @@ import TabContent from '../components/ui/TabContent';
 import HoldConfirm from '../components/ui/HoldConfirm';
 import StudyCallout from '../components/chat/StudyCallout';
 import React, { useState, useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import api from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
@@ -118,10 +117,10 @@ const RepeatedQuestionsPage = () => {
     <div className="min-h-screen">
       {deleteTarget!==null&&<HoldConfirm action={{title:'Delete this analysis?',description:'This action cannot be undone.',run:()=>handleDeleteAnalysis(deleteTarget)}} onClose={()=>setDeleteTarget(null)}/>}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
+        <div className="mb-6">
           <h1 className="text-3xl font-bold text-white mb-2">Question <span className="text-brand-gradient">Insights</span></h1>
           <p className="text-gray-400">Repeated questions across exams and your analysis history.</p>
-        </motion.div>
+        </div>
 
         <StudyCallout title="Review repeated questions with AI" description="Explore historical repeats and study priorities in a conversation." mode="analysis" prompt={subjectFilter ? "Analyze " + subjectFilter : ""} label="Open AI analysis" />
         <SectionTabs items={[{ id: 'repeated', label: 'Repeated questions' }, { id: 'history', label: 'Analysis history' }]}
@@ -132,6 +131,7 @@ const RepeatedQuestionsPage = () => {
         {tab === 'repeated' ? (
           <section role="tabpanel" id="insights-panel-repeated" aria-labelledby="insights-tab-repeated" tabIndex={0} className="premium-tab-panel">
             {/* Subject Filter */}
+            {loading && subjects.length === 0 && <div aria-hidden="true" className="h-[30px] mb-6" />}
             {subjects.length > 0 && (
               <div className="flex flex-wrap gap-2 mb-6">
                 <button type="button" aria-pressed={!subjectFilter} onClick={() => handleSubjectFilter('')}
@@ -158,8 +158,8 @@ const RepeatedQuestionsPage = () => {
                     <p className="text-gray-400">No repeated questions found yet.</p>
                     <button onClick={() => navigate('/analyze')} className="btn btn-primary mt-3">Run Analysis</button>
                   </div>
-                ) : groups.map((group, idx) => (
-                  <motion.button type="button" aria-pressed={selectedGroup === group.id} key={group.id} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: idx * 0.05 }}
+                ) : groups.map(group => (
+                  <button type="button" aria-pressed={selectedGroup === group.id} key={group.id}
                     onClick={() => loadDetail(group.id)}
                     className={"w-full text-left cursor-pointer p-4 rounded-xl border transition-colors " + (selectedGroup === group.id ? "bg-brand-600/20 border-brand-500/50 shadow-lg" : "bg-white/5 border-white/10 hover:bg-white/10")}>
                     <div className="flex items-center gap-2 mb-2">
@@ -167,14 +167,14 @@ const RepeatedQuestionsPage = () => {
                       <span className="text-gray-500 text-xs">{group.subject}</span>
                     </div>
                     <p className="text-white text-sm font-medium line-clamp-2">{group.representative_text}</p>
-                  </motion.button>
+                  </button>
                 ))}
               </div>
               <div className="lg:col-span-2">
                 {detailLoading ? (
                   <LoadingState label="Loading question evidence…" rows={2} />
                 ) : detailError ? <ErrorState message={detailError} onRetry={() => loadDetail(selectedGroup)} /> : detail ? (
-                  <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white/5 backdrop-blur-xl rounded-2xl border border-white/10 p-6">
+                  <div className="bg-white/5 backdrop-blur-xl rounded-2xl border border-white/10 p-6">
                     <div className="flex items-center gap-3 mb-4">
                       <span className="bg-orange-500 text-white text-sm font-bold px-3 py-1 rounded-full">Asked {detail.frequency}x</span>
                       <span className="bg-brand-500/20 text-brand-400 text-sm px-3 py-1 rounded-full">{detail.subject}</span>
@@ -197,7 +197,7 @@ const RepeatedQuestionsPage = () => {
                     <div className="mt-6 pt-4 border-t border-white/10">
                       <p className="text-gray-400 text-sm">Appeared in: {[...new Set(detail.years || [])].join(', ')}</p>
                     </div>
-                  </motion.div>
+                  </div>
                 ) : (
                   <div className="text-center py-16 bg-white/5 rounded-2xl border border-white/10">
                     <p className="text-gray-400">Select a question from the list to see year-wise evidence and exam history.</p>
@@ -218,9 +218,8 @@ const RepeatedQuestionsPage = () => {
               </div>
             ) : (
               <div className="space-y-4">
-                {analyses.map((a, i) => (
-                  <motion.div key={a.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.05 }}
+                {analyses.map(a => (
+                  <div key={a.id}
                     className="bg-white/5 backdrop-blur-sm rounded-xl border border-white/10 p-5 hover:bg-white/10 transition-colors">
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
@@ -248,7 +247,7 @@ const RepeatedQuestionsPage = () => {
                           className="text-gray-400 hover:text-red-400 text-sm min-h-[44px]">{deleting === a.id ? 'Deleting…' : 'Delete'}</button>
                       </div>
                     </div>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
             )}

@@ -1,6 +1,8 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
+// Self-host the existing body font; avoid external font round trips.
+import '@fontsource-variable/ibm-plex-sans'
 import './index.css'
 
 // Check for reduced motion preference

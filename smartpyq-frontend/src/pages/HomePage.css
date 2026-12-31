@@ -159,3 +159,10 @@
 @media(max-width:350px) { .academic-fields { gap:8px; } .academic-fields select { font-size:13px; padding:6px; } .study-home .study-section__head { flex-wrap:wrap; } }
 
 .study-paper-placeholder { display:grid; grid-template-columns:23px minmax(0,1fr) 18px; gap:13px; align-items:center; min-height:65px; padding:10px 5px; }
+
+/* Mobile first paint: defer offscreen shelves, preserving normal keyboard
+   and accessibility navigation. Remember their real size once rendered. */
+@media (max-width: 767px) {
+  .study-home .study-shelves { content-visibility: auto; contain-intrinsic-size: auto 440px; }
+  .study-home .study-bottom { content-visibility: auto; contain-intrinsic-size: auto 240px; }
+}

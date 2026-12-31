@@ -14,6 +14,14 @@ const base = process.env.AUDIT_URL || 'http://127.0.0.1:4173';
     let data = { papers: [], items: [], total: 0 };
     if (path.endsWith('/catalog')) data = { paper_count: 0, streams: [] };
     else if (path.endsWith('/search')) data = { query: 'Java', terms: ['Java'], papers: [], questions: [] };
+    else if (path.endsWith('/repeated-questions')) data = [
+      { id: 17, subject: 'Java', frequency: 2, representative_text: 'Define inheritance.' },
+    ];
+    else if (path.endsWith('/repeated-questions/17')) data = {
+      id: 17, subject: 'Java', frequency: 2, representative_text: 'Define inheritance.',
+      years: [2024, 2025], evidence: [{ paper_year: 2024, paper_title: 'Fixture Java paper', question_text: 'Define inheritance.' }],
+    };
+    else if (path.endsWith('/chat/simple')) data = { response: '**Fixture answer**: $x^2$' };
     else if (path.endsWith('/questions')) data = fallback ? [] : [
       { id: 1, subject: 'Java', question_text: 'Explain the JVM.', question_number: 1, paper_id: 7 },
     ];
@@ -31,9 +39,31 @@ const base = process.env.AUDIT_URL || 'http://127.0.0.1:4173';
     await page.goto(base + '/', { waitUntil: 'networkidle' });
     await page.getByRole('heading', { level: 1 }).waitFor();
     assert(!scripts.some(s => /\/motion-[^/]+\.js/.test(s)), 'Homepage must not fetch motion runtime');
+    const contribute = page.getByRole('region', { name: 'Contribute to SmartPYQ' }).getByRole('link', { name: 'Contribute a paper' });
+    await contribute.focus();
+    assert(await contribute.evaluate(el => document.activeElement === el && el.getBoundingClientRect().top >= 0 && el.getBoundingClientRect().top < innerHeight), 'Offscreen contribution link remains keyboard reachable');
+    scripts = [];
     await page.goto(base + '/search?q=Java', { waitUntil: 'networkidle' });
     await page.getByRole('heading', { name: 'Search papers & questions' }).waitFor();
     assert(!scripts.some(s => /\/motion-[^/]+\.js/.test(s)), 'Search must not fetch motion runtime');
+    scripts = [];
+    await page.goto(base + '/repeated-questions', { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: /Define inheritance/ }).click();
+    await page.getByRole('heading', { name: 'Evidence Across Years' }).waitFor();
+    await page.getByText('Fixture Java paper', { exact: true }).waitFor();
+    assert(!scripts.some(s => /\/motion-[^/]+\.js/.test(s)), 'Repeated questions must not fetch motion runtime');
+    await page.getByRole('tab', { name: 'Analysis history' }).click();
+    await page.getByText('No analyses yet', { exact: true }).waitFor();
+    scripts = [];
+    await page.goto(base + '/ai', { waitUntil: 'networkidle' });
+    await page.getByRole('textbox', { name: 'Ask the AI assistant' }).waitFor();
+    assert(!scripts.some(s => /\/(motion|ChatMarkdown)-[^/]+\.js/.test(s)), 'Idle AI must not download motion or Markdown');
+    await page.getByRole('textbox', { name: 'Ask the AI assistant' }).fill('Explain the square of x.');
+    await page.getByRole('button', { name: 'Send message' }).click();
+    await page.locator('.ai-message-bubble strong').filter({ hasText: 'Fixture answer' }).waitFor();
+    await page.locator('.ai-message-bubble .katex').waitFor();
+    assert(scripts.some(s => /\/ChatMarkdown-/.test(s)), 'Markdown and math must render after answer');
+    assert(!scripts.some(s => /\/motion-[^/]+\.js/.test(s)), 'AI response must remain independent of motion runtime');
     scripts = [];
     await page.goto(base + '/practice', { waitUntil: 'networkidle' });
     await page.getByText('Explain the JVM.', { exact: true }).waitFor();
@@ -47,7 +77,7 @@ const base = process.env.AUDIT_URL || 'http://127.0.0.1:4173';
     await page.getByText(/Showing the built-in practice set/).waitFor();
     assert(scripts.some(s => /\/practiceQuestions-/.test(s)), 'Empty live library must load labeled fallback bank');
     assert.deepEqual(errors, []);
-    console.log('PASS: home/search motion deferral, live practice, teacher answer, labeled fallback (375px, reduced motion)');
+    console.log('PASS: home keyboard navigation, home/search/repeated/AI motion deferral, AI Markdown and math, live practice, teacher answer, labeled fallback (375px, reduced motion)');
   } finally {
     await browser.close();
   }

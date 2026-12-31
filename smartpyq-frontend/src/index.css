@@ -257,7 +257,7 @@
   --fw-sub: 500;
   --fw-heading: 600;
   --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
-  --font-body: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'IBM Plex Sans Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
   /* Semantic text tokens — lavender on plum midnight surfaces. */
   --text-primary: #E8DFEE;
@@ -2053,7 +2053,8 @@ html { color-scheme: dark; }
   to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 @media (max-width: 767px) {
-  .study-atmosphere__light { inset: -5%; }
+  /* Avoid moving a viewport-wide gradient during mobile first paint. */
+  .study-atmosphere__light { inset: -5%; animation: none; opacity: 1; }
   .study-atmosphere__lines { opacity: .65; }
 }
 
@@ -2419,3 +2420,6 @@ html { color-scheme: dark; }
 @media (prefers-reduced-motion: reduce) {
   .fh__dropdown-enter { animation: none; }
 }
+.progress-glyph__check { stroke-dasharray:1; stroke-dashoffset:0; animation:progress-check-draw .22s ease-out both; }
+@keyframes progress-check-draw { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+@media (prefers-reduced-motion:reduce) { .progress-glyph__check { animation:none; } }

@@ -15,7 +15,8 @@ for (const value of Object.values(origins)) {
 const factor = process.env.AUDIT_FORM_FACTOR || 'mobile';
 if (!['mobile', 'desktop'].includes(factor)) throw new Error('Invalid form factor');
 const output = process.env.AUDIT_OUTPUT || 'reports';
-const routes = ['/', '/search?q=Java', '/practice'];
+const routes = process.argv.slice(2).length ? process.argv.slice(2) : ['/', '/search?q=Java', '/practice'];
+if (routes.some(route => !route.startsWith('/') || route.startsWith('//'))) throw new Error('Provide relative app routes');
 mkdirSync(output, { recursive: true });
 const results = [];
 let failed = false;
@@ -37,7 +38,7 @@ for (const path of routes) for (let round = 1; round <= 3; round++) {
       if (lhr.configSettings.formFactor !== factor || lhr.configSettings.screenEmulation.mobile !== (factor === 'mobile')) {
         throw new Error('Lighthouse form-factor mismatch');
       }
-      const id = path === '/' ? 'home' : path.startsWith('/search') ? 'search' : 'practice';
+      const id = path === '/' ? 'home' : path.replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '');
       writeFileSync(`${output}/${factor}-${id}-${name}-${round}.json`, result.report);
       if (lhr.runtimeError || new URL(lhr.finalDisplayedUrl).origin !== new URL(url).origin) {
         throw new Error(lhr.runtimeError?.message || 'Unexpected navigation origin');
