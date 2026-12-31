@@ -40,8 +40,6 @@
     <meta name="color-scheme" content="dark" />
     
     <!-- Preconnect for performance -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <!-- Warm the API origin so the first XHR skips DNS+TLS (~100-300ms) -->
     <link rel="preconnect" href="https://smartpyq-backend.onrender.com" crossorigin />
     <!-- The splash logo is what paints first, so it is the high-priority
@@ -53,21 +51,7 @@
          mount, on an already-warm connection. -->
     <link rel="preload" as="image" href="/smartpyq-logo.svg" fetchpriority="high" />
     <link rel="preload" as="font" href="/fonts/oxanium-latin.woff2" type="font/woff2" crossorigin />
-    <!-- Brand typography: Fraunces (display serif) + IBM Plex Sans (body), swap for fast FCP.
-         Loaded asynchronously so font CSS never blocks first paint; the
-         text renders immediately in the fallback stack and swaps in. -->
-    <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
-      rel="stylesheet"
-      media="print"
-      onload="this.media='all'"
-    />
-    <noscript>
-      <link
-        href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
-        rel="stylesheet"
-      />
-    </noscript>
+    <!-- IBM Plex Sans is self-hosted by the production CSS; the wordmark is SVG. -->
     
     <title>SmartPYQ - Intelligent Previous Year Papers Platform</title>
   </head>

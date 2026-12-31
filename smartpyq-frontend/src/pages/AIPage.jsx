@@ -1,8 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { Sparkles, GraduationCap, BarChart3, BookOpen, Search, Download, Plus, ChevronDown, ArrowUp, PenSquare, UserRound, Loader2, Paperclip, FileText, X, Image as ImageIcon } from 'lucide-react';
 import { apiClient, downloadStudyPdf, isPdfRequest, pdfAnswerPrompt, syncChatPractice } from '../lib/api';
-import ChatMarkdown from '../components/chat/ChatMarkdown';
 import { studyModes, studyPlaceholder } from '../components/chat/StudyTools';
 import { contextualPrompt } from '../lib/contextualPrompt';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -12,6 +10,11 @@ import { useAuth } from '../contexts/AuthContext';
 import { STUDY_MODES } from '../lib/studyLinks';
 import { CHAT_FILE_LIMIT, CHAT_FILE_ACCEPT, mergeChatAttachments, fileKey, isChatImage, attachmentSize, isAttachmentPdfExport } from '../lib/chatAttachments';
 import './AIPage.css';
+
+// The welcome screen, input and plain user messages need no Markdown/KaTeX.
+// Keep the actual answer readable even if formatting cannot be downloaded.
+const PlainAnswer = ({ content }) => <div className="whitespace-pre-wrap">{content}</div>;
+const ChatMarkdown = lazy(() => import('../components/chat/ChatMarkdown').catch(() => ({ default: PlainAnswer })));
 
 const mobileChat = () => window.matchMedia('(max-width: 767px)').matches;
 const quickTools = [
@@ -397,16 +400,16 @@ const AIPage = () => {
               {suggestions('ai-mobile-starters')}
             </div>
           )}
-                <AnimatePresence>
+                <>
                   {messages.map((message) => (
-                    <motion.div
+                    <div
                       key={message.id}
                       data-message-id={message.id}
                       className={`ai-message ai-message--${message.type} ${message.id === 1 ? 'ai-message--initial' : ''} flex ${message.type === 'user' ? 'justify-end' : 'justify-start'}`}
-                      initial={false}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: -20, scale: 0.95 }}
-                      transition={{ duration: 0.3 }}
+
+
+
+
                     >
                       <div className={`ai-message-content max-w-[80%] ${message.type === 'user' ? 'order-2' : 'order-1'}`}>
                         {message.type === 'ai' && (
@@ -429,7 +432,7 @@ const AIPage = () => {
                             {message.attachmentNames.map((name, index) => <span key={index}><Paperclip size={14} aria-hidden="true" />{name}</span>)}
                           </div>}
                           {message.type === 'ai' && !message.isError && message.id !== 1
-                            ? <ChatMarkdown content={message.content} />
+                            ? <Suspense fallback={<PlainAnswer content={message.content} />}><ChatMarkdown content={message.content} /></Suspense>
                             : <div className="whitespace-pre-wrap">{message.content}</div>}
                           {message.isError && message.retryPrompt && (
                             <button
@@ -451,37 +454,37 @@ const AIPage = () => {
                         )}
                         {/* AI Suggestions */}
                         {message.type === 'ai' && message.suggestions && (
-                          <motion.div 
+                          <div
                             className="ai-followups mt-3 flex flex-wrap gap-2"
-                            initial={false}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.3, delay: 0.2 }}
+
+
+
                           >
                             {message.suggestions.map((suggestion, index) => (
-                              <motion.button
+                              <button
                                 key={index}
                                 onClick={() => handleSuggestionClick(suggestion)}
                                 disabled={isLoading}
                                 className="btn btn-sm btn-ghost btn-pill"
                               >
                                 {suggestion}
-                              </motion.button>
+                              </button>
                             ))}
-                          </motion.div>
+                          </div>
                         )}
                       </div>
-                    </motion.div>
+                    </div>
                   ))}
-                </AnimatePresence>
+                </>
                 {/* Typing Indicator */}
-                <AnimatePresence>
+                <>
                   {isTyping && (
-                    <motion.div
+                    <div
                       className="flex justify-start"
-                      initial={false}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -20 }}
-                      transition={{ duration: 0.3 }}
+
+
+
+
                     >
                       <div className="max-w-[80%]">
                         <div className="flex items-center mb-2">
@@ -496,9 +499,9 @@ const AIPage = () => {
                           </div>
                         </div>
                       </div>
-                    </motion.div>
+                    </div>
                   )}
-                </AnimatePresence>
+                </>
 
           <div ref={messagesEndRef} />
         </div>
