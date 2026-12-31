@@ -128,7 +128,7 @@ const ProfilePage = () => {
                   <li key={paper.id} className="flex items-start gap-3 p-4 rounded-xl bg-white/[0.03] border border-white/10">
                     <Bookmark className="h-4 w-4 text-accent-300 mt-1 shrink-0" aria-hidden="true" />
                     <div className="min-w-0 flex-1">
-                      <Link to={`/paper/${paper.id}`} className="text-sm font-medium text-white hover:text-brand-200">
+                      <Link to={`/paper/${paper.id}`} className="touch-target text-sm font-medium text-white hover:text-brand-200">
                         {paper.title}
                       </Link>
                       <p className="mt-1 text-xs text-gray-400">
@@ -197,14 +197,14 @@ const ProfilePage = () => {
             )}
             {attemptsState === 'guest' && (localHistory.length ? (
               <ul className="space-y-2 mt-3">{localHistory.slice(0,20).map(record => <li key={record.id} className="p-3 rounded-lg bg-white/[0.03] border border-white/10 text-sm text-gray-200"><span>{record.question_text || record.subject || 'Practice question'}</span><span className="block text-xs text-gray-400 mt-1">{record.status === 'reviewed' ? 'Reviewed' : 'Needs practice'} · {new Date(record.created_at).toLocaleDateString()}</span></li>)}</ul>
-            ) : <p className="text-sm text-gray-400 mt-2">No recorded practice yet. <Link to="/practice" className="text-brand-300 underline">Start practising</Link>.</p>)}
+            ) : <p className="text-sm text-gray-400 mt-2">No recorded practice yet. <Link to="/practice" className="touch-target text-brand-300 underline">Start practising</Link>.</p>)}
             {attemptsState === 'error' && (
               <p role="alert" className="text-sm text-amber-200">
                 Could not load practice history just now.
               </p>
             )}
             {attemptsState === 'ready' && attempts.length === 0 && (
-              <p className="text-sm text-gray-400">No practice attempts yet. <Link to="/practice" className="text-brand-300 underline underline-offset-2">Start practising</Link>.</p>
+              <p className="text-sm text-gray-400">No practice attempts yet. <Link to="/practice" className="touch-target text-brand-300 underline underline-offset-2">Start practising</Link>.</p>
             )}
             {attemptsState === 'ready' && attempts.length > 0 && (
               <ul className="space-y-2">
@@ -294,8 +294,8 @@ const ProfilePage = () => {
         </TabContent>
         {confirmAction&&<HoldConfirm action={confirmAction} onClose={()=>setConfirmAction(null)}/>}
         <p className="mt-8 text-xs text-gray-500">
-          Need help? <Link to="/contact" className="underline underline-offset-2">Contact us</Link>
-          {' '}or read the <Link to="/faq" className="underline underline-offset-2">FAQ</Link>.
+          Need help? <Link to="/contact" className="touch-target underline underline-offset-2">Contact us</Link>
+          {' '}or read the <Link to="/faq" className="touch-target underline underline-offset-2">FAQ</Link>.
         </p>
       </div>
     </div>

@@ -4,7 +4,7 @@ import { paperStudyPrompt } from '../lib/studyLinks';
 import StudyCallout from '../components/chat/StudyCallout';
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import api from '../lib/api';
 import { stagger, cardUp, EASE } from '../lib/motion';
 
@@ -210,7 +210,7 @@ const AnalysisPage = () => {
         <div className="max-w-7xl mx-auto px-4 py-8">
           <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
             <h1 className="text-2xl sm:text-3xl font-bold text-white mb-2">PYQ <span className="text-brand-gradient">Analysis</span></h1>
-            <p className="text-gray-400">Select papers from the <button onClick={() => navigate('/pyq')} className="text-brand-300 underline">PYQ Hub</button> — pick the years you want, then analyze them together.</p>
+            <p className="text-gray-400">Select papers from the <Link to="/pyq" className="touch-target text-brand-300 underline">PYQ Hub</Link> — pick the years you want, then analyze them together.</p>
           </motion.div>
           <StudyCallout title="Start with the AI assistant" description="Choose a subject or paper IDs to get guided analysis and an exam plan." mode="analysis" label="Analyze in AI chat" />
           <div className={card}>

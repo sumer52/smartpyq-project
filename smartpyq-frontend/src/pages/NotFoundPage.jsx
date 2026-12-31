@@ -87,7 +87,7 @@ const NotFoundPage = () => {
               <Link
                 key={link.to}
                 to={link.to}
-                className="text-sm text-gray-400 hover:text-white transition-colors py-2 px-3 rounded-lg hover:bg-white/5"
+                className="touch-target text-sm text-gray-400 hover:text-white transition-colors py-2 px-3 rounded-lg hover:bg-white/5"
               >
                 {link.label}
               </Link>

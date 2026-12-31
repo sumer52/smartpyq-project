@@ -2423,3 +2423,37 @@ html { color-scheme: dark; }
 .progress-glyph__check { stroke-dasharray:1; stroke-dashoffset:0; animation:progress-check-draw .22s ease-out both; }
 @keyframes progress-check-draw { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
 @media (prefers-reduced-motion:reduce) { .progress-glyph__check { animation:none; } }
+
+/* Physical hit areas: use actual element geometry rather than overlapping
+   pseudo-elements. The same 44px floor works with touch and mouse. */
+.touch-target {
+  display: inline-flex;
+  align-items: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  vertical-align: middle;
+}
+.search-clear {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
+form[role="search"] input[type="search"]::-webkit-search-cancel-button { display: none; }
+.fh__logo { min-block-size: 44px; }
+.site-footer :is(a, button) {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  align-items: center;
+  justify-content: flex-start;
+}
+.site-footer a { display: inline-flex; }
+.site-footer ul :is(a, button) { display: flex; inline-size: 100%; }
+.site-footer a[aria-label^="Follow us"] { justify-content: center; }
+.fh__login { min-block-size: 44px; }
+.admin-dashboard :is(button, a), .admin-review :is(button, a) {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}

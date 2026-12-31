@@ -239,7 +239,7 @@ const AdminDashboardPage = () => {
   ] : [], [stats]);
 
   return (
-    <div className="min-h-screen">
+    <div className="admin-dashboard min-h-screen">
       {deleteTarget&&<HoldConfirm action={{title:"Permanently delete paper?",description:`${deleteTarget.title} and its file will be permanently removed. This cannot be undone.`,run:()=>act(deleteTarget.id,'delete')}} onClose={()=>setDeleteTarget(null)}/>}
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Header */}
@@ -356,7 +356,7 @@ const AdminDashboardPage = () => {
               <Link to="/admin/answers" className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs text-emerald-300 hover:bg-emerald-500/20">
                 <PencilSquareIcon className="h-4 w-4" /> Manage Answers
               </Link>
-              <button onClick={loadPendingQueue} className="p-1.5 rounded-lg text-gray-400 hover:text-white" aria-label="Refresh queue">
+              <button onClick={loadPendingQueue} className="touch-target justify-center p-1.5 rounded-lg text-gray-400 hover:text-white" aria-label="Refresh queue">
                 <ArrowPathIcon className={`h-4 w-4 ${pendingLoading ? 'animate-spin' : ''}`} />
               </button>
             </div>
@@ -488,7 +488,7 @@ const AdminDashboardPage = () => {
                           <button
                             onClick={() => setDeleteTarget(p)}
                             disabled={busyId !== null}
-                            className="inline-flex items-center rounded-lg bg-red-500/15 border border-red-500/30 px-2 py-1.5 text-xs text-red-300 hover:bg-red-500/25 disabled:opacity-50"
+                            className="inline-flex items-center justify-center rounded-lg bg-red-500/15 border border-red-500/30 px-2 py-1.5 text-xs text-red-300 hover:bg-red-500/25 disabled:opacity-50"
                             aria-label={`Delete ${p.title}`}
                             title="Delete permanently"
                           >
@@ -515,7 +515,7 @@ const AdminDashboardPage = () => {
         {reviewItem && (
           <DialogContent hideClose aria-describedby={undefined}
             onCloseAutoFocus={event => { event.preventDefault(); (reviewTrigger.current?.isConnected ? reviewTrigger.current : queueHeading.current)?.focus(); }}
-            className="!max-w-5xl !w-[calc(100%-1rem)] !max-h-[90dvh] !overflow-y-auto !p-0 !gap-0 !bg-surface-container">
+            className="admin-review !max-w-5xl !w-[calc(100%-1rem)] !max-h-[90dvh] !overflow-y-auto !p-0 !gap-0 !bg-surface-container">
             <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
               <DialogTitle>Review submission · #{reviewItem.id}</DialogTitle>
               <button disabled={reviewBusy} onClick={() => setReviewItem(null)} className="p-2 rounded-lg text-gray-400 hover:bg-white/10" aria-label="Close review">✕</button>

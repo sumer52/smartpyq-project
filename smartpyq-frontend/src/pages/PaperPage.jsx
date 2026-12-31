@@ -210,13 +210,13 @@ const PaperPage = () => {
       <div className={`max-w-4xl mx-auto px-4 py-8 ${arrived ? "motion-handoff" : ""}`}>
         {/* Breadcrumb: the browsable path this paper sits on */}
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-gray-400 mb-5 flex-wrap">
-          <Link to="/pyq" className="hover:text-white transition-colors">Papers</Link>
+          <Link to="/pyq" className="touch-target hover:text-white transition-colors">Papers</Link>
           {paper.stream && (
             <>
               <ChevronRight className="h-3 w-3 shrink-0" aria-hidden="true" />
               <Link
                 to={`/pyq?stream=${encodeURIComponent(paper.stream)}`}
-                className="hover:text-white transition-colors"
+                className="touch-target hover:text-white transition-colors"
               >
                 {paper.stream}
               </Link>
@@ -225,7 +225,7 @@ const PaperPage = () => {
           {paper.subject && (
             <>
               <ChevronRight className="h-3 w-3 shrink-0" aria-hidden="true" />
-              <Link to={subjectSearchUrl} className="hover:text-white transition-colors">{paper.subject}</Link>
+              <Link to={subjectSearchUrl} className="touch-target hover:text-white transition-colors">{paper.subject}</Link>
             </>
           )}
           <ChevronRight className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -330,7 +330,7 @@ const PaperPage = () => {
             <div className="bg-white/5 border border-white/10 rounded-xl p-5 text-sm text-gray-400">
               The questions inside this paper haven&apos;t been extracted yet. The PDF is still
               available above, and you can{' '}
-              <Link to={analyzeUrl} className="text-brand-300 hover:text-brand-200 underline">run an analysis</Link>{' '}
+              <Link to={analyzeUrl} className="touch-target text-brand-300 hover:text-brand-200 underline">run an analysis</Link>{' '}
               to pull out its topics.
             </div>
           ) : (
@@ -404,7 +404,7 @@ const PaperPage = () => {
         )}
 
         <div className="pt-4 border-t border-white/10">
-          <Link to="/pyq" className="inline-flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-colors">
+          <Link to="/pyq" className="touch-target inline-flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-colors">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to papers
           </Link>
         </div>

@@ -424,7 +424,7 @@ const ReportIssuePage = () => {
           >
             <p className="text-gray-400 text-sm">
               For urgent issues, please contact our support team directly at{' '}
-              <a href="mailto:smartpyq@gmail.com" className="text-brand-400 hover:text-brand-300 underline underline-offset-2">
+              <a href="mailto:smartpyq@gmail.com" className="touch-target text-brand-400 hover:text-brand-300 underline underline-offset-2">
                 smartpyq@gmail.com
               </a>
             </p>

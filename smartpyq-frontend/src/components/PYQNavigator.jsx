@@ -603,7 +603,7 @@ const PYQNavigator = () => {
                   <h4 className="font-semibold mb-2 line-clamp-2">
                     <Link
                       to={`/paper/${paper.id}`} viewTransition
-                      className="text-white group-hover:text-brand-300 transition-colors"
+                      className="touch-target text-white group-hover:text-brand-300 transition-colors"
                     >
                       {paper.title}
                     </Link>
@@ -662,7 +662,7 @@ const PYQNavigator = () => {
               />
               {(queryDraft || q) && (
                 <button type="button" onClick={() => { setQueryDraft(''); if (q) handleReset(); }}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white p-1 rounded-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500"
+                  className="search-clear absolute right-1 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white rounded-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500"
                   aria-label="Clear search">
                   <X className="w-4 h-4" />
                 </button>
@@ -738,7 +738,7 @@ const PYQNavigator = () => {
             <React.Fragment key={`${crumb.label}-${i}`}>
               {i > 0 && <ChevronRight className="w-3 h-3" aria-hidden="true" />}
               {crumb.onClick && i !== breadcrumb.length - 1 ? (
-                <button type="button" onClick={crumb.onClick} className="hover:text-white transition-colors">{crumb.label}</button>
+                <button type="button" onClick={crumb.onClick} className="touch-target hover:text-white transition-colors">{crumb.label}</button>
               ) : (
                 <span className={i === breadcrumb.length - 1 ? 'font-medium text-white' : ''}>{crumb.label}</span>
               )}

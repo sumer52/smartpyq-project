@@ -53,6 +53,8 @@ jobs:
             node tests/mutation-motion-smoke.cjs || audit_rc=$?
             node tests/answer-motion-smoke.cjs || audit_rc=$?
             node tests/keyboard-motion-smoke.cjs || audit_rc=$?
+            TOUCH_WIDTH=390 TOUCH_ENFORCE=1 SMARTPYQ_SCREENSHOTS=quality-reports/touch-mobile node tests/touch-target-audit.cjs || audit_rc=$?
+            TOUCH_WIDTH=1440 TOUCH_ENFORCE=1 SMARTPYQ_SCREENSHOTS=quality-reports/touch-desktop node tests/touch-target-audit.cjs || audit_rc=$?
           fi
           exit "$audit_rc"
       - uses: actions/upload-artifact@v4
