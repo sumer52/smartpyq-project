@@ -1,6 +1,6 @@
 import { paperStudyPrompt } from '../lib/studyLinks';
 import StudyCallout from '../components/chat/StudyCallout';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Link, useParams } from 'react-router-dom';
 import {
@@ -9,9 +9,10 @@ import {
   GraduationCap, Loader2, Search, Target,
 } from 'lucide-react';
 import api from '../lib/api';
-import { isPaperSaved, toggleSavedPaper } from '../lib/savedPapers';
+import { isPaperSaved, setPaperSaved, subscribeSavedPapers } from '../lib/savedPapers';
 import { BACKEND_URL } from '../lib/backendUrl';
 import { usePageMeta } from '../lib/seo';
+import BookmarkFill from '../components/ui/BookmarkFill';
 import GlowEffect from '../components/ui/GlowEffect';
 import { useLoadingHandoff } from '../lib/useLoadingHandoff';
 import MagneticButton from '../components/ui/MagneticButton';
@@ -39,6 +40,8 @@ const PaperPage = () => {
   const [downloading, setDownloading] = useState(false);
   const [actionError, setActionError] = useState('');
   const [saved, setSaved] = useState(false);
+  const saveRef=useRef(false);
+  const saveVersion=useRef(0);
   const { visible: showSkeleton, arrived } = useLoadingHandoff(status === 'loading');
 
   useEffect(() => {
@@ -67,12 +70,22 @@ const PaperPage = () => {
   const paper = data?.paper;
 
   useEffect(() => {
-    setSaved(paper ? isPaperSaved(paper.id) : false);
+    const sync=()=>{saveRef.current=paper ? isPaperSaved(paper.id) : false;setSaved(saveRef.current);};
+    sync(); return subscribeSavedPapers(sync);
   }, [paper]);
 
   const handleSave = () => {
     if (!paper) return;
-    setSaved(toggleSavedPaper(paper));
+    const next=!saveRef.current;
+    saveRef.current=next;setSaved(next);setActionError('');
+    const version=++saveVersion.current;
+    queueMicrotask(()=>{
+      if(version!==saveVersion.current)return;
+      try { setPaperSaved(paper,next); } catch {
+        saveRef.current=isPaperSaved(paper.id);setSaved(saveRef.current);
+        setActionError('Could not save the change on this device. Check browser storage and try again.');
+      }
+    });
   };
   const questions = data?.questions || [];
   const related = data?.related_papers || [];
@@ -260,9 +273,7 @@ const PaperPage = () => {
                 <ExternalLink className="h-4 w-4" aria-hidden="true" /> Open PDF
               </a>
               <button type="button" onClick={handleSave} className="btn btn-secondary" aria-pressed={saved}>
-                {saved
-                  ? <BookmarkCheck className="h-4 w-4" aria-hidden="true" />
-                  : <Bookmark className="h-4 w-4" aria-hidden="true" />}
+                <BookmarkFill saved={saved} />
                 {saved ? 'Saved' : 'Save paper'}
               </button>
             </div>

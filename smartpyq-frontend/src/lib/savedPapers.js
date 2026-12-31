@@ -14,43 +14,26 @@ const read = () => {
   }
 };
 
-const write = (items) => {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(items));
-  } catch {
-    /* quota or private mode: the in-memory list still updates this page */
-  }
+const write = items => {
+  localStorage.setItem(KEY, JSON.stringify(items));
   window.dispatchEvent(new CustomEvent(EVENT));
 };
-
 export const listSavedPapers = () => read();
-
-export const isPaperSaved = (id) => read().some((item) => String(item.id) === String(id));
-
-export const toggleSavedPaper = (paper) => {
+export const isPaperSaved = id => read().some(item => String(item.id) === String(id));
+export function setPaperSaved(paper, saved) {
+  if (!paper || paper.id == null) throw new Error('Invalid paper');
+  const items = read().filter(item => String(item.id) !== String(paper.id));
+  if (saved) items.unshift({id:paper.id,title:paper.title || 'Question paper',subject:paper.subject || '',stream:paper.stream || '',semester:paper.semester || '',year:paper.year || '',university:paper.university || '',specialization:paper.specialization || '',savedAt:new Date().toISOString()});
+  write(items);
+  return saved;
+}
+export const toggleSavedPaper = paper => {
   if (!paper || paper.id == null) return false;
-  const items = read();
-  const exists = items.some((item) => String(item.id) === String(paper.id));
-  if (exists) {
-    write(items.filter((item) => String(item.id) !== String(paper.id)));
-    return false;
-  }
-  write([
-    {
-      id: paper.id,
-      title: paper.title || 'Question paper',
-      subject: paper.subject || '',
-      stream: paper.stream || '',
-      semester: paper.semester || '',
-      year: paper.year || '',
-      university: paper.university || '',
-      savedAt: new Date().toISOString(),
-    },
-    ...items,
-  ]);
-  return true;
+  const existing=isPaperSaved(paper.id);
+  try { return setPaperSaved(paper,!existing); }
+  catch { return existing; }
 };
-
+export const clearSavedPapers = () => write([]);
 export const subscribeSavedPapers = (handler) => {
   window.addEventListener(EVENT, handler);
   window.addEventListener('storage', handler);
