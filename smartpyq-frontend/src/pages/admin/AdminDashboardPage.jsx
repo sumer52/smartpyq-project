@@ -372,7 +372,7 @@ const AdminDashboardPage = () => {
                       <td className="px-3 py-3 text-gray-300 hidden md:table-cell">{p.stream || '—'} · {p.semester || '—'}</td>
                       <td className="px-3 py-3 text-gray-300">{p.subject}</td>
                       <td className="px-3 py-3 text-gray-300 hidden lg:table-cell">{p.year}</td>
-                      <td className="px-3 py-3"><span className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-semibold bg-yellow-500/15 text-yellow-300 border-yellow-500/30">🟠 Pending</span></td>
+                      <td className="px-3 py-3"><span className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-semibold bg-yellow-500/15 text-yellow-300 border-yellow-500/30">Pending</span></td>
                       <td className="px-5 py-3 text-right">
                         <button onClick={() => openReview(p)} disabled={busyId === p.id}
                           className="inline-flex items-center gap-1 rounded-lg bg-brand-500/15 border border-brand-500/30 px-2.5 py-1.5 text-xs text-brand-300 hover:bg-brand-500/25 disabled:opacity-50">
