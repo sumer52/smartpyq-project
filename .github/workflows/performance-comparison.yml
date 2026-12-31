@@ -15,10 +15,10 @@ permissions:
   contents: read
 jobs:
   compare:
-    # The mobile audit uses the immutable preview of commit 1a2fb6d
-    # (same app source as the audit-only follow-up). Future comparisons are
-    # manual, so reviewers explicitly choose the exact deployment.
-    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'audit/mobile-performance'
+    # The mobile/search audit uses the immutable preview of commit 44eb7f6
+    # (same app source as this workflow-only follow-up). Future comparisons
+    # are manual so reviewers explicitly select each deployment.
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'audit/mobile-search-discovery'
     name: Paired Lighthouse (${{ matrix.factor }})
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -38,7 +38,7 @@ jobs:
           CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
           AUDIT_FORM_FACTOR: ${{ matrix.factor }}
           BASELINE_URL: ${{ inputs.baseline_url || 'https://smartpyq-project.vercel.app' }}
-          CANDIDATE_URL: ${{ inputs.candidate_url || 'https://smartpyq-project-mh5ciu048-sumer7.vercel.app' }}
+          CANDIDATE_URL: ${{ inputs.candidate_url || 'https://smartpyq-project-a9lmqkl1j-sumer7.vercel.app' }}
           AUDIT_OUTPUT: reports
         run: |
           set -o pipefail
@@ -46,7 +46,7 @@ jobs:
           cp smartpyq-frontend/tests/lighthouse-compare.mjs "$RUNNER_TEMP/paired-lighthouse/"
           cd "$RUNNER_TEMP/paired-lighthouse"
           npm install --no-audit --no-fund lighthouse@13.9.1 chrome-launcher@1.2.3
-          node lighthouse-compare.mjs / /repeated-questions /ai '/search?q=Java' | tee comparison.log
+          node lighthouse-compare.mjs / '/search?q=Java' '/search?q=Computer%20Science' | tee comparison.log
           grep '^MEDIAN' comparison.log >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
