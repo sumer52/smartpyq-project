@@ -1,41 +1,72 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 
-// One persistent decorative capsule follows the actual current route.
-// The absolutely positioned element does not affect link layout or hit targets.
-export function useSlidingNavPill(pathname, variant) {
+// Variable-width tabs only. The equal-width phone nav uses pure CSS, with
+// no geometry reads. Observe visible desktop tabs after layout, and collect
+// all measurements before changing styles. Keep the CSS active-state fallback.
+export function useSlidingNavPill(pathname, variant, mediaQuery) {
   const navRef = useRef(null);
-  useLayoutEffect(() => {
+  useEffect(() => {
     const nav = navRef.current;
     if (!nav) return;
-    let frame = 0;
+    const media = mediaQuery ? window.matchMedia(mediaQuery) : null;
+    let measureFrame = 0;
+    let animateFrame = 0;
+    let observer;
+    let previous = '';
+    const reset = () => {
+      nav.dataset.pillReady = 'false';
+      nav.dataset.pillAnimated = 'false';
+      previous = '';
+    };
     const measure = () => {
+      if (media && !media.matches) return;
       const active = nav.querySelector('[aria-current="page"], [role="tab"][aria-selected="true"]');
-      if (!active || !active.offsetWidth || !nav.offsetWidth) {
-        nav.dataset.pillReady = 'false';
-        nav.dataset.pillAnimated = 'false';
-        return;
-      }
-      nav.style.setProperty('--pill-x', active.offsetLeft + 'px');
-      nav.style.setProperty('--pill-y', active.offsetTop + 'px');
-      nav.style.setProperty('--pill-w', active.offsetWidth + 'px');
-      nav.style.setProperty('--pill-h', active.offsetHeight + 'px');
+      if (!active) { reset(); return; }
+      const x = active.offsetLeft;
+      const y = active.offsetTop;
+      const w = active.offsetWidth;
+      const h = active.offsetHeight;
+      if (!w || !h) { reset(); return; }
+      const geometry = [x, y, w, h].join(',');
+      if (geometry === previous) return;
+      previous = geometry;
+      nav.style.setProperty('--pill-x', x + 'px');
+      nav.style.setProperty('--pill-y', y + 'px');
+      nav.style.setProperty('--pill-w', w + 'px');
+      nav.style.setProperty('--pill-h', h + 'px');
       nav.dataset.pillReady = 'true';
-      // Do not slide into position on the first paint or when changing breakpoints.
       if (nav.dataset.pillAnimated !== 'true') {
-        cancelAnimationFrame(frame);
-        frame = requestAnimationFrame(() => { nav.dataset.pillAnimated = 'true'; });
+        cancelAnimationFrame(animateFrame);
+        animateFrame = requestAnimationFrame(() => { nav.dataset.pillAnimated = 'true'; });
       }
     };
-    measure();
-    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
-    observer?.observe(nav);
-    Array.from(nav.children).filter(el => el.matches('a,button')).forEach(el => observer?.observe(el));
-    window.addEventListener('resize', measure, { passive: true });
-    return () => {
-      cancelAnimationFrame(frame);
-      observer?.disconnect();
-      window.removeEventListener('resize', measure);
+    const schedule = () => {
+      if (measureFrame || (media && !media.matches)) return;
+      measureFrame = requestAnimationFrame(() => { measureFrame = 0; measure(); });
     };
-  }, [pathname, variant]);
+    const enable = () => {
+      observer?.disconnect();
+      observer = undefined;
+      cancelAnimationFrame(measureFrame);
+      measureFrame = 0;
+      if (media && !media.matches) { reset(); return; }
+      if (typeof ResizeObserver !== 'undefined') {
+        // Initial delivery and later size changes occur after layout.
+        observer = new ResizeObserver(measure);
+        observer.observe(nav);
+        Array.from(nav.children).filter(el => el.matches('a,button')).forEach(el => observer.observe(el));
+      } else schedule();
+    };
+    enable();
+    media?.addEventListener('change', enable);
+    window.addEventListener('resize', schedule, { passive: true });
+    return () => {
+      cancelAnimationFrame(measureFrame);
+      cancelAnimationFrame(animateFrame);
+      observer?.disconnect();
+      media?.removeEventListener('change', enable);
+      window.removeEventListener('resize', schedule);
+    };
+  }, [pathname, variant, mediaQuery]);
   return navRef;
 }

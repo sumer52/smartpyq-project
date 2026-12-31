@@ -48,6 +48,8 @@ export default function HomePage() {
   const [reload, setReload] = useState(0);
   const [recent, setRecent] = useState([]);
   const [recentStatus, setRecentStatus] = useState('loading');
+  const [shelfNear, setShelfNear] = useState(false);
+  const shelfRef = useRef(null);
   const [saved, setSaved] = useState(listSavedPapers);
   const [practice, setPractice] = useState(listLocalPractice);
   const [busy, setBusy] = useState('');
@@ -73,17 +75,39 @@ export default function HomePage() {
       rememberAcademicCatalog(data); setRaw(data);
       const n = Number(data.paper_count) || data.streams.reduce((sum, stream) => sum + (Number(stream.paper_count) || 0), 0);
       setStatus(n ? 'ready' : 'empty');
-      if (!n) { setRecent([]); setRecentStatus('ready'); return; }
-      // Loaded after the catalogue so paper discovery never waits for the shelf.
-      apiClient.getPapers({ page: 1, per_page: 3, paper_status: 'approved' }).then(data => {
-        if (!active) return;
-        if (!Array.isArray(data?.papers)) throw new Error('Invalid paper list');
-        setRecent(data.papers.filter(p => p?.id != null && (!p.status || p.status === 'approved')).slice(0, 3));
-        setRecentStatus('ready');
-      }).catch(() => { if (active) setRecentStatus('error'); });
     }).catch(() => { if (active) { setStatus('error'); setRecentStatus('error'); } });
     return () => { active = false; };
   }, [reload]);
+
+  // Do not compete with the hero/course picker for rendering or network on
+  // a phone. Fetch the recent shelf as the reader approaches it; desktop
+  // and keyboard navigation still get the normal content/loading state.
+  useEffect(() => {
+    if (!shelfRef.current || shelfNear) return;
+    if (typeof IntersectionObserver === 'undefined') { setShelfNear(true); return; }
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        setShelfNear(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: '240px 0px' });
+    observer.observe(shelfRef.current);
+    return () => observer.disconnect();
+  }, [shelfNear]);
+  useEffect(() => {
+    if (status === 'empty') { setRecent([]); setRecentStatus('ready'); return; }
+    if (status !== 'ready' || !shelfNear) return;
+    let active = true;
+    const controller = new AbortController();
+    setRecentStatus('loading');
+    apiClient.getPapers({ page: 1, per_page: 3, paper_status: 'approved' }, { signal: controller.signal }).then(data => {
+      if (!active) return;
+      if (!Array.isArray(data?.papers)) throw new Error('Invalid paper list');
+      setRecent(data.papers.filter(p => p?.id != null && (!p.status || p.status === 'approved')).slice(0, 3));
+      setRecentStatus('ready');
+    }).catch(() => { if (active) setRecentStatus('error'); });
+    return () => { active = false; controller.abort(); };
+  }, [status, shelfNear]);
 
   function search(event) {
     event.preventDefault();
@@ -172,7 +196,7 @@ export default function HomePage() {
         </aside>
       </div>
     </section>
-    <section className="study-wrap study-section study-shelves" aria-label="Paper collection">
+    <section ref={shelfRef} onFocus={() => setShelfNear(true)} className="study-wrap study-section study-shelves" aria-label="Paper collection">
       <div className="study-shelf">
         <div className="study-section__head"><div><h2>Recently added papers</h2><p>Latest approved additions to the library.</p></div><Link to="/pyq" className="study-link">View library <ArrowRight size={15} aria-hidden="true"/></Link></div>
         <PaperList papers={recent} expectedCount={papers} loading={recentStatus === 'loading'} error={recentStatus === 'error'} empty="No approved papers have been added yet."/>

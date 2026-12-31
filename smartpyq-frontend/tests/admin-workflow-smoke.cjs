@@ -5,6 +5,16 @@ const engine = process.argv[2] || 'chromium';
 const base = process.env.AUDIT_URL || 'http://127.0.0.1:4173';
 const b64 = x => Buffer.from(JSON.stringify(x)).toString('base64');
 const token = 'fixture.'+b64({exp:Math.floor(Date.now()/1000)+3600})+'.fixture';
+// A tiny, structurally valid, synthetic PDF; no real exam material or storage.
+function fixturePdf() {
+ const stream='BT /F1 12 Tf 20 80 Td (QA ONLY - not an exam paper) Tj ET';
+ const objects=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 100] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>','<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream'];
+ let pdf='%PDF-1.4\n', offsets=[0];
+ objects.forEach((obj,i)=>{offsets.push(Buffer.byteLength(pdf));pdf+=(i+1)+' 0 obj\n'+obj+'\nendobj\n'});
+ const xref=Buffer.byteLength(pdf);
+ pdf+='xref\n0 '+offsets.length+'\n0000000000 65535 f \n'+offsets.slice(1).map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n';
+ return Buffer.from(pdf);
+}
 const library = [
  {id:90,title:'Fixture paper A',subject:'Java',stream:'B.Sc',semester:'sem5',year:2025,status:'pending',file_name:'a.png',uploaded_by:{name:'Test Student'}},
  {id:91,title:'Fixture paper B',subject:'Java',stream:'B.Sc',semester:'sem5',year:2025,status:'pending',file_name:'b.png',uploaded_by:{name:'Test Student'}}
@@ -26,6 +36,14 @@ const library = [
    return fulfill({access_token:token,refresh_token:'fixture-refresh',user:{id:1,name:'Fixture Admin',email:'admin@test.edu',role:'admin',tenant_id:1}});
   }
   if(path.includes('/admin/')||path.endsWith('/pending-review')||/\/papers\/\d+\/(approve|reject|download)/.test(path)) assert.equal(req.headers().authorization,'Bearer '+token);
+  if(path.endsWith('/papers/analyze')||path.endsWith('/papers/upload')){
+   assert.equal(method,'POST');assert.equal(req.headers().authorization,'Bearer '+token);
+   const body=req.postDataBuffer();assert.ok(body.includes(Buffer.from('%PDF-1.4')));assert.ok(body.includes(Buffer.from('qa-only.pdf')));
+   if(path.endsWith('/analyze')) return fulfill({confidence:1,metadata:{title:'QA-only fixture paper',stream:'bsc',semester:'sem5',subject:'Computer Science',year:2025,university:'Osmania University'},questions:[]});
+   assert.ok(body.includes(Buffer.from('QA-only fixture paper')));
+   assert.ok(body.includes(Buffer.from('name="publish_now"')));
+   mutations.push(path);return fulfill({id:92,paper_id:92,status:'approved',message:'Fixture uploaded'},201);
+  }
   if(path.endsWith('/admin/stats')) return fulfill({total_papers:2,approved_papers:0,pending_papers:pending.length});
   if(path.endsWith('/pending-review')) return fulfill({papers:pending});
   if(path.endsWith('/download')) return r.fulfill({status:200,headers,contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a88cAAAAASUVORK5CYII=','base64')});
@@ -92,13 +110,22 @@ const library = [
  await fileInput.waitFor({state:'attached'});
  assert.ok(await fileInput.isEnabled());
  await p.waitForURL('**/admin/upload');
+ await fileInput.setInputFiles({name:'qa-only.pdf',mimeType:'application/pdf',buffer:fixturePdf()});
+ await p.getByRole('button',{name:'Review Upload'}).waitFor();
+ await p.getByRole('button',{name:'Review Upload'}).click();
+ const skip=p.getByRole('button',{name:'Skip All'});
+ await Promise.race([skip.waitFor(),p.getByRole('heading',{name:'Confirm Your Upload'}).waitFor()]);
+ if(await skip.isVisible()) await skip.click();
+ await p.getByRole('button',{name:'Confirm & Upload'}).click();
+ await p.getByText(/Upload successful!/i).waitFor();
+ assert.ok(mutations.includes('/api/v1/papers/upload'),'fixture PDF submitted');
  await p.goto(base+'/admin');
  await p.getByRole('button',{name:'Logout',exact:true}).click();
  await p.waitForURL(base+'/');
  assert.equal(await p.evaluate(()=>localStorage.getItem('auth_token')),null);
  await p.goto(base+'/admin/answers');await p.waitForURL('**/admin/login');
- assert.deepEqual(mutations,['/api/v1/papers/90/approve','/api/v1/papers/91/reject']);
- console.log('PASS',engine,'guest redirect, student denied, incorrect password, admin login, reload persistence, keyboard dialog, approval/rejection, answers/upload access, logout');
+ assert.deepEqual(mutations,['/api/v1/papers/90/approve','/api/v1/papers/91/reject','/api/v1/papers/upload']);
+ console.log('PASS',engine,'guest redirect, student denied, incorrect password, admin login, reload persistence, keyboard dialog, approval/rejection, answer access, authenticated PDF submission, logout');
  await c.close();
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exit(1)});

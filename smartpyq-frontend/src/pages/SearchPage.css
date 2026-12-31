@@ -1,0 +1,22 @@
+/* Search controls stay accessible while small screens show results sooner. */
+.search-ai-callout {
+  display:flex; align-items:center; flex-wrap:wrap; gap:10px;
+  padding:12px; margin-bottom:16px; border:1px solid #504065;
+  border-radius:12px; background:#211b2b;
+}
+.search-ai-callout .btn { min-height:44px; }
+@media (max-width: 639px) {
+  .search-form-row input { padding-left:36px; padding-right:34px; }
+  .search-form-row input ~ button { right:2px; }
+  .search-form-row .pointer-events-none { left:12px; width:16px; }
+  .search-submit { padding-inline:12px; min-height:48px; }
+  .search-ai-callout { padding:10px; gap:8px; }
+  .search-ai-callout .btn { font-size:12px; padding-inline:10px; }
+  .search-ai-callout .btn svg { display:none; }
+  .search-result { content-visibility:auto; contain-intrinsic-size:auto 180px; }
+}
+@media (max-width: 350px) {
+  .search-form-row { flex-wrap:wrap; }
+  .search-form-row > * { min-width:100%; }
+  .search-ai-callout .btn { width:100%; }
+}

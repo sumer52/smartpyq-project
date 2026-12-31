@@ -1,7 +1,8 @@
-import StudyCallout from '../components/chat/StudyCallout';
+import { studyLink } from '../lib/studyLinks';
+import './SearchPage.css';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Search, FileText, BookOpen, Flame, ExternalLink, ArrowRight, X } from 'lucide-react';
+import { Search, FileText, BookOpen, Flame, ExternalLink, ArrowRight, X, Bot } from 'lucide-react';
 import api from '../lib/api';
 import GlowEffect from '../components/ui/GlowEffect';
 import { EmptyState, ErrorState, LoadingState } from '../components/feedback/States';
@@ -91,8 +92,8 @@ const SearchPage = () => {
   const nothingFound = !!results && totalShown === 0;
 
   return (
-    <div className="min-h-screen">
-      <div className="max-w-4xl mx-auto px-4 py-8">
+    <div className="search-page min-h-screen">
+      <div className="max-w-4xl mx-auto px-4 py-5 sm:py-8">
         <div className="mb-5">
           <div className="flex items-center gap-3 mb-2">
             <div className="w-10 h-10 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center">
@@ -107,8 +108,8 @@ const SearchPage = () => {
 
         <GlowEffect className="mb-4" color="rgba(210,187,255,0.12)" size={400}>
           <form onSubmit={submit} role="search" aria-busy={loading}>
-            <div className="flex flex-col sm:flex-row gap-3">
-              <div className="relative flex-1">
+            <div className="search-form-row flex gap-2 sm:gap-3">
+              <div className="relative flex-1 min-w-0">
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400 pointer-events-none" aria-hidden="true" />
                 <input
                   type="search"
@@ -123,19 +124,26 @@ const SearchPage = () => {
                     type="button"
                     onClick={clear}
                     aria-label="Clear search"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white p-1 rounded-md"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white p-2 rounded-md"
                   >
                     <X className="h-4 w-4" />
                   </button>
                 )}
               </div>
-              <button type="submit" disabled={loading} className="btn btn-primary btn-lg w-full sm:w-auto">
+              <button type="submit" disabled={loading} className="btn btn-primary btn-lg shrink-0 search-submit">
                 {loading ? 'Searching…' : 'Search'}
               </button>
             </div>
           </form>
         </GlowEffect>
-        <StudyCallout title="Search in conversation" description="Let the assistant find matching papers and questions, then analyze them or start practice." mode="search" prompt={q ? "Find " + q : ""} label="Search in AI chat" />
+        <div className="search-ai-callout">
+          <Bot className="h-5 w-5 shrink-0 text-brand-300" aria-hidden="true" />
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold text-white">Search in conversation</p>
+            <p className="text-xs text-gray-300">Find, analyze or practice with AI.</p>
+          </div>
+          <Link to={studyLink('search', q ? 'Find ' + q : '')} className="btn btn-secondary shrink-0">Search in AI chat <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+        </div>
 
         {error && (
           <ErrorState
@@ -152,7 +160,7 @@ const SearchPage = () => {
 
         {/* Results */}
         {!loading && results && (
-          <div className="space-y-8">
+          <div className="space-y-5 sm:space-y-8">
             <div className="flex items-center justify-between text-sm text-gray-400" role="status">
               <p>
                 {totalShown > 0
@@ -187,7 +195,7 @@ const SearchPage = () => {
                         key={paper.id}
 
 
-                        className="bg-white/5 backdrop-blur-sm rounded-xl border border-white/10 p-4 hover:border-brand-500/30 transition-colors"
+                        className="search-result bg-white/5 sm:backdrop-blur-sm rounded-xl border border-white/10 p-4 hover:border-brand-500/30 transition-colors"
                       >
                         <h3 className="text-white font-semibold leading-snug mb-1">
                           <Highlight text={paper.title} terms={terms} />
@@ -231,7 +239,7 @@ const SearchPage = () => {
                       key={item.id}
 
 
-                      className="bg-white/5 backdrop-blur-sm rounded-xl border border-white/10 p-4"
+                      className="search-result bg-white/5 sm:backdrop-blur-sm rounded-xl border border-white/10 p-4"
                     >
                       <p className="text-white text-sm leading-relaxed mb-2">
                         <Highlight text={item.snippet} terms={terms} />
@@ -264,8 +272,7 @@ const SearchPage = () => {
               <EmptyState
                 icon={Search}
                 title="No papers or questions matched"
-                message={'Try fewer words, a subject name, or a year on its own — for example “Physics” or “2024”. ' +
-                  'We have recorded this search so the missing content can be added.'}
+                message="Try a shorter subject, topic or year. Missing searches help identify gaps in the library."
                 action={<Link to="/pyq" className="btn btn-secondary">Browse the PYQ Hub</Link>}
               />
             )}
