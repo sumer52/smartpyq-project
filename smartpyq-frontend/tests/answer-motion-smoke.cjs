@@ -43,6 +43,9 @@ const image=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="480" hei
   await page.waitForFunction(()=>Array.from(document.images).some(i=>i.alt==='fixture.svg'&&i.complete&&i.naturalWidth>0));
   await photo.click();const dialog=page.getByRole('dialog');await dialog.waitFor();await page.waitForTimeout(350);
   const zoom=dialog.getByRole('button',{name:'Zoom in'});await zoom.click();await zoom.click();assert.ok(await dialog.getByText('150%',{exact:true}).isVisible());
+  await page.waitForTimeout(450);
+  const bounds=await dialog.locator('img').evaluate(img=>({left:img.getBoundingClientRect().left,parent:img.parentElement.getBoundingClientRect().left,overflow:img.parentElement.scrollWidth>img.parentElement.clientWidth}));
+  assert.ok(bounds.left>=bounds.parent-1,'zoom must retain the left edge');assert.ok(bounds.overflow,'zoom must expose horizontal scrolling');
   await page.screenshot({path:path.join(out,'answer-image-'+mode+'.png')});
   await page.keyboard.press('Escape');await dialog.waitFor({state:'detached'});await page.waitForTimeout(350);
   assert.ok(await photo.isVisible());assert.ok(Math.abs(await page.evaluate(()=>scrollY)-before)<100);
