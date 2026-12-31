@@ -1,0 +1,57 @@
+name: Paired Lighthouse comparison
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      baseline_url:
+        description: Baseline HTTPS origin
+        required: true
+        default: https://smartpyq-project.vercel.app
+      candidate_url:
+        description: Candidate Vercel preview HTTPS origin
+        required: true
+permissions:
+  contents: read
+jobs:
+  compare:
+    # The initial audit has a verified preview of commit 1d3d2f8 (same app
+    # source as this audit-only commit). Future comparisons are manual, so
+    # reviewers explicitly choose the exact deployment to benchmark.
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'audit/performance'
+    name: Paired Lighthouse (${{ matrix.factor }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        factor: [mobile, desktop]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: browser-actions/setup-chrome@v1
+        id: chrome
+      - name: Compare three cold runs per route and deployment
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+          AUDIT_FORM_FACTOR: ${{ matrix.factor }}
+          BASELINE_URL: ${{ inputs.baseline_url || 'https://smartpyq-project.vercel.app' }}
+          CANDIDATE_URL: ${{ inputs.candidate_url || 'https://smartpyq-project-4ustmh2kq-sumer7.vercel.app' }}
+          AUDIT_OUTPUT: reports
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/paired-lighthouse"
+          cp smartpyq-frontend/tests/lighthouse-compare.mjs "$RUNNER_TEMP/paired-lighthouse/"
+          cd "$RUNNER_TEMP/paired-lighthouse"
+          npm install --no-audit --no-fund lighthouse@13.9.1 chrome-launcher@1.2.3
+          node lighthouse-compare.mjs | tee comparison.log
+          grep '^MEDIAN' comparison.log >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: paired-lighthouse-${{ matrix.factor }}
+          path: |
+            ${{ runner.temp }}/paired-lighthouse/reports/
+            ${{ runner.temp }}/paired-lighthouse/comparison.log
