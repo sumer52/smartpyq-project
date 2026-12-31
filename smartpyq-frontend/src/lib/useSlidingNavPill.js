@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
-import { animate } from 'framer-motion';
+import { springStep } from './nativeSpring';
 import { spring, usePrefersReducedMotion } from './motion';
 
 // A fixed-size capsule is translated and scaled on the compositor. A new
@@ -7,13 +7,14 @@ import { spring, usePrefersReducedMotion } from './motion';
 export function useSlidingNavPill(value, variant) {
   const navRef = useRef(null);
   const geometry = useRef(null);
-  const controls = useRef([]);
+  const frame = useRef(0);
+  const velocity = useRef({x:0,y:0,w:0,h:0});
   const reduced = usePrefersReducedMotion();
   useLayoutEffect(() => {
     const nav = navRef.current;
     const pill = nav?.querySelector('.sliding-nav__pill');
     if (!nav || !pill) return;
-    const stop = () => { controls.current.forEach(c => c.stop()); controls.current = []; };
+    const stop = () => { cancelAnimationFrame(frame.current); frame.current = 0; };
     const paint = () => {
       const g = geometry.current;
       pill.style.transform = `translate3d(${g.x}px,${g.y}px,0) scale(${g.w/g.baseW},${g.h/g.baseH})`;
@@ -24,11 +25,30 @@ export function useSlidingNavPill(value, variant) {
       const target = {x:active.offsetLeft,y:active.offsetTop,w:active.offsetWidth,h:active.offsetHeight};
       stop();
       if (!geometry.current || instant || reduced) {
+        velocity.current = {x:0,y:0,w:0,h:0};
         geometry.current = {...target,baseW:target.w,baseH:target.h};
         pill.style.width = target.w+'px'; pill.style.height = target.h+'px'; paint();
       } else {
         const g = geometry.current;
-        controls.current = Object.keys(target).map(key => animate(g[key],target[key],{...spring,onUpdate:n=>{g[key]=n;paint();}}));
+        let previous = performance.now();
+        const tick = now => {
+          const dt = Math.max(0, (now - previous) / 1000);
+          previous = now;
+          let settled = true;
+          for (const key of Object.keys(target)) {
+            const [next, speed] = springStep(g[key], velocity.current[key], target[key], dt, spring);
+            g[key] = next;
+            velocity.current[key] = speed;
+            if (Math.abs(next-target[key]) > .15 || Math.abs(speed) > 2) settled=false;
+          }
+          if (settled) {
+            Object.assign(g,target);
+            velocity.current = {x:0,y:0,w:0,h:0};
+          }
+          paint();
+          frame.current = settled ? 0 : requestAnimationFrame(tick);
+        };
+        frame.current = requestAnimationFrame(tick);
       }
       nav.dataset.pillReady = 'true';
       nav.dataset.pillAnimated = 'true';
