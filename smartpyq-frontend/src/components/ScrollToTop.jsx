@@ -8,6 +8,7 @@ export default function ScrollToTop() {
   const location = useLocation();
   const type = useNavigationType();
   const previous = useRef(location);
+  useLayoutEffect(()=>{const original=history.scrollRestoration;history.scrollRestoration='manual';return()=>{history.scrollRestoration=original;};},[]);
   useLayoutEffect(() => {
     const old=previous.current;
     const changed = old.key !== location.key;
@@ -15,16 +16,20 @@ export default function ScrollToTop() {
     if (!changed && !positions.has(location.key)) positions.set(location.key,window.scrollY);
     const target = type==='POP' ? positions.get(location.key) : undefined;
     let observer, timeout, frame, restoring = typeof target==='number' && changed;
-    const cancel=()=>{restoring=false;observer?.disconnect();clearTimeout(timeout);cancelAnimationFrame(frame);};
+    const root=document.documentElement;
+    const oldAnchor=root.style.overflowAnchor;
+    const cancel=()=>{restoring=false;observer?.disconnect();clearTimeout(timeout);cancelAnimationFrame(frame);root.style.overflowAnchor=oldAnchor;};
     const restore=()=> {
       if(!restoring)return;
       window.scrollTo({top:target,behavior:'instant'});
-      if(Math.abs(window.scrollY-target)<2)cancel();
+      // Keep correcting while a cached route or slow fixture grows. Browsers
+      // can anchor on a removed skeleton when its height changes.
     };
     if(restoring){
+      root.style.overflowAnchor='none';
       frame=requestAnimationFrame(restore);
       if(typeof ResizeObserver!=='undefined'){observer=new ResizeObserver(restore);observer.observe(document.body);}
-      timeout=setTimeout(cancel,2500);
+      timeout=setTimeout(()=>{restore();cancel();},2200);
     }else if(changed && old.pathname!==location.pathname){
       window.scrollTo({top:0,behavior:'instant'});
       document.getElementById('main-content')?.focus({preventScroll:true});
