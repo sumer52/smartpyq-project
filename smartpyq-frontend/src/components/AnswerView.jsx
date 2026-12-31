@@ -1,6 +1,7 @@
 import { tickSelection, zoomDetent } from '../lib/selectionFeedback';
 import { flushSync } from 'react-dom';
-import { usePrefersReducedMotion } from '../lib/motion';
+import { spring, usePrefersReducedMotion } from '../lib/motion';
+import { motion } from 'framer-motion';
 import React, { useState, useEffect, useId, useRef } from 'react';
 import { Dialog, DialogContent, DialogTitle, DialogClose } from '@/components/ui/dialog';
 import {
@@ -113,12 +114,14 @@ export const FormattedText = ({ text }) => {
 // ---------------------------------------------------------------------------
 const ImageLightbox = ({ src, name, open, onOpenChange, transitionName }) => {
   const [zoom, setZoom] = useState(1);
+  const reduced = usePrefersReducedMotion();
+  const scrollArea = useRef(null);
   const currentZoom=useRef(1);
   const changeZoom=(value)=>{
     const next=zoomDetent(value);
     if(next!==currentZoom.current){currentZoom.current=next;setZoom(next);tickSelection();}
   };
-  useEffect(() => { if (open) {currentZoom.current=1;setZoom(1);} }, [open]);
+  useEffect(() => { if (open) {currentZoom.current=1;setZoom(1);scrollArea.current?.scrollTo(0,0);} }, [open]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -139,10 +142,11 @@ const ImageLightbox = ({ src, name, open, onOpenChange, transitionName }) => {
               aria-label="Close image viewer"><XMarkIcon className="h-4 w-4" /></DialogClose>
           </div>
         </div>
-        <div className="flex-1 overflow-auto flex items-start justify-center p-4 min-h-[60vh]"
+        <div ref={scrollArea} className="flex-1 overflow-auto flex items-start justify-start p-4 min-h-[60vh]"
           onWheel={(e) => { if (e.ctrlKey) { e.preventDefault(); changeZoom(currentZoom.current-Math.sign(e.deltaY)*.25); } }}>
-          <img src={src} alt={name || 'Teacher answer'} style={{ transform: `scale(${zoom})`, viewTransitionName: transitionName }}
-            className="max-w-full origin-top transition-transform duration-150 rounded-lg shadow-2xl" />
+          <motion.img src={src} alt={name || 'Teacher answer'} style={{ viewTransitionName: transitionName }}
+            animate={{ scale: zoom }} transition={reduced ? { duration: 0 } : spring}
+            className="max-w-full origin-top-left rounded-lg shadow-2xl" />
         </div>
       </DialogContent>
     </Dialog>
