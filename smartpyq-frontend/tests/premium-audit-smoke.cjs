@@ -21,7 +21,7 @@ const group = {id:1,subject:'Java',frequency:3,representative_text:'Explain inhe
         if(path.endsWith('/download')) return route.fulfill({status:503,json:{detail:'Fixture preview error'},headers});
         if(path.endsWith('/repeated-questions/1')) return route.fulfill({status:503,json:{detail:'Fixture detail error'},headers});
         if(path.endsWith('/repeated-questions')) {
-          if(failure) { failure=false;return route.fulfill({status:503,json:{detail:'Fixture list error'},headers}); }
+          if(failure) { return route.fulfill({status:503,json:{detail:'Fixture list error'},headers}); }
           return route.fulfill({json:[group],headers});
         }
         return route.fulfill({json:{papers:[],questions:[],items:[],total:0},headers});
@@ -62,7 +62,7 @@ const group = {id:1,subject:'Java',frequency:3,representative_text:'Explain inhe
       await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Preview Fixture Java 2023');
       assert.equal(await preview.evaluate(el=>document.activeElement===el),true,'preview restores focus');
       await page.goto(base+'/repeated-questions');
-      await page.getByText('Could not load repeated questions. Try again.').waitFor();
+      await page.getByText('Could not load repeated questions. Try again.').waitFor();failure=false;
       await page.getByRole('button',{name:'Try again'}).click();
       const item=page.getByRole('button',{name:/Explain inheritance/});
       await item.waitFor();

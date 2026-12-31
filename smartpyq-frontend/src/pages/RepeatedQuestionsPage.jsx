@@ -1,3 +1,5 @@
+import TabContent from '../components/ui/TabContent';
+import HoldConfirm from '../components/ui/HoldConfirm';
 import StudyCallout from '../components/chat/StudyCallout';
 import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
@@ -18,6 +20,7 @@ const RepeatedQuestionsPage = () => {
   const [detailError, setDetailError] = useState('');
   const [historyError, setHistoryError] = useState('');
   const [deleting, setDeleting] = useState(null);
+  const [deleteTarget,setDeleteTarget]=useState(null);
   const [deleteNotice, setDeleteNotice] = useState('');
   const [subjectOptions, setSubjectOptions] = useState([]);
   const groupsSequence = useRef(0);
@@ -92,13 +95,13 @@ const RepeatedQuestionsPage = () => {
   };
 
   const handleDeleteAnalysis = async (id) => {
-    if (deleting !== null || !window.confirm('Delete this analysis? This cannot be undone.')) return;
+    if (deleting !== null) throw new Error('Deletion already in progress');
     setDeleting(id); setDeleteNotice('');
     try {
       await api.deleteAnalysis(id);
       setAnalyses(prev => prev.filter(a => a.id !== id));
       setDeleteNotice('Analysis deleted.');
-    } catch { setDeleteNotice('Could not delete the analysis. Please try again.'); }
+    } catch (error) { setDeleteNotice('Could not delete the analysis. Please try again.'); throw error; }
     finally { setDeleting(null); }
   };
 
@@ -113,6 +116,7 @@ const RepeatedQuestionsPage = () => {
 
   return (
     <div className="min-h-screen">
+      {deleteTarget!==null&&<HoldConfirm action={{title:'Delete this analysis?',description:'This action cannot be undone.',run:()=>handleDeleteAnalysis(deleteTarget)}} onClose={()=>setDeleteTarget(null)}/>}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
           <h1 className="text-3xl font-bold text-white mb-2">Question <span className="text-brand-gradient">Insights</span></h1>
@@ -122,9 +126,9 @@ const RepeatedQuestionsPage = () => {
         <StudyCallout title="Review repeated questions with AI" description="Explore historical repeats and study priorities in a conversation." mode="analysis" prompt={subjectFilter ? "Analyze " + subjectFilter : ""} label="Open AI analysis" />
         <SectionTabs items={[{ id: 'repeated', label: 'Repeated questions' }, { id: 'history', label: 'Analysis history' }]}
           value={tab} onChange={setTab} id="insights" label="Question insights" className="mb-6" />
-        <section role="tabpanel" id={`insights-panel-${tab === 'repeated' ? 'history' : 'repeated'}`}
-          aria-labelledby={`insights-tab-${tab === 'repeated' ? 'history' : 'repeated'}`} hidden />
 
+
+        <TabContent value={tab} index={tab==='repeated'?0:1}>
         {tab === 'repeated' ? (
           <section role="tabpanel" id="insights-panel-repeated" aria-labelledby="insights-tab-repeated" tabIndex={0} className="premium-tab-panel">
             {/* Subject Filter */}
@@ -240,7 +244,7 @@ const RepeatedQuestionsPage = () => {
                           <button onClick={() => { setTab('repeated'); }}
                             className="text-brand-400 hover:text-brand-300 text-sm">View Questions</button>
                         )}
-                        <button onClick={() => handleDeleteAnalysis(a.id)} disabled={deleting !== null}
+                        <button onClick={() => setDeleteTarget(a.id)} disabled={deleting !== null}
                           className="text-gray-400 hover:text-red-400 text-sm min-h-[44px]">{deleting === a.id ? 'Deleting…' : 'Delete'}</button>
                       </div>
                     </div>
@@ -250,6 +254,7 @@ const RepeatedQuestionsPage = () => {
             )}
           </section>
         )}
+        </TabContent>
       </div>
     </div>
   );

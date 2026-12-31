@@ -2387,3 +2387,8 @@ html { color-scheme: dark; }
 :where(.btn,.premium-tabs button,.sheet-handle,.ai-send):focus-visible { outline:2px solid #d2bbff;outline-offset:3px; }
 
 .number-roll__visual [data-digit]::before { content:attr(data-digit); }
+
+.motion-handoff > :nth-child(n+7) { animation:none; }
+@supports(content-visibility:auto) {
+  .paper-result-reservation { content-visibility:auto; contain-intrinsic-size:auto 152px; }
+}

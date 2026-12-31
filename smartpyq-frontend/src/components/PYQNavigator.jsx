@@ -561,8 +561,8 @@ const PYQNavigator = () => {
       ? `${paperTotal} paper${paperTotal === 1 ? ' matches' : 's match'} your search`
       : [displayName(stream?.name), displayName(specialization?.name), prettySemester(semester?.name), yearParam].filter(Boolean).join(' / ');
     return (
-      <motion.div className="space-y-6" variants={container} initial="hidden" animate="visible" exit="exit">
-        <motion.div variants={card} className="bg-linear-to-r from-brand-500 to-accent-600 rounded-2xl p-6 text-white">
+      <div className="space-y-6">
+        <div className="bg-surface-container border border-white/10 rounded-xl p-6 text-white">
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0">
               <h3 className="text-2xl font-bold truncate">{heading}</h3>
@@ -573,7 +573,7 @@ const PYQNavigator = () => {
               <div className="text-brand-100 text-sm">Paper{paperTotal === 1 ? '' : 's'}</div>
             </div>
           </div>
-        </motion.div>
+        </div>
 
         {paperError && (
           <ErrorState
@@ -599,7 +599,7 @@ const PYQNavigator = () => {
           <div className={`grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 ${papersHandoff.arrived ? "motion-handoff" : ""}`}>
             {papers.map((paper,index) => (
               <SpotlightCard key={paper.id} className="group paper-result-reservation bg-white/5 border border-white/10 rounded-xl p-4" style={{"--handoff-index":Math.min(index,5)}} spotlightColor="rgba(210,187,255,0.1)">
-                <motion.div variants={card}>
+                <div>
                   <h4 className="font-semibold mb-2 line-clamp-2">
                     <Link
                       to={`/paper/${paper.id}`} viewTransition
@@ -628,12 +628,12 @@ const PYQNavigator = () => {
                       <Eye className="h-4 w-4" />
                     </button>
                   </div>
-                </motion.div>
+                </div>
               </SpotlightCard>
             ))}
           </div>
         )}
-      </motion.div>
+      </div>
     );
   };
 
