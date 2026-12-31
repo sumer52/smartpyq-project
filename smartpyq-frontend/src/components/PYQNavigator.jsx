@@ -4,7 +4,7 @@ import StudyCallout from './chat/StudyCallout';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Search, BookOpen, Calendar, GraduationCap, FileText, Download, Eye, Flame, CheckSquare, Loader2, X } from 'lucide-react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { getStreamIcon } from '../data/streamIcons';
 import { useAcademicContext } from '../contexts/AcademicContext';
 import { academicScope, levelKey, listScopedPapers, mergeAcademicCatalog, rememberAcademicCatalog, validateCatalog, yearCountsFor } from '../lib/academicCatalog';
@@ -13,7 +13,8 @@ import SpotlightCard from './ui/SpotlightCard';
 import MagneticButton from './ui/MagneticButton';
 import { Skeleton } from './ui/Loaders';
 import { ErrorState, LoadingState } from './feedback/States';
-import { Dialog, DialogContent, DialogTitle } from './ui/dialog';
+import { Dialog, DialogTitle } from './ui/dialog';
+import PaperSheet from './ui/PaperSheet';
 
 // ---------------------------------------------------------------------------
 // URL contract
@@ -70,6 +71,7 @@ const writeCachedCatalog = (catalog) => {
 const PYQNavigator = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const { selection, hasContext } = useAcademicContext();
 
   // Start from the bundled course tree (and the last cached counts), so the
@@ -96,7 +98,17 @@ const PYQNavigator = () => {
   const [yearsReload, setYearsReload] = useState(0);
 
   const [queryDraft, setQueryDraft] = useState(searchParams.get('q') || '');
-  const [previewPaper, setPreviewPaper] = useState(null);
+  const previewId=searchParams.get('preview');
+  const previewPaper=papers.find(p=>String(p.id)===previewId)||null;
+  const openPreview=(paper,trigger)=>{
+    previewTrigger.current=trigger;
+    const next=new URLSearchParams(searchParams);next.set('preview',String(paper.id));
+    setSearchParams(next,{state:{...location.state,previewOpenedHere:true},preventScrollReset:true});
+  };
+  const closePreview=()=>{
+    if(location.state?.previewOpenedHere)navigate(-1);
+    else{const next=new URLSearchParams(searchParams);next.delete('preview');setSearchParams(next,{replace:true,preventScrollReset:true});}
+  };
   const previewTrigger = useRef(null);
   const [previewUrl, setPreviewUrl] = useState(null);
   const [previewError, setPreviewError] = useState('');
@@ -612,7 +624,7 @@ const PYQNavigator = () => {
                         state: { context: { stream: paper.stream, semester: paper.semester, subject: paper.subject, years: [paper.year] } },
                       });
                     }}><Flame className="h-4 w-4" /> <span>Analyze</span></button>
-                    <button className="btn btn-icon btn-sm btn-secondary" onClick={(e) => { e.stopPropagation(); previewTrigger.current = e.currentTarget; setPreviewPaper(paper); }} aria-label={`Preview ${paper.title}`}>
+                    <button className="btn btn-icon btn-sm btn-secondary" onClick={(e) => { e.stopPropagation(); openPreview(paper,e.currentTarget); }} aria-label={`Preview ${paper.title}`}>
                       <Eye className="h-4 w-4" />
                     </button>
                   </div>
@@ -748,14 +760,13 @@ const PYQNavigator = () => {
         </AnimatePresence>
       </div>
 
-      <Dialog open={Boolean(previewPaper)} onOpenChange={open => { if (!open) setPreviewPaper(null); }}>
+      <Dialog open={Boolean(previewPaper)} onOpenChange={open => { if (!open) closePreview(); }}>
         {previewPaper && (
-          <DialogContent aria-describedby={undefined} hideClose
-            onCloseAutoFocus={event => { event.preventDefault(); previewTrigger.current?.focus(); }}
-            className="!w-[calc(100%-1rem)] !max-w-4xl !h-[85dvh] !p-0 !gap-0 !flex !flex-col overflow-hidden !bg-surface-container">
+          <PaperSheet onClose={closePreview} onCloseAutoFocus={event => { event.preventDefault(); previewTrigger.current?.focus(); }}>
+            {close => <>
               <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-white/10">
                 <DialogTitle className="min-w-0 break-words">{previewPaper.title}</DialogTitle>
-                <button type="button" onClick={() => setPreviewPaper(null)} className="btn btn-icon btn-secondary shrink-0" aria-label="Close preview"><X className="h-5 w-5" aria-hidden="true" /></button>
+                <button type="button" onClick={close} className="btn btn-icon btn-secondary shrink-0" aria-label="Close preview"><X className="h-5 w-5" aria-hidden="true" /></button>
               </div>
               <div className="flex-1 min-h-0 overflow-hidden rounded-b-2xl">
                 {previewUrl ? <iframe src={previewUrl} className="w-full h-full border-0" title={previewPaper.title} /> : previewError ? (
@@ -764,7 +775,8 @@ const PYQNavigator = () => {
                   <LoadingState label="Loading paper preview…" rows={3} className="m-4 !w-auto" />
                 )}
               </div>
-          </DialogContent>
+            </>}
+          </PaperSheet>
         )}
       </Dialog>
     </div>

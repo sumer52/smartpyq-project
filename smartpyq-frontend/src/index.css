@@ -2368,3 +2368,7 @@ html { color-scheme: dark; }
 .number-roll__visual { display:inline-flex; align-items:baseline; vertical-align:baseline; }
 .number-roll__slot { position:relative; display:inline-block; width:1ch; height:1.1em; line-height:1.1; overflow:hidden; vertical-align:baseline; }
 .number-roll__slot > span { position:absolute; inset:0; text-align:center; }
+
+.paper-mobile-sheet { height:85dvh; padding-bottom:env(safe-area-inset-bottom,0px); }
+.sheet-handle { width:100%; min-height:44px; display:grid; place-items:center; touch-action:none; cursor:grab; flex-shrink:0; }
+.sheet-handle span { width:40px;height:4px;border-radius:999px;background:#958da1; }
