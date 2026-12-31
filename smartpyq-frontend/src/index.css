@@ -2392,3 +2392,17 @@ html { color-scheme: dark; }
 @supports(content-visibility:auto) {
   .paper-result-reservation { content-visibility:auto; contain-intrinsic-size:auto 152px; }
 }
+
+/* No JS animation work on browsers with native scroll timelines. */
+.scroll-progress { transform: scaleX(0); }
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    animation: smartpyq-scroll-progress linear both;
+    animation-timeline: scroll(root block);
+  }
+  @keyframes smartpyq-scroll-progress {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+}
+@media (prefers-reduced-motion: reduce) { .scroll-progress { display: none; } }

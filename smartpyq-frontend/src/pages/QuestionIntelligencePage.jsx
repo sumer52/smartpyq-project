@@ -193,16 +193,16 @@ const QuestionIntelligencePage = () => {
         <div className={card + ' mb-6'}>
           <div className="flex flex-wrap items-end gap-3">
             <div>
-              <p className={label}>Subject</p>
-              <input value={subject} onChange={(e) => setSubject(e.target.value)}
+              <label htmlFor="intelligence-subject" className={label}>Subject</label>
+              <input id="intelligence-subject" value={subject} onChange={(e) => setSubject(e.target.value)}
                 list="ai-subjects" placeholder="e.g. Data Structures" className={input + ' w-56'} />
               <datalist id="ai-subjects">
                 {(coverage?.subjects || []).map((s) => <option key={s} value={s} />)}
               </datalist>
             </div>
             <div>
-              <p className={label}>Semester</p>
-              <input value={semester} onChange={(e) => setSemester(e.target.value)}
+              <label htmlFor="intelligence-semester" className={label}>Semester</label>
+              <input id="intelligence-semester" value={semester} onChange={(e) => setSemester(e.target.value)}
                 placeholder="e.g. sem3" className={input + ' w-40'} />
             </div>
             <button onClick={loadInsights} disabled={loadingInsights} className="btn btn-primary disabled:opacity-50">
@@ -269,10 +269,10 @@ const QuestionIntelligencePage = () => {
           <Card title="Similar question finder"
             subtitle="Enter a question to see related corpus questions with a relation label and its match evidence.">
             <form onSubmit={runSearch} className="flex flex-wrap gap-2 mb-4">
-              <input value={query} onChange={(e) => setQuery(e.target.value)}
+              <input aria-label="Question to find similar matches" value={query} onChange={(e) => setQuery(e.target.value)}
                 placeholder="e.g. significance of the statue in Lawley Road"
                 className={input + ' flex-1 min-w-[16rem]'} />
-              <select value={strategy} onChange={(e) => setStrategy(e.target.value)} className={input}>
+              <select aria-label="Question matching strategy" value={strategy} onChange={(e) => setStrategy(e.target.value)} className={input}>
                 <option value="hybrid">Hybrid (RRF)</option>
                 <option value="keyword">Keyword (BM25)</option>
                 <option value="semantic">Similarity ranking</option>
@@ -388,11 +388,11 @@ const QuestionIntelligencePage = () => {
             <Card title="Year comparison & pattern summary"
               subtitle="Compare two observed years, or build a summary from the selected corpus.">
               <div className="flex flex-wrap gap-2 mb-3">
-                <select value={yearA} onChange={(e) => setYearA(e.target.value)} className={input}>
+                <select aria-label="First comparison year" value={yearA} onChange={(e) => setYearA(e.target.value)} className={input}>
                   <option value="">Year A</option>
                   {years.map((y) => <option key={y} value={y}>{y}</option>)}
                 </select>
-                <select value={yearB} onChange={(e) => setYearB(e.target.value)} className={input}>
+                <select aria-label="Second comparison year" value={yearB} onChange={(e) => setYearB(e.target.value)} className={input}>
                   <option value="">Year B</option>
                   {years.map((y) => <option key={y} value={y}>{y}</option>)}
                 </select>
@@ -436,7 +436,7 @@ const QuestionIntelligencePage = () => {
           <Card title="Ask about the corpus"
             subtitle="Answers are extractive and cite reviewed questions, or the response abstains. No solution is invented.">
             <form onSubmit={runAsk} className="flex flex-wrap gap-2 mb-3">
-              <input value={askQuestion} onChange={(e) => setAskQuestion(e.target.value)}
+              <input aria-label="Question to ask from the corpus" value={askQuestion} onChange={(e) => setAskQuestion(e.target.value)}
                 placeholder="e.g. What does the paper ask about the statue?"
                 className={input + ' flex-1 min-w-[16rem]'} />
               <button disabled={asking || !askQuestion.trim()} className="btn btn-primary disabled:opacity-50">

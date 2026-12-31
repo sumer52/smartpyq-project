@@ -122,7 +122,7 @@ const ReportIssuePage = () => {
       <section className="relative py-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
             className="text-center mb-16"
@@ -139,7 +139,7 @@ const ReportIssuePage = () => {
           </motion.div>
           {/* Issue Categories */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
             className="mb-12"
@@ -185,7 +185,7 @@ const ReportIssuePage = () => {
           </motion.div>
           {/* Report Form */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.4 }}
             className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-2xl p-8"
@@ -385,7 +385,7 @@ const ReportIssuePage = () => {
               {/* Submit Status */}
               {submitStatus && (
                 <motion.div
-                  initial={{ opacity: 0, y: -10 }}
+                  initial={false}
                   animate={{ opacity: 1, y: 0 }}
                   className={`p-4 rounded-lg text-center ${
                     submitStatus === 'success'
@@ -417,14 +417,14 @@ const ReportIssuePage = () => {
           </motion.div>
           {/* Help Text */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.6 }}
             className="mt-8 text-center"
           >
             <p className="text-gray-400 text-sm">
               For urgent issues, please contact our support team directly at{' '}
-              <a href="mailto:smartpyq@gmail.com" className="text-brand-400 hover:text-brand-300">
+              <a href="mailto:smartpyq@gmail.com" className="text-brand-400 hover:text-brand-300 underline underline-offset-2">
                 smartpyq@gmail.com
               </a>
             </p>

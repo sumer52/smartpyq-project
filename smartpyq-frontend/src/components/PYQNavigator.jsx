@@ -394,7 +394,7 @@ const PYQNavigator = () => {
           </button>
         </div>
       )}
-      <motion.div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" variants={container} initial="hidden" animate="visible" exit="exit">
+      <motion.div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" variants={container} initial={false} animate="visible" exit="exit">
         {catalog.streams.map((s) => {
           const StreamIcon = getStreamIcon(s.name);
           return (
@@ -423,7 +423,7 @@ const PYQNavigator = () => {
   };
 
   const renderSpecializations = () => (
-    <motion.div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" variants={container} initial="hidden" animate="visible" exit="exit">
+    <motion.div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" variants={container} initial={false} animate="visible" exit="exit">
       {stream.specializations.map((spec) => (
         <motion.button
           key={spec.name || 'unspecified'}
@@ -442,7 +442,7 @@ const PYQNavigator = () => {
   );
 
   const renderSemesters = () => (
-    <motion.div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4" variants={container} initial="hidden" animate="visible" exit="exit">
+    <motion.div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4" variants={container} initial={false} animate="visible" exit="exit">
       {specialization.semesters.map((sem) => (
         <motion.button
           key={sem.name || 'unspecified'}
@@ -463,7 +463,7 @@ const PYQNavigator = () => {
   );
 
   const renderSubjects = () => (
-    <motion.div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" variants={container} initial="hidden" animate="visible" exit="exit">
+    <motion.div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" variants={container} initial={false} animate="visible" exit="exit">
       {semester.subjects.map((sub) => (
         <motion.button
           key={sub.name || 'unspecified'}
@@ -501,7 +501,7 @@ const PYQNavigator = () => {
             <MagneticButton className="btn btn-primary" onClick={() => navigate('/my-papers')}>Upload a paper</MagneticButton>
           </div>
         ) : (
-          <motion.div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-3" variants={container} initial="hidden" animate="visible" exit="exit">
+          <motion.div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-3" variants={container} initial={false} animate="visible" exit="exit">
             {years.map((year) => {
               const isSelected = selectedYears.includes(year);
               const count = yearCounts[year];
@@ -641,10 +641,10 @@ const PYQNavigator = () => {
     <div className="min-h-screen py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-8">
-          <motion.h1 className="text-4xl md:text-5xl font-bold text-brand-300 mb-4" initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>Papers</motion.h1>
-          <motion.p className="text-xl text-gray-400 max-w-3xl mx-auto" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }}>
+          <h1 className="text-4xl md:text-5xl font-bold text-brand-300 mb-4">Papers</h1>
+          <p className="text-xl text-gray-400 max-w-3xl mx-auto">
             Search every paper by subject, year, or course — or browse the library below
-          </motion.p>
+          </p>
         </div>
 
         {/* One search box that finds papers directly (no tree required). */}
@@ -747,7 +747,7 @@ const PYQNavigator = () => {
         </div>
         )}
 
-        <motion.h2 className="text-2xl md:text-3xl font-bold text-white text-center mb-8" key={level} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>{title}</motion.h2>
+        <motion.h2 className="text-2xl md:text-3xl font-bold text-white text-center mb-8" key={level} initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>{title}</motion.h2>
 
         <AnimatePresence mode="sync">
           {level === 'search' && renderPapers()}
