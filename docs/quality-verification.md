@@ -42,6 +42,23 @@ The admin login intentionally is not crawlable; the 66 SEO score is expected and
 - The workflow runs Chromium, Firefox and WebKit with deterministic fixtures and separately benchmarks the live production origin. The fixture checks do not establish production admin authentication or production data integrity. Full manual screen-reader/device testing and real production-admin sign-in remain separate.
 - Lighthouse runs on pull requests target the currently deployed **production** version, not the candidate branch. After deployment, run the same workflow again for a fresh live result. CI artifacts preserve raw reports and browser evidence. No 100-performance claim is made.
 
+## GitHub-hosted production baseline (PR #30)
+
+[Run 52865454679](https://github.com/sumer52/smartpyq-project/actions/runs/52865454679) used an isolated GitHub-hosted runner for each Lighthouse device and completed all 16 production measurements before the candidate was merged. Prefer this baseline over the earlier proxy run when comparing subsequent CI runs.
+
+| Route | Mobile performance | Desktop performance | Accessibility M/D | Best practices M/D | SEO M/D |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `/` | 98 | 96 | 100/100 | 100/100 | 100/100 |
+| `/pyq` | 88 | 85 | 100/100 | 100/100 | 100/100 |
+| `/search?q=Java` | 88 | 88 | 100/100 | 100/100 | 100/100 |
+| `/ai` | 91 | 97 | 100/100 | 100/100 | 100/100 |
+| `/practice` | 88 | 86 | 100/100 | 100/100 | 100/100 |
+| `/repeated-questions` | 87 | 87 | 100/100 | 100/100 | 100/100 |
+| `/profile` | 94 | 94 | 100/100 | 100/100 | 100/100 |
+| `/admin/login` | 95 | 95 | 100/100 | 100/100 | 66/66 |
+
+All 174 browser route/viewport checks passed in Chromium, Firefox and WebKit with fixtures. Chromium and Firefox admin flows passed; the initial WebKit admin test interrupted navigation before the upload route was ready. The test now waits for the actual upload heading and enabled file input instead of the persistent layout. A fresh run is required to confirm that fix. These checks do not constitute manual WCAG certification or access to real production admin data.
+
 ## Re-run
 
 See `.github/workflows/quality-verification.yml`. The cross-browser audit writes per-engine JSON; Lighthouse writes raw JSON reports. Production admin workflows are not invoked by these jobs.

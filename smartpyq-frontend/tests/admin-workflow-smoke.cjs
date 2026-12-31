@@ -84,8 +84,13 @@ const library = [
  await p.getByText('Fixture rejected',{exact:true}).waitFor();
  await p.getByRole('link',{name:'Manage Answers'}).click();
  await p.getByRole('heading',{name:'Answer Management'}).waitFor();
+ // Wait for the authenticated upload route itself to render; the persistent
+ // layout alone can appear before the lazy route and auth guard settle.
  await p.goto(base+'/admin/upload');
- await p.locator('#main-content').waitFor();
+ await p.getByRole('heading',{name:/Add a Question Paper/i}).waitFor();
+ const fileInput=p.getByLabel(/Choose one question paper PDF/);
+ await fileInput.waitFor({state:'attached'});
+ assert.ok(await fileInput.isEnabled());
  await p.waitForURL('**/admin/upload');
  await p.goto(base+'/admin');
  await p.getByRole('button',{name:'Logout',exact:true}).click();
