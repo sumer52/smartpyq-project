@@ -589,7 +589,7 @@ const PYQNavigator = () => {
                 <motion.div variants={card}>
                   <h4 className="font-semibold mb-2 line-clamp-2">
                     <Link
-                      to={`/paper/${paper.id}`}
+                      to={`/paper/${paper.id}`} viewTransition
                       className="text-white group-hover:text-brand-300 transition-colors"
                     >
                       {paper.title}

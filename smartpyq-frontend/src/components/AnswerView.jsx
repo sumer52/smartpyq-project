@@ -1,4 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import { flushSync } from 'react-dom';
+import { usePrefersReducedMotion } from '../lib/motion';
+import React, { useState, useEffect, useId } from 'react';
 import { Dialog, DialogContent, DialogTitle, DialogClose } from '@/components/ui/dialog';
 import {
   PhotoIcon, DocumentTextIcon, DocumentIcon, ArrowsPointingOutIcon,
@@ -108,7 +110,7 @@ export const FormattedText = ({ text }) => {
 // Image lightbox with zoom (buttons + wheel), pan-reset, ESC/backdrop close.
 // Built on shadcn Dialog (Radix): focus trap, scroll lock, aria wiring.
 // ---------------------------------------------------------------------------
-const ImageLightbox = ({ src, name, open, onOpenChange }) => {
+const ImageLightbox = ({ src, name, open, onOpenChange, transitionName }) => {
   const [zoom, setZoom] = useState(1);
   // Reset zoom each time the lightbox opens.
   useEffect(() => { if (open) setZoom(1); }, [open]);
@@ -134,7 +136,7 @@ const ImageLightbox = ({ src, name, open, onOpenChange }) => {
         </div>
         <div className="flex-1 overflow-auto flex items-start justify-center p-4 min-h-[60vh]"
           onWheel={(e) => { if (e.ctrlKey) { e.preventDefault(); setZoom(z => Math.min(4, Math.max(0.5, +(z - e.deltaY * 0.002).toFixed(2)))); } }}>
-          <img src={src} alt={name || 'Teacher answer'} style={{ transform: `scale(${zoom})` }}
+          <img src={src} alt={name || 'Teacher answer'} style={{ transform: `scale(${zoom})`, viewTransitionName: transitionName }}
             className="max-w-full origin-top transition-transform duration-150 rounded-lg shadow-2xl" />
         </div>
       </DialogContent>
@@ -178,6 +180,14 @@ const PdfModal = ({ src, name, open, onOpenChange }) => {
 // ---------------------------------------------------------------------------
 const AnswerView = ({ answer, answerUrl }) => {
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const imageTransitionName='answer-image-'+useId().replaceAll(':','');
+  const reduce=usePrefersReducedMotion();
+  const changeLightbox=(open)=>{
+    if(open===lightboxOpen)return;
+    if(!reduce && typeof document.startViewTransition==='function'){
+      document.startViewTransition(()=>flushSync(()=>setLightboxOpen(open)));
+    }else setLightboxOpen(open);
+  };
   const [pdfOpen, setPdfOpen] = useState(false);
 
   if (!answer || !answer.answer_type) {
@@ -206,10 +216,10 @@ const AnswerView = ({ answer, answerUrl }) => {
         <p className="text-green-400 text-xs font-semibold mb-3 flex items-center gap-1.5">
           <PhotoIcon className="h-4 w-4" /> ANSWER · uploaded image
         </p>
-        <button onClick={() => setLightboxOpen(true)} className="group block w-full" aria-label="View answer image">
+        <button onClick={() => changeLightbox(true)} className="group block w-full" aria-label="View answer image">
           <div className="relative rounded-lg overflow-hidden border border-white/10 bg-white/5 max-h-80">
             <img src={src} alt={answer.answer_file_name || 'Teacher answer'}
-              className="w-full h-full object-contain max-h-80 group-hover:scale-[1.02] transition-transform duration-200" />
+              style={{viewTransitionName:!lightboxOpen?imageTransitionName:undefined}} className="w-full h-full object-contain max-h-80" />
             <div className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/30 transition-colors">
               <span className="opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/60 text-white text-xs">
                 <ArrowsPointingOutIcon className="h-4 w-4" /> Click to zoom
@@ -222,7 +232,7 @@ const AnswerView = ({ answer, answerUrl }) => {
           {answer.answer_file_size ? <span>{(answer.answer_file_size / 1024).toFixed(0)} KB</span> : null}
         </div>
         <ImageLightbox src={src} name={answer.answer_file_name}
-          open={lightboxOpen} onOpenChange={setLightboxOpen} />
+          open={lightboxOpen} onOpenChange={changeLightbox} transitionName={imageTransitionName} />
       </div>
     );
   }
