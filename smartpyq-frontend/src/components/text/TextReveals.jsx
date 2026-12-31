@@ -1,3 +1,4 @@
+import NumberRoll from '../ui/NumberRoll';
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, useInView, useMotionValue, useSpring, animate } from 'framer-motion';
 import { EASE, EASE_OUT, D, useReducedMotionSafe } from '../../lib/motion';
@@ -79,30 +80,9 @@ export const GradientKeyword = ({ children, className = '', active = true, glow 
  * no-JS environments and animates 0 -> value once in view. Optional
  * `suffix`/`prefix` and gradient styling via `gradient`.
  */
-export const AnimatedCounter = ({ value, duration = 0.35, prefix = '', suffix = '', gradient = true, className = '' }) => {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, amount: 0.6 });
-  const reduced = useReducedMotionSafe();
-  const [display, setDisplay] = useState(value);
-  const current = useRef(value);
-
-  useEffect(() => {
-    if (!inView || reduced) { current.current = value; setDisplay(value); return; }
-    if (current.current === value) return;
-    const controls = animate(current.current, value, {
-      duration,
-      ease: EASE_OUT,
-      onUpdate: (v) => { current.current = Math.round(v); setDisplay(current.current); },
-    });
-    return () => controls.stop();
-  }, [inView, value, duration, reduced]);
-
-  return (
-    <span ref={ref} className={`stat-value ${gradient ? 'stat-value--gradient' : ''} ${className}`}>
-      {prefix}{(reduced ? value : display).toLocaleString()}{suffix}
-    </span>
-  );
-};
+export const AnimatedCounter = ({value,prefix='',suffix='',className=''}) => (
+  <span className={`stat-value ${className}`}>{prefix}<NumberRoll value={value}/>{suffix}</span>
+);
 
 /**
  * Hover-grow underline for text links. Pure CSS driven (`.link-underline`),

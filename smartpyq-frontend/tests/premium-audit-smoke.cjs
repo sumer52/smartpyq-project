@@ -13,7 +13,7 @@ const group = {id:1,subject:'Java',frequency:3,representative_text:'Explain inhe
       const context = await browser.newContext({viewport:{width,height},hasTouch:width<768,isMobile:width<768,reducedMotion:reduced?'reduce':'no-preference',serviceWorkers:'block'});
       let failure = true;
       await context.addInitScript(p => localStorage.setItem('smartpyq.savedPapers.v1',JSON.stringify([p])),paper);
-      await context.route('https://smartpyq-backend.onrender.com/**',async route => {
+      await context.route((process.env.SMARTPYQ_FIXTURE_API || 'https://smartpyq-backend.onrender.com/**'),async route => {
         const path = new URL(route.request().url()).pathname;
         const headers = {'access-control-allow-origin':'*'};
         if(path.endsWith('/papers/catalog')) return route.fulfill({json:catalog,headers});
@@ -21,7 +21,7 @@ const group = {id:1,subject:'Java',frequency:3,representative_text:'Explain inhe
         if(path.endsWith('/download')) return route.fulfill({status:503,json:{detail:'Fixture preview error'},headers});
         if(path.endsWith('/repeated-questions/1')) return route.fulfill({status:503,json:{detail:'Fixture detail error'},headers});
         if(path.endsWith('/repeated-questions')) {
-          if(failure) { failure=false;return route.fulfill({status:503,json:{detail:'Fixture list error'},headers}); }
+          if(failure) { return route.fulfill({status:503,json:{detail:'Fixture list error'},headers}); }
           return route.fulfill({json:[group],headers});
         }
         return route.fulfill({json:{papers:[],questions:[],items:[],total:0},headers});
@@ -42,9 +42,9 @@ const group = {id:1,subject:'Java',frequency:3,representative_text:'Explain inhe
       assert.equal(await page.getByRole('tab',{name:'Settings'}).getAttribute('aria-selected'),'true');
       assert.equal(await page.getByRole('tabpanel').count(),1);
       const clear=page.getByRole('button',{name:'Clear saved papers'});
-      page.once('dialog',d=>d.dismiss());await clear.click();
+      await clear.click();await page.getByRole('button',{name:'Cancel'}).click();
       assert.equal(await page.getByText('1 saved',{exact:true}).count(),1,'cancel protects saved papers');
-      page.once('dialog',d=>d.accept());await clear.click();
+      await clear.click();await page.getByRole('button',{name:'Confirm action'}).press('Enter');
       await page.getByText('0 saved',{exact:true}).waitFor();
       if(reduced) {
         assert.equal(await page.locator('.premium-tab-panel').evaluate(el=>getComputedStyle(el).animationName),'none');
@@ -62,7 +62,7 @@ const group = {id:1,subject:'Java',frequency:3,representative_text:'Explain inhe
       await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Preview Fixture Java 2023');
       assert.equal(await preview.evaluate(el=>document.activeElement===el),true,'preview restores focus');
       await page.goto(base+'/repeated-questions');
-      await page.getByText('Could not load repeated questions. Try again.').waitFor();
+      await page.getByText('Could not load repeated questions. Try again.').waitFor();failure=false;
       await page.getByRole('button',{name:'Try again'}).click();
       const item=page.getByRole('button',{name:/Explain inheritance/});
       await item.waitFor();

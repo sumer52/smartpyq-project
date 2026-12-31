@@ -1,6 +1,6 @@
 import { paperStudyPrompt } from '../lib/studyLinks';
 import StudyCallout from '../components/chat/StudyCallout';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Link, useParams } from 'react-router-dom';
 import {
@@ -9,10 +9,12 @@ import {
   GraduationCap, Loader2, Search, Target,
 } from 'lucide-react';
 import api from '../lib/api';
-import { isPaperSaved, toggleSavedPaper } from '../lib/savedPapers';
+import { isPaperSaved, setPaperSaved, subscribeSavedPapers } from '../lib/savedPapers';
 import { BACKEND_URL } from '../lib/backendUrl';
 import { usePageMeta } from '../lib/seo';
+import BookmarkFill from '../components/ui/BookmarkFill';
 import GlowEffect from '../components/ui/GlowEffect';
+import { useLoadingHandoff } from '../lib/useLoadingHandoff';
 import MagneticButton from '../components/ui/MagneticButton';
 
 const prettySemester = (name) => {
@@ -36,8 +38,12 @@ const PaperPage = () => {
   const [data, setData] = useState(null);
   const [status, setStatus] = useState('loading'); // loading | ready | missing | error
   const [downloading, setDownloading] = useState(false);
+  const downloadLock=useRef(false);
   const [actionError, setActionError] = useState('');
   const [saved, setSaved] = useState(false);
+  const saveRef=useRef(false);
+  const saveVersion=useRef(0);
+  const { visible: showSkeleton, arrived } = useLoadingHandoff(status === 'loading');
 
   useEffect(() => {
     let cancelled = false;
@@ -65,12 +71,22 @@ const PaperPage = () => {
   const paper = data?.paper;
 
   useEffect(() => {
-    setSaved(paper ? isPaperSaved(paper.id) : false);
+    const sync=()=>{saveRef.current=paper ? isPaperSaved(paper.id) : false;setSaved(saveRef.current);};
+    sync(); return subscribeSavedPapers(sync);
   }, [paper]);
 
   const handleSave = () => {
     if (!paper) return;
-    setSaved(toggleSavedPaper(paper));
+    const next=!saveRef.current;
+    saveRef.current=next;setSaved(next);setActionError('');
+    const version=++saveVersion.current;
+    queueMicrotask(()=>{
+      if(version!==saveVersion.current)return;
+      try { setPaperSaved(paper,next); } catch {
+        saveRef.current=isPaperSaved(paper.id);setSaved(saveRef.current);
+        setActionError('Could not save the change on this device. Check browser storage and try again.');
+      }
+    });
   };
   const questions = data?.questions || [];
   const related = data?.related_papers || [];
@@ -120,8 +136,8 @@ const PaperPage = () => {
   });
 
   const handleDownload = useCallback(async () => {
-    if (!paper || downloading) return;
-    setDownloading(true);
+    if (!paper || downloadLock.current) return;
+    downloadLock.current=true;setDownloading(true);
     setActionError('');
     try {
       await api.authorizePaperDownload(paper.id);
@@ -129,7 +145,7 @@ const PaperPage = () => {
       console.error('Download failed:', err);
       setActionError('Download failed. Please try again in a moment.');
     } finally {
-      setDownloading(false);
+      downloadLock.current=false;setDownloading(false);
     }
   }, [paper, downloading]);
 
@@ -170,7 +186,7 @@ const PaperPage = () => {
   if (status === 'loading' || !paper) {
     return (
       <div className="min-h-screen">
-        <div className="max-w-4xl mx-auto px-4 py-10" aria-busy="true" aria-label="Loading paper">
+        <div className="max-w-4xl mx-auto px-4 py-10" aria-busy="true" aria-label="Loading paper" data-motion-skeleton={showSkeleton ? "shown" : "reserved"}>
           <SkeletonBlock className="h-4 w-48 mb-6" />
           <SkeletonBlock className="h-9 w-3/4 mb-3" />
           <SkeletonBlock className="h-4 w-1/2 mb-6" />
@@ -191,16 +207,16 @@ const PaperPage = () => {
 
   return (
     <div className="min-h-screen">
-      <div className="max-w-4xl mx-auto px-4 py-8">
+      <div className={`max-w-4xl mx-auto px-4 py-8 ${arrived ? "motion-handoff" : ""}`}>
         {/* Breadcrumb: the browsable path this paper sits on */}
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-gray-400 mb-5 flex-wrap">
-          <Link to="/pyq" className="hover:text-white transition-colors">Papers</Link>
+          <Link to="/pyq" className="touch-target hover:text-white transition-colors">Papers</Link>
           {paper.stream && (
             <>
               <ChevronRight className="h-3 w-3 shrink-0" aria-hidden="true" />
               <Link
                 to={`/pyq?stream=${encodeURIComponent(paper.stream)}`}
-                className="hover:text-white transition-colors"
+                className="touch-target hover:text-white transition-colors"
               >
                 {paper.stream}
               </Link>
@@ -209,7 +225,7 @@ const PaperPage = () => {
           {paper.subject && (
             <>
               <ChevronRight className="h-3 w-3 shrink-0" aria-hidden="true" />
-              <Link to={subjectSearchUrl} className="hover:text-white transition-colors">{paper.subject}</Link>
+              <Link to={subjectSearchUrl} className="touch-target hover:text-white transition-colors">{paper.subject}</Link>
             </>
           )}
           <ChevronRight className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -258,9 +274,7 @@ const PaperPage = () => {
                 <ExternalLink className="h-4 w-4" aria-hidden="true" /> Open PDF
               </a>
               <button type="button" onClick={handleSave} className="btn btn-secondary" aria-pressed={saved}>
-                {saved
-                  ? <BookmarkCheck className="h-4 w-4" aria-hidden="true" />
-                  : <Bookmark className="h-4 w-4" aria-hidden="true" />}
+                <BookmarkFill saved={saved} />
                 {saved ? 'Saved' : 'Save paper'}
               </button>
             </div>
@@ -298,7 +312,7 @@ const PaperPage = () => {
         </div>
 
         <div className="mb-8 -mt-6">
-          <Link to={`/report-issue?paper=${paper.id}`} className="inline-flex items-center gap-2 text-sm text-gray-400 hover:text-white min-h-[40px]">
+          <Link to={`/report-issue?paper=${paper.id}`} className="inline-flex items-center gap-2 text-sm text-gray-400 hover:text-white min-h-[44px]">
             <Flag className="h-4 w-4" aria-hidden="true" /> Report a problem with this paper
           </Link>
         </div>
@@ -316,7 +330,7 @@ const PaperPage = () => {
             <div className="bg-white/5 border border-white/10 rounded-xl p-5 text-sm text-gray-400">
               The questions inside this paper haven&apos;t been extracted yet. The PDF is still
               available above, and you can{' '}
-              <Link to={analyzeUrl} className="text-brand-300 hover:text-brand-200 underline">run an analysis</Link>{' '}
+              <Link to={analyzeUrl} className="touch-target text-brand-300 hover:text-brand-200 underline">run an analysis</Link>{' '}
               to pull out its topics.
             </div>
           ) : (
@@ -390,7 +404,7 @@ const PaperPage = () => {
         )}
 
         <div className="pt-4 border-t border-white/10">
-          <Link to="/pyq" className="inline-flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-colors">
+          <Link to="/pyq" className="touch-target inline-flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-colors">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to papers
           </Link>
         </div>

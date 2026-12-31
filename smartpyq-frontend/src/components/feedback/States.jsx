@@ -1,4 +1,5 @@
 import React from 'react';
+import { useLoadingHandoff } from '../../lib/useLoadingHandoff';
 import { AlertTriangle, Inbox, Loader2, RefreshCw } from 'lucide-react';
 
 /**
@@ -31,15 +32,17 @@ export const LoadingState = ({
   hint,
   rows = 0,
   className = '',
-}) => (
+}) => {
+  const { visible } = useLoadingHandoff(true);
+  return (
   <div
+    data-motion-skeleton={visible ? 'shown' : 'reserved'}
     className={`w-full rounded-2xl border border-white/10 bg-white/[0.03] p-6 ${className}`}
     role="status"
     aria-live="polite"
     aria-busy="true"
   >
     <div className="flex items-center justify-center gap-3 py-2">
-      <Loader2 className="h-5 w-5 animate-spin text-brand-400" aria-hidden="true" />
       <p className="text-sm text-gray-200">{label}</p>
     </div>
     {hint && <p className="mt-1 text-center text-xs text-gray-400">{hint}</p>}
@@ -51,7 +54,8 @@ export const LoadingState = ({
       </div>
     )}
   </div>
-);
+  );
+};
 
 /**
  * Failure state. Always says "Something went wrong" (unless a caller passes a

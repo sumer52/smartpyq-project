@@ -1,4 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import { tickSelection, zoomDetent } from '../lib/selectionFeedback';
+import { flushSync } from 'react-dom';
+import { spring, usePrefersReducedMotion } from '../lib/motion';
+import { motion } from 'framer-motion';
+import React, { useState, useEffect, useId, useRef } from 'react';
 import { Dialog, DialogContent, DialogTitle, DialogClose } from '@/components/ui/dialog';
 import {
   PhotoIcon, DocumentTextIcon, DocumentIcon, ArrowsPointingOutIcon,
@@ -108,34 +112,41 @@ export const FormattedText = ({ text }) => {
 // Image lightbox with zoom (buttons + wheel), pan-reset, ESC/backdrop close.
 // Built on shadcn Dialog (Radix): focus trap, scroll lock, aria wiring.
 // ---------------------------------------------------------------------------
-const ImageLightbox = ({ src, name, open, onOpenChange }) => {
+const ImageLightbox = ({ src, name, open, onOpenChange, transitionName }) => {
   const [zoom, setZoom] = useState(1);
-  // Reset zoom each time the lightbox opens.
-  useEffect(() => { if (open) setZoom(1); }, [open]);
+  const reduced = usePrefersReducedMotion();
+  const scrollArea = useRef(null);
+  const currentZoom=useRef(1);
+  const changeZoom=(value)=>{
+    const next=zoomDetent(value);
+    if(next!==currentZoom.current){currentZoom.current=next;setZoom(next);tickSelection();}
+  };
+  useEffect(() => { if (open) {currentZoom.current=1;setZoom(1);scrollArea.current?.scrollTo(0,0);} }, [open]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent hideClose className="flex max-w-[95vw] flex-col gap-0 p-0 sm:max-w-[95vw]"
         aria-describedby={undefined}>
-        <div className="flex items-center justify-between px-4 py-3 bg-black/60 rounded-t-2xl">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-3 bg-black/60 rounded-t-2xl">
           <DialogTitle className="text-gray-300 text-sm font-normal truncate max-w-[50%]">{name || 'Answer image'}</DialogTitle>
           <div className="flex items-center gap-2">
-            <button onClick={() => setZoom(z => Math.max(0.5, +(z - 0.25).toFixed(2)))}
-              className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white" aria-label="Zoom out"><MinusIcon className="h-4 w-4" /></button>
+            <button onClick={() => changeZoom(currentZoom.current-.25)}
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 text-white" aria-label="Zoom out"><MinusIcon className="h-4 w-4" /></button>
             <span className="text-gray-300 text-xs w-12 text-center tabular-nums">{Math.round(zoom * 100)}%</span>
-            <button onClick={() => setZoom(z => Math.min(4, +(z + 0.25).toFixed(2)))}
-              className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white" aria-label="Zoom in"><PlusIcon className="h-4 w-4" /></button>
+            <button onClick={() => changeZoom(currentZoom.current+.25)}
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 text-white" aria-label="Zoom in"><PlusIcon className="h-4 w-4" /></button>
             <a href={src} target="_blank" rel="noreferrer"
-              className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white" aria-label="Open original"><ArrowTopRightOnSquareIcon className="h-4 w-4" /></a>
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 text-white" aria-label="Open original"><ArrowTopRightOnSquareIcon className="h-4 w-4" /></a>
             <DialogClose
-              className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-400/60"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 text-white focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-400/60"
               aria-label="Close image viewer"><XMarkIcon className="h-4 w-4" /></DialogClose>
           </div>
         </div>
-        <div className="flex-1 overflow-auto flex items-start justify-center p-4 min-h-[60vh]"
-          onWheel={(e) => { if (e.ctrlKey) { e.preventDefault(); setZoom(z => Math.min(4, Math.max(0.5, +(z - e.deltaY * 0.002).toFixed(2)))); } }}>
-          <img src={src} alt={name || 'Teacher answer'} style={{ transform: `scale(${zoom})` }}
-            className="max-w-full origin-top transition-transform duration-150 rounded-lg shadow-2xl" />
+        <div ref={scrollArea} className="flex-1 overflow-auto flex items-start justify-start p-4 min-h-[60vh]"
+          onWheel={(e) => { if (e.ctrlKey) { e.preventDefault(); changeZoom(currentZoom.current-Math.sign(e.deltaY)*.25); } }}>
+          <motion.img src={src} alt={name || 'Teacher answer'} style={{ viewTransitionName: transitionName }}
+            animate={{ scale: zoom }} transition={reduced ? { duration: 0 } : spring}
+            className="max-w-full origin-top-left rounded-lg shadow-2xl" />
         </div>
       </DialogContent>
     </Dialog>
@@ -151,7 +162,7 @@ const PdfModal = ({ src, name, open, onOpenChange }) => {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent hideClose className="flex max-w-[95vw] flex-col gap-0 p-0 sm:max-w-[95vw]"
         aria-describedby={undefined}>
-        <div className="flex items-center justify-between px-4 py-3 bg-black/60 rounded-t-2xl">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-3 bg-black/60 rounded-t-2xl">
           <DialogTitle className="text-gray-300 text-sm font-normal truncate max-w-[50%]">{name || 'Answer document'}</DialogTitle>
           <div className="flex items-center gap-2">
             <a href={src} target="_blank" rel="noreferrer"
@@ -159,7 +170,7 @@ const PdfModal = ({ src, name, open, onOpenChange }) => {
               <ArrowTopRightOnSquareIcon className="h-4 w-4" /> Open in new tab
             </a>
             <DialogClose
-              className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-400/60"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 text-white focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-400/60"
               aria-label="Close document viewer"><XMarkIcon className="h-4 w-4" /></DialogClose>
           </div>
         </div>
@@ -178,6 +189,14 @@ const PdfModal = ({ src, name, open, onOpenChange }) => {
 // ---------------------------------------------------------------------------
 const AnswerView = ({ answer, answerUrl }) => {
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const imageTransitionName='answer-image-'+useId().replaceAll(':','');
+  const reduce=usePrefersReducedMotion();
+  const changeLightbox=(open)=>{
+    if(open===lightboxOpen)return;
+    if(!reduce && typeof document.startViewTransition==='function'){
+      document.startViewTransition(()=>flushSync(()=>setLightboxOpen(open)));
+    }else setLightboxOpen(open);
+  };
   const [pdfOpen, setPdfOpen] = useState(false);
 
   if (!answer || !answer.answer_type) {
@@ -206,10 +225,10 @@ const AnswerView = ({ answer, answerUrl }) => {
         <p className="text-green-400 text-xs font-semibold mb-3 flex items-center gap-1.5">
           <PhotoIcon className="h-4 w-4" /> ANSWER · uploaded image
         </p>
-        <button onClick={() => setLightboxOpen(true)} className="group block w-full" aria-label="View answer image">
+        <button onClick={() => changeLightbox(true)} className="group block w-full" aria-label="View answer image">
           <div className="relative rounded-lg overflow-hidden border border-white/10 bg-white/5 max-h-80">
             <img src={src} alt={answer.answer_file_name || 'Teacher answer'}
-              className="w-full h-full object-contain max-h-80 group-hover:scale-[1.02] transition-transform duration-200" />
+              style={{viewTransitionName:!lightboxOpen?imageTransitionName:undefined}} className="w-full h-full object-contain max-h-80" />
             <div className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/30 transition-colors">
               <span className="opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/60 text-white text-xs">
                 <ArrowsPointingOutIcon className="h-4 w-4" /> Click to zoom
@@ -222,7 +241,7 @@ const AnswerView = ({ answer, answerUrl }) => {
           {answer.answer_file_size ? <span>{(answer.answer_file_size / 1024).toFixed(0)} KB</span> : null}
         </div>
         <ImageLightbox src={src} name={answer.answer_file_name}
-          open={lightboxOpen} onOpenChange={setLightboxOpen} />
+          open={lightboxOpen} onOpenChange={changeLightbox} transitionName={imageTransitionName} />
       </div>
     );
   }

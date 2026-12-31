@@ -1,3 +1,4 @@
+import HoldConfirm from '../../components/ui/HoldConfirm';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
@@ -44,6 +45,8 @@ const AdminDashboardPage = () => {
   const [listLoading, setListLoading] = useState(true);
   const [actionError, setActionError] = useState('');
   const [busyId, setBusyId] = useState(null);
+  const actLock=useRef(false);
+  const [deleteTarget,setDeleteTarget]=useState(null);
   const [notice, setNotice] = useState('');
   const [analyzeResult, setAnalyzeResult] = useState(null);
 
@@ -133,6 +136,8 @@ const AdminDashboardPage = () => {
   }, [reviewItem, reviewReload]);
 
   const act = async (paperId, verb) => {
+    if(actLock.current){if(verb==='delete')throw new Error('Another action is still running');return;}
+    actLock.current=true;
     setBusyId(paperId);
     setActionError('');
     setNotice('');
@@ -143,10 +148,6 @@ const AdminDashboardPage = () => {
       } else if (verb === 'unpublish') {
         result = await api.request(`/api/v1/papers/${paperId}/unpublish`, { method: 'POST' });
       } else if (verb === 'delete') {
-        if (!window.confirm('Permanently delete this paper and its file? This cannot be undone.')) {
-          setBusyId(null);
-          return;
-        }
         result = await api.request(`/api/v1/papers/${paperId}`, { method: 'DELETE' });
       }
       setNotice(result?.message || 'Done.');
@@ -154,7 +155,9 @@ const AdminDashboardPage = () => {
       loadStats();
     } catch (e) {
       setActionError(e?.message || 'Action failed.');
+      if(verb==='delete')throw e;
     } finally {
+      actLock.current=false;
       setBusyId(null);
     }
   };
@@ -236,7 +239,8 @@ const AdminDashboardPage = () => {
   ] : [], [stats]);
 
   return (
-    <div className="min-h-screen">
+    <div className="admin-dashboard min-h-screen">
+      {deleteTarget&&<HoldConfirm action={{title:"Permanently delete paper?",description:`${deleteTarget.title} and its file will be permanently removed. This cannot be undone.`,run:()=>act(deleteTarget.id,'delete')}} onClose={()=>setDeleteTarget(null)}/>}
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
@@ -352,7 +356,7 @@ const AdminDashboardPage = () => {
               <Link to="/admin/answers" className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs text-emerald-300 hover:bg-emerald-500/20">
                 <PencilSquareIcon className="h-4 w-4" /> Manage Answers
               </Link>
-              <button onClick={loadPendingQueue} className="p-1.5 rounded-lg text-gray-400 hover:text-white" aria-label="Refresh queue">
+              <button onClick={loadPendingQueue} className="touch-target justify-center p-1.5 rounded-lg text-gray-400 hover:text-white" aria-label="Refresh queue">
                 <ArrowPathIcon className={`h-4 w-4 ${pendingLoading ? 'animate-spin' : ''}`} />
               </button>
             </div>
@@ -385,7 +389,7 @@ const AdminDashboardPage = () => {
                       <td className="px-3 py-3 text-gray-300 hidden md:table-cell">{p.stream || '—'} · {p.semester || '—'}</td>
                       <td className="px-3 py-3 text-gray-300">{p.subject}</td>
                       <td className="px-3 py-3 text-gray-300 hidden lg:table-cell">{p.year}</td>
-                      <td className="px-3 py-3"><span className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-semibold bg-yellow-500/15 text-yellow-300 border-yellow-500/30">🟠 Pending</span></td>
+                      <td className="px-3 py-3"><span className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-semibold bg-yellow-500/15 text-yellow-300 border-yellow-500/30">Pending</span></td>
                       <td className="px-5 py-3 text-right">
                         <button onClick={event => openReview(p, event.currentTarget)} disabled={busyId === p.id}
                           className="inline-flex items-center gap-1 rounded-lg bg-brand-500/15 border border-brand-500/30 px-2.5 py-1.5 text-xs text-brand-300 hover:bg-brand-500/25 disabled:opacity-50">
@@ -482,9 +486,9 @@ const AdminDashboardPage = () => {
                             <SparklesIcon className="h-3.5 w-3.5" /> Analyze
                           </button>
                           <button
-                            onClick={() => act(p.id, 'delete')}
-                            disabled={busyId === p.id}
-                            className="inline-flex items-center rounded-lg bg-red-500/15 border border-red-500/30 px-2 py-1.5 text-xs text-red-300 hover:bg-red-500/25 disabled:opacity-50"
+                            onClick={() => setDeleteTarget(p)}
+                            disabled={busyId !== null}
+                            className="inline-flex items-center justify-center rounded-lg bg-red-500/15 border border-red-500/30 px-2 py-1.5 text-xs text-red-300 hover:bg-red-500/25 disabled:opacity-50"
                             aria-label={`Delete ${p.title}`}
                             title="Delete permanently"
                           >
@@ -511,7 +515,7 @@ const AdminDashboardPage = () => {
         {reviewItem && (
           <DialogContent hideClose aria-describedby={undefined}
             onCloseAutoFocus={event => { event.preventDefault(); (reviewTrigger.current?.isConnected ? reviewTrigger.current : queueHeading.current)?.focus(); }}
-            className="!max-w-5xl !w-[calc(100%-1rem)] !max-h-[90dvh] !overflow-y-auto !p-0 !gap-0 !bg-surface-container">
+            className="admin-review !max-w-5xl !w-[calc(100%-1rem)] !max-h-[90dvh] !overflow-y-auto !p-0 !gap-0 !bg-surface-container">
             <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
               <DialogTitle>Review submission · #{reviewItem.id}</DialogTitle>
               <button disabled={reviewBusy} onClick={() => setReviewItem(null)} className="p-2 rounded-lg text-gray-400 hover:bg-white/10" aria-label="Close review">✕</button>

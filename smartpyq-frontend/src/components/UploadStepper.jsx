@@ -1,3 +1,4 @@
+import ProgressGlyph from './ui/ProgressGlyph';
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -76,6 +77,8 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
   const fileInputRef = useRef(null);
   const pickerModeRef = useRef('replace');
   const submitLockRef = useRef(false);
+  const completionTimer=useRef(null);
+  useEffect(()=>()=>clearTimeout(completionTimer.current),[]);
 
   // Analysis state
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -497,9 +500,6 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
     let succeeded = false;
     let pages = [];
     try {
-      interval = setInterval(() => {
-        setUploadProgress(prev => { if (prev >= 90) { clearInterval(interval); return prev; } return prev + Math.random() * 15; });
-      }, 400);
 
       pages = uploadData.pages.length
         ? uploadData.pages
@@ -547,11 +547,12 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
       clearInterval(interval);
       interval = null;
       setUploadProgress(100);
-      setTimeout(() => {
+      completionTimer.current=setTimeout(() => {
+        submitLockRef.current=false;
         setIsUploading(false);
         setUploadProgress(0);
         onUploadComplete?.({ ...uploadData, ...response });
-      }, 900);
+      }, 350);
     } catch (error) {
       // An uncertain outcome is not a failure. If the paper is already in the
       // uploader's submission list, report success instead of a false error.
@@ -565,11 +566,12 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
           clearInterval(interval);
           interval = null;
           setUploadProgress(100);
-          setTimeout(() => {
+          completionTimer.current=setTimeout(() => {
+            submitLockRef.current=false;
             setIsUploading(false);
             setUploadProgress(0);
             onUploadComplete?.({ ...uploadData, ...found, recovered: true });
-          }, 600);
+          }, 350);
           return;
         }
       }
@@ -577,8 +579,7 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
       setUploadProgress(0);
     } finally {
       if (interval) clearInterval(interval);
-      submitLockRef.current = false;
-      if (!succeeded) setIsUploading(false);
+      if (!succeeded) {submitLockRef.current=false;setIsUploading(false);}
     }
   };
 
@@ -1195,7 +1196,7 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
                     <span className="text-brand-300 text-sm font-medium">{uploadProgress < 100 ? 'Uploading your question paper…' : 'Upload complete!'}</span>
                   </div>
                   <div className="w-full bg-white/5 rounded-full h-1.5">
-                    <motion.div className="bg-brand-500 h-1.5 rounded-full" animate={{ width: uploadProgress + '%' }} transition={{ duration: 0.3 }} />
+                    <motion.div className="bg-brand-500 h-1.5 rounded-full" style={{width:'100%',transformOrigin:'left'}} animate={{ scaleX: uploadProgress / 100 }} transition={{ duration: 0.2 }} />
                   </div>
                   <p className="text-xs text-gray-500 mt-1.5">{Math.round(uploadProgress)}% complete</p>
                 </motion.div>
@@ -1209,7 +1210,7 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
                   <div className="flex-1 min-w-0">
                     <p className="break-words">{errors.submit}</p>
                     <button type="button" onClick={handleSubmit} disabled={isUploading}
-                      className="mt-1 -ml-2 inline-flex min-h-[40px] items-center gap-1.5 px-2 text-xs font-semibold text-red-100 hover:text-white underline underline-offset-2 rounded-lg hover:bg-red-500/10 disabled:opacity-50">
+                      className="mt-1 -ml-2 inline-flex min-h-[44px] items-center gap-1.5 px-2 text-xs font-semibold text-red-100 hover:text-white underline underline-offset-2 rounded-lg hover:bg-red-500/10 disabled:opacity-50">
                       <ArrowPathIcon className="h-4 w-4" /> Retry upload
                     </button>
                   </div>
@@ -1227,8 +1228,8 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
                   </button>
                   <button onClick={handleSubmit} disabled={isUploading}
                     className="btn btn-primary disabled:opacity-50 flex items-center gap-2">
-                    {isUploading ? (<><div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>Uploading...</>)
-                    : (<><CloudArrowUpIcon className="h-4 w-4" /> {isStudent ? 'Submit for Verification' : 'Confirm & Upload'}</>)}
+                    <ProgressGlyph state={isUploading ? (uploadProgress===100?'success':'busy'):'idle'} idle={CloudArrowUpIcon}/>
+                    <span aria-live="polite">{isUploading ? (uploadProgress===100?'Uploaded':'Uploading…') : (isStudent ? 'Submit for Verification' : 'Confirm & Upload')}</span>
                   </button>
                 </div>
               </div>

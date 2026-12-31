@@ -116,14 +116,14 @@ const SearchPage = () => {
                   onChange={(e) => setDraft(e.target.value)}
                   placeholder="Try “DBMS 2023” or a topic"
                   aria-label="Search papers and questions"
-                  className="w-full bg-white/5 border border-white/10 rounded-xl pl-12 pr-11 py-3.5 sm:py-3 text-white placeholder-gray-500 focus:outline-hidden focus:border-brand-500/50 min-h-[48px] transition-colors"
+                  className="w-full bg-white/5 border border-white/10 rounded-xl pl-12 pr-12 py-3.5 sm:py-3 text-white placeholder-gray-500 focus:outline-hidden focus:border-brand-500/50 min-h-[48px] transition-colors"
                 />
                 {(draft || q) && (
                   <button
                     type="button"
                     onClick={clear}
                     aria-label="Clear search"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white p-1 rounded-md"
+                    className="search-clear absolute right-1 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white rounded-md"
                   >
                     <X className="h-4 w-4" />
                   </button>

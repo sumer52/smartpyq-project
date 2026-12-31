@@ -1,8 +1,10 @@
+import NumberRoll from './ui/NumberRoll';
+import { useLoadingHandoff } from '../lib/useLoadingHandoff';
 import StudyCallout from './chat/StudyCallout';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Search, BookOpen, Calendar, GraduationCap, FileText, Download, Eye, Flame, CheckSquare, Loader2, X } from 'lucide-react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { getStreamIcon } from '../data/streamIcons';
 import { useAcademicContext } from '../contexts/AcademicContext';
 import { academicScope, levelKey, listScopedPapers, mergeAcademicCatalog, rememberAcademicCatalog, validateCatalog, yearCountsFor } from '../lib/academicCatalog';
@@ -11,7 +13,8 @@ import SpotlightCard from './ui/SpotlightCard';
 import MagneticButton from './ui/MagneticButton';
 import { Skeleton } from './ui/Loaders';
 import { ErrorState, LoadingState } from './feedback/States';
-import { Dialog, DialogContent, DialogTitle } from './ui/dialog';
+import { Dialog, DialogTitle } from './ui/dialog';
+import PaperSheet from './ui/PaperSheet';
 
 // ---------------------------------------------------------------------------
 // URL contract
@@ -68,6 +71,7 @@ const writeCachedCatalog = (catalog) => {
 const PYQNavigator = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const { selection, hasContext } = useAcademicContext();
 
   // Start from the bundled course tree (and the last cached counts), so the
@@ -86,6 +90,7 @@ const PYQNavigator = () => {
   const [paperTotal, setPaperTotal] = useState(0);
   const [papersLoading, setPapersLoading] = useState(false);
   const [paperError, setPaperError] = useState('');
+  const papersHandoff = useLoadingHandoff(papersLoading);
 
   const [yearCounts, setYearCounts] = useState({});
   const [yearsLoading, setYearsLoading] = useState(false);
@@ -93,7 +98,17 @@ const PYQNavigator = () => {
   const [yearsReload, setYearsReload] = useState(0);
 
   const [queryDraft, setQueryDraft] = useState(searchParams.get('q') || '');
-  const [previewPaper, setPreviewPaper] = useState(null);
+  const previewId=searchParams.get('preview');
+  const previewPaper=papers.find(p=>String(p.id)===previewId)||null;
+  const openPreview=(paper,trigger)=>{
+    previewTrigger.current=trigger;
+    const next=new URLSearchParams(searchParams);next.set('preview',String(paper.id));
+    setSearchParams(next,{state:{...location.state,previewOpenedHere:true},preventScrollReset:true});
+  };
+  const closePreview=()=>{
+    if(location.state?.previewOpenedHere)navigate(-1);
+    else{const next=new URLSearchParams(searchParams);next.delete('preview');setSearchParams(next,{replace:true,preventScrollReset:true});}
+  };
   const previewTrigger = useRef(null);
   const [previewUrl, setPreviewUrl] = useState(null);
   const [previewError, setPreviewError] = useState('');
@@ -536,26 +551,29 @@ const PYQNavigator = () => {
 
   const renderPapers = () => {
     if (papersLoading) {
-      return <LoadingState label="Loading papers…" rows={3} />;
+      return <div className="space-y-6" role="status" aria-busy="true" data-motion-skeleton={papersHandoff.visible ? 'shown' : 'reserved'}>
+        <span className="sr-only">Loading papers…</span>
+        <div className="skeleton h-[104px] rounded-2xl" aria-hidden="true" />
+        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4" aria-hidden="true">{[0,1,2].map(i => <div key={i} className="paper-result-reservation border border-white/10 p-4 rounded-xl"><Skeleton className="h-5 w-3/4 mb-3"/><Skeleton className="h-5 w-1/2 mb-3"/><Skeleton className="h-11 w-full"/></div>)}</div></div>;
     }
     const heading = level === 'search' ? 'Matching papers' : displayName(subject?.name);
     const subheading = level === 'search'
       ? `${paperTotal} paper${paperTotal === 1 ? ' matches' : 's match'} your search`
       : [displayName(stream?.name), displayName(specialization?.name), prettySemester(semester?.name), yearParam].filter(Boolean).join(' / ');
     return (
-      <motion.div className="space-y-6" variants={container} initial={false} animate="visible" exit="exit">
-        <motion.div variants={card} className="bg-linear-to-r from-brand-500 to-accent-600 rounded-2xl p-6 text-white">
+      <div className="space-y-6">
+        <div className="bg-surface-container border border-white/10 rounded-xl p-6 text-white">
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0">
               <h3 className="text-2xl font-bold truncate">{heading}</h3>
               <p className="text-brand-100 text-sm truncate">{subheading}</p>
             </div>
             <div className="text-right shrink-0">
-              <div className="text-2xl font-bold">{paperTotal}</div>
+              <div className="text-2xl font-bold"><NumberRoll value={paperTotal}/></div>
               <div className="text-brand-100 text-sm">Paper{paperTotal === 1 ? '' : 's'}</div>
             </div>
           </div>
-        </motion.div>
+        </div>
 
         {paperError && (
           <ErrorState
@@ -578,14 +596,14 @@ const PYQNavigator = () => {
               : <MagneticButton className="btn btn-primary" onClick={() => navigate('/my-papers')}>Upload a paper</MagneticButton>}
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
-            {papers.map((paper) => (
-              <SpotlightCard key={paper.id} className="group bg-white/5 border border-white/10 rounded-xl p-4" spotlightColor="rgba(210,187,255,0.1)">
-                <motion.div variants={card}>
+          <div className={`grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 ${papersHandoff.arrived ? "motion-handoff" : ""}`}>
+            {papers.map((paper,index) => (
+              <SpotlightCard key={paper.id} className="group paper-result-reservation bg-white/5 border border-white/10 rounded-xl p-4" style={{"--handoff-index":Math.min(index,5)}} spotlightColor="rgba(210,187,255,0.1)">
+                <div>
                   <h4 className="font-semibold mb-2 line-clamp-2">
                     <Link
-                      to={`/paper/${paper.id}`}
-                      className="text-white group-hover:text-brand-300 transition-colors"
+                      to={`/paper/${paper.id}`} viewTransition
+                      className="touch-target text-white group-hover:text-brand-300 transition-colors"
                     >
                       {paper.title}
                     </Link>
@@ -606,16 +624,16 @@ const PYQNavigator = () => {
                         state: { context: { stream: paper.stream, semester: paper.semester, subject: paper.subject, years: [paper.year] } },
                       });
                     }}><Flame className="h-4 w-4" /> <span>Analyze</span></button>
-                    <button className="btn btn-icon btn-sm btn-secondary" onClick={(e) => { e.stopPropagation(); previewTrigger.current = e.currentTarget; setPreviewPaper(paper); }} aria-label={`Preview ${paper.title}`}>
+                    <button className="btn btn-icon btn-sm btn-secondary" onClick={(e) => { e.stopPropagation(); openPreview(paper,e.currentTarget); }} aria-label={`Preview ${paper.title}`}>
                       <Eye className="h-4 w-4" />
                     </button>
                   </div>
-                </motion.div>
+                </div>
               </SpotlightCard>
             ))}
           </div>
         )}
-      </motion.div>
+      </div>
     );
   };
 
@@ -644,7 +662,7 @@ const PYQNavigator = () => {
               />
               {(queryDraft || q) && (
                 <button type="button" onClick={() => { setQueryDraft(''); if (q) handleReset(); }}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white p-1 rounded-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500"
+                  className="search-clear absolute right-1 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white rounded-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500"
                   aria-label="Clear search">
                   <X className="w-4 h-4" />
                 </button>
@@ -720,7 +738,7 @@ const PYQNavigator = () => {
             <React.Fragment key={`${crumb.label}-${i}`}>
               {i > 0 && <ChevronRight className="w-3 h-3" aria-hidden="true" />}
               {crumb.onClick && i !== breadcrumb.length - 1 ? (
-                <button type="button" onClick={crumb.onClick} className="hover:text-white transition-colors">{crumb.label}</button>
+                <button type="button" onClick={crumb.onClick} className="touch-target hover:text-white transition-colors">{crumb.label}</button>
               ) : (
                 <span className={i === breadcrumb.length - 1 ? 'font-medium text-white' : ''}>{crumb.label}</span>
               )}
@@ -731,7 +749,7 @@ const PYQNavigator = () => {
 
         <motion.h2 className="text-2xl md:text-3xl font-bold text-white text-center mb-8" key={level} initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>{title}</motion.h2>
 
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="sync">
           {level === 'search' && renderPapers()}
           {level === 'streams' && renderStreams()}
           {level === 'specializations' && renderSpecializations()}
@@ -742,14 +760,13 @@ const PYQNavigator = () => {
         </AnimatePresence>
       </div>
 
-      <Dialog open={Boolean(previewPaper)} onOpenChange={open => { if (!open) setPreviewPaper(null); }}>
+      <Dialog open={Boolean(previewPaper)} onOpenChange={open => { if (!open) closePreview(); }}>
         {previewPaper && (
-          <DialogContent aria-describedby={undefined} hideClose
-            onCloseAutoFocus={event => { event.preventDefault(); previewTrigger.current?.focus(); }}
-            className="!w-[calc(100%-1rem)] !max-w-4xl !h-[85dvh] !p-0 !gap-0 !flex !flex-col overflow-hidden !bg-surface-container">
+          <PaperSheet onClose={closePreview} onCloseAutoFocus={event => { event.preventDefault(); previewTrigger.current?.focus(); }}>
+            {close => <>
               <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-white/10">
                 <DialogTitle className="min-w-0 break-words">{previewPaper.title}</DialogTitle>
-                <button type="button" onClick={() => setPreviewPaper(null)} className="btn btn-icon btn-secondary shrink-0" aria-label="Close preview"><X className="h-5 w-5" aria-hidden="true" /></button>
+                <button type="button" onClick={close} className="btn btn-icon btn-secondary shrink-0" aria-label="Close preview"><X className="h-5 w-5" aria-hidden="true" /></button>
               </div>
               <div className="flex-1 min-h-0 overflow-hidden rounded-b-2xl">
                 {previewUrl ? <iframe src={previewUrl} className="w-full h-full border-0" title={previewPaper.title} /> : previewError ? (
@@ -758,7 +775,8 @@ const PYQNavigator = () => {
                   <LoadingState label="Loading paper preview…" rows={3} className="m-4 !w-auto" />
                 )}
               </div>
-          </DialogContent>
+            </>}
+          </PaperSheet>
         )}
       </Dialog>
     </div>

@@ -58,7 +58,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
+  min-height: 44px;
   border: 1px solid var(--ai-rule);
   background: var(--ai-high);
   border-radius: 999px;
@@ -87,7 +87,7 @@
 .ai-composer-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--ai-rule); padding-top: 9px; }
 .ai-desktop-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; flex: 1 1 auto; }
 .ai-desktop-tools button, .ai-mobile-quick-tools button {
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; min-width: 0;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; min-width: 44px;
   background: var(--ai-high); border: 1px solid var(--ai-rule); color: var(--ai-muted); padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap;
 }
 .ai-desktop-tools button[aria-pressed=true], .ai-mobile-quick-tools button[aria-pressed=true] { background: var(--ai-selected); color: var(--ai-accent); border-color: #7854ba; }
@@ -99,11 +99,11 @@
 .ai-mobile-mode select option { background: var(--ai-panel); color: var(--ai-text); }
 .ai-composer .ai-mobile-mode select { padding-right: 20px !important; background-image: none; }
 .ai-mobile-mode > svg { pointer-events: none; position: absolute; right: 7px; }
-.ai-composer .ai-send { display: grid; place-items: center; width: 42px; height: 42px; border: 0; border-radius: 50%; background: var(--color-brand-500); color: var(--color-muted-50); flex-shrink: 0; }
+.ai-composer .ai-send { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--color-brand-500); color: var(--color-muted-50); flex-shrink: 0; }
 .ai-composer .ai-send:hover:not(:disabled) { background: var(--ai-accent); color: #3f008e; }
 .ai-composer .ai-send:disabled { background: #514363; opacity: 1; color: #d1c4e1; }
 .ai-desktop-starters, .ai-mobile-starters { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top: 18px; }
-.ai-desktop-starters button, .ai-mobile-starters button { min-height: 34px; border: 1px solid var(--ai-rule); border-radius: 999px; background: var(--ai-ink); color: var(--ai-muted); padding: 6px 12px; font-size: 12px; font-weight: 500; }
+.ai-desktop-starters button, .ai-mobile-starters button { min-height: 44px; border: 1px solid var(--ai-rule); border-radius: 999px; background: var(--ai-ink); color: var(--ai-muted); padding: 6px 12px; font-size: 12px; font-weight: 500; }
 .ai-desktop-starters button:hover, .ai-mobile-starters button:hover { color: var(--ai-text); border-color: #7854ba; }
 .ai-footer-note { color: var(--ai-muted); text-align: center; font-size: 12px; line-height: 1.4; margin: 0; flex: 0 0 auto; padding: 14px 12px 19px; }
 .ai-mobile-starters { display: none; }
@@ -164,7 +164,7 @@
   .ai-mobile-quick-tools button { justify-content: flex-start; padding: 12px; min-height: 48px; border-radius: 13px; background: var(--color-surface-low); color: var(--ai-text); }
   .ai-mobile-quick-tools button span { min-width: 0; white-space: normal; text-align: left; }
   .ai-mobile-starters { display: flex; margin-top: 4px; gap: 6px; }
-  .ai-mobile-starters button { font-size: 11px; min-height: 40px; background: var(--ai-panel); }
+  .ai-mobile-starters button { font-size: 11px; min-height: 44px; background: var(--ai-panel); }
   .ai-mobile-starters button:nth-child(3) { display: none; }
   .ai-composer-box { border-radius: 22px; padding: 8px 9px 7px 12px; gap: 4px; }
   .ai-composer #ai-page-message { padding: 7px 1px; max-height: 110px; font-size: 16px; }
@@ -202,14 +202,14 @@
 /* File questions use the same composer and violet tokens as text chat. */
 .ai-composer .ai-attach {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  min-height: 42px; padding: 0 11px; flex-shrink: 0; border-radius: 999px;
+  min-height: 44px; padding: 0 11px; flex-shrink: 0; border-radius: 999px;
   border: 1px solid var(--ai-rule); background: var(--ai-high);
   color: var(--ai-accent); font-size: 12px; font-weight: 600;
 }
 .ai-composer .ai-attach:hover:not(:disabled) { border-color: #7854ba; color: var(--ai-text); }
 .ai-file-tray { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .ai-file-tray-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--ai-muted); font-size: 12px; padding-inline: 3px; }
-.ai-file-tray-heading button { color: var(--ai-accent); font: inherit; background: none; border: 0; padding: 6px 2px; }
+.ai-file-tray-heading button { color: var(--ai-accent); font: inherit; background: none; border: 0; padding: 6px 2px; min-height:44px; min-width:44px; }
 .ai-file-list { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #514761 transparent; padding: 3px 2px 6px; min-width: 0; overscroll-behavior-x: contain; }
 .ai-file-chip { width: 178px; flex: 0 0 178px; display: flex; align-items: center; gap: 7px; border: 1px solid var(--ai-rule); background: var(--ai-high); border-radius: 12px; padding: 6px; min-width: 0; }
 .ai-file-thumbnail, .ai-file-icon { display: grid; place-items: center; width: 35px; height: 35px; flex: 0 0 35px; border-radius: 7px; color: var(--ai-accent); background: var(--ai-selected); object-fit: cover; }

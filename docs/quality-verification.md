@@ -40,7 +40,7 @@ The admin login intentionally is not crawlable; the 66 SEO score is expected and
 - The browser admin workflow passed in Chromium and Firefox and uses an intercepted disposable API (never production data). It checks guest/non-admin rejection, failed login, successful login/reload, keyboard dialog, mock approval/rejection, protected page access, logout and renewed redirect.
 - A production public-route axe sweep covered 29 route/state URLs at two viewport sizes in Firefox (58/58 navigation checks) and Chromium (47/58 completed; local browser process crashed in 11 checks). Findings included unlabeled selects and transient contrast during initial fades. Axe incomplete results need manual review.
 - The workflow runs Chromium, Firefox and WebKit with deterministic fixtures and separately benchmarks the live production origin. The fixture checks do not establish production admin authentication or production data integrity. Full manual screen-reader/device testing and real production-admin sign-in remain separate.
-- Lighthouse runs on pull requests target the currently deployed **production** version, not the candidate branch. After deployment, run the same workflow again for a fresh live result. CI artifacts preserve raw reports and browser evidence. No 100-performance claim is made.
+- Earlier Lighthouse runs on pull requests targeted the currently deployed **production**, not the candidate branch. Motion-upgrade PRs now skip that job and run fixture-only checks. After an explicitly approved deployment, use the main-branch or manually dispatched workflow for a fresh live result. CI artifacts preserve raw reports and browser evidence. No 100-performance claim is made.
 
 ## GitHub-hosted production baseline (PR #30)
 

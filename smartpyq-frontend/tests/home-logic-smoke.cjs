@@ -13,7 +13,7 @@ const catalog={paper_count:3,streams:[{name:'B.Sc',paper_count:3,specializations
  for(const width of [390,1440]){
   const context=await browser.newContext({viewport:{width,height:width===390?844:900},hasTouch:width===390,isMobile:width===390,deviceScaleFactor:1,serviceWorkers:'block',reducedMotion:'reduce'});
   const errors=[],requests=[];
-  await context.route('https://smartpyq-backend.onrender.com/**',async route=>{
+  await context.route((process.env.SMARTPYQ_FIXTURE_API || 'https://smartpyq-backend.onrender.com/**'),async route=>{
     const url=new URL(route.request().url()),path=url.pathname;
     const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,OPTIONS'};
     if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});

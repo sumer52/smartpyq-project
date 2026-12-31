@@ -8,7 +8,7 @@ const routes = ['/', '/pyq', '/search?q=Java', '/paper/123', '/repeated-question
  try {
   for (const width of [375,1440]) {
    const ctx=await browser.newContext({viewport:{width,height:844},isMobile:width===375,hasTouch:width===375,reducedMotion:'reduce',serviceWorkers:'block'});
-   await ctx.route('https://smartpyq-backend.onrender.com/**',route=>{
+   await ctx.route((process.env.SMARTPYQ_FIXTURE_API || 'https://smartpyq-backend.onrender.com/**'),route=>{
     const path=new URL(route.request().url()).pathname, headers={'access-control-allow-origin':'*'};
     if(path.endsWith('/catalog'))return route.fulfill({json:{paper_count:0,streams:[]},headers});
     if(path.endsWith('/detail'))return route.fulfill({status:404,json:{detail:'Fixture not found'},headers});

@@ -7,7 +7,7 @@ const base = process.env.SMARTPYQ_TEST_URL || 'http://127.0.0.1:4173';
   try {
     for (const [width,height,reduced] of [[1440,900,false],[390,844,false],[320,640,true],[1024,768,true]]) {
       const context = await browser.newContext({viewport:{width,height}, hasTouch:width<768, isMobile:width<768, reducedMotion:reduced?'reduce':'no-preference', serviceWorkers:'block'});
-      await context.route('https://smartpyq-backend.onrender.com/**', route => route.fulfill({json:{paper_count:0,streams:[],papers:[],questions:[],items:[],years:[],total:0},headers:{'access-control-allow-origin':'*'}}));
+      await context.route((process.env.SMARTPYQ_FIXTURE_API || 'https://smartpyq-backend.onrender.com/**'), route => route.fulfill({json:{paper_count:0,streams:[],papers:[],questions:[],items:[],years:[],total:0},headers:{'access-control-allow-origin':'*'}}));
       await context.route('https://fonts.googleapis.com/**', r=>r.abort());
       await context.route('https://fonts.gstatic.com/**', r=>r.abort());
       const page = await context.newPage();
@@ -34,7 +34,7 @@ const base = process.env.SMARTPYQ_TEST_URL || 'http://127.0.0.1:4173';
       assert.ok(Math.abs(final.x-before)>40, 'active capsule moved');
       if(reduced) assert.ok(final.duration.split(',').every(d=>parseFloat(d)<=0.001),'motion is disabled');
       else {
-        assert.notEqual(final.duration,'0s');
+        assert.ok(final.duration.split(',').every(d=>parseFloat(d)<=.001),'no CSS layout-size transition; JS drives the transform spring');
         assert.ok(points.some(x=>x>Math.min(before,final.x)+5&&x<Math.max(before,final.x)-5),'observed intermediate animation frames');
       }
       await page.goBack();

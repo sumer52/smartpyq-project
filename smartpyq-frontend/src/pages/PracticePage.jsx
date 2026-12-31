@@ -321,14 +321,14 @@ const PracticePage = () => {
             {/* Subject Filter */}
             <div className="flex flex-wrap gap-2 mb-6">
               <button onClick={() => handleFilter('')}
-                className={`text-xs px-3 py-1.5 rounded-full border transition-all ${!subjectFilter ? 'bg-brand-600 text-white border-brand-500' : 'bg-white/5 text-gray-400 border-white/10 hover:bg-white/10'}`}>
+                className={`touch-target text-xs px-3 py-1.5 rounded-full border transition-colors ${!subjectFilter ? 'bg-brand-600 text-white border-brand-500' : 'bg-white/5 text-gray-400 border-white/10 hover:bg-white/10'}`}>
                 All ({allQuestions.length})
               </button>
               {subjects.map(s => {
                 const count = allQuestions.filter(q => q.subject === s).length;
                 return (
                   <button key={s} onClick={() => handleFilter(s)}
-                    className={`text-xs px-3 py-1.5 rounded-full border transition-all ${subjectFilter === s ? 'bg-brand-600 text-white border-brand-500' : 'bg-white/5 text-gray-400 border-white/10 hover:bg-white/10'}`}>
+                    className={`touch-target text-xs px-3 py-1.5 rounded-full border transition-colors ${subjectFilter === s ? 'bg-brand-600 text-white border-brand-500' : 'bg-white/5 text-gray-400 border-white/10 hover:bg-white/10'}`}>
                     {s} ({count})
                   </button>
                 );
@@ -380,7 +380,7 @@ const PracticePage = () => {
                             </Suspense>
                           )
                         ) : null}
-                        <a className="block text-sm text-brand-300 underline mb-3" href={'/ai?prompt=' + encodeURIComponent('Provide an exam-ready model answer, with reasoning and marks-appropriate detail, for: ' + current.question_text)}>Ask AI for a model answer (not teacher-verified)</a>
+                        <a className="touch-target text-sm text-brand-300 underline mb-3" href={'/ai?prompt=' + encodeURIComponent('Provide an exam-ready model answer, with reasoning and marks-appropriate detail, for: ' + current.question_text)}>Ask AI for a model answer (not teacher-verified)</a>
                         <textarea value={userAnswer} onChange={(e) => setUserAnswer(e.target.value)}
                           placeholder="Write your own answer here to test your understanding..."
                           className="w-full h-32 bg-white/5 border border-white/10 rounded-xl p-4 text-white placeholder-gray-500 focus:outline-hidden focus:border-brand-500 resize-none" />

@@ -1,3 +1,4 @@
+import HoldConfirm from '../components/ui/HoldConfirm';
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
@@ -15,6 +16,7 @@ const AnalysisHistoryPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [deleting, setDeleting] = useState(null);
+  const [deleteTarget,setDeleteTarget]=useState(null);
   const [notice, setNotice] = useState('');
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
@@ -36,13 +38,13 @@ const AnalysisHistoryPage = () => {
   };
 
   const handleDelete = async (id) => {
-    if (deleting !== null || !window.confirm('Delete this analysis? This cannot be undone.')) return;
+    if (deleting !== null) throw new Error('Deletion already in progress');
     setDeleting(id); setNotice('');
     try {
       await api.deleteAnalysis(id);
       setAnalyses(prev => prev.filter(a => a.id !== id));
       setNotice('Analysis deleted.');
-    } catch { setNotice('Could not delete analysis. Please try again.'); }
+    } catch (error) { setNotice('Could not delete analysis. Please try again.'); throw error; }
     finally { setDeleting(null); }
   };
 
@@ -56,6 +58,7 @@ const AnalysisHistoryPage = () => {
 
   return (
     <div className="min-h-screen">
+      {deleteTarget!==null&&<HoldConfirm action={{title:'Delete this analysis?',description:'This action cannot be undone.',run:()=>handleDelete(deleteTarget)}} onClose={()=>setDeleteTarget(null)}/>}
       <div className="max-w-4xl mx-auto px-4 py-8">
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
           <h1 className="text-3xl font-bold text-white mb-2">Your Analysis <span className="text-brand-gradient">History</span></h1>
@@ -99,7 +102,7 @@ const AnalysisHistoryPage = () => {
                       <button onClick={() => navigate('/repeated-questions')}
                         className="text-brand-400 hover:text-brand-300 text-sm">View</button>
                     )}
-                    <button onClick={() => handleDelete(a.id)} disabled={deleting !== null}
+                    <button onClick={() => setDeleteTarget(a.id)} disabled={deleting !== null}
                       className="text-gray-400 hover:text-red-400 text-sm min-h-[44px]">{deleting === a.id ? 'Deleting…' : 'Delete'}</button>
                   </div>
                 </div>

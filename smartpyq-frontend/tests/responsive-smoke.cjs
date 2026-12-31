@@ -9,7 +9,7 @@ fs.mkdirSync(out, {recursive:true});
 const viewportSizes = [[320,640],[360,740],[390,844],[430,932],[768,1024],[1024,768],[1280,800],[1440,900],[1920,1080],[844,390]];
 const catalog = {paper_count: 3, streams:[{name:'B.Sc',paper_count:3,specializations:[{name:'MSCS',paper_count:3,semesters:[{name:'Semester 5',paper_count:3,subjects:[{name:'Java',paper_count:3}]}]}]}]};
 async function instrument(context, status=200){
-  await context.route('https://smartpyq-backend.onrender.com/**', async route => {
+  await context.route((process.env.SMARTPYQ_FIXTURE_API || 'https://smartpyq-backend.onrender.com/**'), async route => {
     const path = new URL(route.request().url()).pathname;
     if(path.endsWith('/papers/catalog')){
       if(status!==200) return route.fulfill({status,contentType:'application/json',body:'{"detail":"Fixture unavailable"}',headers:{'access-control-allow-origin':'*'}});

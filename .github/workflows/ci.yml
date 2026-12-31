@@ -30,6 +30,8 @@ jobs:
 
   frontend:
     name: Frontend build
+    env:
+      VITE_BACKEND_URL: http://127.0.0.1:9999
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -74,9 +76,8 @@ jobs:
       - name: Production build
         working-directory: smartpyq-frontend
         env:
-          # A production bundle throws at runtime without this (backendUrl.js
-          # assertBackendConfigured). CI has no .env, so mirror production.
-          VITE_BACKEND_URL: https://smartpyq-backend.onrender.com
+          # Use an isolated fixture endpoint, never the production API.
+          VITE_BACKEND_URL: http://127.0.0.1:9999
         run: npm run build
 
       - name: Set up Python
@@ -117,6 +118,8 @@ jobs:
 
       - name: Premium site interaction audit
         working-directory: smartpyq-frontend
+        env:
+          SMARTPYQ_FIXTURE_API: 'http://127.0.0.1:9999/**'
         run: |
           python ../.agents/skills/premium-site-audit/scripts/audit.py src
           npm test
@@ -170,7 +173,7 @@ jobs:
       - name: Production build
         working-directory: smartpyq-frontend
         env:
-          VITE_BACKEND_URL: https://smartpyq-backend.onrender.com
+          VITE_BACKEND_URL: http://127.0.0.1:9999
         run: npm run build
 
       - name: Set up Python

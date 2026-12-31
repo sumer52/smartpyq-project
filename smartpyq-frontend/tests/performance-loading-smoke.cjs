@@ -9,7 +9,7 @@ const base = process.env.AUDIT_URL || 'http://127.0.0.1:4173';
   });
   const context = await browser.newContext({ viewport: { width: 375, height: 844 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
   let fallback = false;
-  await context.route('https://smartpyq-backend.onrender.com/**', route => {
+  await context.route(process.env.SMARTPYQ_FIXTURE_API || 'https://smartpyq-backend.onrender.com/**', route => {
     const path = new URL(route.request().url()).pathname;
     let data = { papers: [], items: [], total: 0 };
     if (path.endsWith('/catalog')) data = { paper_count: 0, streams: [] };

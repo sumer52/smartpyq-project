@@ -14,7 +14,7 @@ const library = [
  try{
  const c = await b.newContext({viewport:{width:1280,height:800},reducedMotion:'reduce',serviceWorkers:'block'});
  let pending=library.slice(), mutations=[];
- await c.route('https://smartpyq-backend.onrender.com/**',async r=>{
+ await c.route((process.env.SMARTPYQ_FIXTURE_API || 'https://smartpyq-backend.onrender.com/**'),async r=>{
   const req=r.request(), path=new URL(req.url()).pathname, method=req.method();
   const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'};
   const fulfill=(json,status=200)=>r.fulfill({json,status,headers});

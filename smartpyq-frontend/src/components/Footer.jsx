@@ -93,7 +93,7 @@ const Footer = ({ className = "" }) => {
             <div className="mt-6 space-y-2 text-sm text-gray-300">
               <div className="flex items-center">
                 <EnvelopeIcon className="h-4 w-4 mr-2" />
-                <a href="mailto:smartpyq@gmail.com" className="relative inline-block hover:text-white transition-colors after:content-[''] after:absolute after:inset-x-0 after:-inset-y-3">
+                <a href="mailto:smartpyq@gmail.com" className="inline-flex items-center hover:text-white transition-colors">
                   smartpyq@gmail.com
                 </a>
               </div>
@@ -106,14 +106,14 @@ const Footer = ({ className = "" }) => {
           </div>
           {/* Quick Links */}
           <div>
-            <h2 className="text-lg font-semibold mb-6 text-white/90">Quick Links</h2>
-            <ul className="space-y-3">
+            <h2 className="text-lg font-semibold mb-3 text-white/90">Quick Links</h2>
+            <ul className="space-y-1">
               {footerQuickLinks.map((link) => link.action ? (
                 <li key={link.name}>
                   <button
                     type="button"
                     onClick={link.action}
-                    className="text-gray-400 hover:text-white transition-colors flex items-center group relative after:content-[''] after:absolute after:inset-x-0 after:-inset-y-2.5 text-left"
+                    className="text-gray-400 hover:text-white transition-colors flex items-center group text-left"
                   >
                     <span className="group-hover:translate-x-1 transition-transform">
                       {link.name}
@@ -125,7 +125,7 @@ const Footer = ({ className = "" }) => {
                   <Link
                     viewTransition
                     to={link.to}
-                    className="text-gray-400 hover:text-white transition-colors flex items-center group relative after:content-[''] after:absolute after:inset-x-0 after:-inset-y-2.5"
+                    className="text-gray-400 hover:text-white transition-colors flex items-center group"
                   >
                     <span className="group-hover:translate-x-1 transition-transform">
                       {link.name}
@@ -138,14 +138,14 @@ const Footer = ({ className = "" }) => {
           </div>
           {/* Support */}
           <div>
-            <h2 className="text-lg font-semibold mb-6 text-white/90">Support</h2>
-            <ul className="space-y-3">
+            <h2 className="text-lg font-semibold mb-3 text-white/90">Support</h2>
+            <ul className="space-y-1">
               {supportLinks.map((link) => (
                 <li key={link.name}>
                   <Link
                     viewTransition
                     to={link.to}
-                    className="text-gray-300 hover:text-white transition-colors flex items-center group relative after:content-[''] after:absolute after:inset-x-0 after:-inset-y-2.5"
+                    className="text-gray-300 hover:text-white transition-colors flex items-center group"
                   >
                     <span className="group-hover:translate-x-1 transition-transform">
                       {link.name}
@@ -172,11 +172,11 @@ const Footer = ({ className = "" }) => {
           </div>
           {/* Contact Info */}
           <div>
-            <h2 className="text-lg font-semibold mb-6 text-white/90">Get in Touch</h2>
+            <h2 className="text-lg font-semibold mb-3 text-white/90">Get in Touch</h2>
             <p className="text-gray-300 mb-4">
               Questions or feedback? We are here to support your exam preparation journey.
             </p>
-            <div className="space-y-3">
+            <div className="space-y-1">
               <div className="flex items-center">
                 <ChatBubbleLeftRightIcon className="h-5 w-5 mr-3 text-brand-400" />
                 <span className="text-gray-400">AI Study Assistant available for instant help</span>
@@ -204,7 +204,7 @@ const Footer = ({ className = "" }) => {
           className="border-t border-gray-800 py-8"
         >
           <div className="flex flex-col md:flex-row justify-between items-center gap-y-4 md:gap-y-0">
-            <div className="flex flex-col md:flex-row items-center w-full md:w-auto space-y-2 md:space-y-0 md:space-x-6 text-sm text-gray-500">
+            <div className="flex flex-col md:flex-row items-center w-full md:w-auto space-y-2 md:space-y-0 md:space-x-6 text-sm text-gray-400">
               <p className="text-center md:text-left">
                 © {currentYear} SmartPYQ. All rights reserved.
               </p>

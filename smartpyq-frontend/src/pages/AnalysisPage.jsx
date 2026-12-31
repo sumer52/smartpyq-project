@@ -1,8 +1,10 @@
+import { FileText, Layers, Repeat2, BookOpen, Star, Flame, Target } from 'lucide-react';
+import NumberRoll from '../components/ui/NumberRoll';
 import { paperStudyPrompt } from '../lib/studyLinks';
 import StudyCallout from '../components/chat/StudyCallout';
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import api from '../lib/api';
 import { stagger, cardUp, EASE } from '../lib/motion';
 
@@ -16,7 +18,7 @@ const STAGES = [
   'Generating exam priorities',
 ];
 
-const card = 'bg-white/5 rounded-2xl border border-white/10 p-5';
+const card = 'analysis-section rounded-xl border border-white/10 p-4 sm:p-5';
 const notDetected = <span className="text-gray-500 italic">Not detected</span>;
 
 const PRIORITY_STYLE = {
@@ -25,17 +27,16 @@ const PRIORITY_STYLE = {
   C: 'bg-yellow-500/20 text-yellow-300 border-yellow-400/30',
   D: 'bg-white/10 text-gray-400 border-white/20',
 };
-const PRIORITY_EMOJI = { A: '🔥', B: '🟠', C: '🟡', D: '⚪' };
 const TIER_META = {
-  very_high: { icon: '🔥', label: 'Very High Priority', cls: 'text-red-300' },
-  high: { icon: '🟠', label: 'High Priority', cls: 'text-orange-300' },
-  medium: { icon: '🟡', label: 'Medium Priority', cls: 'text-yellow-300' },
+  very_high: { label: 'Very High Priority', cls: 'text-red-300' },
+  high: { label: 'High Priority', cls: 'text-orange-300' },
+  medium: { label: 'Medium Priority', cls: 'text-yellow-300' },
 };
 
-const Stat = ({ icon, label, value }) => (
+const Stat = ({ icon: Icon, label, value }) => (
   <motion.div variants={cardUp} className={card}>
-    <div className="text-2xl mb-1">{icon}</div>
-    <div className="text-2xl font-bold text-white">{value}</div>
+    <Icon className="h-5 w-5 mb-2 text-brand-200" aria-hidden="true"/>
+    <div className="text-2xl font-bold text-white"><NumberRoll value={value}/></div>
     <div className="text-gray-400 text-xs">{label}</div>
   </motion.div>
 );
@@ -44,7 +45,7 @@ const PriorityBadge = ({ p, label }) => {
   if (!p) return null;
   return (
     <span className={`px-2 py-0.5 rounded-full text-xs font-semibold border ${PRIORITY_STYLE[p] || PRIORITY_STYLE.D}`}>
-      {PRIORITY_EMOJI[p]} {p} · {label || ''}
+      Priority {p}{label ? ` · ${label}` : ""}
     </span>
   );
 };
@@ -209,7 +210,7 @@ const AnalysisPage = () => {
         <div className="max-w-7xl mx-auto px-4 py-8">
           <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
             <h1 className="text-2xl sm:text-3xl font-bold text-white mb-2">PYQ <span className="text-brand-gradient">Analysis</span></h1>
-            <p className="text-gray-400">Select papers from the <button onClick={() => navigate('/pyq')} className="text-brand-300 underline">PYQ Hub</button> — pick the years you want, then analyze them together.</p>
+            <p className="text-gray-400">Select papers from the <Link to="/pyq" className="touch-target text-brand-300 underline">PYQ Hub</Link> — pick the years you want, then analyze them together.</p>
           </motion.div>
           <StudyCallout title="Start with the AI assistant" description="Choose a subject or paper IDs to get guided analysis and an exam plan." mode="analysis" label="Analyze in AI chat" />
           <div className={card}>
@@ -285,17 +286,17 @@ const AnalysisPage = () => {
 
             {/* Overview cards (spec section 6) — all real counts */}
             <motion.div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3" variants={stagger(0.06)} initial="hidden" animate="visible">
-              <Stat icon="📄" label="Questions Analyzed" value={insights.total_questions} />
-              <Stat icon="✨" label="Unique Questions" value={insights.unique_questions ?? '—'} />
-              <Stat icon="🔁" label="Repeated Questions" value={insights.repeated_count} />
-              <Stat icon="📚" label="Important Topics" value={(insights.topic_tiers || []).filter(t => t.tier).length} />
-              <Stat icon="⭐" label="High-Priority Questions" value={insights.high_priority_count ?? '—'} />
+              <Stat icon={FileText} label="Questions Analyzed" value={insights.total_questions} />
+              <Stat icon={Layers} label="Unique Questions" value={insights.unique_questions ?? '—'} />
+              <Stat icon={Repeat2} label="Repeated Questions" value={insights.repeated_count} />
+              <Stat icon={BookOpen} label="Important Topics" value={(insights.topic_tiers || []).filter(t => t.tier).length} />
+              <Stat icon={Star} label="High-Priority Questions" value={insights.high_priority_count ?? '—'} />
             </motion.div>
 
             <div className="grid lg:grid-cols-2 gap-6">
               {/* Repeated questions (spec section 7) */}
               <div className={card}>
-                <h2 className="text-lg font-semibold text-white mb-4">🔥 Frequently Repeated</h2>
+                <h2 className="text-lg font-semibold text-white mb-4"><span className="inline-flex gap-2 items-center"><Flame className="h-5 w-5 text-brand-200" aria-hidden="true"/> Frequently Repeated</span></h2>
                 {insights.repeated_questions.length === 0 ? (
                   <p className="text-gray-400 text-sm">
                     {insights.multi_paper ? 'No repeated questions found across these papers.' : insights.single_paper_note}
@@ -303,7 +304,7 @@ const AnalysisPage = () => {
                 ) : (
                   <div className="space-y-3 max-h-[28rem] overflow-y-auto pr-1">
                     {insights.repeated_questions.map(r => (
-                      <div key={r.group_id} className="bg-white/5 rounded-xl p-4">
+                      <div key={r.group_id} className="border-b border-white/10 py-4">
                         <div className="flex flex-wrap items-center gap-2 mb-2">
                           {r.priority && <PriorityBadge p={r.priority} label={r.priority_label} />}
                           <span className="px-2 py-0.5 rounded-full bg-white/10 text-gray-300 text-xs">
@@ -359,7 +360,7 @@ const AnalysisPage = () => {
                     {/* Mobile cards */}
                     <div className="md:hidden space-y-2">
                       {insights.frequency_table.slice(0, 12).map((r, i) => (
-                        <div key={i} className="bg-white/5 rounded-xl p-3">
+                        <div key={i} className="border-b border-white/10 py-3">
                           <p className="text-gray-200 text-sm mb-1">{r.question}</p>
                           <div className="flex flex-wrap items-center gap-2 text-xs text-gray-400">
                             <span className="text-white font-medium">{r.frequency}×</span>
@@ -386,8 +387,8 @@ const AnalysisPage = () => {
                     const items = insights.topic_tiers.filter(t => t.tier === tier);
                     if (!items.length) return null;
                     return (
-                      <div key={tier} className="bg-white/5 rounded-xl p-4">
-                        <h3 className={`text-sm font-semibold mb-3 ${meta.cls}`}>{meta.icon} {meta.label}</h3>
+                      <div key={tier} className="border-b border-white/10 py-4">
+                        <h3 className={`text-sm font-semibold mb-3 ${meta.cls}`}>{meta.label}</h3>
                         <ul className="space-y-2">
                           {items.map(t => (
                             <li key={t.topic} className="text-sm">
@@ -440,7 +441,7 @@ const AnalysisPage = () => {
                 <h2 className="text-lg font-semibold text-white mb-4">High-Weight Topics</h2>
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {insights.marks_weightage.slice(0, 6).map(m => (
-                    <div key={m.topic} className="bg-white/5 rounded-xl p-4">
+                    <div key={m.topic} className="border-b border-white/10 py-4">
                       <p className="text-white text-sm font-medium mb-1">{m.topic}</p>
                       <p className="text-gray-400 text-xs">Average marks: <span className="text-white font-semibold">{m.average_marks}</span></p>
                       <p className="text-gray-500 text-xs">{m.appearances} appearances · total {m.total_marks} · max {m.max_marks}</p>
@@ -455,7 +456,7 @@ const AnalysisPage = () => {
               <h2 className="text-lg font-semibold text-white mb-4">Year-wise Pattern</h2>
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {insights.year_wise.map(y => (
-                  <div key={y.paper_id} className="bg-white/5 rounded-xl p-4">
+                  <div key={y.paper_id} className="border-b border-white/10 py-4">
                     <p className="text-white text-sm font-medium">{y.year || notDetected}</p>
                     <p className="text-gray-500 text-xs mb-2 truncate">{y.title}</p>
                     <p className="text-gray-300 text-xs mb-1">{y.question_count} questions</p>
@@ -470,12 +471,12 @@ const AnalysisPage = () => {
             {/* Exam focus areas (spec section 15) */}
             {insights.multi_paper && (
               <div className={card}>
-                <h2 className="text-lg font-semibold text-white mb-1">🎯 Exam Focus Areas</h2>
+                <h2 className="text-lg font-semibold text-white mb-1"><span className="inline-flex gap-2 items-center"><Target className="h-5 w-5 text-brand-200" aria-hidden="true"/> Exam Focus Areas</span></h2>
                 <p className="text-gray-500 text-xs mb-4">High priority based on historical PYQ recurrence — this is not a guaranteed prediction.</p>
                 {insights.predictions.length ? (
                   <div className="space-y-2">
                     {insights.predictions.map(p => (
-                      <div key={p.topic} className="bg-white/5 rounded-xl p-4 flex flex-wrap items-center justify-between gap-2">
+                      <div key={p.topic} className="border-b border-white/10 py-4 flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <span className="text-white text-sm font-medium">{p.topic}</span>
                           <p className="text-gray-400 text-xs mt-0.5">
@@ -496,11 +497,11 @@ const AnalysisPage = () => {
               <h2 className="text-lg font-semibold text-white mb-4">Question Explorer</h2>
               <div className="flex flex-wrap gap-2 mb-3">
                 {[
-                  ['all', 'All'], ['repeated', 'Repeated'], ['A', '🔥 Priority A'], ['B', '🟠 Priority B'],
-                  ['C', '🟡 Priority C'], ['D', '⚪ Priority D'],
+                  ['all', 'All'], ['repeated', 'Repeated'], ['A', 'Priority A'], ['B', 'Priority B'],
+                  ['C', 'Priority C'], ['D', 'Priority D'],
                 ].map(([key, label]) => (
                   <button key={key} onClick={() => setExplorerFilter(key)}
-                    className={`text-xs px-3 py-1.5 rounded-full border transition-all ${explorerFilter === key ? 'bg-brand-600 text-white border-brand-500' : 'bg-white/5 text-gray-400 border-white/10 hover:bg-white/10'}`}>
+                    className={`text-xs px-3 min-h-[44px] rounded-full border transition-colors ${explorerFilter === key ? 'bg-brand-600 text-white border-brand-500' : 'bg-white/5 text-gray-400 border-white/10 hover:bg-white/10'}`}>
                     {label}
                   </button>
                 ))}
@@ -537,7 +538,7 @@ const AnalysisPage = () => {
                 <div className="space-y-2 max-h-[30rem] overflow-y-auto pr-1">
                   {filteredQuestions.map(q => (
                     <button key={q.id} onClick={() => openDetail(q.id)}
-                      className="w-full text-left bg-white/5 rounded-xl p-3 hover:bg-white/10 transition-colors">
+                      className="w-full text-left border-b border-white/10 py-3 hover:bg-white/10 transition-colors">
                       <div className="flex flex-wrap items-center gap-2 mb-1">
                         {q.topic && <span className="text-[10px] px-2 py-0.5 rounded-full bg-accent-500/20 text-accent-300">{q.topic}</span>}
                         {q.priority && <PriorityBadge p={q.priority} label="" />}
