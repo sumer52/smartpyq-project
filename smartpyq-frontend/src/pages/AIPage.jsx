@@ -1,3 +1,4 @@
+import ProgressGlyph from '../components/ui/ProgressGlyph';
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, GraduationCap, BarChart3, BookOpen, Search, Download, Plus, ChevronDown, ArrowUp, PenSquare, UserRound, Loader2, Paperclip, FileText, X, Image as ImageIcon } from 'lucide-react';
@@ -100,6 +101,9 @@ const AIPage = () => {
   };
   useEffect(() => () => requestAbortRef.current?.abort(), []);
   const [isLoading, setIsLoading] = useState(false);
+  const [sendDone,setSendDone]=useState(false);
+  const sendDoneTimer=useRef(null);
+  useEffect(()=>()=>clearTimeout(sendDoneTimer.current),[]);
   const [isTyping, setIsTyping] = useState(false);
   const [pdfBusy, setPdfBusy] = useState(false);
   const [pdfStatus, setPdfStatus] = useState('');
@@ -123,7 +127,7 @@ const AIPage = () => {
     const key = JSON.stringify([linkedMode, linkedPrompt]);
     if (key === linkedContextRef.current) return;
     linkedContextRef.current = key;
-    requestAbortRef.current?.abort();
+    requestAbortRef.current?.abort();requestAbortRef.current=null;
     lastRequestRef.current += 1;
     setAttachments([]);
     setAttachmentError('');
@@ -197,7 +201,8 @@ const AIPage = () => {
   const handleSendMessage = async (message = inputMessage, selectedMode = studyMode, priorState = studyStateRef.current) => {
     const files = [...attachments];
     const text = message.trim() || (files.length ? 'Explain the attached material and help me study it.' : '');
-    if (!text || isLoading) return;
+    if (!text || isLoading || requestAbortRef.current) return;
+    clearTimeout(sendDoneTimer.current);setSendDone(false);
     const wantsPdf = files.length ? isAttachmentPdfExport(text) : isPdfRequest(text);
     const controller = new AbortController();
     requestAbortRef.current?.abort();
@@ -246,6 +251,7 @@ const AIPage = () => {
               ? ['Analyze these papers', 'Practice these papers']
               : data.study_state ? [] : generateSuggestions(text) };
       setMessages(prev => [...prev, reply]);
+      setSendDone(true);sendDoneTimer.current=setTimeout(()=>setSendDone(false),500);
       if (wantsPdf) void exportPdf([userMessage, reply]);
     } catch (error) {
       if (requestId !== lastRequestRef.current) return;
@@ -305,7 +311,8 @@ const AIPage = () => {
   const clearChat = () => {
     if ((messages.length > 1 || inputMessage.trim() || attachments.length) &&
       !window.confirm('Start a new chat? Your current conversation and attachments will be cleared.')) return;
-    requestAbortRef.current?.abort();
+    requestAbortRef.current?.abort();requestAbortRef.current=null;
+    setSendDone(false);
     setAttachments([]);
     setAttachmentError('');
     lastRequestRef.current += 1;
@@ -539,8 +546,8 @@ const AIPage = () => {
                 <ChevronDown size={14} aria-hidden="true" />
               </div>}
               <div className="ai-composer-actions">
-                <button type="submit" className="ai-send" aria-label="Send message" title="Send message" disabled={(!inputMessage.trim() && !hasAttachments) || isLoading}>
-                  {isLoading ? <Loader2 size={20} className="animate-spin" aria-hidden="true" /> : <ArrowUp size={22} aria-hidden="true" />}
+                <button type="submit" className="ai-send" aria-busy={isLoading} aria-label="Send message" title="Send message" disabled={(!inputMessage.trim() && !hasAttachments) || isLoading}>
+                  <ProgressGlyph state={isLoading?'busy':sendDone&&!inputMessage.trim()?'success':'idle'} idle={ArrowUp} size={22}/>
                 </button>
               </div>
             </div>

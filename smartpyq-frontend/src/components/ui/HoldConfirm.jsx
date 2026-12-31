@@ -1,3 +1,4 @@
+import ProgressGlyph from './ProgressGlyph';
 import {useEffect,useRef,useState} from 'react';
 import {Dialog,DialogContent,DialogDescription,DialogTitle} from './dialog';
 import { usePrefersReducedMotion } from '../../lib/motion';
@@ -6,7 +7,7 @@ import { usePrefersReducedMotion } from '../../lib/motion';
 // confirm button is the conventional second confirmation step. The ref lock
 // protects against duplicate requests before React has painted disabled state.
 export default function HoldConfirm({action,onClose}) {
-  const [holding,setHolding]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
+  const [holding,setHolding]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[success,setSuccess]=useState(false);
   const timer=useRef(null),locked=useRef(false),origin=useRef(null);
   const reduced=usePrefersReducedMotion();
   const cancel=()=>{clearTimeout(timer.current);timer.current=null;setHolding(false);origin.current=null;};
@@ -14,7 +15,7 @@ export default function HoldConfirm({action,onClose}) {
   const complete=async()=>{
     if(locked.current||!action)return;
     locked.current=true;cancel();setBusy(true);setError('');
-    try{await action.run();onClose();}
+    try{await action.run();setSuccess(true);await new Promise(resolve=>setTimeout(resolve,350));onClose();}
     catch{setError('The action could not be completed. Try again.');}
     finally{locked.current=false;setBusy(false);}
   };
@@ -37,7 +38,8 @@ export default function HoldConfirm({action,onClose}) {
           onPointerMove={e=>{if(origin.current&&Math.hypot(e.clientX-origin.current.x,e.clientY-origin.current.y)>16)cancel();}}
           onClick={e=>{if(e.detail===0)complete();}}>
           {holding&&!reduced&&<span className="hold-confirm__fill" aria-hidden="true"/>}
-          <span className="relative">{busy?'Working…':holding?'Keep holding…':'Hold to confirm'}</span>
+          <ProgressGlyph state={success?"success":busy?"busy":"idle"}/>
+          <span className="relative">{success?'Done':busy?'Working…':holding?'Keep holding…':'Hold to confirm'}</span>
         </button>
       </div>
     </DialogContent>}

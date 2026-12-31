@@ -38,6 +38,7 @@ const PaperPage = () => {
   const [data, setData] = useState(null);
   const [status, setStatus] = useState('loading'); // loading | ready | missing | error
   const [downloading, setDownloading] = useState(false);
+  const downloadLock=useRef(false);
   const [actionError, setActionError] = useState('');
   const [saved, setSaved] = useState(false);
   const saveRef=useRef(false);
@@ -135,8 +136,8 @@ const PaperPage = () => {
   });
 
   const handleDownload = useCallback(async () => {
-    if (!paper || downloading) return;
-    setDownloading(true);
+    if (!paper || downloadLock.current) return;
+    downloadLock.current=true;setDownloading(true);
     setActionError('');
     try {
       await api.authorizePaperDownload(paper.id);
@@ -144,7 +145,7 @@ const PaperPage = () => {
       console.error('Download failed:', err);
       setActionError('Download failed. Please try again in a moment.');
     } finally {
-      setDownloading(false);
+      downloadLock.current=false;setDownloading(false);
     }
   }, [paper, downloading]);
 

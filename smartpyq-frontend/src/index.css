@@ -2376,3 +2376,7 @@ html { color-scheme: dark; }
 .hold-confirm { position:relative;overflow:hidden;touch-action:none;user-select:none;min-width:148px; }
 .hold-confirm__fill { position:absolute;inset:0;background:rgba(255,255,255,.24);transform-origin:left;animation:hold-fill 1000ms linear forwards;pointer-events:none; }
 @keyframes hold-fill { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+
+.progress-glyph { display:inline-block;flex-shrink:0;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:progress-turn .7s linear infinite; }
+@keyframes progress-turn { to { transform:rotate(360deg); } }
+@media(prefers-reduced-motion:reduce){ .progress-glyph { animation:none;opacity:.75; } }
