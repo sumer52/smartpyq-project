@@ -1,3 +1,4 @@
+import NumberRoll from '../components/ui/NumberRoll';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Search, BookOpen, Layers, GraduationCap, Bot, Upload, ArrowRight, Play, CheckCircle, Bookmark, Target, MessageCircle, FileText, History } from 'lucide-react';
@@ -148,7 +149,7 @@ export default function HomePage() {
           </div>
           <div className="study-status" role="status" aria-live="polite">
             {status === 'loading' && <span>Checking paper availability…</span>}
-            {status === 'ready' && <><CheckCircle size={17} className="text-success" aria-hidden="true"/><span><strong>{number(papers)}</strong> approved {papers === 1 ? 'paper' : 'papers'}</span><span className="study-status__separator"/><span><strong>{number(totalSubjects)}</strong> {totalSubjects === 1 ? 'subject' : 'subjects'}</span></>}
+            {status === 'ready' && <><CheckCircle size={17} className="text-success" aria-hidden="true"/><span><strong><NumberRoll value={papers}/></strong> approved {papers === 1 ? 'paper' : 'papers'}</span><span className="study-status__separator"/><span><strong><NumberRoll value={totalSubjects}/></strong> {totalSubjects === 1 ? 'subject' : 'subjects'}</span></>}
             {status === 'empty' && <span>No approved papers yet. <Link to="/my-papers">Contribute a paper</Link>.</span>}
             {status === 'error' && <span>Couldn't load library availability. <button type="button" onClick={() => setReload(n => n + 1)}>Retry</button></span>}
           </div>

@@ -1,3 +1,4 @@
+import NumberRoll from '../components/ui/NumberRoll';
 import { paperStudyPrompt } from '../lib/studyLinks';
 import StudyCallout from '../components/chat/StudyCallout';
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
@@ -35,7 +36,7 @@ const TIER_META = {
 const Stat = ({ icon, label, value }) => (
   <motion.div variants={cardUp} className={card}>
     <div className="text-2xl mb-1">{icon}</div>
-    <div className="text-2xl font-bold text-white">{value}</div>
+    <div className="text-2xl font-bold text-white"><NumberRoll value={value}/></div>
     <div className="text-gray-400 text-xs">{label}</div>
   </motion.div>
 );

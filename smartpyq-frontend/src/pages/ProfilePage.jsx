@@ -1,3 +1,4 @@
+import NumberRoll from '../components/ui/NumberRoll';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
@@ -229,7 +230,7 @@ const ProfilePage = () => {
             <div className="space-y-3">
               <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10">
                 <p className="text-sm text-white font-medium">Saved papers on this device</p>
-                <p className="text-xs text-gray-400 mt-1">{saved.length} saved</p>
+                <p className="text-xs text-gray-400 mt-1"><NumberRoll value={saved.length} announce/> saved</p>
                 <button
                   type="button"
                   onClick={() => { if (window.confirm("Clear all saved papers on this device?")) saved.forEach(paper => toggleSavedPaper(paper)); }}
@@ -256,7 +257,7 @@ const ProfilePage = () => {
               </div>
 
               {!isAuthenticated && <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10">
-                <p className="text-sm text-white font-medium">Practice progress on this device</p><p className="text-xs text-gray-400 mt-1">{localHistory.length} recorded questions</p>
+                <p className="text-sm text-white font-medium">Practice progress on this device</p><p className="text-xs text-gray-400 mt-1"><NumberRoll value={localHistory.length}/> recorded questions</p>
                 <button type="button" onClick={() => { if (window.confirm("Clear all practice progress on this device? This cannot be undone.")) clearLocalPractice(); }} disabled={!localHistory.length} className="mt-3 text-sm text-red-300 disabled:text-gray-600 min-h-[44px]">Clear practice history</button>
               </div>}
               {isAdmin ? (

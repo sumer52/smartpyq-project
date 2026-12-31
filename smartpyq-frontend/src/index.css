@@ -2363,3 +2363,8 @@ html { color-scheme: dark; }
 
 .sliding-nav > .sliding-nav__pill { transform-origin: top left; transition: none !important; }
 .premium-tab-panel { animation: none; }
+
+.number-roll { display:inline-block; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.number-roll__visual { display:inline-flex; align-items:baseline; vertical-align:baseline; }
+.number-roll__slot { position:relative; display:inline-block; width:1ch; height:1.1em; line-height:1.1; overflow:hidden; vertical-align:baseline; }
+.number-roll__slot > span { position:absolute; inset:0; text-align:center; }

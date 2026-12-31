@@ -1,3 +1,4 @@
+import NumberRoll from './ui/NumberRoll';
 import { useLoadingHandoff } from '../lib/useLoadingHandoff';
 import StudyCallout from './chat/StudyCallout';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -556,7 +557,7 @@ const PYQNavigator = () => {
               <p className="text-brand-100 text-sm truncate">{subheading}</p>
             </div>
             <div className="text-right shrink-0">
-              <div className="text-2xl font-bold">{paperTotal}</div>
+              <div className="text-2xl font-bold"><NumberRoll value={paperTotal}/></div>
               <div className="text-brand-100 text-sm">Paper{paperTotal === 1 ? '' : 's'}</div>
             </div>
           </div>
