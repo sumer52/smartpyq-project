@@ -30,14 +30,14 @@ const lazyMotionPage = (factory) => lazyWithRetry(async () => {
 const PYQPage = lazyMotionPage(() => import('./pages/PYQPage'));
 const PaperPage = lazyMotionPage(() => import('./pages/PaperPage'));
 const UploadPage = lazyMotionPage(() => import('./pages/UploadPage'));
-const AIPage = lazyMotionPage(() => import('./pages/AIPage'));
+const AIPage = lazyWithRetry(() => import('./pages/AIPage'));
 const QuestionIntelligencePage = lazyMotionPage(() => import('./pages/QuestionIntelligencePage'));
 const ContactPage = lazyMotionPage(() => import('./pages/ContactPage'));
 const FAQPage = lazyMotionPage(() => import('./pages/FAQPage'));
 const PrivacyPage = lazyMotionPage(() => import('./pages/PrivacyPage'));
 const TermsPage = lazyMotionPage(() => import('./pages/TermsPage'));
 const ReportIssuePage = lazyMotionPage(() => import('./pages/ReportIssuePage'));
-const RepeatedQuestionsPage = lazyMotionPage(() => import('./pages/RepeatedQuestionsPage'));
+const RepeatedQuestionsPage = lazyWithRetry(() => import('./pages/RepeatedQuestionsPage'));
 const AnalysisPage = lazyMotionPage(() => import('./pages/AnalysisPage'));
 const PracticePage = lazyMotionPage(() => import('./pages/PracticePage'));
 const SearchPage = lazyWithRetry(() => import('./pages/SearchPage'));
