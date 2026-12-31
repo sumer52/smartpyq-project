@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion } from 'framer-motion';
 import {
   DocumentTextIcon, PhotoIcon, DocumentIcon, CheckCircleIcon,
@@ -7,6 +7,8 @@ import {
 } from '@heroicons/react/24/outline';
 import api, { ApiError } from '../../lib/api';
 import { FormattedText } from '../../components/AnswerView';
+import HoldConfirm from '../../components/ui/HoldConfirm';
+import ProgressGlyph from '../../components/ui/ProgressGlyph';
 
 /**
  * Admin Answer Management — /admin/answers (AdminRoute guarded).
@@ -57,6 +59,10 @@ const AdminAnswersPage = () => {
   const [previewUrl, setPreviewUrl] = useState(null);
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [saveSuccess, setSaveSuccess] = useState(false);
+  const mutationLock = useRef(false);
+  const detailRequest = useRef(0);
 
   // Load subjects that actually have questions.
   useEffect(() => {
@@ -91,24 +97,39 @@ const AdminAnswersPage = () => {
 
   // Open the editor for a question: fetch its detail (current answer included).
   const openEditor = async (q) => {
+    if (mutationLock.current) return;
+    const request = ++detailRequest.current;
     setSelected(q);
+    setDetail(null);
+    setDetailLoading(true);
+    setSaveSuccess(false);
+    setTextValue('');
+    setFile(null);
+    setPreviewUrl(null);
     setError('');
     setNotice('');
     setConfirmDelete(false);
     try {
       const d = await api.request(`/api/v1/analysis/questions/${q.id}/detail`);
-      setDetail(d || null);
+      if (request !== detailRequest.current) return;
+      setDetail(d ? { ...d, answer_url: d.answer_url ? api.answerFileUrl(q.id) : null } : null);
       const t = d?.answer_type;
       setTab(t === 'image' || t === 'pdf' ? t : 'text');
       setTextValue(t === 'text' ? (d?.answer_text || '') : '');
       setFile(null);
       setPreviewUrl(null);
     } catch (e) {
-      setError('Could not load the question detail.');
+      if (request === detailRequest.current) setError('Could not load the question detail.');
+    } finally {
+      if (request === detailRequest.current) setDetailLoading(false);
     }
   };
 
   const closeEditor = () => {
+    if (mutationLock.current) return;
+    ++detailRequest.current;
+    setDetailLoading(false);
+    setSaveSuccess(false);
     setSelected(null);
     setDetail(null);
     setFile(null);
@@ -145,50 +166,58 @@ const AdminAnswersPage = () => {
 
   // Save (create or replace) the answer.
   const saveAnswer = async () => {
-    if (!selected) return;
+    if (!selected || !detail || mutationLock.current) return;
+    const fd = new FormData();
+    fd.append('answer_type', tab);
+    if (tab === 'text') {
+      if (!textValue.trim()) { setError('Write the answer text first.'); return; }
+      fd.append('answer_text', textValue);
+    } else {
+      if (!file) { setError(tab === 'image' ? 'Choose an image to upload.' : 'Choose a PDF to upload.'); return; }
+      fd.append('file', file);
+    }
+    mutationLock.current = true;
     setSaving(true);
+    setSaveSuccess(false);
     setError('');
     setNotice('');
     try {
-      const fd = new FormData();
-      fd.append('answer_type', tab);
-      if (tab === 'text') {
-        if (!textValue.trim()) { setError('Write the answer text first.'); setSaving(false); return; }
-        fd.append('answer_text', textValue);
-      } else {
-        if (!file) { setError(tab === 'image' ? 'Choose an image to upload.' : 'Choose a PDF to upload.'); setSaving(false); return; }
-        fd.append('file', file);
-      }
       const res = await api.saveQuestionAnswer(selected.id, fd);
+      // The mutation response includes the saved answer, so a separate read
+      // cannot incorrectly turn a successful write into an apparent failure.
+      setDetail(prev => ({ ...prev, ...res, answer_url: res?.answer_url ? api.answerFileUrl(selected.id) : null }));
       setNotice(res?.message || 'Answer saved successfully.');
-      // Refresh detail + list badge.
-      const d = await api.request(`/api/v1/analysis/questions/${selected.id}/detail`);
-      setDetail(d || null);
       setFile(null);
       setPreviewUrl(null);
       setQuestions(qs => qs.map(x => x.id === selected.id ? { ...x, has_answer: true, answer_type: tab } : x));
+      setSaveSuccess(true);
+      await new Promise(resolve => setTimeout(resolve, 350));
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Failed to save the answer.');
     } finally {
+      mutationLock.current = false;
       setSaving(false);
+      setSaveSuccess(false);
     }
   };
 
   const deleteAnswer = async () => {
-    if (!selected) return;
+    if (!selected || mutationLock.current) throw new Error('An action is already in progress.');
+    mutationLock.current = true;
     setSaving(true);
     setError('');
+    setNotice('');
     try {
       await api.deleteQuestionAnswer(selected.id);
       setNotice('Answer deleted.');
-      const d = await api.request(`/api/v1/analysis/questions/${selected.id}/detail`);
-      setDetail(d || null);
+      setDetail(d => ({ ...d, answer_type: null, answer_text: null, answer_url: null, answer_file_name: null, answer_file_size: null }));
       setTextValue('');
       setQuestions(qs => qs.map(x => x.id === selected.id ? { ...x, has_answer: false, answer_type: null } : x));
-      setConfirmDelete(false);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Failed to delete the answer.');
+      throw e;
     } finally {
+      mutationLock.current = false;
       setSaving(false);
     }
   };
@@ -201,6 +230,7 @@ const AdminAnswersPage = () => {
 
   return (
     <div className="min-h-screen">
+      <HoldConfirm action={confirmDelete ? { title: 'Delete this answer?', description: 'This permanently removes the published answer for the selected question.', run: deleteAnswer } : null} onClose={() => setConfirmDelete(false)} />
       <div className="max-w-6xl mx-auto px-4 py-8">
         <motion.div initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
           <h1 className="text-3xl font-bold text-white mb-2">Answer Management</h1>
@@ -211,12 +241,12 @@ const AdminAnswersPage = () => {
         </motion.div>
 
         {error && (
-          <div className="mb-6 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-sm flex items-center gap-2">
+          <div role="alert" className="mb-6 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-sm flex items-center gap-2">
             <ExclamationTriangleIcon className="h-4 w-4" /> {error}
           </div>
         )}
         {notice && (
-          <div className="mb-6 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-sm flex items-center gap-2">
+          <div role="status" className="mb-6 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-sm flex items-center gap-2">
             <CheckCircleIcon className="h-4 w-4" /> {notice}
           </div>
         )}
@@ -224,7 +254,7 @@ const AdminAnswersPage = () => {
         {/* Subject picker */}
         <div className="bg-white/5 rounded-2xl border border-white/10 p-5 mb-6">
           <label htmlFor="subject-select" className="block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">1 · Choose subject</label>
-          <select id="subject-select" value={subject} onChange={(e) => { setSubject(e.target.value); setSelected(null); setDetail(null); }}
+          <select id="subject-select" value={subject} disabled={saving} onChange={(e) => { closeEditor(); setSubject(e.target.value); }}
             className="w-full sm:w-auto min-w-[260px] bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-hidden focus:border-brand-500">
             <option value="" className="bg-gray-900">— Select a subject —</option>
             {subjects.map(s => <option key={s} value={s} className="bg-gray-900">{s}</option>)}
@@ -253,7 +283,7 @@ const AdminAnswersPage = () => {
               ) : (
                 <div className="space-y-2 max-h-[480px] overflow-y-auto pr-1">
                   {filtered.map(q => (
-                    <button key={q.id} onClick={() => openEditor(q)}
+                    <button key={q.id} disabled={saving} onClick={() => openEditor(q)}
                       className={`w-full text-left p-3 rounded-xl border transition-all ${selected?.id === q.id ? 'bg-brand-500/15 border-brand-500/40' : 'bg-white/5 border-white/10 hover:bg-white/10'}`}>
                       <div className="flex items-start justify-between gap-3">
                         <p className="text-white text-sm leading-snug line-clamp-2 flex-1">{q.question_text}</p>
@@ -275,7 +305,7 @@ const AdminAnswersPage = () => {
               {!selected ? (
                 <p className="text-gray-500 text-sm py-10 text-center">Select a question to view or edit its answer.</p>
               ) : (
-                <div className="space-y-5">
+                detailLoading ? <p role="status" className="text-gray-300 text-sm py-10">Loading answer…</p> : !detail ? <p className="text-gray-300 text-sm py-10">Select the question again to retry.</p> : <div className="space-y-5">
                   <div className="p-3 rounded-xl bg-white/5 border border-white/10">
                     <p className="text-white text-sm">{selected.question_text}</p>
                   </div>
@@ -291,17 +321,9 @@ const AdminAnswersPage = () => {
                       )}
                     </div>
                     {hasExisting && (
-                      confirmDelete ? (
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs text-red-300">Delete this answer?</span>
-                          <button onClick={deleteAnswer} disabled={saving} className="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-medium">Yes, delete</button>
-                          <button onClick={() => setConfirmDelete(false)} className="px-2.5 py-1 rounded-lg bg-white/10 text-gray-300 text-xs">Cancel</button>
-                        </div>
-                      ) : (
-                        <button onClick={() => setConfirmDelete(true)} className="p-1.5 rounded-lg text-red-300 hover:bg-red-500/10" aria-label="Delete answer">
-                          <TrashIcon className="h-4 w-4" />
-                        </button>
-                      )
+                      <button disabled={saving} onClick={() => setConfirmDelete(true)} className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-red-300 hover:bg-red-500/10" aria-label="Delete answer">
+                        <TrashIcon className="h-4 w-4" />
+                      </button>
                     )}
                   </div>
 
@@ -332,7 +354,7 @@ const AdminAnswersPage = () => {
                         { id: 'image', label: 'Upload Image', icon: PhotoIcon },
                         { id: 'pdf', label: 'Upload Document', icon: DocumentIcon },
                       ].map(t => (
-                        <button key={t.id} onClick={() => { setTab(t.id); clearFile(); }}
+                        <button key={t.id} disabled={saving} onClick={() => { setTab(t.id); clearFile(); }}
                           className={`flex flex-col items-center gap-1.5 p-3 rounded-xl border text-xs font-medium transition-all ${tab === t.id ? 'bg-brand-500/20 border-brand-500/50 text-white' : 'bg-white/5 border-white/10 text-gray-400 hover:bg-white/10'}`}>
                           <t.icon className="h-5 w-5" /> {t.label}
                         </button>
@@ -344,7 +366,7 @@ const AdminAnswersPage = () => {
                   {tab === 'text' && (
                     <div>
                       <label htmlFor="answer-text" className="block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">Write the answer</label>
-                      <textarea id="answer-text" value={textValue} onChange={(e) => setTextValue(e.target.value)}
+                      <textarea id="answer-text" disabled={saving} value={textValue} onChange={(e) => setTextValue(e.target.value)}
                         placeholder={'Write the complete answer…\n\nSupports paragraphs, line breaks,\n- bullet points\n1. numbered steps\n> quotes and indents'}
                         className="w-full h-44 bg-white/5 border border-white/10 rounded-xl p-4 text-white text-sm placeholder-gray-500 focus:outline-hidden focus:border-brand-500 resize-y" />
                       <p className="text-[11px] text-gray-500 mt-1.5">Blank line starts a new paragraph. Lines starting with “- ” become bullets, “1.” numbered steps, “&gt;” quotes.</p>
@@ -366,7 +388,7 @@ const AdminAnswersPage = () => {
                         <label className="flex flex-col items-center justify-center gap-2 p-8 rounded-xl border-2 border-dashed border-white/15 hover:border-brand-500/50 hover:bg-white/5 cursor-pointer transition-colors">
                           <CloudArrowUpIcon className="h-8 w-8 text-gray-500" />
                           <span className="text-gray-400 text-sm">Click to choose a {tab === 'image' ? 'image' : 'PDF'} file</span>
-                          <input type="file" accept={tab === 'image' ? 'image/jpeg,image/png,image/webp' : 'application/pdf'} onChange={onPickFile} className="hidden" />
+                          <input type="file" disabled={saving} accept={tab === 'image' ? 'image/jpeg,image/png,image/webp' : 'application/pdf'} onChange={onPickFile} className="hidden" />
                         </label>
                       ) : (
                         <div className="space-y-3">
@@ -379,7 +401,7 @@ const AdminAnswersPage = () => {
                             )}
                             <p className="text-xs text-gray-300 mt-2">{file.name} · {fmtSize(file.size)}</p>
                           </div>
-                          <button onClick={clearFile} className="text-xs text-gray-400 hover:text-white underline">Choose a different file</button>
+                          <button disabled={saving} onClick={clearFile} className="text-xs text-gray-400 hover:text-white underline">Choose a different file</button>
                         </div>
                       )}
                     </div>
@@ -387,11 +409,12 @@ const AdminAnswersPage = () => {
 
                   {/* Save / replace */}
                   <div className="flex flex-col sm:flex-row gap-3 pt-1">
-                    <button onClick={saveAnswer} disabled={saving}
+                    <button onClick={saveAnswer} disabled={saving} aria-busy={saving}
                       className="btn btn-primary flex-1 disabled:opacity-50 disabled:cursor-not-allowed">
-                      {saving ? 'Saving…' : hasExisting ? 'Replace Answer' : 'Save & Publish Answer'}
+                      <ProgressGlyph state={saveSuccess ? 'success' : saving ? 'busy' : 'idle'} />
+                      {saveSuccess ? 'Saved' : saving ? 'Saving…' : hasExisting ? 'Replace Answer' : 'Save & Publish Answer'}
                     </button>
-                    <button onClick={closeEditor} className="btn btn-secondary">Close</button>
+                    <button disabled={saving} onClick={closeEditor} className="btn btn-secondary">Close</button>
                   </div>
                   {hasExisting && (
                     <p className="text-[11px] text-amber-300/80 flex items-center gap-1.5">
