@@ -1,3 +1,4 @@
+import HoldConfirm from './ui/HoldConfirm';
 import { contextualPrompt } from '../lib/contextualPrompt';
 import { downloadStudyPdf, isPdfRequest, pdfAnswerPrompt, syncChatPractice } from '../lib/api';
 import React, { useState, useRef, useEffect, Suspense, lazy } from 'react';
@@ -39,6 +40,7 @@ const ChatWidget = ({ className = '' }) => {
   // Open state lives in lib/chatLauncher so the phone tab bar's AI cell can
   // drive it too (see MobileTabBar).
   const [isOpen, setIsOpen] = useState(getChatOpen);
+  const [confirmClear,setConfirmClear]=useState(false);
   useEffect(() => subscribeChatOpen(setIsOpen), []);
   const [isMinimized, setIsMinimized] = useState(false);
   const [messages, setMessages] = useState([]);
@@ -86,7 +88,7 @@ const ChatWidget = ({ className = '' }) => {
   }, [isOpen, isMinimized]);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || confirmClear) return;
     const listener = (event) => {
       if (event.key !== 'Escape' || event.defaultPrevented || !event.target?.closest?.('.floating-chat')) return;
       event.preventDefault();
@@ -95,7 +97,7 @@ const ChatWidget = ({ className = '' }) => {
     };
     document.addEventListener('keydown', listener);
     return () => document.removeEventListener('keydown', listener);
-  }, [isOpen]);
+  }, [isOpen,confirmClear]);
 
   // Abort any in-flight stream when the widget unmounts.
   useEffect(() => () => chatAbortRef.current?.abort(), []);
@@ -283,8 +285,8 @@ Question: ${raw.slice(0, 3400)}`
   };
   const toggleMinimize = () => setIsMinimized(!isMinimized);
 
-  const clearChat = () => {
-    if ((messages.length || inputValue.trim()) && !window.confirm('Clear this conversation? This cannot be undone.')) return;
+  const clearChat=()=>{if(messages.length||inputValue.trim())setConfirmClear(true);else resetChat();};
+  const resetChat = () => {
     stopRequestedRef.current = true;
     const previous = chatAbortRef.current;
     chatAbortRef.current = null;
@@ -387,6 +389,7 @@ Question: ${raw.slice(0, 3400)}`
 
   return (
     <div className={`floating-chat ${className}`} style={{ maxWidth: 'calc(100vw - 32px)' }}>
+      {confirmClear&&<HoldConfirm action={{title:'Clear conversation?',description:'This conversation will be cleared. This cannot be undone.',run:resetChat}} onClose={()=>setConfirmClear(false)}/>}
       <AnimatePresence>
         {isOpen && (
           <motion.div

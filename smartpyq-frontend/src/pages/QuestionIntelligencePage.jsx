@@ -83,6 +83,13 @@ const QuestionIntelligencePage = () => {
         api.aiTopics(params),
         api.aiSummary(params),
       ]);
+      // Malformed or partially deployed API responses are errors, not an
+      // empty corpus, and must never crash the study workspace.
+      if (!repeats || (!repeats.empty && !Array.isArray(repeats.groups)) ||
+          !topics || (!topics.empty && (!Array.isArray(topics.topics) || !Array.isArray(topics.question_tasks))) ||
+          !summary || typeof summary.summary !== 'string') {
+        throw new Error('The study service returned incomplete insights. Refresh to try again.');
+      }
       setInsights({ repeats, topics, summary });
     } catch (err) {
       setInsightsError(err?.data?.detail || err?.message || 'Could not load the AI views.');
@@ -341,7 +348,7 @@ const QuestionIntelligencePage = () => {
             <Card title="Topic coverage"
               subtitle="Observed topics and question tasks, with the sample size beside every count.">
               {!insights.topics ? (
-                <p className="text-gray-400 text-sm">Loading…</p>
+                <p className="text-gray-400 text-sm">{loadingInsights ? "Loading…" : "No data yet."}</p>
               ) : insights.topics.empty ? (
                 <p className="text-gray-400 text-sm">{insights.topics.coverage_note}</p>
               ) : (
@@ -421,7 +428,7 @@ const QuestionIntelligencePage = () => {
                     ))}
                   </ul>
                 </div>
-              ) : <p className="text-gray-400 text-sm">Loading…</p>}
+              ) : <p className="text-gray-400 text-sm">{loadingInsights ? "Loading…" : "No data yet."}</p>}
             </Card>
           </div>
 
@@ -469,7 +476,7 @@ const QuestionIntelligencePage = () => {
             subtitle="Measured on the reviewed benchmark files in this repository. Absent evidence is shown as absent.">
             <ErrorNote message={evaluationError} />
             {!evaluation ? (
-              <p className="text-gray-400 text-sm">Loading…</p>
+              <p className="text-gray-400 text-sm">{loadingInsights ? "Loading…" : "No data yet."}</p>
             ) : evaluation.status === 'not_run' ? (
               <div className="text-gray-400 text-sm">
                 <p>{evaluation.message}</p>

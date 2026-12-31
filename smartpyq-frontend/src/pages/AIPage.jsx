@@ -1,3 +1,4 @@
+import HoldConfirm from '../components/ui/HoldConfirm';
 import ProgressGlyph from '../components/ui/ProgressGlyph';
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -102,6 +103,7 @@ const AIPage = () => {
   useEffect(() => () => requestAbortRef.current?.abort(), []);
   const [isLoading, setIsLoading] = useState(false);
   const [sendDone,setSendDone]=useState(false);
+  const [confirmClear,setConfirmClear]=useState(false);
   const sendDoneTimer=useRef(null);
   useEffect(()=>()=>clearTimeout(sendDoneTimer.current),[]);
   const [isTyping, setIsTyping] = useState(false);
@@ -308,9 +310,8 @@ const AIPage = () => {
     setStudyMode(hasAttachments ? 'doubt' : mode);
     handleSendMessage(suggestion, hasAttachments ? 'doubt' : mode);
   };
-  const clearChat = () => {
-    if ((messages.length > 1 || inputMessage.trim() || attachments.length) &&
-      !window.confirm('Start a new chat? Your current conversation and attachments will be cleared.')) return;
+  const clearChat=()=>{if(messages.length>1||inputMessage.trim()||attachments.length)setConfirmClear(true);else resetChat();};
+  const resetChat = () => {
     requestAbortRef.current?.abort();requestAbortRef.current=null;
     setSendDone(false);
     setAttachments([]);
@@ -374,6 +375,7 @@ const AIPage = () => {
   const pdfClick = () => exportPdf(messages.filter(m => m.id !== 1));
   return (
     <div ref={pageRef} className="ai-page">
+      {confirmClear&&<HoldConfirm action={{title:'Clear conversation?',description:'Your current conversation and attachments will be cleared.',run:resetChat}} onClose={()=>setConfirmClear(false)}/>}
       <header className="ai-mobile-header">
         <Link className="ai-mobile-brand" to="/" aria-label="SmartPYQ Home">
           <img src="/smartpyq-logo.svg" width="458" height="112" alt="SmartPYQ" />
