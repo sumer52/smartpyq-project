@@ -44,7 +44,7 @@ const ErrorPage = () => {
 
       <motion.div
         className="relative z-10 max-w-lg w-full text-center"
-        initial={{ opacity: 0, y: 20 }}
+        initial={false}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
       >
@@ -67,7 +67,7 @@ const ErrorPage = () => {
         </motion.div>
 
         {/* Message */}
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
+        <motion.div initial={false} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
           <h2 className="text-2xl font-bold text-white mb-3">{config.title}</h2>
           <p className="text-gray-300 mb-8 leading-relaxed">{config.message}</p>
         </motion.div>
@@ -75,7 +75,7 @@ const ErrorPage = () => {
         {/* Actions */}
         <motion.div
           className="flex flex-col sm:flex-row gap-4 justify-center"
-          initial={{ opacity: 0, y: 10 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4 }}
         >

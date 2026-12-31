@@ -47,7 +47,7 @@ const ProfilePage = lazyWithRetry(() => import('./pages/ProfilePage'));
 
 // Loading component with skeleton
 const SpinLoader = () => (
-  <div className="min-h-[65vh] flex items-center justify-center" role="status" aria-live="polite" aria-busy="true">
+  <div className="min-h-screen flex items-center justify-center" role="status" aria-live="polite" aria-busy="true">
     <div className="text-center">
       <div aria-hidden="true" className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-500 mx-auto mb-4"></div>
       <p className="text-muted-400">Loading page…</p>

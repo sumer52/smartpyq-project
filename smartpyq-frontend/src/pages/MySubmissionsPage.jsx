@@ -154,7 +154,7 @@ const MySubmissionsPage = () => {
   return (
     <div className="min-h-screen">
       <div className="max-w-5xl mx-auto px-4 py-8">
-        <motion.div initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
+        <motion.div initial={false} animate={{ opacity: 1, y: 0 }} className="mb-8">
           <h1 className="text-3xl font-bold text-white mb-2">Upload a PYQ Paper</h1>
           <p className="text-gray-400 max-w-3xl">
             Contribute a previous-year question paper you have — no account needed. Every submission is
@@ -187,7 +187,7 @@ const MySubmissionsPage = () => {
              chooses "Upload Another Paper". */
           <motion.section
             key="submission-receipt"
-            initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+            initial={false} animate={{ opacity: 1, y: 0 }}
             aria-live="polite"
             className="mb-10 rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-emerald-500/[0.09] via-white/[0.03] to-brand-500/[0.07] p-5 sm:p-8"
           >
@@ -290,7 +290,7 @@ const MySubmissionsPage = () => {
         ) : (
           <div className="space-y-3">
             {visibleSubs.map(s => (
-              <motion.div key={s.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
+              <motion.div key={s.id} initial={false} animate={{ opacity: 1, y: 0 }}
                 className="bg-white/5 rounded-xl border border-white/10 p-4 flex flex-col sm:flex-row sm:items-center gap-3">
                 <div className="flex-1 min-w-0">
                   <p className="text-white text-sm font-medium truncate">{s.title}</p>
