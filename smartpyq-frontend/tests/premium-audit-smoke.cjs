@@ -13,7 +13,7 @@ const group = {id:1,subject:'Java',frequency:3,representative_text:'Explain inhe
       const context = await browser.newContext({viewport:{width,height},hasTouch:width<768,isMobile:width<768,reducedMotion:reduced?'reduce':'no-preference',serviceWorkers:'block'});
       let failure = true;
       await context.addInitScript(p => localStorage.setItem('smartpyq.savedPapers.v1',JSON.stringify([p])),paper);
-      await context.route('https://smartpyq-backend.onrender.com/**',async route => {
+      await context.route((process.env.SMARTPYQ_FIXTURE_API || 'https://smartpyq-backend.onrender.com/**'),async route => {
         const path = new URL(route.request().url()).pathname;
         const headers = {'access-control-allow-origin':'*'};
         if(path.endsWith('/papers/catalog')) return route.fulfill({json:catalog,headers});
