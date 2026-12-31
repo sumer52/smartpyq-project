@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useLocation } from 'react-router-dom';
 import { ExclamationCircleIcon, XMarkIcon } from '@heroicons/react/24/outline';
 
@@ -31,14 +30,14 @@ const SessionExpiredBanner = () => {
   }, [visible]);
 
   return (
-    <AnimatePresence>
+    <>
       {visible && (
-        <motion.div
+        <div
           className="fixed top-20 left-1/2 transform -translate-x-1/2 z-50 max-w-lg w-[calc(100%-2rem)]"
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -20 }}
-          transition={{ duration: 0.3 }}
+
+
+
+
         >
           <div className="bg-amber-500/15 backdrop-blur-xl border border-amber-500/30 rounded-xl p-4 shadow-2xl flex items-start space-x-3">
             <ExclamationCircleIcon className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
@@ -71,9 +70,9 @@ const SessionExpiredBanner = () => {
               <XMarkIcon className="h-4 w-4" />
             </button>
           </div>
-        </motion.div>
+        </div>
       )}
-    </AnimatePresence>
+    </>
   );
 };
 

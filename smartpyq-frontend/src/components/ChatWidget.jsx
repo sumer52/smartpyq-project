@@ -1,3 +1,4 @@
+import { withMotionPreference } from './MotionPreference';
 import { contextualPrompt } from '../lib/contextualPrompt';
 import { downloadStudyPdf, isPdfRequest, pdfAnswerPrompt, syncChatPractice } from '../lib/api';
 import React, { useState, useRef, useEffect, Suspense, lazy } from 'react';
@@ -736,5 +737,5 @@ Question: ${raw.slice(0, 3400)}`
   );
 };
 
-export default ChatWidget;
+export default withMotionPreference(ChatWidget);
 

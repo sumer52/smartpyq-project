@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef, memo } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import { CloudArrowUpIcon, UserIcon, ArrowRightOnRectangleIcon, Cog6ToothIcon, ShieldCheckIcon, BookmarkIcon } from '@heroicons/react/24/outline';
 import { buildNavItems } from '../lib/navItems';
 import { useSlidingNavPill } from '../lib/useSlidingNavPill';
@@ -121,9 +120,9 @@ const FuturisticHeader = memo(() => {
               <button ref={userMenuButtonRef} type='button' onClick={() => setShowUserMenu(!showUserMenu)} className='fh__avatar-btn' aria-label='Admin menu' aria-expanded={showUserMenu}>
                 <div className='fh__avatar'>{user?.name?.charAt(0)?.toUpperCase() || 'A'}</div>
               </button>
-              <AnimatePresence>
+
                 {showUserMenu && (
-                  <motion.div className='fh__dropdown' initial={{ opacity: 0, y: -8, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8, scale: 0.95 }} style={{ transformOrigin: 'top right' }} transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}>
+                  <div className='fh__dropdown fh__dropdown-enter'>
                     <div className='fh__dd-head'>
                       <p className='fh__dd-name'>{user?.name}</p>
                       <p className='fh__dd-course'>Administrator</p>
@@ -132,18 +131,18 @@ const FuturisticHeader = memo(() => {
                     <Link to='/admin/upload' viewTransition className='fh__dd-item' onClick={() => setShowUserMenu(false)}><CloudArrowUpIcon className='h-4 w-4' /> Upload PDF</Link>
                     <hr className='border-white/[0.06] my-1' />
                     <button onClick={handleLogout} className='fh__dd-item text-red-400 hover:bg-red-500/10'><ArrowRightOnRectangleIcon className='h-4 w-4' /> Logout</button>
-                  </motion.div>
+                  </div>
                 )}
-              </AnimatePresence>
+
             </div>
           ) : isAuthenticated ? (
             <div ref={userMenuRef} className='relative flex items-center gap-2'>
               <button ref={userMenuButtonRef} type='button' onClick={() => setShowUserMenu(!showUserMenu)} className='fh__avatar-btn' aria-label='Profile menu' aria-expanded={showUserMenu}>
                 <div className='fh__avatar'>{user?.name?.charAt(0)?.toUpperCase() || 'S'}</div>
               </button>
-              <AnimatePresence>
+
                 {showUserMenu && (
-                  <motion.div className='fh__dropdown' initial={{ opacity: 0, y: -8, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8, scale: 0.95 }} style={{ transformOrigin: 'top right' }} transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}>
+                  <div className='fh__dropdown fh__dropdown-enter'>
                     <div className='fh__dd-head'>
                       <p className='fh__dd-name'>{user?.name}</p>
                       <p className='fh__dd-course'>{user?.email || 'Student'}</p>
@@ -153,9 +152,9 @@ const FuturisticHeader = memo(() => {
                     <Link to='/profile?tab=settings' viewTransition className='fh__dd-item' onClick={() => setShowUserMenu(false)}><Cog6ToothIcon className='h-4 w-4' /> Settings</Link>
                     <hr className='border-white/[0.06] my-1' />
                     <button onClick={handleLogout} className='fh__dd-item text-red-400 hover:bg-red-500/10'><ArrowRightOnRectangleIcon className='h-4 w-4' /> Logout</button>
-                  </motion.div>
+                  </div>
                 )}
-              </AnimatePresence>
+
             </div>
           ) : (
             <Link to='/profile' viewTransition className='fh__avatar-btn' aria-label='Open profile and saved papers' title='Profile'>

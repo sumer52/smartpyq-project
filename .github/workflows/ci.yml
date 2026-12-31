@@ -131,6 +131,7 @@ jobs:
           node tests/premium-audit-smoke.cjs
           node tests/premium-route-smoke.cjs
           node tests/navbar-motion-smoke.cjs
+          node tests/performance-loading-smoke.cjs
 
       - name: Job summary
         if: always() && steps.intro.outcome == 'failure'

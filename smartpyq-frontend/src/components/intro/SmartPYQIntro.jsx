@@ -1,3 +1,4 @@
+import { withMotionPreference } from '../MotionPreference';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import IntroParticles from './IntroParticles';
@@ -15,7 +16,7 @@ const INTRO_SCENES = [
 ];
 const TOTAL_STEPS = INTRO_SCENES.length;
 
-export default function SmartPYQIntro({ onFinish }) {
+function SmartPYQIntro({ onFinish }) {
   // Read the preference at each intro mount (including Replay Intro) and
   // subscribe to changes rather than relying on a cached animation value.
   const [reducedMotion, setReducedMotion] = useState(() =>
@@ -191,3 +192,5 @@ export default function SmartPYQIntro({ onFinish }) {
     </motion.section>
   );
 }
+
+export default withMotionPreference(SmartPYQIntro);
