@@ -1,6 +1,7 @@
 /** Alternate baseline/candidate on the same runner, with fresh Chrome for
  * each navigation. Use medians rather than a single noisy performance score. */
 import lighthouse from 'lighthouse';
+import desktopConfig from 'lighthouse/core/config/desktop-config.js';
 import { launch } from 'chrome-launcher';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
@@ -31,9 +32,11 @@ for (const path of routes) for (let round = 1; round <= 3; round++) {
       const url = new URL(path, origins[name]).href;
       const result = await lighthouse(url, {
         port: chrome.port, output: 'json', logLevel: 'error',
-        ...(factor === 'desktop' ? { preset: 'desktop' } : {}),
-      });
+      }, factor === 'desktop' ? desktopConfig : undefined);
       const lhr = result.lhr;
+      if (lhr.configSettings.formFactor !== factor || lhr.configSettings.screenEmulation.mobile !== (factor === 'mobile')) {
+        throw new Error('Lighthouse form-factor mismatch');
+      }
       const id = path === '/' ? 'home' : path.startsWith('/search') ? 'search' : 'practice';
       writeFileSync(`${output}/${factor}-${id}-${name}-${round}.json`, result.report);
       if (lhr.runtimeError || new URL(lhr.finalDisplayedUrl).origin !== new URL(url).origin) {
