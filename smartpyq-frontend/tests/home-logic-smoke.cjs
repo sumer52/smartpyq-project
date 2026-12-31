@@ -33,7 +33,12 @@ const catalog={paper_count:3,streams:[{name:'B.Sc',paper_count:3,specializations
   await context.route('https://fonts.gstatic.com/**',r=>r.abort());
   const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
   await page.goto(BASE);await page.getByText('3 approved papers').waitFor();
+  if (width === 390) {
+    assert.equal(requests.filter(r=>r.per_page==='3').length,0,'recent shelf does not compete with mobile first paint');
+  }
+  await page.getByRole('heading',{name:'Recently added papers'}).scrollIntoViewIfNeeded();
   await page.getByText('Java MSCS 2025',{exact:true}).waitFor();
+  assert.ok(requests.some(r=>r.per_page==='3'),'recent shelf requested on approach');
   await page.locator('.study-main-actions button').click();
   await page.getByRole('alert').filter({hasText:'Choose your course'}).waitFor();
   await page.locator('[data-academic-field=stream]').selectOption('bsc');

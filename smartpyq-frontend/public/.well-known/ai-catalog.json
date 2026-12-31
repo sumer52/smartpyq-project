@@ -1,0 +1,17 @@
+{
+  "specVersion": "1.0",
+  "entries": [
+    {
+      "identifier": "urn:air:smartpyq-project.vercel.app:smartpyq:paper-search",
+      "displayName": "SmartPYQ paper search",
+      "type": "application/agent-skills+md",
+      "url": "https://smartpyq-project.vercel.app/agent-skills/smartpyq-paper-search/SKILL.md",
+      "description": "Read-only guide for finding public Osmania University papers and extracted questions, verifying source evidence and using the live SmartPYQ search.",
+      "representativeQueries": [
+        "Find Osmania University previous year papers for Computer Science",
+        "Find published DBMS exam questions by year",
+        "Check source evidence for repeated university exam questions"
+      ]
+    }
+  ]
+}

@@ -14,7 +14,7 @@ const FuturisticHeader = memo(() => {
   const location = useLocation();
   const { user, isAuthenticated, logout, isAdmin } = useAuth();
   const chatOpen = useChatOpen();
-  const navRef = useSlidingNavPill(location.pathname, isAdmin);
+  const navRef = useSlidingNavPill(location.pathname, isAdmin, '(min-width: 768px)');
   
   // Scrolled state: pill gains a stronger surface + shadow once the page
   // scrolls past the hero fold. rAF-throttled scroll listener.

@@ -2281,10 +2281,18 @@ html { color-scheme: dark; }
   background: transparent; border-color: transparent;
 }
 @media (max-width: 767px) {
-  .mtb .sliding-nav__pill { border-radius: 10px; background: #302343; border-color: transparent; }
+  /* Five equal flexible cells: the gap and padding match .mtb above.
+     Compute the capsule from the current route without reading layout. */
+  .mtb .sliding-nav__pill {
+    top: 6px; left: 6px;
+    width: calc((100% - 12px - (var(--mobile-pill-count, 5) - 1) * 2px) / var(--mobile-pill-count, 5));
+    height: calc(100% - 12px - env(safe-area-inset-bottom, 0px));
+    transform: translate3d(calc(var(--mobile-pill-index, 0) * (100% + 2px)), 0, 0);
+    border-radius: 10px; background: #302343; border-color: transparent;
+  }
   .mtb[data-pill-ready="true"] > .mtb__item--active { background: transparent; }
   .mtb[data-pill-ready="true"][data-pill-animated="true"] > .sliding-nav__pill {
-    transition-duration: 180ms, 180ms, 150ms;
+    transition: transform 180ms cubic-bezier(.22,1,.36,1);
   }
 }
 @media (prefers-reduced-motion: reduce) {

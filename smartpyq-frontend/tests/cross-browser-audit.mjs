@@ -6,6 +6,7 @@ const axe=require.resolve('axe-core/axe.min.js');
 const routes=['/','/pyq','/search?q=Java','/ai','/practice','/repeated-questions','/analyze','/intelligence','/profile','/profile?tab=academic','/profile?tab=activity','/profile?tab=settings','/my-papers','/analysis-history','/admin/login','/contact','/report-issue','/faq','/privacy','/terms','/cookies','/accessibility','/acceptable-use','/error/500','/not-a-real-smartpyq-page','/paper/123','/admin','/admin/upload','/admin/answers'];
 const base=process.env.AUDIT_URL||'http://127.0.0.1:4173';
 const fixture=process.env.AUDIT_FIXTURE==='1';
+const fixtureBackend=process.env.AUDIT_FIXTURE_BACKEND||'https://smartpyq-backend.onrender.com';
 const out=process.env.AUDIT_OUTPUT||'.';
 const engines={chromium,firefox,webkit};
 const engine=process.argv[2]||'chromium';
@@ -17,7 +18,7 @@ try {
  for(const width of [375,1440]){
  const ctx=await browser.newContext({viewport:{width,height:844},reducedMotion:'reduce',ignoreHTTPSErrors:!!proxy,serviceWorkers:'block',hasTouch:width===375});
  if(fixture) {
-  await ctx.route('https://smartpyq-backend.onrender.com/**',route=>{
+  await ctx.route(fixtureBackend+'/**',route=>{
    const path=new URL(route.request().url()).pathname;
    const headers={'access-control-allow-origin':'*'};
    if(path.endsWith('/catalog'))return route.fulfill({json:{paper_count:0,streams:[]},headers});
