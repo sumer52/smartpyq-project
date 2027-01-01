@@ -1,9 +1,12 @@
 // SmartPYQ - Osmania University PYQ Data Structure
-// Flow: Stream -> Specialization -> Semester -> Subject -> PYQ Year -> PDF
+// Flow: Course -> Regulation -> Semester -> Subject -> PYQ Year -> PDF
+// Real Osmania UG catalog (courses/regulations/subjects) is the live tree;
+// the legacy generic tree below is kept only as demo reference data.
+import { osmaniaStreams } from './osmaniaCatalog.js';
 
 export const pyqYears = [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027];
 
-export const pyqData = {
+export const legacyDemoData = {
   streams: {
     bsc: {
       id: 'bsc', name: 'B.Sc', displayName: 'B.Sc', icon: '🎓',
@@ -204,6 +207,8 @@ export const pyqData = {
   }
 };
 
+export const pyqData = { streams: osmaniaStreams };
+
 // Helper functions
 export const getStreams = () => pyqData.streams;
 export const getSpecializations = (streamId) => pyqData.streams[streamId]?.specializations || {};
@@ -217,6 +222,8 @@ export const getSemesterOptions = () => [
   { id: 'sem4', name: 'Semester 4', displayName: 'Sem 4' },
   { id: 'sem5', name: 'Semester 5', displayName: 'Sem 5' },
   { id: 'sem6', name: 'Semester 6', displayName: 'Sem 6' },
+  { id: 'sem7', name: 'Semester 7', displayName: 'Sem 7' },
+  { id: 'sem8', name: 'Semester 8', displayName: 'Sem 8' },
 ];
 
 // Get all subjects for a stream + semester (aggregated across all specializations)

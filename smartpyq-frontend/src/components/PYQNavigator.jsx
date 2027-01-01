@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Search, BookOpen, Calendar, GraduationCap, FileText, Download, Eye, Flame, CheckSquare, Loader2, X } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { getStreamIcon } from '../data/streamIcons';
+import { getSyllabus, patternForSubject } from '../data/syllabusData.js';
 import { useAcademicContext } from '../contexts/AcademicContext';
 import { academicScope, levelKey, listScopedPapers, mergeAcademicCatalog, rememberAcademicCatalog, validateCatalog, yearCountsFor } from '../lib/academicCatalog';
 import { apiClient } from '../lib/api';
@@ -86,6 +87,7 @@ const PYQNavigator = () => {
   const [catalogError, setCatalogError] = useState('');
   // Bumped by the Retry buttons to re-run a request without a page reload.
   const [catalogReload, setCatalogReload] = useState(0);
+  const [syllabusSubject, setSyllabusSubject] = useState(null);
   const [papersReload, setPapersReload] = useState(0);
 
   const [papers, setPapers] = useState([]);
@@ -337,7 +339,7 @@ const PYQNavigator = () => {
   const title = {
     search: `Results for “${q}”`,
     streams: 'Browse the library',
-    specializations: 'Choose Specialization',
+    specializations: 'Choose Regulation',
     semesters: 'Choose Semester',
     subjects: 'Choose Subject',
     years: 'Select PYQ Year',
@@ -395,8 +397,7 @@ const PYQNavigator = () => {
             <motion.button
               key={s.name || 'unspecified'}
               variants={card}
-              disabled={!catalogLoading && !catalogError && !s.paper_count}
-              className="card-nav p-8 text-center disabled:cursor-not-allowed disabled:opacity-55"
+              className="card-nav p-8 text-center"
               onClick={() => setParam({ stream: s.name }, { clearDeeper: true })}
             >
               <div className="w-16 h-16 bg-linear-to-r from-brand-500 to-accent-600 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -404,7 +405,7 @@ const PYQNavigator = () => {
               </div>
               <h3 className="text-2xl font-bold text-white mb-2">{displayName(s.name)}</h3>
               <p className="text-gray-400 text-sm">
-                {s.specializations.length} specialization{s.specializations.length === 1 ? '' : 's'}
+                {s.specializations.length} regulation{s.specializations.length === 1 ? '' : 's'}
                 {s.paper_count > 0
                   ? ` · ${paperCountLabel(s)}`
                   : catalogLoading ? '' : ' · Coming soon — no papers yet'}
@@ -423,8 +424,7 @@ const PYQNavigator = () => {
         <motion.button
           key={spec.name || 'unspecified'}
           variants={card}
-          disabled={!catalogLoading && !catalogError && !spec.paper_count}
-          className="card-nav p-8 text-center disabled:cursor-not-allowed disabled:opacity-55"
+          className="card-nav p-8 text-center"
           onClick={() => setParam({ specialization: spec.name }, { clearDeeper: true })}
         >
           <div className="w-16 h-16 bg-linear-to-r from-brand-500 to-accent-600 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -443,8 +443,7 @@ const PYQNavigator = () => {
         <motion.button
           key={sem.name || 'unspecified'}
           variants={card}
-          disabled={!catalogLoading && !catalogError && !sem.paper_count}
-          className="card-nav p-6 text-center disabled:cursor-not-allowed disabled:opacity-55"
+          className="card-nav p-6 text-center"
           onClick={() => setParam({ semester: sem.name }, { clearDeeper: true })}
         >
           <div className="w-14 h-14 bg-linear-to-r from-green-500 to-accent-600 rounded-full flex items-center justify-center mx-auto mb-3">
@@ -490,23 +489,34 @@ const PYQNavigator = () => {
     ))}
     <motion.div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" variants={container} initial={false} animate="visible" exit="exit">
       {semester.subjects.map((sub) => (
-        <motion.button
-          key={sub.name || 'unspecified'}
-          variants={card}
-          disabled={!catalogLoading && !catalogError && !sub.paper_count}
-          className="card-nav p-6 flex items-center gap-4 text-left disabled:cursor-not-allowed disabled:opacity-55"
-          onClick={() => setParam({ subject: sub.name }, { clearDeeper: true })}
-        >
-          <div className="w-12 h-12 bg-linear-to-r from-accent-500 to-accent-600 rounded-full flex items-center justify-center shrink-0">
-            <FileText className="w-6 h-6 text-white" />
+        <motion.div key={sub.name || 'unspecified'} variants={card} className="card-nav p-6 text-left">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 bg-linear-to-r from-accent-500 to-accent-600 rounded-full flex items-center justify-center shrink-0">
+              <FileText className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <h3 className="text-lg font-bold text-white">{displayName(sub.name)}</h3>
+              <p className="text-gray-400 text-sm">{catalogLoading || catalogError ? 'Browse subject' : paperCountLabel(sub)}</p>
+            </div>
           </div>
-          <div>
-            <h3 className="text-lg font-bold text-white">{displayName(sub.name)}</h3>
-            <p className="text-gray-400 text-sm">{catalogLoading || catalogError ? 'Browse subject' : paperCountLabel(sub)}</p>
+          <div className="mt-4 flex gap-2">
+            <button type="button" className="btn btn-sm btn-primary" onClick={() => setParam({ subject: sub.name }, { clearDeeper: true })}>PYQs</button>
+            <button type="button" className="btn btn-sm" onClick={() => setSyllabusSubject(sub.name)}>Syllabus</button>
           </div>
-        </motion.button>
+        </motion.div>
       ))}
     </motion.div>
+    <Dialog open={!!syllabusSubject} onOpenChange={(open) => { if (!open) setSyllabusSubject(null); }}>
+      <DialogContent>
+        <DialogTitle>{syllabusSubject} - Syllabus</DialogTitle>
+        <div className="space-y-3 text-sm leading-relaxed">
+          {getSyllabus(syllabusSubject)
+            ? getSyllabus(syllabusSubject).map((line) => <p key={line}>{line}</p>)
+            : <p>Syllabus text for this subject is not collected yet. It will appear here once added - nothing is invented.</p>}
+          <p className="text-gray-400"><strong>Exam pattern:</strong> {patternForSubject(syllabusSubject, stream?.name)}</p>
+        </div>
+      </DialogContent>
+    </Dialog>
     </>
   );
 
