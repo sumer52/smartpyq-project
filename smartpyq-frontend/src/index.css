@@ -2430,3 +2430,39 @@ html { color-scheme: dark; }
   .structured-bar-row { grid-template-columns: minmax(64px,1fr) 1.4fr auto; }
   .structured-table { font-size: 12px; }
 }
+
+/* First-visit intro: fixed overlay over already-rendered content, so
+   dismissing it causes no layout shift. Existing dark palette only. */
+.first-intro {
+  position: fixed; inset: 0; z-index: 200;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 14px; padding: 24px; text-align: center;
+  background: var(--color-surface, #15121B);
+  opacity: 1; transition: opacity 180ms ease-out;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.first-intro--leaving { opacity: 0; pointer-events: none; }
+.first-intro__logo {
+  width: min(240px, 70vw); height: auto; user-select: none;
+  animation: first-intro-in 320ms ease-out both;
+}
+.first-intro__purpose {
+  margin: 6px 0 0; max-width: 34rem;
+  font-size: clamp(20px, 5.5vw, 30px); font-weight: 650; line-height: 1.25;
+  color: var(--color-on-surface, #E8DFEE);
+  animation: first-intro-in 320ms ease-out 60ms both;
+}
+.first-intro__sub {
+  margin: 0; max-width: 34rem;
+  font-size: clamp(14px, 4vw, 17px); line-height: 1.4;
+  color: var(--color-on-surface-variant, #CCC3D8);
+  animation: first-intro-in 320ms ease-out 120ms both;
+}
+@keyframes first-intro-in {
+  from { opacity: 0; transform: translateY(6px) scale(.98); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Belt and braces: the component already skips rendering entirely. */
+  .first-intro { display: none; }
+}

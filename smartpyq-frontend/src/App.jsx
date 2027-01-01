@@ -15,6 +15,7 @@ import BackendConfigBanner from './components/BackendConfigBanner';
 import OfflineBanner from './components/OfflineBanner';
 import MaintenanceBanner from './components/MaintenanceBanner';
 import ScrollProgress from './components/ui/ScrollProgress';
+import FirstVisitIntro from './components/FirstVisitIntro';
 
 import HomePage from './pages/HomePage';
 
@@ -186,6 +187,8 @@ function AppLayout() {
     <AuthProvider>
       <AcademicProvider>
       <div className={`App min-h-screen${pathname === '/ai' ? ' App--study-chat' : ''}`} style={{position:"relative",zIndex:10}}>
+        {/* ~1s logo intro, first visit only; content loads underneath. */}
+        {!isAdminLogin && <FirstVisitIntro />}
         <SkipLink />
         {!isAdminLogin && <ScrollProgress />}
 
