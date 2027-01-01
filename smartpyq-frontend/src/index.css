@@ -1,4 +1,4 @@
-/* SmartPYQ — Midnight Violet. Shared palette from the Stitch design system. */
+/* SmartPYQ — Champagne Plum V1.1. Shared palette from the Stitch design system. */
 @import "tailwindcss";
 
 /* Explicit content detection: components build class strings at runtime
@@ -13,17 +13,17 @@
      keeps the mono stack and KaTeX keeps its own maths fonts. */
   --font-sans: 'IBM Plex Sans Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
-  /* Electric violet primary ramp. */
-  --color-brand-50: #F5EDFF;
-  --color-brand-100: #EDE0FF;
-  --color-brand-200: #EADDFF;
-  --color-brand-300: #D2BBFF;
-  --color-brand-400: #C4A7FF;
-  --color-brand-500: #7C3AED;
-  --color-brand-600: #732EE4;
-  --color-brand-700: #523787;
-  --color-brand-800: #3F008E;
-  --color-brand-900: #3B1E6F;
+  /* Champagne primary ramp. */
+  --color-brand-50: #F5F3EF;
+  --color-brand-100: #F5F3EF;
+  --color-brand-200: #E0CDA8;
+  --color-brand-300: #E0CDA8;
+  --color-brand-400: #C8B48E;
+  --color-brand-500: #C8B48E;
+  --color-brand-600: #B5A17C;
+  --color-brand-700: #C8B48E;
+  --color-brand-800: #302D27;
+  --color-brand-900: #302D27;
 
   --color-accent-50: #FFF0E6;
   --color-accent-100: #FFE0CD;
@@ -42,23 +42,23 @@
   --color-surface-container: #221E28;
   --color-surface-high: #2C2833;
   --color-surface-highest: #37333E;
-  --color-outline: #958DA1;
+  --color-outline: #96918A;
   --color-outline-variant: #342f3b;
-  --color-primary-container: #7C3AED;
-  --color-on-primary-container: #EDE0FF;
-  --color-on-surface: #E8DFEE;
-  --color-on-surface-variant: #CCC3D8;
+  --color-primary-container: #C8B48E;
+  --color-on-primary-container: #15121B;
+  --color-on-surface: #E0DDD7;
+  --color-on-surface-variant: #B5B0A8;
   --color-bg-dark: #15121B;
-  --color-bg-light: #E8DFEE;
+  --color-bg-light: #E0DDD7;
   --color-bg-nebula: #1D1A24;
 
-  --color-muted-50: #F6F0FA;
-  --color-muted-100: #E8DFEE;
-  --color-muted-200: #D8CEE2;
-  --color-muted-300: #CCC3D8;
-  --color-muted-400: #AFA5BB;
-  --color-muted-500: #958DA1;
-  --color-muted-600: #777080;
+  --color-muted-50: #F5F3EF;
+  --color-muted-100: #E0DDD7;
+  --color-muted-200: #C9C5BE;
+  --color-muted-300: #B5B0A8;
+  --color-muted-400: #B5B0A8;
+  --color-muted-500: #96918A;
+  --color-muted-600: #77727E;
   --color-muted-700: #4A4455;
   --color-muted-800: #2C2833;
   --color-muted-900: #221E28;
@@ -72,7 +72,7 @@
   --color-warning-600: #A15100;
 
   --color-error-50: #FFDAD6;
-  --color-error-500: #FFB4AB;
+  --color-error-500: #F87171;
   --color-error-600: #93000A;
 
   --color-nebula-50: rgba(232,223,238,0.05);
@@ -82,82 +82,82 @@
   --color-nebula-400: rgba(232,223,238,0.25);
 
   /* Neutral and compatibility ramps used throughout existing pages. */
-  --color-gray-50: #F6F0FA;
-  --color-gray-100: #E8DFEE;
-  --color-gray-200: #D8CEE2;
-  --color-gray-300: #CCC3D8;
-  --color-gray-400: #AFA5BB;
-  --color-gray-500: #958DA1;
-  --color-gray-600: #777080;
+  --color-gray-50: #F5F3EF;
+  --color-gray-100: #E0DDD7;
+  --color-gray-200: #C9C5BE;
+  --color-gray-300: #B5B0A8;
+  --color-gray-400: #B5B0A8;
+  --color-gray-500: #96918A;
+  --color-gray-600: #77727E;
   --color-gray-700: #4A4455;
   --color-gray-800: #2C2833;
   --color-gray-900: #221E28;
 
-  --color-slate-50: #F6F0FA;
-  --color-slate-100: #E8DFEE;
-  --color-slate-200: #D8CEE2;
-  --color-slate-300: #CCC3D8;
-  --color-slate-400: #AFA5BB;
-  --color-slate-500: #958DA1;
-  --color-slate-600: #777080;
+  --color-slate-50: #F5F3EF;
+  --color-slate-100: #E0DDD7;
+  --color-slate-200: #C9C5BE;
+  --color-slate-300: #B5B0A8;
+  --color-slate-400: #B5B0A8;
+  --color-slate-500: #96918A;
+  --color-slate-600: #77727E;
   --color-slate-700: #4A4455;
   --color-slate-800: #2C2833;
   --color-slate-900: #221E28;
 
-  --color-violet-50: #F5EDFF;
-  --color-violet-100: #EDE0FF;
-  --color-violet-200: #EADDFF;
-  --color-violet-300: #D2BBFF;
-  --color-violet-400: #C4A7FF;
-  --color-violet-500: #7C3AED;
-  --color-violet-600: #732EE4;
-  --color-violet-700: #523787;
-  --color-violet-800: #3F008E;
-  --color-violet-900: #3B1E6F;
+  --color-violet-50: #F5F3EF;
+  --color-violet-100: #F5F3EF;
+  --color-violet-200: #E0CDA8;
+  --color-violet-300: #E0CDA8;
+  --color-violet-400: #C8B48E;
+  --color-violet-500: #C8B48E;
+  --color-violet-600: #B5A17C;
+  --color-violet-700: #C8B48E;
+  --color-violet-800: #302D27;
+  --color-violet-900: #302D27;
 
-  --color-purple-50: #F5EDFF;
-  --color-purple-100: #EDE0FF;
-  --color-purple-200: #EADDFF;
-  --color-purple-300: #D2BBFF;
-  --color-purple-400: #C4A7FF;
-  --color-purple-500: #7C3AED;
-  --color-purple-600: #732EE4;
-  --color-purple-700: #523787;
-  --color-purple-800: #3F008E;
-  --color-purple-900: #3B1E6F;
+  --color-purple-50: #F5F3EF;
+  --color-purple-100: #F5F3EF;
+  --color-purple-200: #E0CDA8;
+  --color-purple-300: #E0CDA8;
+  --color-purple-400: #C8B48E;
+  --color-purple-500: #C8B48E;
+  --color-purple-600: #B5A17C;
+  --color-purple-700: #C8B48E;
+  --color-purple-800: #302D27;
+  --color-purple-900: #302D27;
 
-  --color-indigo-50: #F5EDFF;
-  --color-indigo-100: #EDE0FF;
-  --color-indigo-200: #EADDFF;
-  --color-indigo-300: #D2BBFF;
-  --color-indigo-400: #C4A7FF;
-  --color-indigo-500: #7C3AED;
-  --color-indigo-600: #732EE4;
-  --color-indigo-700: #523787;
-  --color-indigo-800: #3F008E;
-  --color-indigo-900: #3B1E6F;
+  --color-indigo-50: #F5F3EF;
+  --color-indigo-100: #F5F3EF;
+  --color-indigo-200: #E0CDA8;
+  --color-indigo-300: #E0CDA8;
+  --color-indigo-400: #C8B48E;
+  --color-indigo-500: #C8B48E;
+  --color-indigo-600: #B5A17C;
+  --color-indigo-700: #C8B48E;
+  --color-indigo-800: #302D27;
+  --color-indigo-900: #302D27;
 
-  --color-fuchsia-50: #F5EDFF;
-  --color-fuchsia-100: #EDE0FF;
-  --color-fuchsia-200: #EADDFF;
-  --color-fuchsia-300: #D2BBFF;
-  --color-fuchsia-400: #C4A7FF;
-  --color-fuchsia-500: #7C3AED;
-  --color-fuchsia-600: #732EE4;
-  --color-fuchsia-700: #523787;
-  --color-fuchsia-800: #3F008E;
-  --color-fuchsia-900: #3B1E6F;
+  --color-fuchsia-50: #F5F3EF;
+  --color-fuchsia-100: #F5F3EF;
+  --color-fuchsia-200: #E0CDA8;
+  --color-fuchsia-300: #E0CDA8;
+  --color-fuchsia-400: #C8B48E;
+  --color-fuchsia-500: #C8B48E;
+  --color-fuchsia-600: #B5A17C;
+  --color-fuchsia-700: #C8B48E;
+  --color-fuchsia-800: #302D27;
+  --color-fuchsia-900: #302D27;
 
-  --color-pink-50: #F5EDFF;
-  --color-pink-100: #EDE0FF;
-  --color-pink-200: #EADDFF;
-  --color-pink-300: #D2BBFF;
-  --color-pink-400: #C4A7FF;
-  --color-pink-500: #7C3AED;
-  --color-pink-600: #732EE4;
-  --color-pink-700: #523787;
-  --color-pink-800: #3F008E;
-  --color-pink-900: #3B1E6F;
+  --color-pink-50: #F5F3EF;
+  --color-pink-100: #F5F3EF;
+  --color-pink-200: #E0CDA8;
+  --color-pink-300: #E0CDA8;
+  --color-pink-400: #C8B48E;
+  --color-pink-500: #C8B48E;
+  --color-pink-600: #B5A17C;
+  --color-pink-700: #C8B48E;
+  --color-pink-800: #302D27;
+  --color-pink-900: #302D27;
 
   --color-blue-50: var(--color-brand-50);
   --color-blue-100: var(--color-brand-100);
@@ -239,8 +239,8 @@
 @theme static {
   --color-border-subtle: #2c2833;
   --color-border-control: #383240;
-  --color-border-hover: #433a4c;
-  --color-border-selected: #4d405e;
+  --color-border-hover: #383240;
+  --color-border-selected: #383240;
   --default-border-color: var(--color-border-subtle);
   --default-ring-color: currentColor;
   --default-ring-width: 3px;
@@ -257,11 +257,11 @@
 @tailwind utilities;
 
 :root {
-  --brand-500: #7C3AED;
-  --brand-600: #732EE4;
+  --brand-500: #C8B48E;
+  --brand-600: #B5A17C;
   --accent-500: #A15100;
   --bg-dark: #15121B;
-  --muted-500: #958DA1;
+  --muted-500: #96918A;
   --shadow-md: 0 1px 2px rgba(21,18,27,0.28);
   --glow: 0 1px 2px rgba(21,18,27,0.28);
   --anim-fast: 150ms;
@@ -274,22 +274,22 @@
   --fw-heading: 600;
   --font-body: 'IBM Plex Sans Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
-  /* Semantic text tokens — lavender on plum midnight surfaces. */
-  --text-primary: #E8DFEE;
-  --text-secondary: #CCC3D8;
-  --text-muted: #AFA5BB;
-  --text-faint: #958DA1;
-  --text-accent: #D2BBFF;
+  /* Semantic text tokens — warm neutrals on plum surfaces. */
+  --text-primary: #E0DDD7;
+  --text-secondary: #B5B0A8;
+  --text-muted: #B5B0A8;
+  --text-faint: #96918A;
+  --text-accent: #E0CDA8;
   --text-accent-2: #FFB784;
   --text-success: #34D399;
   --text-warning: #FFB784;
-  --text-error: #FFB4AB;
+  --text-error: #F87171;
   --ui-white: #ffffff;
   --ui-black: #000000;
-  --ui-surface-tonal: #302343;
-  --ui-brand-soft: #a78bfa;
+  --ui-surface-tonal: #302D27;
+  --ui-brand-soft: #C8B48E;
   --ui-chat-border-active: var(--color-border-selected);
-  --ui-brand-highlight: #d3baff;
+  --ui-brand-highlight: #E0CDA8;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -2025,8 +2025,8 @@ height: 1px;
   --color-orange-300: #FFE0CD;
   --color-orange-400: #FFB784;
   --color-red-300: #FFDAD6;
-  --color-red-400: #FFB4AB;
-  --color-red-500: #FFB4AB;
+  --color-red-400: #F87171;
+  --color-red-500: #F87171;
   --color-red-900: #93000A;
 }
 
