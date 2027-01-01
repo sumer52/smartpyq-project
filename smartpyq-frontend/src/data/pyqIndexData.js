@@ -1,4 +1,4 @@
-// PYQ index: free paper label, structure and short question topics per subject.
+// PYQ index: paper label, structure and short question topics per subject.
 // Index only - full papers are not reproduced.
 export const pyqIndexBySubject = {
  "Mathematics - Linear Algebra": {
@@ -552,6 +552,437 @@ export const pyqIndexBySubject = {
  "Zoology - Immunology and Animal Biotechnology": {
   "paper": "November/December 2024 — B.Sc. (CBCS) V - Semester Examination, November/December 2024; Paper – V (C) : Immunology and Animal Biotechnology",
   "structure": "3 Hours; Max. Marks: 80"
+ },
+ "Agriculture": {
+  "paper": "B. Sc. (CBCS) III – Semester Examination, November/December 2024; Subject: Agriculture; Paper – III: Crop Improvement – Plant breeding and Agriculture Biotechnology",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any eight (8 x 4 = 32 Marks); Part-B: answer all (4 x 12 = 48 Marks)",
+  "partA": "apomixis; self pollination; male sterility; mass selection; progeny test; gene sanctuaries; bulk method breeding; hybrid vigour; hybridization; foundation seed; seed storage; sun drying seeds"
+ },
+ "Analysis of and Investment in Financial Assets": {
+  "paper": "BBA (CBCS) V - Semester Examination, November 2024; Subject: Analysis of and Investment in Financial Assets; Paper DSE-503(A) (Elective – II : Finance)",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any five (5 x 4 = 20 Marks); Part-B: answer all (5 x 12 = 60 Marks)",
+  "partA": "financial assets; SEBI role; deep discount bond; plain vanilla bond; dividend concept; CAPM concept; portfolio theory; market risk"
+ },
+ "Applied Nutrition and Public Health": {
+  "paper": "B.Sc. (CBCS) I - Semester Examination, December 2024; Subject: Applied Nutrition and Public Health; Paper – I : Basics of Biochemistry",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any eight (8 x 4 = 32 Marks); Part-B: answer all (4 x 12 = 48 Marks)",
+  "partA": "five food group system; glycolysis steps; carbohydrate sources and nutritional significance; purine and pyrimidine base composition; sulphur and branched-chain amino acids significance; PEM classification; blood cholesterol limits and functions; omega fatty acids functions; fat sources and chemical properties; energy yielding factors; direct and indirect calorimetry principles; calorific value versus PFV"
+ },
+ "Applied Nutrition And Public Health": {
+  "paper": "B.Sc. (CBCS) III - Semester Examination, November/December 2024; Subject: Applied Nutrition And Public Health; Paper – III : Food Science and Technology",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any eight (8 x 4 = 32 Marks); Part-B: answer all (4 x 12 = 48 Marks)",
+  "partA": "cooking methods objectives; jowar nutritive value; cereal composition; legumes role in cookery; legume processing; khoa processing; wine processing; turmeric medicinal values; spices and condiments types; vegetable pigments and organic acids; fruit classification; fats and oils types"
+ },
+ "Artificial Intelligence and Machine Learning": {
+  "paper": "B. Sc. (CBCS) III – Semester Examination, November/December 2024; Subject: Artificial Intelligence and Machine Learning; Paper –III : Operating Systems with Linux",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any eight (8 x 4 = 32 Marks); Part-B: answer all (4 x 12 = 48 Marks)",
+  "partA": "operating system purpose; time-sharing and real-time systems; Linux operating system features; critical section problem; CPU scheduling criteria; process management commands; deadlock necessary conditions; main memory functions; Linux system calls; directory structure; I/O channel advantages and disadvantages; disk management techniques"
+ },
+ "Assessment of Other Entities": {
+  "paper": "B. Com. (CBCS) III - Semester Examination, November 2024; Subject: Assessment of Other Entities; DSC – 303",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any five (5 x 4 = 20 Marks); Part-B: answer all (5 x 12 = 60 Marks)",
+  "partA": "HUF concept; firm concept; business income; MAT concept; cooperative society; company concept; coparcenary concept; private trust"
+ },
+ "Basics of Medical Biology": {
+  "paper": "B.Sc. Honors in Biomedical Science (CBCS) I - Semester Examination, December 2024; Subject: Basics of Medical Biology",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any eight (8 x 4 = 32 Marks); Part-B: answer all (4 x 12 = 48 Marks)",
+  "partA": "glycogen composition; dietary lipid fate; DNA-interacting drug classification; transcription inhibitors; long non-coding RNA role; aminoacylation concept; frameshift mutation examples; cystic fibrosis genetic basis; inversion versus translocation; tuberculosis causative agent and spread; virulence versus avirulence; virus one-step growth curve"
+ },
+ "Biochemistry": {
+  "paper": "B.Sc. (CBCS) III - Semester Examination, November / December 2024; Subject: Biochemistry; Paper – III : Bioenergetics, Biological Oxidation and Enzymology",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any eight (8 x 4 = 32 Marks); Part-B: answer all (4 x 12 = 48 Marks)",
+  "partA": "living system energy transformations; substrate level phosphorylation; phosphate group transfer potential; electron transport and oxidative phosphorylation inhibitors; chemiosmotic theory; chloroplast ultrastructure and functions; activation energy principles; holoenzyme and apoenzyme; enzyme active site; factors affecting catalysis; zymogen activation; ribozyme concept"
+ },
+ "Bioinformatics": {
+  "paper": "B.Sc. (CBCS) I - Semester Examination, December 2024; Subject: Bioinformatics; Paper – I : Essentials for Bioinformatics",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any eight (8 x 4 = 32 Marks); Part-B: answer all (4 x 12 = 48 Marks)",
+  "partA": "plant versus animal cell components; asexual reproduction types; mutualism ecological relationship; acquired characteristics inheritance theory significance; species distinguishing characteristics; speciation and biodiversity; rational versus irrational numbers; geometric sequence definition; arithmetic series sum; RAM versus ROM; input devices functions; 32-bit versus 64-bit operating systems"
+ },
+ "Biotechnology": {
+  "paper": "B.Sc. (CBCS) I - Semester Examination, December 2024; Subject: Biotechnology; Paper – I : Cell Biology and Genetics",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any eight (8 x 4 = 32 Marks); Part-B: answer all (4 x 12 = 48 Marks)",
+  "partA": "plant cell wall structure functions; cell membrane sandwich model features; lampbrush chromosomes structure significance; eukaryotic cell cycle checkpoints; bacterial cell division; meiosis versus mitosis; segregation law gamete formation; incomplete dominance; expressivity versus penetrance; leaf colour non-Mendelian inheritance; fungal poky mutation; mitochondrial versus Mendelian inheritance"
+ },
+ "Botany": {
+  "paper": "B.Sc. (CBCS) I - Semester Examination, December 2024; Subject: Botany; Paper – I : Microbial Diversity and Lower Plants",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any eight (8 x 4 = 32 Marks); Part-B: answer all (4 x 12 = 48 Marks)",
+  "partA": "mycoplasma characteristics; tobacco mosaic disease control; bacterial blight disease control; oscillatoria characteristics; globule structure in algae; unilocular sporangium structure; fungal conidiophore structure; rust fungus uredinial stage; fungal asexual reproduction; hornwort thallus internal structure; early vascular plant external characters; horsetail strobilus structure"
+ },
+ "Business Statistics – I": {
+  "paper": "B. Com. (CBCS) III - Semester Examination, November 2024; Subject: Business Statistics – I; Paper DSC - 302",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any five (5 x 4 = 20 Marks); Part-B: answer all (5 x 12 = 60 Marks)",
+  "partA": "primary data definition; pictograms with example; line diagram presentation; corrected mean calculation; geometric mean calculation; range merits; standard deviation calculation; probable error explanation"
+ },
+ "Calculus and Differential Equations": {
+  "paper": "B.Sc. Honors in Computer Science (CBCS) I - Semester Examination, December 2024; Subject: Calculus and Differential Equations",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any eight (8 x 4 = 32 Marks); Part-B: answer all (4 x 12 = 48 Marks)",
+  "partA": "second derivative calculation; implicit differentiation; higher order derivative; linear differential equation solving; exact differential equation solving; homogeneous differential equation solving; p-form differential equation solving; reciprocal derivative equation solving; singular solution finding; second-order homogeneous ODE solving; particular integral finding; ODE with sine forcing"
+ },
+ "Chemistry": {
+  "paper": "B.Sc./B.Sc. (Hons. In Biomedical Sciences) (CBCS) I – Semester Examination, December 2024; Subject: Chemistry; Paper - I",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any eight (8 x 4 = 32 Marks); Part-B: answer all (4 x 12 = 48 Marks)",
+  "partA": "VSEPR shapes ammonia methane; sp3 hybridization example; borazole structure; halogenation of alkanes; anti-Markovnikov rule example; ozonolysis of alkenes; de Broglie hypothesis; Heisenberg uncertainty principle; Raoult law limitations; chloride bromide confirmation tests; laws of crystallography; geometrical optical isomerism examples"
+ },
+ "Clinical Nutrition and Dietetics": {
+  "paper": "B.Sc. (CBCS) I - Semester Examination, December 2024; Subject: Clinical Nutrition and Dietetics; Paper – I : Introductory Nutrition",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any eight (8 x 4 = 32 Marks); Part-B: answer all (4 x 12 = 48 Marks)",
+  "partA": "nutrition nutrients definitions; balanced diet concept; meal planning steps; lipid sources; protein sources; carbohydrate sources; amino acids chemical classification; enzyme properties; protein composition; water requirements; pancreatic hormone note; water sources"
+ },
+ "Clinical Nutrition And Dietetics": {
+  "paper": "B.Sc. (CBCS) III - Semester Examination, November/December 2024; Subject: Clinical Nutrition And Dietetics; Paper – III: Basic Dietetics",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any eight (8 x 4 = 32 Marks); Part-B: answer all (4 x 12 = 48 Marks)",
+  "partA": "soft diet note; therapeutic diets concept; enteral nutrition advantages limitations; hepatitis A dietary modification; cirrhosis liver causes; low calorie diet; glucose tolerance test; peptic ulcer definition; type-I diabetes explanation; atherosclerosis risk factors; hypertension types; nephrotic syndrome causes symptoms"
+ },
+ "Communicative English": {
+  "paper": "B.A. (Vocational) (CBCS) I - Semester Examination, December 2024; Subject: Communicative English; Paper - I : English Phonetics",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any five (5 x 4 = 20 Marks); Part-B: answer the following questions (5 x 12 = 60 Marks)",
+  "partA": "phonemic symbols pronunciation help; egressive airstream mechanism; stricture concept; Received Pronunciation term; word accent English; vowel glides examples; labio-dental sounds examples; allophone definition examples"
+ },
+ "Computer Applications": {
+  "paper": "BA / B.Sc. (CBCS) I - Semester Examination, December 2024; Subject: Computer Applications; Paper – I: Programming in ‘C’",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any eight (8 x 4 = 32 Marks); Part-B: answer all (4 x 12 = 48 Marks)",
+  "partA": "greatest three numbers algorithm; variable naming rules; compiler interpreter explanation; ternary operator syntax example; formatted non-formatted input statements; palindrome number program; pointer advantages; swap values using functions; call by value example; enumerated data type; random access file functions; structures student marks program"
+ },
+ "Computer Science": {
+  "paper": "B.Sc. (CBCS) I - Semester Examination, December 2024; Subject: Computer Science; Paper – I : Programming in C",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any eight (8 x 4 = 32 Marks); Part-B: answer all (4 x 12 = 48 Marks)",
+  "partA": "operating system types; C program creation execution steps; constant syntax; escape sequences; conditional operator; character array explanation; function declaration call program; inline functions; pointer to pointer program; structure union differences; enumeration data type example; record concept explanation"
+ },
+ "Crop Production": {
+  "paper": "B.Sc. (CBCS) III - Semester Examination, November / December 2024; Subject: Crop Production; Paper – III : Plant Protection (Entomology & Plant Pathology)",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any eight (8 x 4 = 32 Marks); Part-B: answer all (4 x 12 = 48 Marks)",
+  "partA": "natural environmental resistance; arthropoda classes; insecta dominance; first aid antidotes; gamma radiation; pest categories; viroids concept; growth regulators; polysaccharides concept; eradication concept; protection concept; etiology concept"
+ },
+ "Customer Relationship & Service Management": {
+  "paper": "BBA (Retail Operations) III - Semester Examination, November / December 2024; Subject: Customer Relationship & Service Management; Paper DSC-302",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any five (5 x 4 = 20 Marks); Part-B: answer all (4 x 15 = 60 Marks)",
+  "partA": "customer touch points importance; identifying customer needs buying behaviour; CRM main components; teamwork customer expectations role; customer engagement importance CRM; B2B retail customer service; customer redressal system; customer grievance strategy"
+ },
+ "Dairy Science": {
+  "paper": "B.Sc. (CBCS) I - Semester Examination, December 2024; Subject: Dairy Science; Paper – I : Dairy Husbandry – I",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any eight (8 x 4 = 32 Marks); Part-B: answer all (4 x 12 = 48 Marks)",
+  "partA": "dairy cattle breeds; milk production; animal husbandry; udder concept; lactogenesis concept; milkers concept; dairy cattle; pedigree concept; milking methods; cross breeding; inbreeding concept; outbreeding concept"
+ },
+ "Data Analysis Using Spread Sheets": {
+  "paper": "BBA (Logistics) III - Semester Examination, November 2024; Subject: Data Analysis Using Spread Sheets; Paper DSC – 302",
+  "structure": "3 Hours, Max. Marks: 60; Part-A: answer any five (5 x 4 = 20 Marks); Part-B: answer all (5 x 8 = 40 Marks)",
+  "partA": "navigation pane; formatting toolbar; freezing a row; unfreezing a row; source workbook; hiding a sheet; unhiding legend; pivot tables"
+ },
+ "Data Science": {
+  "paper": "B.Sc. (CBCS) III - Semester Examination, November/December 2024; Subject: Data Science; Paper – III : Data Engineering with Python",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any eight (8 x 4 = 32 Marks); Part-B: answer all (4 x 12 = 48 Marks)",
+  "partA": "data acquisition pipeline importance; report structure use; Python pickle module use; HTML structure; regular expression text methods; regular expression methods examples; MySQL database setup steps; NumPy importance in Python; taming document stores MongoDB; mastering embellishments; Pandas missing data handling; Pandas DataFrame importance example"
+ },
+ "Data Warehouse and Data Mining": {
+  "paper": "BBA (CBCS) (Business Analytics) V – Semester Examination, November 2024; Subject: Data Warehouse and Data Mining; Paper DSC-501B",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any five (5 x 4 = 20 Marks); Part-B: answer all (5 x 12 = 60 Marks)",
+  "partA": "operational databases vs data warehouses; OLAP vs OLTP comparison; concept hierarchy in warehousing; patterns and models mining; OLAP three-tier architecture; major data mining issues; prediction vs classification; web content mining applications"
+ },
+ "Discrete Mathematics": {
+  "paper": "B.Sc. (Hons) in Computer Science (CBCS) III – Semester Examination, November/ December 2024; Subject: Discrete Mathematics",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any eight (8 x 4 = 32 Marks); Part-B: answer all (4 x 12 = 48 Marks)",
+  "partA": "truth table compound proposition; conditional statement tautology proof; quantified statement English translation; permutations containing a substring; binomial sum identity proof; indistinguishable balls distinguishable bags; recurrence relation substitution method; homogeneous recurrence general solution; even-index sequence sum identity; complete graph definition example; bipartite graph definition example; tree leaf vertex existence proof"
+ },
+ "DSC-303: Media Management": {
+  "paper": "B. Com. (CBCS) III - Semester Examination, November 2024; Subject: DSC-303: Media Management",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any five (5 x 4 = 20 Marks); Part-B: answer all (5 x 12 = 60 Marks)",
+  "partA": "media planner role; national readership survey; interactive media household appliances; negotiation in media buying; television frequency reach metrics; media scheduling budget constraints; target group media strategy; buying nature art science"
+ },
+ "Economics": {
+  "paper": "B.A./B.Sc. (CBCS) III - Semester Examination, November / December 2024; Subject: Economics; (DSC) Paper – III : Statistics for Economics",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any five (5 x 4 = 20 Marks); Part-B: answer all (5 x 12 = 60 Marks)",
+  "partA": "statistics; range; correlation; uses of index numbers; time series; cumulative frequency; standard deviation"
+ },
+ "Electronics": {
+  "paper": "B.Sc. (CBCS) I - Semester Examination, December 2024; Subject: Electronics; Paper – I : Circuit Analysis",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any eight (8 x 4 = 32 Marks); Part-B: answer all (4 x 12 = 48 Marks)",
+  "partA": "impedance and admittance definitions; J-operator significance; ideal current voltage sources; superposition theorem; maximum power transfer condition; network theorem statement; RL circuit time constant decay; passive filters overview; passive RC low-pass filter; bandwidth Q-factor series circuit; parallel RLC resonance rejector circuit; CRO deflection sensitivity expression"
+ },
+ "Enterprise Resource Planning": {
+  "paper": "BBA (CBCS) (Retail Operations) III - Semester Examination, November 2024; Subject: Enterprise Resource Planning; Paper DSC-303",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any five (5 x 4 = 20 Marks); Part-B: answer all (4 x 15 = 60 Marks)",
+  "partA": "ERP definition and purpose; ERP systems growth reasons; business process re-engineering; BPR implementation advantages; ERP functional modules; inventory management ERP role; web enabling in ERP; business application programming interfaces"
+ },
+ "Fashion Product Awareness": {
+  "paper": "BBA (Fashion Management) III - Semester Examination, November 2024; Subject: Fashion Product Awareness; Paper DSC-304",
+  "structure": "2 Hours, Max. Marks: 50; Part-A: answer any five (5 x 2 = 10 Marks); Part-B: answer all (4 x 10 = 40 Marks)",
+  "partA": "transitional clothing in fashion; rebellious look key points; normcore look with examples; historical era men's clothing; punk vs hippy style differences; rococo era key points; t-shirt origin; high-end fashion meaning examples"
+ },
+ "Financial Accounting – I": {
+  "paper": "B. Com. (CBCS) I - Semester Examination, December 2024; Subject: Financial Accounting – I; Paper DSC – 101",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any five (5 x 4 = 20 Marks); Part-B: answer all (5 x 12 = 60 Marks)",
+  "partA": "double entry system; debit note credit note; account classification personal real nominal; trial balance preparation; contra entry with example; bank reconciliation statement advantages; error rectification entries; final accounts adjustment entries"
+ },
+ "Financial Analytics – I": {
+  "paper": "BBA (Business Analytics) V - Semester Examination, November 2024; Subject: Financial Analytics – I; Paper DSE – 503 (Elective – Finance)",
+  "structure": "2 Hours, Max. Marks: 50; Part-A: answer any five (5 x 2 = 10 Marks); Part-B: answer all (5 x 8 = 40 Marks)",
+  "partA": "financial analytics definition; common-size income statement; regression analysis financial forecasting; financial models functioning; liquidity ratios with example; balance sheet components; Excel financial analytics purpose; regression analysis overview"
+ },
+ "Financial Decision Making - I": {
+  "paper": "B.Com. (CBCS) V – Semester Examination, November 2024; Subject: Financial Decision Making - I; Paper DSC-502",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any five (5 x 4 = 20 Marks); Part-B: answer all (5 x 12 = 60 Marks)",
+  "partA": "off balance sheet financing; cost of capital; lease financing; working capital; floating exchange rates; corporate restructuring purpose; gilt securities; economic value income concepts"
+ },
+ "Financial Institutions and Markets": {
+  "paper": "B. Com. (CBCS) III - Semester Examination, November 2024; Subject: Financial Institutions and Markets; Paper DSC – 303",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any five (5 x 4 = 20 Marks); Part-B: answer all (5 x 12 = 60 Marks)",
+  "partA": "Indian financial system importance; venture capital; repo and reverse repo; treasury bills; primary market; foreign banks; commercial papers; ESOP"
+ },
+ "Financial Planning & Performance- I": {
+  "paper": "B.Com. (CBCS) V – Semester Examination, November 2024; Subject: Financial Planning & Performance- I; Paper 501",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any five (5 x 4 = 20 Marks); Part-B: answer all (5 x 12 = 60 Marks)",
+  "partA": "capital budgets; project budgeting; standard cost system; product profitability analysis; data governance; expected value; accounting information system; learning curve analysis"
+ },
+ "French": {
+  "paper": "B.A./B.Sc./B.Com./B.S.W./B.B.A. (CBCS) I - Semester Examination, December 2024; Subject: French (Second Language); Paper – I (Cosmopolite)",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: 20 Marks; Part B: 60 Marks",
+  "partA": "reading comprehension likes dislikes; word order sentence formation; matching questions and answers; odd one out vocabulary; days months seasons numbers"
+ },
+ "Fundamentals of Computer": {
+  "paper": "B.A./B.Com./B.Sc./BSW/BBA/BSc (Hons.) (CBCS) I - Semester Examination, December 2024; Subject: Fundamentals of Computer; Paper – AECC-I",
+  "structure": "2 Hours, Max. Marks: 40; Part-A: answer any four (4x4=16 Marks); Part-B: answer all (2x12=24 Marks)",
+  "partA": "softcopy devices; classification of computers; memory hierarchy; classification of computer software; binary to decimal conversion; three-variable K-map"
+ },
+ "Fundamentals of Retail Management": {
+  "paper": "BBA (CBCS) V – Semester Examination, November 2024; Subject: Fundamentals of Retail Management (RM); Paper DSE – 502 (Elective – I : RM)",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any five (5 x 4 = 20 Marks); Part-B: answer all (5 x 12 = 60 Marks)",
+  "partA": "retailing trends; e-tailing note; retailers retail markets classification; e-commerce definition; barcoding concept; career planning retailing; manpower planning note; multi-brand retailing explanation"
+ },
+ "General English": {
+  "paper": "BA / B.Sc. / B.Com / BSW / BBA (CBCS) I - Semester Examination, December 2024; Subject: General English; Paper No. : I",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any five (5 x 4 = 20 Marks); Part-B: answer all (4 x 15 = 60 Marks)",
+  "partA": "prefixes roots suffixes countable nouns; homonyms homophones adjective forms; articles usage; collocations and pronouns; opinion and disagreement expressions; clarification exchanges dialogue; interpersonal skills maintenance; window model self-analysis"
+ },
+ "Genetics": {
+  "paper": "B.Sc. (CBCS) I - Semester Examination, December 2024; Subject: Genetics; Paper – I : Transmission Genetics",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any eight (8x4 = 32 Marks); Part-B: answer all (4x12 = 48 Marks)",
+  "partA": "pleiotropism; poky mutants in Neurospora; penetrance and expressivity; tetrad analysis; mitotic recombination in Drosophila; coincidence interference gene mapping; senescence; cell cycle phases; apoptosis significance; euchromatin versus heterochromatin; inversion and translocation examples; allopolyploidy"
+ },
+ "Geography": {
+  "paper": "B.A. / B. Sc. I - Semester (CBCS) Examination, December 2024/January 2025; Subject: Geography; (DSC) Paper – I : Elements of Geomorphology",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any eight (8x4=32 Marks); Part-B: answer all (4x12=48 Marks)",
+  "partA": "isostasy; biological weathering; Earth's crust; sedimentary rocks; dormant volcano; endogenetic forces; inselbergs; oxidation; braided river; karst depositional landforms; potholes; moraines"
+ },
+ "Geology": {
+  "paper": "B. Sc. (CBCS) III-Semester Examination, November/December 2024; Subject: Geology; Paper - III : Petrology",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any eight (8x4=32 Marks); Part-B: answer all (4x12=48 Marks)",
+  "partA": "rock definition; phacoliths and batholiths; block and ropy lava; syenite and pyroxenite; trachyte and andesite; uni-component binary system; sediment transportation modes; deformed bedding solution structures; conglomerate and breccia; metamorphism grades and zones; stress antistress minerals; gneiss and schists"
+ },
+ "Hindi": {
+  "paper": "B.A./B.Sc./B.Com./B.S.W./B.B.A. (CBCS) I-Semester Examination, December 2024; Subject: Hindi (Second Language); Paper – I",
+  "structure": "3 Hours, Max. Marks: 80; Section-A: answer any five (5 x 4 = 20 Marks); Section-B: answer any four (4 x 15 = 60 Marks)",
+  "partA": "humility importance in life; market attraction effectiveness; formation of India's basic culture; little magician helping mother; following truth despite hardship; grammatical number types examples; tense definition and types; English to Hindi word translation"
+ },
+ "History": {
+  "paper": "B.A. in HEP (Special) I – Semester Examination, December 2024/ January 2025; Subject: History (Special); (DSC) Paper – I : History of India (From Earliest Times to C. 700 CE)",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any five (5 x 4 = 20 Marks); Part-B: answer all (5 x 12 = 60 Marks)",
+  "partA": "history importance; inscriptions; Mesolithic Age; social stratification; emperor's dhamma policy; proliferation of varna jati; ancient Indian urbanization"
+ },
+ "HRM Analytics – I": {
+  "paper": "BBA (Business Analytics) V – Semester Examination, November 2024; Subject: HRM Analytics – I (HR); Paper DSE – 503 (Elective – HRM)",
+  "structure": "2 Hours, Max. Marks: 50; Part-A: answer any five (5 x 2 = 10 Marks); Part-B: answer all (5 x 8 = 40 Marks)",
+  "partA": "traditional HRM concept; HR indicators; data purification tools; charts and tables in HR analytics; workforce analytics; outside-in approach; types of data; HR analytics applications"
+ },
+ "Income Tax": {
+  "paper": "B. Com. (CBCS) I - Semester Examination, December 2024; Subject: Income Tax; Paper – 103",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any five (5 x 4 = 20 Marks); Part-B: answer all (5 x 12 = 60 Marks)",
+  "partA": "tax evasion; resident; agricultural income; fringe benefits; composite rent; gross annual value; depreciation; profession"
+ },
+ "Indian Financial System": {
+  "paper": "B. Com. (CBCS) (Finance) I - Semester Examination, December 2024; Subject: Indian Financial System; Paper DSC – 103",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any five (5 x 4 = 20 Marks); Part-B: answer all (5 x 12 = 60 Marks)",
+  "partA": "financial system functions; state financial corporations; commodity markets concept; crowdfunding concept; leasing versus hire purchase; Indian financial system weaknesses; venture capital concept; mutual funds concept"
+ },
+ "International Business Procedures & Documentation": {
+  "paper": "B. Com. (CBCS) III - Semester Examination, November 2024; Subject: International Business Procedures & Documentation; Paper (DSC 303)",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any five (5 x 4 = 20 Marks); Part-B: answer all (5 x 12 = 60 Marks)",
+  "partA": "FEMA objectives; open account trade; petrodollar markets; loan syndication; quality inspection types; financial guarantees; licensing entry mode; bill of lading"
+ },
+ "International Financial Reporting – I": {
+  "paper": "B. Com. (CBCS) V – Semester Examination, November 2024; Subject: International Financial Reporting – I; Paper DSE 501 (c)",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any five (5 x 4 = 20 Marks); Part-B: answer all (5 x 12 = 60 Marks)",
+  "partA": "financial statement elements; revenue recognition; cost of goods sold; knowledge-based intangibles US GAAP; bond retirement; operating lease; disclosure versus recognition; cash and cash equivalents"
+ },
+ "International Logistics Management": {
+  "paper": "BBA (Logistics) III - Semester Examination, November 2024; Subject: International Logistics Management; Paper DSC – 301",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any five (5 x 4 = 20 Marks); Part-B: answer all (5 x 12 = 60 Marks)",
+  "partA": "international logistics origin evolution; logistics subsectors overview; FCL and LCL containers; international trade importance; class versus general cargo rates; carrier types benefits drawbacks; arbitration in trade; cold chain applications"
+ },
+ "International Relations": {
+  "paper": "B.A. (CBCS) I – Semester (Backlog) Examination, December 2024/ January 2025; Subject: International Relations; (DSC) Paper – I : History of International Relations",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any five (5 x 4 = 20 Marks); Part-B: answer all (5 x 12 = 60 Marks)",
+  "partA": "international politics concept; non-state actors; Westphalia treaty significance; triple alliance system; League of Nations; Security Council role; colonialism concept"
+ },
+ "International Tax and Regulation": {
+  "paper": "B.Com. (CBCS) V - Semester Examination, November 2024; Subject: International Tax and Regulation; Paper 502",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any five (5 x 4 = 20 Marks); Part-B: answer all (5 x 12 = 60 Marks)",
+  "partA": "salary definition taxation; depreciation concept; corporate earnings taxation; generation-skipping transfer tax; anti-trust regulations; farming income taxation; partner basis taxation; securities exchange regulation"
+ },
+ "Introduction to International Business": {
+  "paper": "B. Com. (CBCS) I - Semester Examination, December 2024; Subject: Introduction to International Business; Paper 103",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any five (5 x 4 = 20 Marks); Part-B: answer all (5 x 12 = 60 Marks)",
+  "partA": "international business nature importance; socio-cultural environment; internationalization advantages; counter trade concept; terms of trade; regional economic grouping; technology transfer modes; IMF objectives"
+ },
+ "Journalism and Mass Communication": {
+  "paper": "B.A. (CBCS) I - Semester Examination, December 2024/January 2025; Subject: Journalism and Mass Communication; (DSC) Paper - I : Introduction to Communication and Journalism",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any five (5 x 4 = 20 Marks); Part-B: answer all (5 x 12 = 60 Marks)",
+  "partA": "non-verbal communication; SMCR communication model; knowledge gap hypothesis; propaganda concept; science journalism; public opinion; mass communication concept"
+ },
+ "Life Skill Development": {
+  "paper": "BBA (Logistics) III - Semester Examination, December 2024; Subject: Life Skill Development; Paper DSC 303",
+  "structure": "3 Hours, Max. Marks: 60; Part-A: answer any five (5 x 4 = 20 Marks); Part-B: answer all (5 x 8 = 40 Marks)",
+  "partA": "curriculum vitae; non-verbal communication; interview types; time management; brainstorming technique; behavioral event interview; leadership styles; critical thinking"
+ },
+ "Liner Logistics": {
+  "paper": "BBA (Logistics) (CBCS) III - Semester Examination, November 2024; Subject: Liner Logistics; Paper LD2309",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any five (5 x 4 = 20 Marks); Part-B: answer all (5 x 12 = 60 Marks)",
+  "partA": "container vessel types; landlord port model; freight forwarder role; LCL ocean freight calculation; unitization and containerization; bill of lading clauses; foreign exchange gains losses; incoterms examples"
+ },
+ "Marketing Analytics – I": {
+  "paper": "BBA (Business Analytics) V – Semester Examination, November 2024; Subject: Marketing Analytics – I (M); Paper DSE-503 (Elective – Marketing)",
+  "structure": "2 Hours, Max. Marks: 50; Part-A: answer any five (5 x 2 = 10 Marks); Part-B: answer all (5 x 8 = 40 Marks)",
+  "partA": "marketing analytics chart types; price elasticity pricing decisions; correlation and simple linear regression; special events forecasting impact; attribute importance analysis purpose; pivot table components; multiple regression coefficient interpretation; random utility theory assumption"
+ },
+ "Marketing Management": {
+  "paper": "B. Com. (CBCS) I - Semester Examination, December 2024; Subject: Marketing Management; Paper 103",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any five (5 x 4 = 20 Marks); Part-B: answer all (5 x 12 = 60 Marks)",
+  "partA": "marketing myopia; concentrated market targeting; industrial marketing; product mix; personal selling; services marketing; brand concept; online marketing"
+ },
+ "Marketing Research": {
+  "paper": "BBA (Fashion Design Management) III - Semester Examination, November 2024; Subject: Marketing Research; Paper DSC-302",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any five (5 x 4 = 20 Marks); Part-B: answer all (5 x 12 = 60 Marks)",
+  "partA": "secondary data advantages; stratified sampling; marketing research limitations; sampling non-sampling errors; chi-square test; one-way ANOVA; mechanical observation; concurrent validity"
+ },
+ "Mathematics": {
+  "paper": "B.A. / B.Sc. (CBCS) I - Semester Examination, December 2024; Subject: Mathematics; Paper - I : Differential and Integral Calculus",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any eight (8 x 4 = 32 Marks); Part-B: answer all (4 x 12 = 48 Marks)",
+  "partA": "two-variable limit non-existence; determinant partial derivatives identity; first-order partial derivatives; composite function partial derivative identity; chain rule total derivative; polynomial maxima minima; polar arc length formula; envelope of parabolas; radius of curvature; catenary arc length; sphere volume integration; cardioid revolution volume"
+ },
+ "Medical Endocrinology and Diagnostics": {
+  "paper": "B.Sc. Honors in Biomedical Sciences (CBCS) I - Semester Examination, December 2024; Subject: Medical Endocrinology and Diagnostics",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any eight (8 x 4 = 32 Marks); Part-B: answer all (4 x 12 = 48 Marks)",
+  "partA": "hypo hypersecretion hormone effects; endocrine cell types; hypercortisolism causes consequences; hypothalamus structure endocrine function; insulin resistance causes; post-menopausal effects; GLP and ISO concepts; biological sample preservation methods; blood drawing methods; bacterial disease diagnosis; gel electrophoresis applications; EMB agar uses"
+ },
+ "Merchandising & Merchandise Management": {
+  "paper": "BBA (Fashion Management) III - Semester Examination, November 2024; Subject: Merchandising & Merchandise Management; Paper DSC-303",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer all (5 x 4 = 20 Marks); Part-B: answer all (5 x 12 = 60 Marks)",
+  "partA": "fashion forecasting significance; visual merchandiser role; fast fashion concept; apparel fabric types; global trends local design; colour theory fashion design; planogram retail use; fashion pricing strategies"
+ },
+ "Microbiology": {
+  "paper": "B.Sc. (CBCS) I - Semester Examination, December 2024; Subject: Microbiology; Paper – I : General Microbiology",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any eight (8 x 4 = 32 Marks); Part-B: answer all (4 x 12 = 48 Marks)",
+  "partA": "early microbiology contributions; bacterial motility components; endospore staining method; lytic lysogenic cycles; TMV structural features; mineral oil preservation; fastidious microorganisms; HMP pathway preference; electron transport chain; chemical sterilization methods; synchronous bacterial cultivation; laminar airflow biosafety cabinet differences"
+ },
+ "Nutrition and Dietetics": {
+  "paper": "B.Sc. (CBCS) I - Semester Examination, December 2024; Subject: Nutrition and Dietetics; Paper – I : Introduction to Foods and Nutrition",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any eight (8 x 4 = 32 Marks); Part-B: answer all (4 x 12 = 48 Marks)",
+  "partA": "food and nutrition definition; breakfast cereals; types of sugars; rancidity and prevention; malting of pulses; fats versus oils differences; nutrient losses cooking vegetables; dehydration preservation advantages; vegetable classification with examples; fermented milk products advantages; poultry nutritional advantages; incidental food adulteration"
+ },
+ "Nutrition And Dietetics": {
+  "paper": "B.Sc. (CBCS) III - Semester Examination, November / December 2024; Subject: Nutrition And Dietetics; Paper – III : Normal and Therapeutic Nutrition",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any eight (8 x 4 = 32 Marks); Part-B: answer all (4 x 12 = 48 Marks)",
+  "partA": "factors affecting RDA; RDA for heavy worker; toxemia; supplementary feeding precautions; ICDS advantages; geriatric dietary modifications; dietary supplements advantages limitations; types of enteral feeds; tuberculosis dietary modifications; fever exogenous causes; lactose intolerance symptoms; galactosemia symptoms dietary management"
+ },
+ "Organizational Behaviour": {
+  "paper": "BBA (Fashion Design Management) III - Semester Examination, November 2024; Subject: Organizational Behaviour; Paper DSC-301",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer all (5 x 4 = 20 Marks); Part-B: answer all (5 x 12 = 60 Marks)",
+  "partA": "concept of attitudes; learning concept; positive motivation; group roles concept; interpersonal relationships; proactive versus reactive change; organizational development nature; conflict management"
+ },
+ "Performance Appraisal and Counselling": {
+  "paper": "BBA (CBCS) V – Semester Examination, November 2024; Subject: Performance Appraisal and Counselling; Paper DSC-503 (Elective – II : HRM)",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any five (5 x 4 = 20 Marks); Part-B: answer all (5 x 12 = 60 Marks)",
+  "partA": "importance of performance appraisal; key performance areas; paired comparison method; reasons for ineffective performance; appraisal versus performance management; checklist appraisal method; employee counselling; functions of counselling"
+ },
+ "Persian": {
+  "paper": "B.A./B.Com/B.Sc.,B.B.A. & B.S.W. (CBCS) I-Semester Examination December - 2024; Subject: Persian (Second Language); Paper - I",
+  "structure": "3 Hours, Max. Marks: 80; Section-A: answer any four (4 x 5 = 20 Marks); Section-B: answer all (4 x 15 = 60 Marks); Section-A questions in Persian script, not readable in extracted text",
+  "partA": ""
+ },
+ "Physics": {
+  "paper": "B. Sc. (CBCS) III – Semester Examination, November/December 2024; Subject: Physics; Paper – III : Electromagnetic Theory",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any eight (8 x 4 = 32 Marks); Part-B: answer all (4 x 12 = 48 Marks)",
+  "partA": "electric field potential relation; potential energy charge system; conservative nature electric field; applications of circuital law; magnetic field straight conductor; energy stored magnetic field; displacement current; self-inductance coefficient; electromagnetic energy flux vector; Q-factor; charge growth CR circuit; active passive elements"
+ },
+ "Political Science": {
+  "paper": "B.A. in HEP (Special) I - Semester Examination, December 2024; Subject: Political Science (Special); (DSC) Paper – I : Political Science : Theories, Concepts & Institutions",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any five (5 x 4 = 20 Marks); Part-B: answer all (5 x 12 = 60 Marks)",
+  "partA": "political theory; state of nature; post behaviouralism; feminism; nationalism; delegated legislation; power"
+ },
+ "Professional Skills": {
+  "paper": "B.A. / B.Sc. / B.Com / BBA / B.S.W (CBCS) III - Semester Examination, November 2024; Subject: Professional Skills; Paper SEC - I",
+  "structure": "1 ½ Hours, Max. Marks: 40; Part-A: answer all (2 x 5 = 10 Marks); Part-B: answer all (2 x 15 = 30 Marks)",
+  "partA": "good resume components; interview preparation errors; group discussion errors avoided; self-awareness career planning"
+ },
+ "Programming With C": {
+  "paper": "B.Sc. Honors in Computer Science (CBCS) I - Semester Examination, December 2024; Subject: Programming With C",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any eight (8 x 4 = 32 Marks); Part-B: answer all (4 x 12 = 48 Marks)",
+  "partA": "C library functions; C identifiers; escape sequences; conditional operator program; goto statement advantages disadvantages; character array program; function definition and declaration; pointer advantages; calloc function; structure declaration program; structures versus unions; types of files"
+ },
+ "Psychology": {
+  "paper": "B.A./B.Sc. (CBCS) I - Semester Examination, December 2024; Subject: Psychology; (DSC) Paper - I : General Psychology",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any five (5 x 4 = 20 Marks); Part-B: answer all (5 x 12 = 60 Marks)",
+  "partA": "goals of psychology; neuron structure; measurement of sensations; illusions and hallucinations; curve of forgetting; transfer of learning; measurement of emotions"
+ },
+ "Public Administration": {
+  "paper": "B.A. (CBCS) I - Semester Examination, December 2024/January 2025; Subject: Public Administration; (DSC) Paper – I : Basics of Public Administration",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any five (5 x 4 = 20 Marks); Part-B: answer all (5 x 12 = 60 Marks)",
+  "partA": "nature of public administration; public administration economics relation; Saptanga theory; POSDCORB; legal rational authority; Theory X; views on women's education"
+ },
+ "Public Policy": {
+  "paper": "B.A. (CBCS) V - Semester Examination, November / December 2024; Subject: Public Policy; (DSC) Paper - V : Public Policy and Data Sciences",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any five (5 x 4 = 20 Marks); Part-B: answer all (5 x 12 = 60 Marks)",
+  "partA": "national education policy; time series data; causation; bar diagram; box plot; mean median mode formulae; development indicators examples"
+ },
+ "RDBMS": {
+  "paper": "B. Com. (CBCS) III - Semester Examination, November 2024; Subject: RDBMS; (Relational Database Management Systems) Paper – DSC- 303 (a)",
+  "structure": "2 Hours, Max. Marks: 50; Part-A: answer any five (5 x 2 = 10 Marks); Part-B: answer all (5 x 8 = 40 Marks)",
+  "partA": "database concept; generalization in databases; integrity constraints; heap file organization; dual table; group by queries; client-server computing; database security"
+ },
+ "Retail Logistics & E-Commerce": {
+  "paper": "BBA (CBCS) (Logistics) III - Semester Examination, November 2024; Subject: Retail Logistics & E-Commerce; Paper LD-2308",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any five (5 x 4 = 20 Marks); Part-B: answer all (5 x 12 = 60 Marks)",
+  "partA": "role of retail logistics; shipping documents; sustainability concept; MIS role in e-commerce; e-security; stock level management; importance of barcodes; warranty returns"
+ },
+ "Retail Mall Management": {
+  "paper": "BBA (CBCS) V - Semester Examination, November 2024; Subject: Retail Mall Management (RM); Paper 503 (Elective – II : RM)",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer all (5 x 4 = 20 Marks); Part-B: answer all (5 x 12 = 60 Marks)",
+  "partA": "mall positioning concept; parking facilities in mall design; key mall amenities; single store versus chain store; tenant offering diversification; events enhancing mall experience; American versus Indian mall-goer behaviour; mall culture evolution India versus West"
+ },
+ "Social Work": {
+  "paper": "B.S.W. (CBCS) I – Semester Examination, December 2024; Subject: Social Work; (DSC) Paper - 101 : Social Work Profession : Concept and Philosophy",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any five (5 x 4 = 20 Marks); Part-B: answer all (5 x 12 = 60 Marks)",
+  "partA": "social policy; cultural identity; dana and moksha concepts; thinker contributions to social work; principle of acceptance; social work services; caste-based cooperatives"
+ },
+ "Sociology": {
+  "paper": "B.A. (CBCS) I - Semester Examination, December 2024/January 2025; Subject: Sociology; (DSC) Paper – I : Fundamentals of Sociology",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any five (5 x 4 = 20 Marks); Part-B: answer all (5 x 12 = 60 Marks)",
+  "partA": "scientific method; community versus society concepts; ethnocentrism; symbolic interactionist perspective; social statics and dynamics; social action theory; religion as social institution"
+ },
+ "Statistical Methods": {
+  "paper": "B. Sc. (Hon.) in Computer Science (CBCS) III – Semester Examination, November/December 2024; Subject: Statistical Methods",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any eight (8 x 4 = 32 Marks); Part-B: answer all (4 x 12 = 48 Marks)",
+  "partA": "correlation definition and types; principle of least squares; regression coefficients; population and sample; standard error; non-sampling errors; growth curve fitting; cost of living index uses; base shifting; one-way ANOVA model; randomized block design advantages; Latin square design layout"
+ },
+ "Statistics": {
+  "paper": "B.A./B.Sc. (CBCS) I - Semester Examination, December 2024; Subject: Statistics; Paper – I: Basic Statistics and Probability",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any eight (8 x 4 = 32 Marks); Part-B: answer all (4 x 12 = 48 Marks)",
+  "partA": "central tendency ideal characteristics; relative dispersion measures importance; moments applications in image analysis; statistical probability definition; addition theorem of probability; consecutive letters probability problem; random variable probability function; probability function unknown constant problem; joint distribution conditional probability problem; characteristic function properties; mathematical expectation applications; mean variance probability bound problem"
+ },
+ "Telugu": {
+  "paper": "B.A. (CBCS) III - Semester Examination, December 2023; Subject: Telugu (Modern Language); Paper - III : Telugu Sahitya Charitra Prachina Yugam",
+  "structure": "3 Hours, Max. Marks: 80; Part-A (5 x 4 = 20 Marks); Part-B (5 x 12 = 60 Marks); Part-A questions in Telugu script, not readable in extracted text",
+  "partA": ""
+ },
+ "Zoology": {
+  "paper": "B.Sc. (CBCS) III - Semester Examination, November/December 2024; Subject: Zoology; Paper – III : Animal Physiology and Animal Behaviour",
+  "structure": "3 Hours, Max. Marks: 80; Part-A: answer any eight (8 x 4 = 32 Marks); Part-B: answer all (4 x 12 = 48 Marks)",
+  "partA": "holoenzyme; malpighian capsule; chloride cells; thermoregulation; oxygen-hemoglobin dissociation effect; neurogenic versus myogenic heart; sarcomere; neurotransmitters; adrenal gland; imprinting behaviour; pheromones; circadian and circannual rhythms"
  }
 };
-export const getPyqIndex = (name) => pyqIndexBySubject[name] || null;
+export const getPyqIndex = (name) => {
+  if (!name) return null;
+  if (pyqIndexBySubject[name]) return pyqIndexBySubject[name];
+  const n = name.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  for (const [k,v] of Object.entries(pyqIndexBySubject)) { const kk=k.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(); if (n.endsWith(kk)||kk.endsWith(n)) return v; }
+  return null;
+};
