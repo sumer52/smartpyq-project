@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ExclamationCircleIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import { AlertCircle as ExclamationCircleIcon, X as XMarkIcon } from 'lucide-react';
 
 /**
  * Displays a banner when the user's session has expired.

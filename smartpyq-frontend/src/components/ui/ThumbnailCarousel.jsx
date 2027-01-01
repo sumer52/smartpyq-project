@@ -145,7 +145,7 @@ const ThumbnailCarousel = ({
                 {i === index && (
                   <motion.span
                     layoutId="thumb-ring"
-                    className="absolute inset-0 rounded-xl ring-2 ring-brand-400/80 pointer-events-none"
+                    className="absolute inset-0 rounded-xl ring-1 ring-border-selected pointer-events-none"
                     transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                   />
                 )}

@@ -1,19 +1,15 @@
 import StudyCallout from './chat/StudyCallout';
 import DemoBadge from './DemoBadge';
 import { isDemoPaper, paperCountLabel, realFirst, splitPaperCounts } from '../lib/demoPaper.js';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useCallback, useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react';
 import { ChevronLeft, ChevronRight, Search, BookOpen, Calendar, GraduationCap, FileText, Download, Eye, Flame, CheckSquare, Loader2, X } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { getStreamIcon } from '../data/streamIcons';
 import { useAcademicContext } from '../contexts/AcademicContext';
 import { academicScope, levelKey, listScopedPapers, mergeAcademicCatalog, rememberAcademicCatalog, validateCatalog, yearCountsFor } from '../lib/academicCatalog';
 import { apiClient } from '../lib/api';
-import SpotlightCard from './ui/SpotlightCard';
-import MagneticButton from './ui/MagneticButton';
-import { Skeleton } from './ui/Loaders';
 import { ErrorState, LoadingState } from './feedback/States';
-import { Dialog, DialogContent, DialogTitle } from './ui/dialog';
+const PaperPreviewDialog = lazy(() => import('./PaperPreviewDialog'));
 
 // ---------------------------------------------------------------------------
 // URL contract
@@ -344,8 +340,6 @@ const PYQNavigator = () => {
     papers: 'Papers',
   }[level];
 
-  const container = { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.06 } } };
-  const card = { hidden: { opacity: 0, y: 20, scale: 0.95 }, visible: { opacity: 1, y: 0, scale: 1, transition: { type: 'spring', stiffness: 300, damping: 24 } }, exit: { opacity: 0, y: -20, scale: 0.95 } };
 
   // --- renderers ----------------------------------------------------------
   const renderStreams = () => {
@@ -369,7 +363,7 @@ const PYQNavigator = () => {
           <FileText className="h-14 w-14 text-gray-500 mx-auto mb-4" />
           <h3 className="text-xl font-semibold text-white mb-2">No papers published yet</h3>
           <p className="text-gray-400 mb-4">The library is empty. Upload the first question paper and it will appear here once approved.</p>
-          <MagneticButton className="btn btn-primary" onClick={() => navigate('/contribute')}>Share a paper</MagneticButton>
+          <button type="button" className="btn btn-primary" onClick={() => navigate('/contribute')}>Share a paper</button>
         </div>
       );
     }
@@ -388,13 +382,12 @@ const PYQNavigator = () => {
           </button>
         </div>
       )}
-      <motion.div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" variants={container} initial={false} animate="visible" exit="exit">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {catalog.streams.map((s) => {
           const StreamIcon = getStreamIcon(s.name);
           return (
-            <motion.button
+            <button
               key={s.name || 'unspecified'}
-              variants={card}
               disabled={!catalogLoading && !catalogError && !s.paper_count}
               className="card-nav p-8 text-center disabled:cursor-not-allowed disabled:opacity-55"
               onClick={() => setParam({ stream: s.name }, { clearDeeper: true })}
@@ -409,20 +402,19 @@ const PYQNavigator = () => {
                   ? ` · ${paperCountLabel(s)}`
                   : catalogLoading ? '' : ' · Coming soon — no papers yet'}
               </p>
-            </motion.button>
+            </button>
           );
         })}
-      </motion.div>
+      </div>
       </>
     );
   };
 
   const renderSpecializations = () => (
-    <motion.div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" variants={container} initial={false} animate="visible" exit="exit">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
       {stream.specializations.map((spec) => (
-        <motion.button
+        <button
           key={spec.name || 'unspecified'}
-          variants={card}
           disabled={!catalogLoading && !catalogError && !spec.paper_count}
           className="card-nav p-8 text-center disabled:cursor-not-allowed disabled:opacity-55"
           onClick={() => setParam({ specialization: spec.name }, { clearDeeper: true })}
@@ -432,17 +424,16 @@ const PYQNavigator = () => {
           </div>
           <h3 className="text-xl font-bold text-white mb-2">{specName(spec.name)}</h3>
           <p className="text-gray-400 text-sm">{!catalogLoading && !catalogError && !spec.paper_count ? 'Coming soon — no papers yet' : paperCountLabel(spec)}</p>
-        </motion.button>
+        </button>
       ))}
-    </motion.div>
+    </div>
   );
 
   const renderSemesters = () => (
-    <motion.div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4" variants={container} initial={false} animate="visible" exit="exit">
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
       {specialization.semesters.map((sem) => (
-        <motion.button
+        <button
           key={sem.name || 'unspecified'}
-          variants={card}
           disabled={!catalogLoading && !catalogError && !sem.paper_count}
           className="card-nav p-6 text-center disabled:cursor-not-allowed disabled:opacity-55"
           onClick={() => setParam({ semester: sem.name }, { clearDeeper: true })}
@@ -454,9 +445,9 @@ const PYQNavigator = () => {
           <p className="text-gray-400 text-xs">
             {catalogLoading || catalogError ? 'Browse semester' : sem.paper_count ? paperCountLabel(sem, { empty: 'Coming soon' }) : 'Coming soon'}
           </p>
-        </motion.button>
+        </button>
       ))}
-    </motion.div>
+    </div>
   );
 
   // Papers filed without a specialization (e.g. Mathematics) must still be
@@ -488,11 +479,10 @@ const PYQNavigator = () => {
         </button>
       </div>
     ))}
-    <motion.div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" variants={container} initial={false} animate="visible" exit="exit">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
       {semester.subjects.map((sub) => (
-        <motion.button
+        <button
           key={sub.name || 'unspecified'}
-          variants={card}
           disabled={!catalogLoading && !catalogError && !sub.paper_count}
           className="card-nav p-6 flex items-center gap-4 text-left disabled:cursor-not-allowed disabled:opacity-55"
           onClick={() => setParam({ subject: sub.name }, { clearDeeper: true })}
@@ -504,9 +494,9 @@ const PYQNavigator = () => {
             <h3 className="text-lg font-bold text-white">{displayName(sub.name)}</h3>
             <p className="text-gray-400 text-sm">{catalogLoading || catalogError ? 'Browse subject' : paperCountLabel(sub)}</p>
           </div>
-        </motion.button>
+        </button>
       ))}
-    </motion.div>
+    </div>
     </>
   );
 
@@ -516,7 +506,7 @@ const PYQNavigator = () => {
       <>
         {yearsLoading ? (
           <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-3" aria-busy="true">
-            {[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-32 w-full rounded-2xl" />)}
+            {[1, 2, 3, 4, 5].map((i) => <div key={i} aria-hidden="true" className="skeleton h-32 w-full rounded-2xl" />)}
           </div>
         ) : yearsError ? (
           <ErrorState title="Unable to confirm paper availability" message={yearsError} onRetry={() => setYearsReload(n => n + 1)} />
@@ -525,16 +515,16 @@ const PYQNavigator = () => {
             <FileText className="h-14 w-14 text-gray-500 mx-auto mb-4" />
             <h3 className="text-xl font-semibold text-white mb-2">No papers for this subject yet</h3>
             <p className="text-gray-400 mb-4">No real papers yet, and no sample paper for this slot. Papers appear here as soon as one is approved.</p>
-            <MagneticButton className="btn btn-primary" onClick={() => navigate('/contribute')}>Share a paper</MagneticButton>
+            <button type="button" className="btn btn-primary" onClick={() => navigate('/contribute')}>Share a paper</button>
           </div>
         ) : (
-          <motion.div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-3" variants={container} initial={false} animate="visible" exit="exit">
+          <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-3">
             {years.map((year) => {
               const isSelected = selectedYears.includes(year);
               const count = yearCounts[year];
               return (
-                <motion.div key={year} variants={card}
-                  className={`card-nav p-2 text-center relative transition-colors ${isSelected ? 'ring-2 ring-brand-400 bg-brand-500/10' : ''}`}>
+                <div key={year}
+                  className={`card-nav p-2 text-center relative transition-colors ${isSelected ? 'ring-1 ring-border-selected bg-brand-500/10' : ''}`}>
                   <label data-year-checkbox className="absolute top-0 right-0 z-10 cursor-pointer rounded-bl-lg bg-black/40 p-2 hover:bg-black/60 transition-colors">
                     <input type="checkbox" className="sr-only" checked={isSelected} onChange={() => toggleYearSelect(year)} aria-label={`Select ${year} for analysis`} />
                     <span className={`inline-flex items-center justify-center w-7 h-7 rounded-md border-2 transition-colors ${isSelected ? 'bg-brand-500 border-brand-400 text-white' : 'border-white/40 bg-white/10 text-transparent hover:border-brand-300'}`}>
@@ -548,10 +538,10 @@ const PYQNavigator = () => {
                   <h3 className="text-lg font-bold text-white">{year}</h3>
                   <p className="text-gray-400 text-xs mt-1">{paperCountLabel({ paper_count: count?.total ?? count, real_paper_count: count?.real, demo_paper_count: count?.demo })}</p>
                   </button>
-                </motion.div>
+                </div>
               );
             })}
-          </motion.div>
+          </div>
         )}
 
         {/* Sticky only from sm up: on phones the bar would float over the
@@ -585,8 +575,8 @@ const PYQNavigator = () => {
       ? `${paperTotal} paper${paperTotal === 1 ? ' matches' : 's match'} your search`
       : [displayName(stream?.name), specName(specialization?.name), prettySemester(semester?.name), yearParam].filter(Boolean).join(' / ');
     return (
-      <motion.div className="space-y-6" variants={container} initial={false} animate="visible" exit="exit">
-        <motion.div variants={card} className="bg-linear-to-r from-brand-500 to-accent-600 rounded-2xl p-6 text-white">
+      <div className="space-y-6">
+        <div className="bg-linear-to-r from-brand-500 to-accent-600 rounded-2xl p-6 text-white">
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0">
               <h3 className="text-2xl font-bold truncate">{heading}</h3>
@@ -597,7 +587,7 @@ const PYQNavigator = () => {
               <div className="text-brand-100 text-sm">{(() => { const c = splitPaperCounts(papers); return c.demo && !c.real ? 'Sample only — no real papers yet' : c.demo ? `${c.real} real · ${c.demo} sample` : `Paper${paperTotal === 1 ? '' : 's'}`; })()}</div>
             </div>
           </div>
-        </motion.div>
+        </div>
 
         {paperError && (
           <ErrorState
@@ -617,13 +607,13 @@ const PYQNavigator = () => {
             </p>
             {level === 'search'
               ? <button type="button" className="btn btn-secondary" onClick={handleReset}>Clear search</button>
-              : <MagneticButton className="btn btn-primary" onClick={() => navigate('/contribute')}>Share a paper</MagneticButton>}
+              : <button type="button" className="btn btn-primary" onClick={() => navigate('/contribute')}>Share a paper</button>}
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
             {papers.map((paper) => (
-              <SpotlightCard key={paper.id} className="group bg-white/5 border border-white/10 rounded-xl p-4" spotlightColor="rgba(210,187,255,0.1)">
-                <motion.div variants={card}>
+              <article key={paper.id} className="group bg-white/5 border border-white/10 rounded-xl p-4 hover:border-brand-400/40 transition-colors">
+                <div>
                   <h4 className="font-semibold mb-2 line-clamp-2">
                     <Link
                       to={`/paper/${paper.id}`}
@@ -639,9 +629,9 @@ const PYQNavigator = () => {
                     {paper.file_size && <span>{formatFileSize(paper.file_size)}</span>}
                   </div>
                   <div className="flex gap-2">
-                    <MagneticButton className="btn btn-sm btn-primary flex-1 justify-center" onClick={(e) => { e.stopPropagation(); handleDownload(paper); }}>
+                    <button type="button" className="btn btn-sm btn-primary flex-1 justify-center" onClick={(e) => { e.stopPropagation(); handleDownload(paper); }}>
                       <Download className="h-4 w-4" /> <span>Download</span>
-                    </MagneticButton>
+                    </button>
                     {isDemoPaper(paper) ? (
                       <span className="btn btn-sm btn-secondary flex-1 justify-center opacity-70" title="Sample paper — no real questions to analyze">Sample only</span>
                     ) : (
@@ -656,12 +646,12 @@ const PYQNavigator = () => {
                       <Eye className="h-4 w-4" />
                     </button>
                   </div>
-                </motion.div>
-              </SpotlightCard>
+                </div>
+              </article>
             ))}
           </div>
         )}
-      </motion.div>
+      </div>
     );
   };
 
@@ -775,7 +765,7 @@ const PYQNavigator = () => {
         </div>
         )}
 
-        <motion.h2 className="text-2xl md:text-3xl font-bold text-white text-center mb-8" key={level} initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>{title}</motion.h2>
+        <h2 className="text-2xl md:text-3xl font-bold text-white text-center mb-8" key={level}>{title}</h2>
 
         {(() => {
           const sampleOnlyPapers = (level === 'papers' || level === 'search') && !papersLoading && papers.length > 0 && papers.every((paper) => isDemoPaper(paper));
@@ -790,7 +780,7 @@ const PYQNavigator = () => {
           );
         })()}
 
-        <AnimatePresence mode="wait">
+        <>
           {level === 'search' && renderPapers()}
           {level === 'streams' && renderStreams()}
           {level === 'specializations' && renderSpecializations()}
@@ -798,28 +788,14 @@ const PYQNavigator = () => {
           {level === 'subjects' && renderSubjects()}
           {level === 'years' && renderYears()}
           {level === 'papers' && renderPapers()}
-        </AnimatePresence>
+        </>
       </div>
 
-      <Dialog open={Boolean(previewPaper)} onOpenChange={open => { if (!open) setPreviewPaper(null); }}>
-        {previewPaper && (
-          <DialogContent aria-describedby={undefined} hideClose
-            onCloseAutoFocus={event => { event.preventDefault(); previewTrigger.current?.focus(); }}
-            className="!w-[calc(100%-1rem)] !max-w-4xl !h-[85dvh] !p-0 !gap-0 !flex !flex-col overflow-hidden !bg-surface-container">
-              <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-white/10">
-                <DialogTitle className="min-w-0 break-words">{previewPaper.title} <DemoBadge paper={previewPaper} /></DialogTitle>
-                <button type="button" onClick={() => setPreviewPaper(null)} className="btn btn-icon btn-secondary shrink-0" aria-label="Close preview"><X className="h-5 w-5" aria-hidden="true" /></button>
-              </div>
-              <div className="flex-1 min-h-0 overflow-hidden rounded-b-2xl">
-                {previewUrl ? <iframe src={previewUrl} className="w-full h-full border-0" title={previewPaper.title} /> : previewError ? (
-                  <ErrorState message={previewError} className="m-4" onRetry={() => { setPreviewUrl(null); setPreviewReload(n => n + 1); }} />
-                ) : (
-                  <LoadingState label="Loading paper preview…" rows={3} className="m-4 !w-auto" />
-                )}
-              </div>
-          </DialogContent>
-        )}
-      </Dialog>
+      {previewPaper && <Suspense fallback={<div role="status" className="text-center p-4 text-gray-300">Opening paper preview…</div>}>
+        <PaperPreviewDialog paper={previewPaper} url={previewUrl} error={previewError}
+          onClose={() => { setPreviewPaper(null); requestAnimationFrame(() => previewTrigger.current?.focus()); }}
+          onRetry={() => { setPreviewUrl(null); setPreviewReload(n => n + 1); }} />
+      </Suspense>}
     </div>
   );
 };

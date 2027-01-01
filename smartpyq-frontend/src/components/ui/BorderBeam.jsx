@@ -20,7 +20,7 @@ const BorderBeam = ({
   ...props
 }) => (
   <div
-    className={`relative overflow-hidden border border-[rgba(232,223,238,0.12)] ${className}`}
+    className={`relative overflow-hidden border border-border-subtle ${className}`}
     {...props}
   >
     <div

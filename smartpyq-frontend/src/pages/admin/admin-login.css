@@ -40,7 +40,7 @@
   max-width: 440px;
   padding: clamp(24px, 4.5vw, 40px);
   border-radius: 20px;
-  border: 1px solid #3B3149;
+  border: 1px solid var(--color-border-subtle);
   background: var(--color-surface-low);
   box-shadow: 0 18px 58px #0b08132e;
 }
@@ -67,7 +67,7 @@
 .admin-signin__field label { font-size: 14px; font-weight: 600; color: var(--color-on-surface); }
 .admin-signin__field input {
   border-radius: 11px;
-  border: 1px solid #4A4455;
+  border: 1px solid var(--color-border-control);
   background: var(--color-surface-lowest);
   color: var(--color-on-surface);
   width: 100%;
@@ -78,7 +78,7 @@
   transition: border-color .15s, box-shadow .15s;
 }
 .admin-signin__field input::placeholder { color: var(--color-muted-400); }
-.admin-signin__field input:focus { border-color: var(--color-brand-400); outline: none; box-shadow: 0 0 0 3px #c4a7ff25; }
+.admin-signin__field input:focus { border-color: var(--color-border-hover); box-shadow: none; }
 .admin-signin__password { position: relative; }
 .admin-signin__password input { padding-right: 54px; }
 .admin-signin__toggle {
@@ -156,3 +156,5 @@
 @media (prefers-reduced-motion: reduce) {
   .admin-signin__spinner { animation: none; }
 }
+
+.admin-signin__field input:focus-visible { outline: 2px solid var(--text-accent); outline-offset: 3px; }

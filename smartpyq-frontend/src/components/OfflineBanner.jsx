@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { WifiIcon } from '@heroicons/react/24/outline';
+import { Wifi as WifiIcon } from 'lucide-react';
 
 const OfflineBanner = () => {
   const [isOnline, setIsOnline] = useState(navigator.onLine);

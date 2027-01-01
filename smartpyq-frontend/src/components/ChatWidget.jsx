@@ -3,18 +3,8 @@ import { contextualPrompt } from '../lib/contextualPrompt';
 import { downloadStudyPdf, isPdfRequest, pdfAnswerPrompt } from '../lib/api';
 import React, { useState, useRef, useEffect, Suspense, lazy } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  XMarkIcon,
-  PaperAirplaneIcon,
-  SparklesIcon,
-  ArrowPathIcon,
-  MinusIcon,
-  StopIcon,
-  ClipboardDocumentIcon,
-  DocumentTextIcon,
-  ExclamationTriangleIcon,
-} from '@heroicons/react/24/outline';
-import { ChatBubbleLeftRightIcon as ChatBubbleLeftRightIconSolid } from '@heroicons/react/24/solid';
+import { X as XMarkIcon, Send as PaperAirplaneIcon, Sparkles as SparklesIcon, RefreshCw as ArrowPathIcon, Minus as MinusIcon, Square as StopIcon, Clipboard as ClipboardDocumentIcon, FileText as DocumentTextIcon, AlertTriangle as ExclamationTriangleIcon } from 'lucide-react';
+import { MessagesSquare as ChatBubbleLeftRightIconSolid } from 'lucide-react';
 import { BACKEND_URL } from '../lib/backendUrl';
 import { useReducedMotionSafe } from '../lib/motion';
 import { getChatOpen, requestChatToggle, setChatOpen, subscribeChatOpen } from '../lib/chatLauncher';

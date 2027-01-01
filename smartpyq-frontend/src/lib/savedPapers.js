@@ -18,7 +18,8 @@ const write = (items) => {
   try {
     localStorage.setItem(KEY, JSON.stringify(items));
   } catch {
-    /* quota or private mode: the in-memory list still updates this page */
+    // Do not claim a successful save when the browser rejected the write.
+    throw new Error("Could not update saved papers on this device. Check browser storage and try again.");
   }
   window.dispatchEvent(new CustomEvent(EVENT));
 };
@@ -51,6 +52,9 @@ export const toggleSavedPaper = (paper) => {
   return true;
 };
 
+// Clear atomically rather than toggling each item, which could leave a partially cleared list.
+export const clearSavedPapers = () => write([]);
+
 export const subscribeSavedPapers = (handler) => {
   window.addEventListener(EVENT, handler);
   window.addEventListener('storage', handler);
@@ -60,4 +64,4 @@ export const subscribeSavedPapers = (handler) => {
   };
 };
 
-export default { listSavedPapers, isPaperSaved, toggleSavedPaper, subscribeSavedPapers };
+export default { listSavedPapers, isPaperSaved, toggleSavedPaper, clearSavedPapers, subscribeSavedPapers };

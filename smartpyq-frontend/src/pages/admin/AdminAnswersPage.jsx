@@ -1,10 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import {
-  DocumentTextIcon, PhotoIcon, DocumentIcon, CheckCircleIcon,
-  TrashIcon, ArrowPathIcon, MagnifyingGlassIcon, ExclamationTriangleIcon,
-  CloudArrowUpIcon,
-} from '@heroicons/react/24/outline';
+import { FileText as DocumentTextIcon, Image as PhotoIcon, File as DocumentIcon, CheckCircle as CheckCircleIcon, Trash2 as TrashIcon, RefreshCw as ArrowPathIcon, Search as MagnifyingGlassIcon, AlertTriangle as ExclamationTriangleIcon, UploadCloud as CloudArrowUpIcon } from 'lucide-react';
 import api, { ApiError } from '../../lib/api';
 import { FormattedText } from '../../components/AnswerView';
 

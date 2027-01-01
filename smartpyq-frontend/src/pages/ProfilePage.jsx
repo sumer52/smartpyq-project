@@ -8,7 +8,7 @@ import {
 import api from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 import { useAcademicContext } from '../contexts/AcademicContext';
-import { listSavedPapers, subscribeSavedPapers, toggleSavedPaper } from '../lib/savedPapers';
+import { listSavedPapers, subscribeSavedPapers, toggleSavedPaper, clearSavedPapers } from '../lib/savedPapers';
 import AcademicPicker from '../components/AcademicPicker';
 import SectionTabs from '../components/ui/SectionTabs';
 import { academicLink, cachedAcademicCatalog, mergeAcademicCatalog, rememberAcademicCatalog, resolveAcademic, semesterLabel, validateCatalog } from '../lib/academicCatalog';
@@ -26,6 +26,11 @@ const ProfilePage = () => {
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const { selection, update, clear, hasContext } = useAcademicContext();
   const [saved, setSaved] = useState(() => listSavedPapers());
+  const [savedError, setSavedError] = useState('');
+  const changeSaved = (action) => {
+    setSavedError('');
+    try { action(); } catch (err) { setSavedError(err.message); }
+  };
   const [rawCatalog, setRawCatalog] = useState(cachedAcademicCatalog);
 
   const tab = TABS.some((item) => item.id === searchParams.get('tab'))
@@ -79,6 +84,7 @@ const ProfilePage = () => {
         {/* Keep destinations for aria-controls available for inactive tabs. */}
         {TABS.filter(item => item.id !== tab).map(item => <section key={item.id} role="tabpanel" id={`profile-panel-${item.id}`} aria-labelledby={`profile-tab-${item.id}`} hidden />)}
 
+        {savedError && (tab === 'saved' || tab === 'settings') && <p role="alert" className="mb-4 text-sm text-red-300 bg-red-500/10 border border-red-400/30 rounded-xl p-3">{savedError}</p>}
         {tab === 'saved' && (
           <section role="tabpanel" id="profile-panel-saved" aria-labelledby="profile-tab-saved" tabIndex={0} className="premium-tab-panel">
             <h2 id="saved-tab-heading" className="sr-only">Saved papers</h2>
@@ -104,7 +110,7 @@ const ProfilePage = () => {
                     </div>
                     <button
                       type="button"
-                      onClick={() => { if (window.confirm(`Remove “${paper.title}” from your saved papers?`)) toggleSavedPaper(paper); }}
+                      onClick={() => { if (window.confirm(`Remove “${paper.title}” from your saved papers?`)) changeSaved(() => toggleSavedPaper(paper)); }}
                       className="inline-flex items-center gap-1.5 text-xs text-gray-400 hover:text-red-300 min-h-[36px] px-2"
                       aria-label={`Remove ${paper.title} from saved papers`}
                     >
@@ -165,7 +171,7 @@ const ProfilePage = () => {
                 <p className="text-xs text-gray-400 mt-1">{saved.length} saved</p>
                 <button
                   type="button"
-                  onClick={() => { if (window.confirm("Clear all saved papers on this device?")) saved.forEach(paper => toggleSavedPaper(paper)); }}
+                  onClick={() => { if (window.confirm("Clear all saved papers on this device?")) changeSaved(clearSavedPapers); }}
                   disabled={saved.length === 0}
                   className="mt-3 text-sm text-red-300 disabled:text-gray-600 min-h-[36px]"
                 >

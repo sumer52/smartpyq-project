@@ -211,7 +211,6 @@ const AIPage = () => {
       saveHistory(window.localStorage, next);
       return next;
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [messages, activeId, selection, language, studyMode, sessionId]);
   const linkedContextRef = useRef(null);
   useEffect(() => {
@@ -257,10 +256,8 @@ const AIPage = () => {
   useEffect(() => {
     scrollToLatest();
   }, [messages]);
-  useEffect(() => {
-    // Don't summon a mobile keyboard until the student chooses to type.
-    if (!mobileChat()) inputRef.current?.focus({ preventScroll: true });
-  }, []);
+  // Leave the composer unfocused on entry. Users choose it by click or Tab,
+  // avoiding a permanent highlighted frame before they start studying.
   useEffect(() => {
     const viewport = window.visualViewport;
     const shell = pageRef.current?.closest('.App--study-chat');

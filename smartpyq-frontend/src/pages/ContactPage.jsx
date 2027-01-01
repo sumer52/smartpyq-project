@@ -1,12 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import api from '../lib/api';
-import {
-  EnvelopeIcon,
-  ClockIcon,
-  MapPinIcon,
-  ChatBubbleLeftRightIcon,
-} from '@heroicons/react/24/outline';
+import { Mail as EnvelopeIcon, Clock as ClockIcon, MapPin as MapPinIcon, MessagesSquare as ChatBubbleLeftRightIcon } from 'lucide-react';
 const ContactPage = () => {
   const [formData, setFormData] = useState({
     name: '',

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { WrenchIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { Wrench as WrenchIcon, X as XMarkIcon } from 'lucide-react';
 
 const MAINTENANCE_KEY = "smartpyq_maintenance_dismissed";
 

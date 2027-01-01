@@ -48,3 +48,10 @@ export const paperCountLabel = (node, { empty = 'Coming soon — no papers yet' 
   if (Number(real) && Number(demo)) return `${real} real · ${demo} sample`;
   return `${real} real paper${Number(real) === 1 ? '' : 's'}`;
 };
+
+// A sample-only scope cannot support a paper-grounded analysis or plan. A
+// missing split on older APIs is unknown, not evidence of zero real papers.
+export const isKnownSampleOnly = (node) => node?.real_paper_count != null
+  && Number(node.real_paper_count) === 0
+  && node?.demo_paper_count != null
+  && Number(node.demo_paper_count) > 0;
