@@ -20,6 +20,12 @@ export default defineConfig({
       configResolved() {
         // Vercel sets VERCEL=1 in its build environment; fail THERE when the
         // backend origin is missing. Local builds only warn.
+        // Preview deployments have no VITE_BACKEND_URL env (production-only
+        // in Vercel settings); default them to the known Render origin so
+        // PR previews build and can be verified. Production still fails.
+        if (!process.env.VITE_BACKEND_URL && process.env.VERCEL_ENV === 'preview') {
+          process.env.VITE_BACKEND_URL = 'https://smartpyq-backend.onrender.com';
+        }
         if (!process.env.VITE_BACKEND_URL) {
           const msg =
             '[smartpyq] VITE_BACKEND_URL is not set.\n' +
