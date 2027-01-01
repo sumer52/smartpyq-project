@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Seed demo PYQ papers following the standard university paper pattern.
+"""Seed the three legacy Computer Science demo papers (kept, labelled).
+
+These are demo/sample papers, not real Osmania University papers: title,
+description and PDF content all carry the demo label. The all-subjects
+demo catalog lives in seed_demo_catalog.py (opt-in, dry-run by default).
+
+Pattern followed by these sample papers:
 
 Pattern (applies to every subject):
     PART A — 8 short questions × 4 marks = 32 marks
@@ -110,20 +116,35 @@ PART_A_HEADER = f"PART A — Answer ALL questions.  {PART_A_COUNT} × {PART_A_MA
 PART_B_HEADER = f"PART B — Answer ALL questions.  {PART_B_COUNT} × {PART_B_MARKS} = {PART_B_COUNT * PART_B_MARKS} marks"
 
 
+def _demo_title(year: int) -> str:
+    return (
+        f"Demo paper — {SUBJECT} (B.Sc {SPECIALIZATION}, Semester V, "
+        f"{YEAR_LABELS[year]} slot) — sample format only, "
+        "not a real Osmania University paper"
+    )
+
+
+def _demo_description(year: int) -> str:
+    return (
+        "Demo paper — sample format only, not a real Osmania University "
+        f"paper. Sample {SUBJECT} questions ({YEAR_LABELS[year]} slot) kept "
+        "for trying SmartPYQ; not an original exam paper."
+    )
+
+
 def _write_pdf(path: str, year: int) -> None:
     import fitz  # PyMuPDF
 
     doc = fitz.open()
     page = doc.new_page()  # A4 default
     y = 60
-    page.insert_text((60, y), f"{UNIVERSITY}", fontsize=16, fontname="hebo")
+    page.insert_text((60, y), "DEMO PAPER", fontsize=18, fontname="hebo")
     y += 24
-    page.insert_text((60, y), f"B.Sc {SPECIALIZATION} — {SUBJECT} — Semester V", fontsize=12, fontname="helv")
+    page.insert_text((60, y), "Demo paper - sample format only, not a real Osmania University paper.", fontsize=11, fontname="hebo")
+    y += 20
+    page.insert_text((60, y), f"B.Sc {SPECIALIZATION} - {SUBJECT} - Semester V (demo slot {YEAR_LABELS[year]})", fontsize=12, fontname="helv")
     y += 18
-    page.insert_text((60, y), f"Main Examination {YEAR_LABELS[year]}", fontsize=12, fontname="helv")
-    y += 18
-    page.insert_text((60, y), "Time: 3 hours", fontsize=11, fontname="helv")
-    page.insert_text((420, y), f"Max Marks: {MAX_MARKS}", fontsize=11, fontname="helv")
+    page.insert_text((60, y), "Sample questions for trying SmartPYQ. Not an original exam paper.", fontsize=11, fontname="helv")
     y += 24
 
     def write_block(header: str, start_q: int, count: int, marks: int) -> None:
@@ -145,6 +166,16 @@ def _write_pdf(path: str, year: int) -> None:
 
     write_block(PART_A_HEADER, 1, PART_A_COUNT, PART_A_MARKS)
     write_block(PART_B_HEADER, PART_A_COUNT + 1, PART_B_COUNT, PART_B_MARKS)
+    page.insert_text(
+        (60, y + 8),
+        "Demo paper - sample format only, not a real Osmania University paper.",
+        fontsize=11, fontname="hebo",
+    )
+    doc.set_metadata({
+        "title": _demo_title(year),
+        "subject": "Demo paper - sample format only, not a real Osmania University paper.",
+        "keywords": "demo, sample format only, not a real paper",
+    })
     doc.save(path)
 
 
@@ -188,11 +219,25 @@ async def seed() -> None:
                 # file_url values to the bare storage key the download
                 # endpoint actually resolves.
                 pdf_path = _paper_pdf_path(year)
-                if not os.path.isfile(pdf_path):
-                    _write_pdf(pdf_path, year)
+                # Always rewrite: older PDFs looked like authentic exam
+                # papers; the demo label must reach the downloaded file.
+                _write_pdf(pdf_path, year)
                 bare = f"demo_pyq_{year}.pdf"
+                changed = False
                 if existing.file_url != bare:
                     existing.file_url = bare
+                    changed = True
+                # Normalize legacy titles/descriptions so the demo label is
+                # in the title itself, not only in a UI badge. Only rows
+                # already identified as these demo papers are touched.
+                title, description = _demo_title(year), _demo_description(year)
+                if existing.title != title:
+                    existing.title = title
+                    changed = True
+                if existing.description != description:
+                    existing.description = description
+                    changed = True
+                if changed:
                     await db.commit()
                 print(f"[OK] Paper ready: {SUBJECT} {YEAR_LABELS[year]} (id={existing.id})")
                 continue
@@ -202,8 +247,8 @@ async def seed() -> None:
             size = os.path.getsize(pdf_path)
 
             paper = Paper(
-                title=f"{SUBJECT} — Semester V PYQ {YEAR_LABELS[year]}",
-                description=f"Demo previous-year question paper ({YEAR_LABELS[year]})",
+                title=_demo_title(year),
+                description=_demo_description(year),
                 subject=SUBJECT,
                 university=UNIVERSITY,
                 course=COURSE,

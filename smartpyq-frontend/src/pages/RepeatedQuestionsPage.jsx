@@ -1,13 +1,17 @@
 import StudyCallout from '../components/chat/StudyCallout';
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import MathText from '../components/MathText';
+import DemoBadge from '../components/DemoBadge';
 import api from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 import SectionTabs from '../components/ui/SectionTabs';
 import { ErrorState, LoadingState } from '../components/feedback/States';
 
 const RepeatedQuestionsPage = () => {
-  const [tab, setTab] = useState('repeated'); // 'repeated' | 'history'
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tab = searchParams.get('tab') === 'history' ? 'history' : 'repeated';
+  const setTab = (next) => setSearchParams(next === 'history' ? { tab: 'history' } : {});
   const [groups, setGroups] = useState([]);
   const [selectedGroup, setSelectedGroup] = useState(null);
   const [detail, setDetail] = useState(null);
@@ -114,7 +118,7 @@ const RepeatedQuestionsPage = () => {
     <div className="min-h-screen">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-6">
-          <h1 className="text-3xl font-bold text-white mb-2">Question <span className="text-brand-gradient">Insights</span></h1>
+          <h1 className="text-3xl font-bold text-white mb-2">Repeated Questions</h1>
           <p className="text-gray-400">Repeated questions across exams and your analysis history.</p>
         </div>
 
@@ -162,7 +166,7 @@ const RepeatedQuestionsPage = () => {
                       <span className="bg-orange-500/20 text-orange-400 text-xs font-bold px-2 py-1 rounded-full">{group.frequency}x</span>
                       <span className="text-gray-500 text-xs">{group.subject}</span>
                     </div>
-                    <p className="text-white text-sm font-medium line-clamp-2">{group.representative_text}</p>
+                    <p className="text-white text-sm font-medium line-clamp-2"><MathText text={group.representative_text} /> <DemoBadge paper={group} /></p>
                   </button>
                 ))}
               </div>
@@ -175,7 +179,7 @@ const RepeatedQuestionsPage = () => {
                       <span className="bg-orange-500 text-white text-sm font-bold px-3 py-1 rounded-full">Asked {detail.frequency}x</span>
                       <span className="bg-brand-500/20 text-brand-400 text-sm px-3 py-1 rounded-full">{detail.subject}</span>
                     </div>
-                    <h2 className="text-xl font-bold text-white mb-6">{detail.representative_text}</h2>
+                    <h2 className="text-xl font-bold text-white mb-6"><MathText text={detail.representative_text} /> <DemoBadge paper={detail} /></h2>
                     <h3 className="text-lg font-semibold text-white mb-4">Evidence Across Years</h3>
                     <div className="space-y-4">
                       {detail.evidence?.map((ev, idx) => (
@@ -186,7 +190,7 @@ const RepeatedQuestionsPage = () => {
                               <span className="text-white text-sm">{ev.paper_title || 'Untitled'}</span>
                             </div>
                           </div>
-                          <p className="text-gray-300 text-sm">{ev.question_text}</p>
+                          <p className="text-gray-300 text-sm"><MathText text={ev.question_text} /> <DemoBadge paper={ev} /></p>
                         </div>
                       ))}
                     </div>

@@ -32,7 +32,7 @@ const TermsPage = () => {
           text: 'SmartPYQ is an online platform that provides access to previously published university question papers and AI-assisted study tools built on them.'
         },
         {
-          text: 'The service includes searching and downloading published papers, pattern analysis of the papers you select, practice questions with published answers, paper uploads (reviewed before publication), and an AI study assistant. Features are offered as they exist on the site at the time you use it.'
+          text: 'The service includes searching and downloading published papers, pattern analysis of the papers you select, paper uploads (reviewed before publication), and an AI study assistant. Features are offered as they exist on the site at the time you use it.'
         },
         {
           text: 'We reserve the right to modify, suspend, or discontinue any aspect of the service at any time with or without notice.'

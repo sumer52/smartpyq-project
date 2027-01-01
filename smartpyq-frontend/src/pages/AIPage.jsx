@@ -1,9 +1,12 @@
 import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { Sparkles, GraduationCap, BarChart3, BookOpen, Search, Download, Plus, ChevronDown, ArrowUp, PenSquare, UserRound, Loader2, Paperclip, FileText, X, Image as ImageIcon } from 'lucide-react';
-import { apiClient, downloadStudyPdf, isPdfRequest, pdfAnswerPrompt, syncChatPractice } from '../lib/api';
+import { apiClient, downloadStudyPdf, isPdfRequest, pdfAnswerPrompt } from '../lib/api';
 import { studyModes, studyPlaceholder } from '../components/chat/StudyTools';
 import { contextualPrompt } from '../lib/contextualPrompt';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import DemoBadge from '../components/DemoBadge';
+import StructuredReply from '../components/chat/StructuredReply';
+import { validPaperIds } from '../lib/studyLinks';
 import { useAcademicContext } from '../contexts/AcademicContext';
 import { academicLabel, cachedAcademicCatalog, mergeAcademicCatalog, resolveAcademic, scopedStudyPrompt } from '../lib/academicCatalog';
 import { useAuth } from '../contexts/AuthContext';
@@ -20,17 +23,30 @@ const mobileChat = () => window.matchMedia('(max-width: 767px)').matches;
 const quickTools = [
   { Icon: GraduationCap, mode: 'plan', title: 'Plan my exam' },
   { Icon: BarChart3, mode: 'analysis', title: 'Analyze PYQs' },
-  { Icon: BookOpen, mode: 'practice', title: 'Practice' },
   { Icon: Search, mode: 'search', title: 'Find papers' },
 ];
-const starters = [
-  { label: '7-day Statistics plan', prompt: 'Create a 7-day revision plan for B.Sc MSCS semester 5 Statistics', mode: 'plan' },
-  { label: 'Repeated PYQs', prompt: 'Analyze repeated questions in Statistics semester 5', mode: 'analysis' },
-  { label: 'Explain recursion in Hindi', prompt: 'Explain recursion in simple Hindi with an exam example', mode: 'doubt' },
-];
+// Starters only suggest subjects that actually have papers in the library.
+function buildStarters(subjectsWithPapers) {
+  const subject = subjectsWithPapers[0];
+  const list = [];
+  if (subject) {
+    list.push({ label: `Repeated ${subject} questions`, prompt: `Analyze repeated questions in ${subject}`, mode: 'analysis' });
+    list.push({ label: `${subject} revision plan`, prompt: `Create a revision plan for ${subject}`, mode: 'plan' });
+  }
+  list.push({ label: 'Explain recursion in Hindi', prompt: 'Explain recursion in simple Hindi with an exam example', mode: 'doubt' });
+  return list;
+}
+function subjectsFromCatalog(raw) {
+  const streams = mergeAcademicCatalog(raw);
+  const found = new Map();
+  for (const stream of streams) for (const spec of stream.specializations)
+    for (const sem of spec.semesters) for (const sub of sem.subjects)
+      if (sub.paper_count > 0 && sub.name) found.set(sub.name.toLowerCase(), sub.name);
+  return [...found.values()];
+}
 const mobilePlaceholders = {
   auto: 'Ask anything in Hindi or English…', plan: 'Make a 7-day revision plan…',
-  analysis: 'Find repeated questions in…', practice: 'Quiz me one question at a time…',
+  analysis: 'Find repeated questions in…',
   search: 'Search papers by subject or year…', doubt: 'Ask your doubt…',
 };
 const newSession = () => `session_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`;
@@ -64,23 +80,21 @@ const AIPage = () => {
     {
       id: 1,
       type: 'ai',
-      content: 'Hi! I\'m your SmartPYQ study assistant. Choose your stream and semester for a personalized exam plan, analyze real PYQs, practice, search the live library, or ask any doubt in Hindi or English.',
+      content: 'Ask a doubt or plan revision from real papers.',
       timestamp: new Date().toISOString(),
-      suggestions: [
-        "Plan my exam",
-        "Analyze Statistics semester 5",
-        "Find RDBMS papers 2023",
-        "Practice RDBMS questions",
-        "Explain recursion with examples"
-      ]
+      suggestions: []
     }
   ]);
   const [params] = useSearchParams();
-  const linkedMode = STUDY_MODES.includes(params.get('mode')) ? params.get('mode') : 'auto';
-  const linkedPrompt = (params.get('prompt') || scopedStudyPrompt(linkedMode, academic)).slice(0, 3500);
+  const location = useLocation();
+  const stateMode = location.state?.studyMode;
+  const linkedMode = STUDY_MODES.includes(stateMode) ? stateMode
+    : STUDY_MODES.includes(params.get('mode')) ? params.get('mode') : 'auto';
+  const linkedPrompt = (location.state?.studyPrompt || params.get('prompt') || '').slice(0, 3500);
+  const linkedPaperIds = validPaperIds(location.state?.studyPaperIds);
   const [studyMode, setStudyMode] = useState(linkedMode);
   const studyStateRef = useRef(null);
-  const [inputMessage, setInputMessage] = useState(linkedPrompt);
+  const [inputMessage, setInputMessage] = useState('');
   const [attachments, setAttachments] = useState([]);
   const [attachmentError, setAttachmentError] = useState('');
   const fileInputRef = useRef(null);
@@ -102,6 +116,16 @@ const AIPage = () => {
     if (attachments.length === 1) setStudyMode('auto');
   };
   useEffect(() => () => requestAbortRef.current?.abort(), []);
+  const [subjectsWithPapers, setSubjectsWithPapers] = useState(() => subjectsFromCatalog(cachedAcademicCatalog()));
+  const [recentPapers, setRecentPapers] = useState([]);
+  useEffect(() => {
+    let active = true;
+    apiClient.getPaperCatalog().then((data) => { if (active) setSubjectsWithPapers(subjectsFromCatalog(data)); }).catch(() => {});
+    apiClient.getPapers({ page: 1, per_page: 3, paper_status: 'approved' })
+      .then((data) => { if (active && Array.isArray(data?.papers)) setRecentPapers(data.papers.slice(0, 3)); })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
   const [isLoading, setIsLoading] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
   const [pdfBusy, setPdfBusy] = useState(false);
@@ -121,7 +145,7 @@ const AIPage = () => {
   // Monotonic id per send: a slow reply that lands after a newer one is dropped
   // instead of overwriting the newer conversation state.
   const lastRequestRef = useRef(0);
-  const linkedContextRef = useRef(JSON.stringify([linkedMode, linkedPrompt]));
+  const linkedContextRef = useRef(null);
   useEffect(() => {
     const key = JSON.stringify([linkedMode, linkedPrompt]);
     if (key === linkedContextRef.current) return;
@@ -132,9 +156,17 @@ const AIPage = () => {
     setAttachmentError('');
     studyStateRef.current = null;
     setStudyMode(linkedMode);
-    setInputMessage(linkedPrompt);
+    setInputMessage('');
     setIsLoading(false);
     setIsTyping(false);
+    // A linked action runs immediately — never an unsent prefilled prompt.
+    if (linkedPrompt) {
+      const priorState = linkedPaperIds.length
+        ? { mode: linkedMode, explicit_selection: true, paper_ids: linkedPaperIds }
+        : null;
+      handleSendMessage(linkedPrompt, linkedMode, priorState);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [linkedMode, linkedPrompt]);
   
   // Scroll the message list itself, never the page: scrollIntoView on the end
@@ -238,18 +270,29 @@ const AIPage = () => {
         throw new Error('The AI assistant returned an empty answer.');
       }
       studyStateRef.current = data.study_state || null;
-      if (!files.length) void syncChatPractice(data.study_state, priorState, text);
-      if (selectedMode === 'practice' && !data.study_state && /^\s*(stop|exit|end|quit)/i.test(text)) setStudyMode('auto');
       const reply = { id: Date.now() + 1, type: 'ai', content: answer,
-        timestamp: new Date().toISOString(), suggestions: data.study_state?.mode === 'plan' ? data.study_state.guide_options || [] : data.study_state?.mode === 'practice' && data.study_state.practice_id
-          ? ['Show answer', 'Reviewed', 'Needs practice', 'Next question', 'Stop practice']
+        timestamp: new Date().toISOString(), suggestions: data.study_state?.mode === 'plan' ? data.study_state.guide_options || []
           : data.study_state?.mode === 'analysis' && data.study_state.paper_ids?.length
-            ? ['Practice these papers', 'Show marks weightage']
+            ? ['Show marks weightage']
             : data.study_state?.mode === 'search' && data.study_state.paper_ids?.length
-              ? ['Analyze these papers', 'Practice these papers']
+              ? ['Analyze these papers']
               : data.study_state ? [] : generateSuggestions(text) };
       setMessages(prev => [...prev, reply]);
       if (wantsPdf) void exportPdf([userMessage, reply]);
+      // Adaptive UI: evidence-based components (tables/charts/plans) from
+      // the genuine corpus, rendered under the text answer. Failures are
+      // silent — the markdown answer is the fallback.
+      if (!files.length) {
+        apiClient.aiStructured({ query: text, subject: academic.subject?.name || undefined,
+          semester: academic.semester?.name || undefined })
+          .then((structured) => {
+            if (requestId !== lastRequestRef.current) return;
+            if (structured?.components?.length) {
+              setMessages(prev => prev.map(m => m.id === reply.id ? { ...m, structured } : m));
+            }
+          })
+          .catch(() => {});
+      }
     } catch (error) {
       if (requestId !== lastRequestRef.current) return;
       if (import.meta.env.DEV) console.error('Chat API error:', error);
@@ -300,7 +343,6 @@ const AIPage = () => {
   };
   const handleSuggestionClick = (suggestion) => {
     const mode = studyStateRef.current?.mode === 'plan' && studyStateRef.current.guide_options?.includes(suggestion) || /^plan my exam$/i.test(suggestion) ? 'plan' : /^(?:analyze|show marks)/i.test(suggestion) ? 'analysis'
-      : /^(?:practice|show answer|reviewed|needs practice|next question|stop practice)/i.test(suggestion) ? 'practice'
       : /^find/i.test(suggestion) ? 'search' : 'auto';
     setStudyMode(hasAttachments ? 'doubt' : mode);
     handleSendMessage(suggestion, hasAttachments ? 'doubt' : mode);
@@ -323,15 +365,9 @@ const AIPage = () => {
       {
         id: 1,
         type: 'ai',
-        content: 'Hi! I\'m your SmartPYQ study assistant. Choose your stream and semester for a personalized exam plan, analyze real PYQs, practice, search the live library, or ask any doubt in Hindi or English.',
+        content: 'Ask a doubt or plan revision from real papers.',
         timestamp: new Date().toISOString(),
-        suggestions: [
-          "Plan my exam",
-          "Analyze Statistics semester 5",
-          "Find RDBMS papers 2023",
-          "Practice RDBMS questions",
-          "Explain recursion with examples"
-        ]
+        suggestions: []
       }
     ]);
   };
@@ -342,16 +378,18 @@ const AIPage = () => {
     setStudyMode(mode);
   };
   const openQuickTool = (mode) => {
-    const next = studyMode === mode ? 'auto' : mode;
-    chooseMode(next);
-    if (!inputMessage.trim()) setInputMessage(scopedStudyPrompt(next, academic));
+    const prompt = scopedStudyPrompt(mode, academic);
+    chooseMode(mode);
+    // With a saved course selection the tool runs straight away; without
+    // one it just sets the mode so the student can type their subject.
+    if (prompt && academic.stream) { handleSendMessage(prompt, mode, null); return; }
     if (!isMobile) inputRef.current?.focus({ preventScroll: true });
   };
   const fillStarter = (starter) => {
     studyStateRef.current = null;
-    setStudyMode(hasAttachments ? 'doubt' : starter.mode);
-    setInputMessage(starter.prompt);
-    inputRef.current?.focus({ preventScroll: true });
+    const mode = hasAttachments ? 'doubt' : starter.mode;
+    setStudyMode(mode);
+    handleSendMessage(starter.prompt, mode, null);
   };
   const empty = messages.length === 1;
   const tools = (className) => (
@@ -364,7 +402,7 @@ const AIPage = () => {
   );
   const suggestions = (className) => (
     <div className={className} aria-label="Suggested questions">
-      {starters.map(starter => <button key={starter.label} type="button" onClick={() => fillStarter(starter)}>{starter.label}</button>)}
+      {buildStarters(subjectsWithPapers).map(starter => <button key={starter.label} type="button" onClick={() => fillStarter(starter)}>{starter.label}</button>)}
     </div>
   );
   const pdfClick = () => exportPdf(messages.filter(m => m.id !== 1));
@@ -372,7 +410,7 @@ const AIPage = () => {
     <div ref={pageRef} className="ai-page">
       <header className="ai-mobile-header">
         <Link className="ai-mobile-brand" to="/" aria-label="SmartPYQ Home">
-          <img src="/smartpyq-logo.svg" width="458" height="112" alt="SmartPYQ" />
+          <img src="/smartpyq-logo.svg" width="178" height="40" alt="SmartPYQ" />
         </Link>
         <div className="ai-mobile-actions">
           {canExport && <button type="button" aria-label="Download answers (PDF)" title="Download PDF" onClick={pdfClick}><Download size={19} aria-hidden="true" /></button>}
@@ -381,7 +419,7 @@ const AIPage = () => {
         </div>
       </header>
       <div className="ai-desktop-header">
-        <div className="ai-desktop-title"><h1>SmartPYQ AI</h1><span>Hindi &amp; English</span></div>
+        <div className="ai-desktop-title"><h1>AI Assistant</h1><span>Hindi &amp; English</span></div>
         <div className="ai-desktop-actions">
           <button type="button" disabled={!canExport} onClick={pdfClick}><Download size={16} aria-hidden="true" /> {pdfBusy ? 'Preparing PDF…' : 'Download PDF'}</button>
           <button type="button" onClick={clearChat}><Plus size={18} aria-hidden="true" /> New chat</button>
@@ -398,6 +436,29 @@ const AIPage = () => {
               {studyMode !== 'auto' && studyMode !== 'doubt' && <Link to="/" className="text-brand-300 text-sm underline underline-offset-4">Choose course, semester and source papers on the home study desk</Link>}
               {tools('ai-mobile-quick-tools')}
               {suggestions('ai-mobile-starters')}
+              {(subjectsWithPapers.length > 0 || recentPapers.length > 0) && (
+                <div className="ai-available">
+                  {subjectsWithPapers.length > 0 && (
+                    <p className="ai-available__subjects">
+                      Papers available for{' '}
+                      {subjectsWithPapers.map((subject, i) => (
+                        <span key={subject}>{i > 0 && ', '}<Link to={`/search?q=${encodeURIComponent(subject)}`}>{subject}</Link></span>
+                      ))}
+                      .
+                    </p>
+                  )}
+                  {recentPapers.length > 0 && (
+                    <ul className="ai-available__papers">
+                      {recentPapers.map((paper) => (
+                        <li key={paper.id}>
+                          <Link to={`/paper/${paper.id}`}>{paper.title}</Link> <DemoBadge paper={paper} />
+                          <span>{[paper.subject, paper.year].filter(Boolean).join(' · ')}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
             </div>
           )}
                 <>
@@ -451,6 +512,10 @@ const AIPage = () => {
                             onClick={() => exportPdf([messages[messages.indexOf(message) - 1], message].filter(Boolean))}>
                             Download answer PDF
                           </button>
+                        )}
+                        {message.structured && (
+                          <StructuredReply payload={message.structured}
+                            onQuickReply={(option) => handleSuggestionClick(option)} />
                         )}
                         {/* AI Suggestions */}
                         {message.type === 'ai' && message.suggestions && (
@@ -537,7 +602,7 @@ const AIPage = () => {
               {!hasAttachments && <div className="ai-mobile-mode">
                 <label className="sr-only" htmlFor="ai-mobile-mode">Study mode</label>
                 <select id="ai-mobile-mode" value={studyMode} disabled={isLoading} onChange={e => chooseMode(e.target.value)}>
-                  {studyModes.map(({id,label}) => <option key={id} value={id}>{({plan:'Plan',analysis:'Analyze',practice:'Practice',search:'Search',doubt:'Ask AI',auto:'Auto'})[id] || label}</option>)}
+                  {studyModes.map(({id,label}) => <option key={id} value={id}>{({plan:'Plan',analysis:'Analyze',search:'Search',doubt:'Ask AI',auto:'Auto'})[id] || label}</option>)}
                 </select>
                 <ChevronDown size={14} aria-hidden="true" />
               </div>}

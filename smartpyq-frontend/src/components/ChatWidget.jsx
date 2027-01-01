@@ -1,6 +1,6 @@
 import { withMotionPreference } from './MotionPreference';
 import { contextualPrompt } from '../lib/contextualPrompt';
-import { downloadStudyPdf, isPdfRequest, pdfAnswerPrompt, syncChatPractice } from '../lib/api';
+import { downloadStudyPdf, isPdfRequest, pdfAnswerPrompt } from '../lib/api';
 import React, { useState, useRef, useEffect, Suspense, lazy } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -30,7 +30,6 @@ const QUICK_ACTIONS = [
   { id: 'papers', label: 'Find Question Papers' },
   { id: 'repeated', label: 'Find Repeated Questions' },
   { id: 'explain', label: 'Explain a Question' },
-  { id: 'practice', label: 'Help Me Practice' },
   { id: 'upload', label: 'How to Upload a Paper' },
 ];
 // No answer may take longer than this before the widget reports an error.
@@ -187,8 +186,6 @@ const ChatWidget = ({ className = '' }) => {
                   if (chatAbortRef.current !== controller) { reader.cancel().catch(() => {}); finish(); return; }
                   sawDone = true;
                   studyStateRef.current = data.study_state || null;
-                  void syncChatPractice(data.study_state, priorState, question);
-                  if (selectedMode === 'practice' && !data.study_state && /^\s*(stop|exit|end|quit)/i.test(question)) setStudyMode('auto');
                   upsertBotMessage(accumulated || '…', { streaming: false });
                   if (accumulated && isPdfRequest(question)) void exportPdf([{ type: 'user', content: question }, { type: 'bot', content: accumulated }]);
                   finish();
@@ -315,8 +312,8 @@ Question: ${raw.slice(0, 3400)}`
       streamAnswer(question, messages, 'plan', null);
       return;
     }
-    if (['papers', 'repeated', 'practice'].includes(id)) {
-      const mode = { papers: 'search', repeated: 'analysis', practice: 'practice' }[id];
+    if (['papers', 'repeated'].includes(id)) {
+      const mode = { papers: 'search', repeated: 'analysis' }[id];
       setStudyMode(mode);
       setPyqMode(false);
       setInputValue('');
@@ -338,13 +335,13 @@ Question: ${raw.slice(0, 3400)}`
         content: [
           '**How to upload a paper**',
           '',
-          '1. Open [Contribute](/my-papers).',
+          '1. Open [Contribute](/contribute).',
           '2. Choose a PDF or an image (JPG, PNG).',
           '3. Fill in the course, semester, subject, exam year and exam type.',
           '4. Submit the paper.',
           '',
           'Your upload stays private while it is checked. A moderator reviews it. ',
-          'You can follow its status on [My contributions](/my-papers).',
+          'You can follow its status on [My contributions](/contribute).',
         ].join('\n'),
         timestamp: new Date(),
       }]);
@@ -471,7 +468,7 @@ Question: ${raw.slice(0, 3400)}`
                         </div>
                         <p className="text-sm font-semibold text-white">Ask SmartPYQ</p>
                         <p className="mt-1 max-w-[18rem] text-xs text-gray-300">
-                          Hi! I can guide you by stream and semester, build a source-backed exam plan, practice PYQs, search papers, or answer any doubt in Hindi or English.
+                          Hi! I can guide you by stream and semester, build a source-backed exam plan, find repeated questions, search papers, or answer any doubt in Hindi or English.
                         </p>
                         <div className="mt-3 grid w-full grid-cols-1 gap-1.5">
                           {QUICK_ACTIONS.map((action) => (

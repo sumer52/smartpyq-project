@@ -10,28 +10,28 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="description" content="SmartPYQ -  Previous Year Papers with AI-powered study assistance. Access, analyze, and excel with intelligent question paper platform." />
+    <meta name="description" content="Osmania University previous-year question papers: browse, search questions, practise, and see which questions repeat." />
     <meta name="keywords" content="previous year papers, PYQ, AI study assistant, education, exam preparation, student platform" />
     <meta name="author" content="SmartPYQ Team" />
     
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://smartpyq-project.vercel.app/" />
-    <meta property="og:title" content="SmartPYQ - Intelligent Previous Year Papers Platform" />
-    <meta property="og:description" content="Previous Year Papers with AI-powered study assistance" />
+    <meta property="og:title" content="SmartPYQ — Osmania University Previous-Year Papers" />
+    <meta property="og:description" content="Browse papers, search questions, practise, and see which questions repeat." />
     <meta property="og:image" content="https://smartpyq-project.vercel.app/og-image.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="SmartPYQ — the open-book Q emblem and wordmark" />
+    <meta property="og:image:alt" content="SmartPYQ wordmark with a simple paper icon" />
     
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://smartpyq-project.vercel.app/og-image.jpg" />
-    <meta name="twitter:image:alt" content="SmartPYQ — the open-book Q emblem and wordmark" />
+    <meta name="twitter:image:alt" content="SmartPYQ wordmark with a simple paper icon" />
     <meta property="twitter:url" content="https://smartpyq-project.vercel.app/" />
-    <meta property="twitter:title" content="SmartPYQ - Intelligent Previous Year Papers Platform" />
-    <meta property="twitter:description" content=" Previous Year Papers with AI-powered study assistance" />
+    <meta property="twitter:title" content="SmartPYQ — Osmania University Previous-Year Papers" />
+    <meta property="twitter:description" content="Browse papers, search questions, practise, and see which questions repeat." />
     
     <!-- Accessibility -->
     <meta name="theme-color" content="#15121B" />
@@ -40,37 +40,15 @@
     <meta name="color-scheme" content="dark" />
     
     <!-- Preconnect for performance -->
-    <!-- Warm the API origin so the first XHR skips DNS+TLS (~100-300ms) -->
+    <!-- Warm the API origin so the first XHR skips DNS+TLS -->
     <link rel="preconnect" href="https://smartpyq-backend.onrender.com" crossorigin />
-    <!-- The splash logo is what paints first, so it is the high-priority
-         preload. The intro background is deliberately NOT preloaded: it is only
-         needed once React mounts the intro (first visit, home page), and a
-         preload made the image download twice — the low-priority preload and
-         the <img> were issued as separate requests — while its bytes competed
-         with the render-blocking CSS. The <img> now fetches it once, after
-         mount, on an already-warm connection. -->
-    <link rel="preload" as="image" href="/smartpyq-logo.svg" fetchpriority="high" />
     <link rel="preload" as="font" href="/fonts/oxanium-latin.woff2" type="font/woff2" crossorigin />
     <!-- IBM Plex Sans is self-hosted by the production CSS; the wordmark is SVG. -->
     
-    <title>SmartPYQ - Intelligent Previous Year Papers Platform</title>
+    <title>SmartPYQ — Osmania University Previous-Year Papers</title>
+    <link rel="canonical" href="https://smartpyq-project.vercel.app/" />
   </head>
   <body>
-    <!-- Static splash: paints the intro's dark brand frame + logo frame
-         instantly (no JS), so first-visit visitors never stare at a blank
-         screen while the bundle parses. React swaps it out via [data-app-ready]
-         once the real intro is mounted (main.jsx) — see app:ready handshake. -->
-    <div id="splash" aria-hidden="true">
-      <style>
-        #splash { position: fixed; inset: 0; z-index: 9999; background: #15121B;
-          display: flex; align-items: center; justify-content: center; }
-        #splash img { width: min(76vw, 320px); height: auto; opacity: .92; }
-        [data-app-ready] #splash { display: none; }
-        @media (prefers-reduced-motion: reduce) { #splash { display: none; } }
-      </style>
-      <img src="/smartpyq-logo.svg" alt="" width="458" height="112" fetchpriority="high" decoding="async" />
-    </div>
-    <noscript><style>#splash { display: none !important; }</style></noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

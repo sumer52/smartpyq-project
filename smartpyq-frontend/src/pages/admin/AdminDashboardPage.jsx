@@ -225,7 +225,8 @@ const AdminDashboardPage = () => {
   };
 
   const statCards = useMemo(() => stats ? [
-    { label: 'Published PYQs', value: stats.approved_papers, icon: GlobeAltIcon, tone: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20' },
+    { label: 'Published real PYQs', value: stats.approved_real_papers ?? stats.approved_papers, icon: GlobeAltIcon, tone: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20' },
+    { label: 'Demo papers (labelled)', value: stats.demo_papers ?? 0, icon: GlobeAltIcon, tone: 'text-amber-400 bg-amber-500/10 border-amber-500/20' },
     { label: 'Drafts', value: stats.draft_papers, icon: PencilSquareIcon, tone: 'text-amber-400 bg-amber-500/10 border-amber-500/20' },
     { label: 'Unpublished', value: stats.unpublished_papers, icon: ArchiveBoxIcon, tone: 'text-slate-400 bg-slate-500/10 border-slate-500/20' },
     { label: 'Uploaded PDFs', value: stats.total_papers, icon: DocumentTextIcon, tone: 'text-brand-400 bg-brand-500/10 border-brand-500/20' },

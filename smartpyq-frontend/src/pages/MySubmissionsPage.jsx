@@ -10,7 +10,8 @@ import UploadStepper from '../components/UploadStepper';
 import { EmptyState, ErrorState, LoadingState } from '../components/feedback/States';
 
 /**
- * My Submissions — /my-papers (public; no account needed).
+ * Contribute — /contribute (public; no account needed). Upload a paper
+ * and track your contributions in one place.
  *
  * Community uploads use the SAME 3-step wizard as admins (AI analysis,
  * review detected metadata/questions, spell check, confirm) — submitted to
@@ -155,10 +156,10 @@ const MySubmissionsPage = () => {
     <div className="min-h-screen">
       <div className="max-w-5xl mx-auto px-4 py-8">
         <motion.div initial={false} animate={{ opacity: 1, y: 0 }} className="mb-8">
-          <h1 className="text-3xl font-bold text-white mb-2">Upload a PYQ Paper</h1>
+          <h1 className="text-3xl font-bold text-white mb-2">Contribute a paper</h1>
           <p className="text-gray-400 max-w-3xl">
-            Contribute a previous-year question paper you have — no account needed. Every submission is
-            reviewed by an admin before it becomes visible to other students. When approved and processed, extracted questions become available to AI search, analysis, exam plans and practice automatically.
+            Upload a previous-year question paper — no account needed. An admin reviews it before it
+            becomes visible to other students. Your contributions and their status are listed below.
           </p>
           {isAdmin && (
             <p className="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 rounded-full px-3 py-1.5">
@@ -259,7 +260,7 @@ const MySubmissionsPage = () => {
 
         {/* My submissions */}
         <div ref={uploadsRef} className="scroll-mt-24 flex flex-wrap items-center justify-between gap-3 mb-4">
-          <h2 className="text-xl font-bold text-white">My Submissions</h2>
+          <h2 className="text-xl font-bold text-white">My contributions</h2>
           {yearsPresent.length > 0 && (
             <div className="flex items-center gap-2 text-xs">
               <FunnelIcon className="h-4 w-4 text-gray-500" />

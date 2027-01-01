@@ -918,46 +918,6 @@ class PaperService:
         versions = await self.paper_repo.get_paper_versions(paper_id)
         return [PaperVersionResponse.from_orm(version) for version in versions]
     
-    async def stamp_paper(
-        self,
-        paper_id: int,
-        user_id: int,
-        tenant_id: int,
-        client_ip: Optional[str] = None
-    ) -> Dict[str, Any]:
-        """Generate a watermarked/stamped download URL for a paper.
-        
-        Currently returns a download URL. Full watermarking can be added later.
-        """
-        paper = await self.paper_repo.get_by_id(paper_id)
-        if not paper:
-            raise NotFoundError("Paper not found")
-        
-        if paper.status != PaperStatus.APPROVED:
-            raise ValidationError("Paper is not approved for download")
-        
-        # Log the stamp request
-        await self._log_audit(
-            AuditAction.PAPER_DOWNLOADED,
-            actor_id=user_id,
-            target_type="paper",
-            target_id=paper_id,
-            tenant_id=tenant_id,
-            details=f"Stamp requested for: {paper.title}",
-            ip_address=client_ip
-        )
-        
-        import datetime as dt
-        from datetime import timedelta
-        expires = dt.datetime.utcnow() + timedelta(seconds=settings.SIGNED_URL_TTL_SECONDS)
-        
-        return {
-            "download_url": f"/api/v1/papers/{paper_id}/download",
-            "expires_at": expires,
-            "file_name": paper.file_name or f"paper_{paper_id}.pdf",
-            "file_size": paper.file_size or 0
-        }
-    
     async def delete_paper(
         self,
         paper_id: int,
@@ -1095,6 +1055,8 @@ class PaperService:
         return {
             'total_papers': stats.get('total', 0),
             'approved_papers': stats.get('approved', 0),
+            'approved_real_papers': stats.get('approved', 0),
+            'demo_papers': stats.get('demo', 0),
             'pending_papers': stats.get('pending', 0),
             'rejected_papers': stats.get('rejected', 0),
             'total_downloads': stats.get('total_downloads', 0),

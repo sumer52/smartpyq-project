@@ -1,4 +1,6 @@
 import StudyCallout from '../components/chat/StudyCallout';
+import MathText from '../components/MathText';
+import DemoBadge from '../components/DemoBadge';
 import React, { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
@@ -164,9 +166,7 @@ const QuestionIntelligencePage = () => {
     <div className="min-h-screen">
       <div className="max-w-7xl mx-auto px-4 py-8">
         <motion.header initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
-          <h1 className="text-2xl sm:text-3xl font-bold text-white mb-2">
-            AI <span className="text-brand-gradient">Question Intelligence</span>
-          </h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-white mb-2">Corpus insights</h1>
           <p className="text-gray-400 max-w-3xl">
             Repeat labels, historical evidence and search are computed from the reviewed question
             corpus. Every claim links back to a source paper. Ranking scores are not probabilities,
@@ -188,7 +188,7 @@ const QuestionIntelligencePage = () => {
             <div>
               <label htmlFor="intelligence-subject" className={label}>Subject</label>
               <input id="intelligence-subject" value={subject} onChange={(e) => setSubject(e.target.value)}
-                list="ai-subjects" placeholder="e.g. Data Structures" className={input + ' w-56'} />
+                list="ai-subjects" placeholder="e.g. Computer Science" className={input + ' w-56'} />
               <datalist id="ai-subjects">
                 {(coverage?.subjects || []).map((s) => <option key={s} value={s} />)}
               </datalist>
@@ -235,14 +235,14 @@ const QuestionIntelligencePage = () => {
                       <Pill>{group.occurrence_count} observations</Pill>
                       {group.observed_years.length > 0 && <Pill>{group.observed_years.join(', ')}</Pill>}
                     </div>
-                    <p className="text-white text-sm font-medium mb-2">{group.canonical_question}</p>
+                    <p className="text-white text-sm font-medium mb-2"><MathText text={group.canonical_question} /> <DemoBadge paper={group} /></p>
                     <ul className="space-y-1">
                       {group.members.map((member) => (
                         <li key={member.question_id} className="text-gray-400 text-xs">
                           <span className="text-gray-300">
                             {member.year || 'year not recorded'} · {member.paper_title || member.paper_key}
                           </span>
-                          {' — '}{member.text}
+                          {' — '}<MathText text={member.text} /> <DemoBadge paper={member} />
                         </li>
                       ))}
                     </ul>
@@ -291,7 +291,7 @@ const QuestionIntelligencePage = () => {
                       <li key={row.question_id} className="bg-white/5 rounded-xl p-3">
                         <div className="flex items-start justify-between gap-3">
                           <p className="text-gray-200 text-sm">
-                            {row.text}
+                            <MathText text={row.text} /> <DemoBadge paper={row} />
                             <span className="block text-gray-500 text-[11px] mt-1">
                               {row.source?.year || 'year not recorded'} · {row.source?.paper_title}
                               {row.source?.page ? ` · page ${row.source.page}` : ''}
@@ -314,7 +314,7 @@ const QuestionIntelligencePage = () => {
             {similarError && <ErrorNote message={similarError} />}
             {similar && (
               <div className="mt-5 border-t border-white/10 pt-4">
-                <p className="text-gray-300 text-sm font-medium mb-3">Related to: {similar.question.text}</p>
+                <p className="text-gray-300 text-sm font-medium mb-3">Related to: <MathText text={similar.question.text} /></p>
                 <ul className="space-y-2">
                   {similar.results.map((row) => (
                     <li key={row.question_id} className="bg-white/5 rounded-xl p-3">
@@ -324,7 +324,7 @@ const QuestionIntelligencePage = () => {
                           {row.paper_title} · {row.year || 'year not recorded'}
                         </span>
                       </div>
-                      <p className="text-gray-200 text-sm">{row.text}</p>
+                      <p className="text-gray-200 text-sm"><MathText text={row.text} /> <DemoBadge paper={row} /></p>
                       <p className="text-gray-500 text-[11px] mt-1">
                         {row.match.evidence?.join('; ') || 'No match evidence'}
                         {row.match.conflicts?.length ? ` · Conflict: ${row.match.conflicts.join('; ')}` : ''}

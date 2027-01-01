@@ -31,7 +31,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
 from app.core.limiter import limiter, RATE_LIMITED
-from app.services.paper_provenance import is_demo_paper
+from app.services.paper_provenance import is_demo_paper, real_first_order
 from app.models.paper import Paper, PaperStatus
 from app.models.question import Question, QuestionGroup, QuestionGroupMember
 
@@ -283,7 +283,9 @@ async def search_library(db: AsyncSession, q: str, limit: int = MAX_RESULTS, *,
             Paper.semester.ilike(like),
         ))
     paper_rows = (await db.execute(
-        select(Paper).where(*paper_conditions).limit(CANDIDATE_CAP)
+        select(Paper).where(*paper_conditions)
+        .order_by(real_first_order(Paper), Paper.year.desc(), Paper.id.desc())
+        .limit(CANDIDATE_CAP)
     )).scalars().all()
 
     scored_papers = []
@@ -292,7 +294,8 @@ async def search_library(db: AsyncSession, q: str, limit: int = MAX_RESULTS, *,
         if score <= 0:
             continue
         scored_papers.append((score, paper))
-    scored_papers.sort(key=lambda item: (-item[0], -(item[1].year or 0), item[1].id))
+    # Real papers always rank before demo papers, whatever the text score.
+    scored_papers.sort(key=lambda item: (is_demo_paper(item[1]), -item[0], -(item[1].year or 0), item[1].id))
 
     papers_out = []
     for score, paper in scored_papers[:limit]:
@@ -333,6 +336,7 @@ async def search_library(db: AsyncSession, q: str, limit: int = MAX_RESULTS, *,
         select(Question, Paper)
         .join(Paper, Question.paper_id == Paper.id)
         .where(*question_conditions)
+        .order_by(real_first_order(Paper), Paper.year.desc(), Question.id.desc())
         .limit(CANDIDATE_CAP)
     )).all()
 
@@ -353,7 +357,7 @@ async def search_library(db: AsyncSession, q: str, limit: int = MAX_RESULTS, *,
                                 frequencies.get(question.id, 0))
         if score > 0:
             scored_questions.append((score, question, paper))
-    scored_questions.sort(key=lambda item: (-item[0], -(item[2].year or 0), item[1].id))
+    scored_questions.sort(key=lambda item: (is_demo_paper(item[2]), -item[0], -(item[2].year or 0), item[1].id))
 
     questions_out = []
     for score, question, paper in scored_questions[:limit]:
@@ -390,6 +394,8 @@ async def search_library(db: AsyncSession, q: str, limit: int = MAX_RESULTS, *,
         "questions": questions_out,
         "counts": {
             "papers": len(scored_papers),
+            "real_papers": sum(1 for _s, p in scored_papers if not is_demo_paper(p)),
+            "demo_papers": sum(1 for _s, p in scored_papers if is_demo_paper(p)),
             "questions": len(scored_questions),
             "shown_papers": len(papers_out),
             "shown_questions": len(questions_out),

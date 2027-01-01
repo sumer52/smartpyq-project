@@ -1,13 +1,4 @@
 import React, { createContext, useContext, useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import {
-  DEMO_EMAIL,
-  DEMO_PASSWORD,
-  DEMO_SESSION_KEY,
-  attachDemoBackendSession,
-  clearDemoSession,
-  clearDemoAdminSession,
-  isDemoAdminSessionActive,
-} from '../lib/demoSession';
 import { BACKEND_URL } from '../lib/backendUrl';
 
 const AuthContext = createContext();
@@ -17,19 +8,6 @@ const AuthContext = createContext();
 export const ADMIN_ROLES = ['admin', 'tenant_admin', 'super_admin'];
 export const isAdminRole = (role) => ADMIN_ROLES.includes(String(role || '').toLowerCase());
 
-const DEMO_USER = {
-  id: 'demo-001',
-  name: 'Demo Student',
-  email: DEMO_EMAIL,
-  avatar: null,
-  role: 'demo',
-  course: 'B.Sc Computer Science',
-  semester: 'sem5',
-  specialization: 'Computer Science',
-  academic_year: '3rd Year',
-  onboarding_completed: true,
-  stats: { papersDownloaded: 47, studyStreak: 12 }
-};
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
@@ -44,52 +22,14 @@ export const AuthProvider = ({ children }) => {
   const [isLoading, setIsLoading] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
-  // Mock user data for demonstration
-  const mockUser = {
-    id: 1,
-    name: 'sumer',
-    email: 'sumer@university.edu',
-    avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face',
-    role: 'Student',
-    course: 'B.Sc Computer Science',
-    year: '3rd Year',
-    semester: 'Semester 5',
-    joinedDate: '2022-08-15',
-    stats: {
-      papersDownloaded: 47,
-      studyStreak: 12,
-      favoriteSubjects: ['Data Structures', 'Algorithms', 'Database Systems'],
-      recentActivity: [
-        { action: 'Downloaded', item: 'Data Structures - 2023 Paper', time: '2 hours ago' },
-        { action: 'Saved', item: 'Algorithms - 2022 Paper', time: '1 day ago' },
-        { action: 'Viewed', item: 'Database Systems - 2021 Paper', time: '2 days ago' }
-      ]
-    }
-  };
-
   useEffect(() => {
     const checkAuthStatus = () => {
-      // 1. Check for demo session first
-      const demoSession = localStorage.getItem(DEMO_SESSION_KEY);
-      if (demoSession) {
-        try {
-          const parsed = JSON.parse(demoSession);
-          if (parsed && parsed.email === DEMO_EMAIL) {
-            setUser(DEMO_USER);
-            setIsAuthenticated(true);
-            setIsLoading(false);
-            // Silently connect the demo session to the backend demo account (no-op when unreachable)
-            attachDemoBackendSession().catch(() => {});
-            return;
-          }
-        } catch {}
-        localStorage.removeItem(DEMO_SESSION_KEY);
-      }
+      // Clear any legacy demo-session keys from older builds.
+      localStorage.removeItem('demo_session');
+      localStorage.removeItem('demo_offline');
+      localStorage.removeItem('demo_admin_session');
 
-      // Remove obsolete client-side admin sessions.
-      clearDemoAdminSession();
-
-      // 2. Check for real token-based session
+      // Check for real token-based session
       const token = localStorage.getItem('auth_token') || localStorage.getItem('authToken');
       const userData = localStorage.getItem('userData') || localStorage.getItem('user');
       
@@ -125,24 +65,9 @@ export const AuthProvider = ({ children }) => {
     checkAuthStatus();
   }, []);
 
-  // Frontend-only demo login
-  const loginDemo = useCallback((email, password) => {
-    if (email === DEMO_EMAIL && password === DEMO_PASSWORD) {
-      clearDemoAdminSession();
-      localStorage.setItem(DEMO_SESSION_KEY, JSON.stringify({ email: DEMO_EMAIL, ts: Date.now() }));
-      setUser(DEMO_USER);
-      setIsAuthenticated(true);
-      // Silently connect the demo session to the backend demo account (no-op when unreachable)
-      attachDemoBackendSession().catch(() => {});
-      return { success: true };
-    }
-    return { success: false, error: 'Invalid demo credentials.' };
-  }, []);
-
   // Admin authentication — hits the admin-only endpoint which REFUSES to
   // issue a token to non-admin roles (403). Never accepts demo credentials.
   const adminLogin = useCallback(async (email, password) => {
-    clearDemoAdminSession();
     setIsLoading(true);
     // Render free-tier startup includes migrations, seeding and app imports;
     // observed production cold starts exceed 100s. Keep one explicit login
@@ -280,20 +205,6 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const logout = useCallback(async () => {
-    // A local demo-admin session has no server state to invalidate.
-    clearDemoAdminSession();
-    if (localStorage.getItem(DEMO_SESSION_KEY)) {
-      // Demo session: also drop any backend token the demo attach created
-      localStorage.removeItem('auth_token');
-      localStorage.removeItem('authToken');
-      localStorage.removeItem('refresh_token');
-      localStorage.removeItem('userData');
-      localStorage.removeItem('user');
-      clearDemoSession();
-      setUser(null);
-      setIsAuthenticated(false);
-      return;
-    }
     // Try to call backend logout to invalidate tokens
     try {
       const token = localStorage.getItem('auth_token') || localStorage.getItem('authToken');
@@ -310,7 +221,7 @@ export const AuthProvider = ({ children }) => {
       // Ignore errors on logout
     }
     // Clear all stored data
-    localStorage.removeItem(DEMO_SESSION_KEY);
+    localStorage.removeItem('demo_session');
     localStorage.removeItem('auth_token');
     localStorage.removeItem('authToken');
     localStorage.removeItem('userData');
@@ -321,7 +232,6 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const refreshAccessToken = useCallback(async () => {
-    if (localStorage.getItem(DEMO_SESSION_KEY)) return true;
     try {
       const refreshToken = localStorage.getItem('refresh_token');
       if (!refreshToken) return false;
@@ -351,9 +261,7 @@ export const AuthProvider = ({ children }) => {
     const originalFetch = window.fetch;
     window.fetch = async (...args) => {
       const response = await originalFetch(...args);
-      // A demo-admin session is frontend-only and deliberately holds no token,
-      // so a 401 from an admin data call must not end the session.
-      if (response.status === 401 && isAuthenticated && !isDemoAdminSessionActive()) {
+      if (response.status === 401 && isAuthenticated) {
         const refreshed = await refreshAccessToken();
         if (!refreshed) {
           // Token refresh failed, log out
@@ -392,14 +300,12 @@ export const AuthProvider = ({ children }) => {
   }, [isAuthenticated]);
 
   const updateUser = useCallback((updatedData) => {
-    if (localStorage.getItem(DEMO_SESSION_KEY)) return;
     const updatedUser = { ...user, ...updatedData };
     setUser(updatedUser);
     localStorage.setItem('userData', JSON.stringify(updatedUser));
   }, []);
 
   const fetchProfile = useCallback(async () => {
-    if (localStorage.getItem(DEMO_SESSION_KEY)) return;
     try {
       const token = localStorage.getItem('auth_token') || localStorage.getItem('authToken');
       if (!token) return;
@@ -432,7 +338,6 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const completeOnboarding = useCallback(async (onboardingData) => {
-    if (localStorage.getItem(DEMO_SESSION_KEY)) return { success: true };
     try {
       const token = localStorage.getItem('auth_token') || localStorage.getItem('authToken');
       const response = await fetch(`${BACKEND_URL}/api/v1/auth/onboarding`, {
@@ -453,7 +358,6 @@ export const AuthProvider = ({ children }) => {
   }, [fetchProfile]);
 
   const updateAcademicProfile = useCallback(async (academicData) => {
-    if (localStorage.getItem(DEMO_SESSION_KEY)) return { success: true };
     try {
       const token = localStorage.getItem('auth_token') || localStorage.getItem('authToken');
       const response = await fetch(`${BACKEND_URL}/api/v1/auth/profile/academic`, {
@@ -473,17 +377,6 @@ export const AuthProvider = ({ children }) => {
   }, [fetchProfile]);
 
   const deleteAccount = useCallback(async (password) => {
-    if (localStorage.getItem(DEMO_SESSION_KEY)) {
-      localStorage.removeItem('auth_token');
-      localStorage.removeItem('authToken');
-      localStorage.removeItem('refresh_token');
-      localStorage.removeItem('userData');
-      localStorage.removeItem('user');
-      clearDemoSession();
-      setUser(null);
-      setIsAuthenticated(false);
-      return { success: true };
-    }
     try {
       const token = localStorage.getItem('auth_token') || localStorage.getItem('authToken');
       if (!token) throw new Error('Not authenticated');
@@ -517,9 +410,6 @@ export const AuthProvider = ({ children }) => {
     }
   }, []);
 
-  // Demo user detection
-  const isDemoUser = user?.role === 'demo' || localStorage.getItem(DEMO_SESSION_KEY) !== null;
-
   // Admin flag drives the /admin route guard and nav visibility.
   const isAdmin = isAdminRole(user?.role);
 
@@ -528,10 +418,8 @@ export const AuthProvider = ({ children }) => {
     user,
     isAuthenticated,
     isLoading,
-    isDemoUser,
     isAdmin,
     login,
-    loginDemo,
     adminLogin,
     register,
     logout,
@@ -540,7 +428,7 @@ export const AuthProvider = ({ children }) => {
     completeOnboarding,
     updateAcademicProfile,
     deleteAccount
-  }), [user, isAuthenticated, isLoading, isDemoUser, isAdmin, login, loginDemo, adminLogin, register, logout, updateUser, fetchProfile, completeOnboarding, updateAcademicProfile, deleteAccount]);
+  }), [user, isAuthenticated, isLoading, isAdmin, login, adminLogin, register, logout, updateUser, fetchProfile, completeOnboarding, updateAcademicProfile, deleteAccount]);
 
   return (
     <AuthContext.Provider value={value}>

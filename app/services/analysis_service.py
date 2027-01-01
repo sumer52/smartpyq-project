@@ -25,6 +25,7 @@ from app.models.question import (
     Question, QuestionGroup, QuestionGroupMember,
     AnalysisResult, AnalysisStatus, SimilarityMethod,
 )
+from app.services.paper_provenance import is_demo_catalog_paper
 from app.services.question_extractor import extract_questions_from_pdf, extract_questions_from_file
 
 logger = logging.getLogger(__name__)
@@ -211,6 +212,10 @@ async def store_question_rows(db: AsyncSession, paper: Paper, extracted, *, appr
                                .with_for_update().execution_options(populate_existing=True))).scalar_one_or_none()
     if not locked or (approved_only and locked.status != PaperStatus.APPROVED):
         return 0
+    # Demo-catalog placeholders contain no real questions; never let their
+    # placeholder text become question rows or repeated-question evidence.
+    if is_demo_catalog_paper(locked):
+        return 0
     if (await db.execute(select(func.count(Question.id)).where(Question.paper_id == paper.id))).scalar():
         return 0
     for eq in extracted:
@@ -396,6 +401,12 @@ async def run_analysis_for_papers(
     papers = (await db.execute(select(Paper).filter(Paper.id.in_(ids)))).scalars().all()
     if not papers:
         raise AnalysisError("No papers found for the selected ids")
+    if all(is_demo_catalog_paper(p) for p in papers):
+        raise AnalysisError(
+            "Only demo papers are selected. Demo papers are sample format "
+            "only, not real Osmania University papers, so there are no real "
+            "questions to analyze yet for this selection."
+        )
 
     ar = AnalysisResult(
         user_id=user_id,

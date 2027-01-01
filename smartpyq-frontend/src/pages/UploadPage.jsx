@@ -68,7 +68,7 @@ const UploadPage = () => {
                   <ShieldCheckIcon className="h-8 w-8 text-brand-400" />
                 </div>
                 <h3 className="text-xl font-semibold text-white mb-2">Admin access required</h3>
-                <p className="text-gray-400 mb-8 max-w-md mx-auto">Uploading is restricted to SmartPYQ administrators. Students can browse, search, practice, and download every published paper — no account needed.</p>
+                <p className="text-gray-400 mb-8 max-w-md mx-auto">Uploading is restricted to SmartPYQ administrators. Students can browse, search and download every published paper — no account needed.</p>
                 <div className="flex items-center justify-center gap-3">
                   <a href="/admin/login" className="btn btn-primary btn-lg">Admin Login</a>
                   <a href="/pyq" className="btn btn-secondary btn-lg">Browse PYQ Hub</a>

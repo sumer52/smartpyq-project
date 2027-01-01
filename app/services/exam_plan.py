@@ -71,6 +71,10 @@ async def subject_plan(db, subject, papers, full):
     corpus = await load_corpus(db, paper_ids=ids)
     heading = f"## {safe_text(subject)}"
     if corpus.empty:
+        if not actual:
+            return [heading,
+                    "**Demo only — no real papers yet for this subject.** Demo papers are sample format only, not real Osmania University papers, so there are no real questions or exam patterns to plan from yet.",
+                    *[f"- [{safe_text(p.title, 120)}](/paper/{p.id}) ({p.year})" for p in selected]]
         return [heading, "No indexed questions yet. Approved PDFs are being indexed automatically; try again after processing.", *[f"- [{safe_text(p.title, 120)}](/paper/{p.id}) ({p.year})" for p in selected]]
     lines = [heading, f"{corpus.papers_total}/{len(selected)} selected papers indexed · {len(corpus.questions)} questions · years: {', '.join(map(str, sorted({q.year for q in corpus.questions if q.year}))) or 'unknown'}."]
     if not actual:
@@ -119,7 +123,16 @@ async def exam_plan_reply(db, query, previous):
     state.mode = "plan"
     state.awaiting_selection = True
     # Metadata only from the current approved library, refreshed each turn.
-    papers = (await db.execute(select(Paper).where(Paper.status == PaperStatus.APPROVED).order_by(Paper.year.desc(), Paper.id.desc()))).scalars().all()
+    from sqlalchemy.orm import load_only
+
+    papers = (await db.execute(
+        select(Paper)
+        .options(load_only(Paper.id, Paper.title, Paper.subject, Paper.stream,
+                           Paper.specialization, Paper.semester, Paper.year,
+                           Paper.tags, Paper.file_name, Paper.description))
+        .where(Paper.status == PaperStatus.APPROVED)
+        .order_by(Paper.year.desc(), Paper.id.desc())
+    )).scalars().all()
     if not papers:
         return StudyReply("No approved papers are available yet. You can still use Ask AI for general doubts. Once PDF contributions are approved and indexed, exam plans will appear here.", state)
     if re.fullmatch(r"(?:restart|reset|start over|new plan)", query.strip(), re.I):

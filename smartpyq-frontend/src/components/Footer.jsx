@@ -1,6 +1,5 @@
 import { memo } from 'react';
 import { Link } from 'react-router-dom';
-import { useSmartPYQIntroSafe } from './intro/IntroExperienceContext';
 import {
   EnvelopeIcon,
   MapPinIcon,
@@ -21,7 +20,6 @@ const GitHubIcon = () => (
 );
 const Footer = ({ className = "" }) => {
   const currentYear = new Date().getFullYear();
-  const replayIntro = useSmartPYQIntroSafe()?.replayIntro ?? null;
   const socialLinks = [
     {
       name: 'LinkedIn',
@@ -37,15 +35,14 @@ const Footer = ({ className = "" }) => {
     }
   ];
   const quickLinks = [
-    { name: 'Contribute papers', to: '/my-papers' },
+    { name: 'PYQ Library', to: '/pyq' },
+    { name: 'Search papers & questions', to: '/search' },
+    { name: 'Repeated Questions', to: '/repeated-questions' },
+    { name: 'Analyze PYQs', to: '/analyze' },
     { name: 'AI Assistant', to: '/ai' },
-    { name: 'Search', to: '/search' },
-    { name: 'Papers', to: '/pyq' },
-    { name: 'Plan my exam', to: '/ai?mode=plan' },
-    { name: 'Admin Login', to: '/admin/login' }
+    { name: 'Contribute', to: '/contribute' }
   ];
-  const replayAction = replayIntro ? { name: 'Replay Intro', action: replayIntro } : null;
-  const footerQuickLinks = replayAction ? [...quickLinks, replayAction] : quickLinks;
+  const footerQuickLinks = quickLinks;
   const supportLinks = [
     { name: 'Contact Us', to: '/contact' },
     { name: 'FAQ', to: '/faq' },
@@ -65,11 +62,11 @@ const Footer = ({ className = "" }) => {
           <div className="lg:col-span-1">
             <div className="mb-6">
               <Link to="/" viewTransition className="flex items-center group">
-                <img src="/logo-mark.webp" alt="SmartPYQ" loading="lazy" decoding="async" width="256" height="256" className="h-12 sm:h-14 md:h-16 w-auto object-contain group-hover:scale-105 transition-transform"  />
+                <img src="/smartpyq-logo.svg" alt="SmartPYQ" loading="lazy" decoding="async" width="168" height="40" className="h-9 w-auto" />
               </Link>
             </div>
             <p className="text-gray-300 mb-6 leading-relaxed">
-              Find university question papers and turn them into a personal exam plan. Analyze, practice and ask questions in the AI assistant.
+              Osmania University previous-year papers: browse, search, practise, and see which questions repeat.
             </p>
             {/* Social Links */}
             <div className="flex space-x-4">
@@ -221,6 +218,10 @@ const Footer = ({ className = "" }) => {
                 <Link to="/cookies" viewTransition className="hover:text-white transition-colors">
                   Cookies
                 </Link>
+                <span>•</span>
+                <Link to="/admin/login" viewTransition className="hover:text-white transition-colors">
+                  Admin
+                </Link>
               </div>
             </div>
           </div>
@@ -230,11 +231,6 @@ const Footer = ({ className = "" }) => {
             </p>
           </div>
         </div>
-      </div>
-      {/* Background decoration */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-linear-to-br from-brand-500/5 to-accent-500/5 rounded-full blur-3xl"></div>
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-linear-to-tr from-accent-500/5 to-brand-500/5 rounded-full blur-3xl"></div>
       </div>
     </footer>
   );
