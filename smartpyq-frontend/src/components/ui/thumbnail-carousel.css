@@ -25,7 +25,7 @@
   padding: 8px 9px;
   overflow: hidden;
   scroll-snap-align: center;
-  border: 1px solid rgba(255,255,255,.08);
+  border: 1px solid var(--color-border-subtle);
   border-radius: 10px;
   color: rgba(255,237,226,.6);
   background: linear-gradient(145deg, rgba(255,255,255,.035), rgba(119,68,32,.055));
@@ -34,14 +34,14 @@
   transition: color .24s ease, border-color .24s ease, background .24s ease, opacity .24s ease;
   cursor: pointer;
 }
-.thumbnail-carousel__item:hover { color: rgba(255,255,255,.82); border-color: rgba(255,191,146,.24); background: rgba(157,93,46,.1); }
+.thumbnail-carousel__item:hover { color: rgba(255,255,255,.82); border-color: var(--color-border-hover); background: rgba(157,93,46,.1); }
 .thumbnail-carousel__item.is-active { color: #fff9f4; border-color: transparent; background: rgba(173,99,46,.15); }
 .thumbnail-carousel__active-frame {
   position: absolute;
   inset: 0;
-  border: 1px solid rgba(255,203,166,.5);
+  border: 1px solid var(--color-border-selected);
   border-radius: inherit;
-  box-shadow: inset 0 1px rgba(255,255,255,.08), 0 0 22px rgba(221,128,65,.14);
+  box-shadow: none;
   pointer-events: none;
 }
 .thumbnail-carousel__number {

@@ -4,7 +4,7 @@
   --ai-ink: var(--color-surface);
   --ai-panel: var(--color-surface-container);
   --ai-high: var(--color-surface-high);
-  --ai-rule: #352d40;
+  --ai-rule: var(--color-border-subtle);
   --ai-text: var(--color-on-surface);
   --ai-muted: var(--color-on-surface-variant);
   --ai-accent: var(--color-brand-300);
@@ -80,7 +80,7 @@
 .ai-welcome p { font-size: 16px; line-height: 1.5; margin: 0; color: var(--ai-muted); max-width: 550px; text-wrap: pretty; }
 .ai-composer { flex: 0 0 auto; min-width: 0; width: 100%; }
 .ai-composer-box { border: 1px solid var(--ai-rule); background: var(--ai-panel); border-radius: 24px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
-.ai-composer-box:focus-within { border-color: var(--ui-chat-border-active); box-shadow: 0 0 0 2px rgba(124,58,237,.10); }
+.ai-composer-box:focus-within { border-color: var(--ui-chat-border-active); box-shadow: none; }
 .ai-composer #ai-page-message { display: block; width: 100%; height: 48px; min-height: 48px; max-height: 144px; padding: 4px 5px; resize: none; border: 0; border-radius: 0; background: transparent; box-shadow: none; outline: none; color: var(--ai-text); font: inherit; font-size: 16px; line-height: 24px; overflow-y: auto; }
 .ai-composer #ai-page-message::placeholder { color: #a79eaf; opacity: 1; }
 .ai-composer #ai-page-message:focus { outline: none; box-shadow: none; }
@@ -115,7 +115,7 @@
 .ai-message-author { color: var(--ai-text); font-size: 13px; font-weight: 600; }
 .ai-message--ai .ai-message-bubble:not([role=alert]) { background: transparent; padding: 5px 0; color: var(--ai-text); font-size: 16px; line-height: 1.65; }
 .ai-message--user .ai-message-content { max-width: 85%; }
-.ai-message--user .ai-message-bubble { background: var(--ui-surface-tonal); border: 1px solid #3a2d4b; padding: 12px 16px; border-radius: 20px 20px 5px 20px; font-size: 16px; line-height: 1.55; }
+.ai-message--user .ai-message-bubble { background: var(--ui-surface-tonal); border: 1px solid var(--color-border-selected); padding: 12px 16px; border-radius: 20px 20px 5px 20px; font-size: 16px; line-height: 1.55; }
 .ai-message-bubble--error { background: #3b232b; color: var(--color-error-500); border: 1px solid #784448; }
 .ai-message-retry { border: 1px solid #784448; background: var(--ai-panel); color: var(--color-error-500); }
 .ai-message-retry:hover:not(:disabled) { background: var(--ai-high); }
@@ -151,7 +151,7 @@
   .ai-mobile-brand img { width: min(100%, 139px); height: auto; display: block; }
   .ai-mobile-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
   .ai-mobile-actions button, .ai-mobile-actions a { display: grid; place-items: center; width: 44px; height: 44px; color: var(--ai-text); background: transparent; border: 1px solid transparent; border-radius: 50%; }
-  .ai-mobile-actions .ai-account { background: var(--ui-surface-tonal); border-color: #5b467a; color: var(--color-brand-200); }
+  .ai-mobile-actions .ai-account { background: var(--ui-surface-tonal); border-color: var(--color-border-selected); color: var(--color-brand-200); }
   .ai-mobile-actions button:hover, .ai-mobile-actions a:hover { border-color: var(--ui-chat-border-active); }
   .ai-stage { padding-inline: 14px; width: 100%; }
   .ai-stage--empty { justify-content: flex-start; gap: 0; }
@@ -222,7 +222,7 @@
 .ai-file-error { margin: 0; padding: 6px 8px; font-size: 12px; line-height: 1.35; color: #fecaca; background: #412432; border-radius: 8px; }
 .ai-file-mode { display: inline-flex; align-items: center; gap: 5px; color: var(--ai-muted); font-size: 12px; min-width: 0; }
 .ai-sent-files { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
-.ai-sent-files span { display: inline-flex; align-items: center; max-width: 100%; gap: 5px; padding: 4px 7px; border: 1px solid #5b467a; border-radius: 7px; font-size: 12px; color: var(--ai-accent); overflow-wrap: anywhere; }
+.ai-sent-files span { display: inline-flex; align-items: center; max-width: 100%; gap: 5px; padding: 4px 7px; border: 1px solid var(--color-border-selected); border-radius: 7px; font-size: 12px; color: var(--ai-accent); overflow-wrap: anywhere; }
 .ai-sent-files svg { flex-shrink: 0; }
 @media (max-width: 767px) {
   .ai-composer .ai-attach { min-height: 44px; padding: 0 10px; }
@@ -313,3 +313,5 @@
 @media (prefers-reduced-motion: reduce) {
   .ai-sidebar { transition: none; }
 }
+
+.ai-composer-box:has(#ai-page-message:focus-visible) { outline: 2px solid var(--text-accent); outline-offset: 3px; }

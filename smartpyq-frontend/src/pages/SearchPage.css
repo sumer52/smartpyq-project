@@ -1,7 +1,7 @@
 /* Search controls stay accessible while small screens show results sooner. */
 .search-ai-callout {
   display:flex; align-items:center; flex-wrap:wrap; gap:10px;
-  padding:12px; margin-bottom:16px; border:1px solid #504065;
+  padding:12px; margin-bottom:16px; border:1px solid var(--color-border-selected);
   border-radius:12px; background:#211b2b;
 }
 .search-ai-callout .btn { min-height:44px; }

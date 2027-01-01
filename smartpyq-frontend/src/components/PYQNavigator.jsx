@@ -524,7 +524,7 @@ const PYQNavigator = () => {
               const count = yearCounts[year];
               return (
                 <div key={year}
-                  className={`card-nav p-2 text-center relative transition-colors ${isSelected ? 'ring-2 ring-brand-400 bg-brand-500/10' : ''}`}>
+                  className={`card-nav p-2 text-center relative transition-colors ${isSelected ? 'ring-1 ring-border-selected bg-brand-500/10' : ''}`}>
                   <label data-year-checkbox className="absolute top-0 right-0 z-10 cursor-pointer rounded-bl-lg bg-black/40 p-2 hover:bg-black/60 transition-colors">
                     <input type="checkbox" className="sr-only" checked={isSelected} onChange={() => toggleYearSelect(year)} aria-label={`Select ${year} for analysis`} />
                     <span className={`inline-flex items-center justify-center w-7 h-7 rounded-md border-2 transition-colors ${isSelected ? 'bg-brand-500 border-brand-400 text-white' : 'border-white/40 bg-white/10 text-transparent hover:border-brand-300'}`}>
