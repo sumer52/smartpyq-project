@@ -9,6 +9,10 @@
 
 /* Shared semantic and compatibility colour tokens. */
 @theme {
+  /* One clean font everywhere (body, headings, wordmark, forms). Code
+     keeps the mono stack and KaTeX keeps its own maths fonts. */
+  --font-sans: 'IBM Plex Sans Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
   /* Electric violet primary ramp. */
   --color-brand-50: #F5EDFF;
   --color-brand-100: #EDE0FF;
@@ -252,11 +256,10 @@
   --anim-medium: 300ms;
   --anim-slow: 600ms;
 
-  /* Typography tokens — a warm editorial serif over a humanist sans. */
+  /* Typography tokens — one font everywhere, hierarchy by weight. */
   --fw-body: 400;
   --fw-sub: 500;
   --fw-heading: 600;
-  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
   --font-body: 'IBM Plex Sans Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
   /* Semantic text tokens — lavender on plum midnight surfaces. */
@@ -295,6 +298,7 @@ text-shadow: none;
 body {
   margin: 0;
   font-family: var(--font-body);
+  font-weight: var(--fw-body);
   -webkit-font-smoothing: antialiased;
   background: var(--color-surface);
   color: var(--color-on-surface);
@@ -302,10 +306,11 @@ body {
   overflow-x: clip;
 }
 
-/* Display face for headings — Sora gives the brand a distinct voice while
-   falling back gracefully to the system stack. */
-/* One typeface everywhere: headings use the same family as body text. */
-h1, h2, h3, .font-display { font-family: var(--font-body); font-weight: 600; letter-spacing: -0.02em; }
+/* One typeface everywhere: headings use the same family as body text,
+   hierarchy comes from weight (600) and letter-spacing only. */
+h1, h2, h3, h4, h5, h6, .font-display { font-family: var(--font-body); font-weight: var(--fw-heading); letter-spacing: -0.02em; }
+/* Form controls do not inherit fonts by default in every browser. */
+button, input, select, textarea { font-family: inherit; }
 
 /* ============================================================
    SEMANTIC TEXT UTILITIES — one sanctioned vocabulary.
@@ -781,9 +786,9 @@ display: none;
 /* Wordmark beside the emblem: the brand name has to read on every page,
    and the badge's baked-in lettering is illegible below ~60px. */
 .fh__wordmark {
-  font-family: 'Fraunces', Georgia, serif;
+  font-family: var(--font-body);
   font-size: 19px; font-weight: 600; line-height: 1;
-  letter-spacing: -0.01em; color: #EDE0FF; white-space: nowrap;
+  letter-spacing: -0.02em; color: #EDE0FF; white-space: nowrap;
 }
 .fh__wordmark-strong { color: #D2BBFF; }
 .fh__logo-img {
@@ -2012,15 +2017,8 @@ height: 1px;
 
 /* SmartPYQ Study Desk — the original Midnight Violet palette, organized
    around the academic workflow. Shared shell stays calm on reading pages. */
-@font-face {
-  font-family: Oxanium;
-  src: url('/fonts/oxanium-latin.woff2') format('woff2');
-  font-weight: 200 800;
-  font-style: normal;
-  font-display: swap;
-}
 html { color-scheme: dark; }
-.study-home h1, .study-home h2, main h1 { font-family: Oxanium, var(--font-body); letter-spacing: -.035em; text-wrap: balance; }
+.study-home h1, .study-home h2, main h1 { font-family: var(--font-body); font-weight: var(--fw-heading); letter-spacing: -0.02em; text-wrap: balance; }
 /* One shared reading atmosphere for every route. The animated layer
    settles within five seconds, then becomes still; no canvas, listeners,
    layout animation, or expensive backdrop filters. */
