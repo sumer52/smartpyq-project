@@ -403,9 +403,9 @@ async def run_analysis_for_papers(
         raise AnalysisError("No papers found for the selected ids")
     if all(is_demo_catalog_paper(p) for p in papers):
         raise AnalysisError(
-            "Only demo papers are selected. Demo papers are sample format "
-            "only, not real Osmania University papers, so there are no real "
-            "questions to analyze yet for this selection."
+            "Only sample papers are selected. Sample papers are not real "
+            "Osmania University papers, so there are no real questions to "
+            "analyze yet for this selection."
         )
 
     ar = AnalysisResult(

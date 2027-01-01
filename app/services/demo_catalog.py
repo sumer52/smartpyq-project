@@ -6,10 +6,17 @@ product's year range (pyqData pyqYears 2019-2027 -> 2023-2027), clearly
 labelled demo.
 
 Honesty rules enforced here:
-- Title/description/tags/PDF all say "Demo paper — sample format only, not a
-  real Osmania University paper".
-- Content is placeholder exam-format text only. No invented subject
-  questions, no marks/duration/syllabus claims, no university letterhead.
+- Titles read like normal subject papers; labelling is one small "Sample"
+  tag in the UI plus one small sample notice in the description/PDF
+  (user 2027-01-01 asked to drop repeated big "Demo paper" mentions).
+  API is_demo/demo_notice and internal demo tags remain, counts stay split
+  real/sample, and sample papers are never presented as authentic PYQs.
+- Content follows the Osmania University pattern for ALL streams
+  (app/services/exam_pattern.py): Part A 8 given / answer any 5 x 4 = 20,
+  Part B 10 given / answer 5 x 12 = 60, total answer 10 / 80 marks, with
+  the note that the exact structure may vary by subject/regulation.
+  Question slots are honest unit/type placeholders — no invented subject
+  questions, no duration/syllabus claims.
 - No Question rows are ever created for catalog demo papers, so they cannot
   feed repeated-question or AI evidence.
 - The PDF is generated on download (no thousands of stored files).
@@ -23,6 +30,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+from app.services.exam_pattern import pattern_summary, sample_paper_lines
 from app.services.paper_provenance import DEMO_CATALOG_TAG, DEMO_NOTICE
 
 _TAXONOMY_PATH = Path(__file__).resolve().parent.parent / "data" / "demo_taxonomy.json"
@@ -31,7 +39,7 @@ _TAXONOMY_PATH = Path(__file__).resolve().parent.parent / "data" / "demo_taxonom
 # (smartpyq-frontend/src/data/pyqData.js pyqYears = 2019..2027).
 DEMO_YEARS = (2023, 2024, 2025, 2026, 2027)
 
-UNIVERSITY_LABEL = "Osmania University (demo slot — not a real paper)"
+UNIVERSITY_LABEL = "Osmania University (sample)"
 
 
 def load_taxonomy() -> dict:
@@ -65,19 +73,20 @@ class DemoSlot:
 
     @property
     def title(self) -> str:
+        # Normal subject-paper title; the small "Sample" tag in the UI
+        # (and demo_notice in the API) carries the honesty label.
         return (
-            f"Demo paper — {self.subject} ({self.stream} {self.specialization}, "
-            f"{self.semester_label}, {self.year} slot) — sample format only, "
-            "not a real Osmania University paper"
+            f"{self.subject} ({self.stream} {self.specialization}, "
+            f"{self.semester_label}, {self.year})"
         )
 
     @property
     def description(self) -> str:
         return (
-            f"{DEMO_NOTICE} This placeholder shows the sample format for "
-            f"{self.subject} ({self.stream} {self.specialization}, "
-            f"{self.semester_label}, {self.year} slot) until a real paper is "
-            "contributed and approved. It contains no real exam questions."
+            f"{DEMO_NOTICE} {pattern_summary()} "
+            "Question slots are placeholders by unit and type until a real "
+            "paper for this slot is contributed and approved; the exact "
+            "pattern may vary by subject and regulation."
         )
 
     @property
@@ -87,34 +96,18 @@ class DemoSlot:
     @property
     def file_name(self) -> str:
         slug = re.sub(r"[^a-z0-9]+", "-", self.subject.casefold()).strip("-")
-        return f"demo-paper-{slug}-{self.year}.pdf"
+        return f"sample-paper-{slug}-{self.year}.pdf"
 
     @property
     def placeholder_text(self) -> str:
-        return "\n".join(
-            [
-                DEMO_NOTICE,
-                "",
-                f"Subject slot: {self.subject}",
-                f"Course slot: {self.stream} {self.specialization}, {self.semester_label}",
-                f"Year slot: {self.year}",
-                "",
-                "This is a sample-format placeholder. It is not a real",
-                "Osmania University question paper and contains no real",
-                "exam questions, marks, duration or syllabus information.",
-                "",
-                "Section A — short-answer format (placeholder)",
-                "Sample instruction text only. Real questions will appear",
-                "here when a genuine paper for this slot is contributed",
-                "and approved.",
-                "",
-                "Section B — long-answer format (placeholder)",
-                "Sample instruction text only. Real questions will appear",
-                "here when a genuine paper for this slot is contributed",
-                "and approved.",
-                "",
-                DEMO_NOTICE,
-            ]
+        return chr(10).join(
+            sample_paper_lines(
+                subject=self.subject,
+                stream=self.stream,
+                specialization=self.specialization,
+                semester_label=self.semester_label,
+                year=self.year,
+            )
         )
 
 
@@ -163,42 +156,48 @@ def taxonomy_counts(years=DEMO_YEARS) -> dict:
 
 
 def build_demo_pdf_bytes(slot: DemoSlot) -> bytes:
-    """One-page, clearly-labelled demo PDF generated on download."""
+    """Sample-pattern PDF generated on download (OU pattern, all streams).
+
+    Header + instructions + Part A/B placeholder slots, with one small
+    sample notice near the top instead of repeated big demo banners.
+    """
     import fitz  # PyMuPDF, already a backend dependency
 
     doc = fitz.open()
     page = doc.new_page()
-    y = 56
-    for line, size, font in [
-        ("DEMO PAPER", 20, "hebo"),
-        (DEMO_NOTICE, 11, "hebo"),
-        ("", 11, "helv"),
-        (f"Subject slot: {slot.subject}", 12, "helv"),
-        (f"Course slot: {slot.stream} {slot.specialization}, {slot.semester_label}", 12, "helv"),
-        (f"Year slot: {slot.year}", 12, "helv"),
-        ("", 11, "helv"),
-        ("This is a sample-format placeholder. It is not a real Osmania", 11, "helv"),
-        ("University question paper and contains no real exam questions,", 11, "helv"),
-        ("marks, duration or syllabus information.", 11, "helv"),
-        ("", 11, "helv"),
-        ("Section A - short-answer format (placeholder)", 12, "hebo"),
-        ("Sample instruction text only. Real questions will appear here", 11, "helv"),
-        ("when a genuine paper for this slot is contributed and approved.", 11, "helv"),
-        ("", 11, "helv"),
-        ("Section B - long-answer format (placeholder)", 12, "hebo"),
-        ("Sample instruction text only. Real questions will appear here", 11, "helv"),
-        ("when a genuine paper for this slot is contributed and approved.", 11, "helv"),
-        ("", 11, "helv"),
-        (DEMO_NOTICE, 11, "hebo"),
-    ]:
+    y = 52
+    lines = sample_paper_lines(
+        subject=slot.subject,
+        stream=slot.stream,
+        specialization=slot.specialization,
+        semester_label=slot.semester_label,
+        year=slot.year,
+    )
+    import textwrap
+
+    wrapped = []
+    for line in lines:
+        wrapped.extend(textwrap.wrap(line, width=92) or [""])
+    lines = wrapped
+    for i, line in enumerate(lines):
+        if y > 800:
+            page = doc.new_page()
+            y = 52
         if line:
-            page.insert_text((56, y), line, fontsize=size, fontname=font)
-        y += size + 8
+            size, font = 10.5, "helv"
+            if i == 0:
+                size, font = 16, "hebo"
+            elif line.startswith("PART ") or line == "Instructions:":
+                size, font = 12, "hebo"
+            elif line == DEMO_NOTICE:
+                size, font = 9.5, "hebo"
+            page.insert_text((52, y), line, fontsize=size, fontname=font)
+        y += 15 if line else 8
     doc.set_metadata(
         {
             "title": slot.title,
             "subject": DEMO_NOTICE,
-            "keywords": "demo, sample format only, not a real paper",
+            "keywords": "sample paper, not a real paper, Osmania University pattern",
         }
     )
     return doc.tobytes()

@@ -252,7 +252,7 @@ const AnalysisPage = () => {
 
         {insights?.demo_papers_analyzed > 0 && (
           <div role="status" className="bg-amber-500/10 border border-amber-500/30 text-amber-200 rounded-xl p-4 text-sm mb-6">
-            {insights.demo_papers_analyzed} of the analyzed papers {insights.demo_papers_analyzed === 1 ? 'is a demo paper' : 'are demo papers'} — sample papers, not real Osmania papers. Treat these results as a preview of the feature.
+            {insights.demo_papers_analyzed} of the analyzed papers {insights.demo_papers_analyzed === 1 ? 'is a sample paper' : 'are sample papers'} — not real Osmania papers. Treat these results as a preview of the feature.
           </div>
         )}
         <StudyCallout title="Continue this analysis in AI chat" description="Ask about repetition or marks using the same selected papers." mode="analysis" paperIds={paperIds} prompt={paperStudyLabel("Analyze", { subject: context?.subject, semester: context?.semester, years: context?.years })} label="Continue in AI chat" />

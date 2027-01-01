@@ -20,6 +20,7 @@ Safety:
 Usage:
     python -m app.scripts.seed_demo_catalog              # dry-run counts
     SEED_DEMO_CATALOG=true python -m app.scripts.seed_demo_catalog --apply
+    SEED_DEMO_CATALOG=true python -m app.scripts.seed_demo_catalog --update
     SEED_DEMO_CATALOG=true python -m app.scripts.seed_demo_catalog --remove
 """
 
@@ -140,7 +141,7 @@ async def seed_demo_catalog(db, *, uploader_id: int, tenant_id: int = TENANT_ID,
                 semester=slot.semester,
                 exam_type=ExamType.OTHER,
                 duration_minutes=None,
-                max_marks=None,
+                max_marks=80,  # OU sample pattern total (exam_pattern.TOTAL_MARKS)
                 difficulty_level=None,
                 tags=slot.tags,
                 file_url=None,  # PDF generated on download; no stored file
@@ -152,7 +153,7 @@ async def seed_demo_catalog(db, *, uploader_id: int, tenant_id: int = TENANT_ID,
                 page_count=1,
                 processing_status=ProcessingStatus.COMPLETED,
                 status=PaperStatus.APPROVED,
-                moderation_notes="Generated demo catalog placeholder — sample format only.",
+                moderation_notes="Generated sample paper — OU pattern placeholders, not a real paper.",
                 tenant_id=tenant_id,
                 uploader_id=uploader_id,
                 approved_at=now,
@@ -169,6 +170,70 @@ async def seed_demo_catalog(db, *, uploader_id: int, tenant_id: int = TENANT_ID,
         "would_create": len(plan["to_create"]),
         "skipped_existing_demo": plan["skipped_existing_demo"],
         "skipped_real_or_pending": plan["skipped_real_or_pending"],
+        "dry_run": dry_run,
+    }
+
+
+async def update_demo_catalog(db, *, years=DEMO_YEARS, dry_run: bool = True) -> dict:
+    """Idempotently refresh existing demo-catalog rows to current format.
+
+    Updates title/description/file_name/extracted_text/university/max_marks
+    for rows tagged "demo-catalog" matched to a generated slot (by stable
+    key tag, checksum, or slot identity). Dry-run by default: counts only.
+    Never touches real/pending/rejected papers or the legacy sample papers
+    (those are normalized by seed_demo_papers on backend boot). Applying
+    requires SEED_DEMO_CATALOG=true + --update, i.e. separate approval for
+    the production data update.
+    """
+    from app.models.paper import Paper
+
+    slots = list(iter_demo_slots(years))
+    by_key = {slot.key: slot for slot in slots}
+    by_checksum = {slot.checksum: slot for slot in slots}
+    by_identity = {
+        _slot_identity(s.stream, s.specialization, s.semester, s.subject, s.year): s
+        for s in slots
+    }
+    rows = (await db.execute(select(Paper))).scalars().all()
+    matched = updated = unchanged = 0
+    for row in rows:
+        tags = [str(tag) for tag in (row.tags or [])]
+        if DEMO_CATALOG_TAG not in [t.strip().casefold() for t in tags]:
+            continue
+        slot = next((by_key[t] for t in tags if t in by_key), None)
+        if slot is None:
+            slot = by_checksum.get(row.checksum or "")
+        if slot is None:
+            slot = by_identity.get(
+                _slot_identity(row.stream, row.specialization, row.semester,
+                               row.subject, row.year)
+            )
+        if slot is None:
+            continue
+        matched += 1
+        desired = {
+            "title": slot.title,
+            "description": slot.description,
+            "file_name": slot.file_name,
+            "extracted_text": slot.placeholder_text,
+            "university": UNIVERSITY_LABEL,
+            "max_marks": 80,
+        }
+        if all(getattr(row, field) == value for field, value in desired.items()):
+            unchanged += 1
+            continue
+        updated += 1
+        if not dry_run:
+            for field, value in desired.items():
+                setattr(row, field, value)
+    if not dry_run and updated:
+        await db.commit()
+    return {
+        "generated": len(slots),
+        "matched_existing": matched,
+        "would_update": updated,
+        "updated": 0 if dry_run else updated,
+        "unchanged": unchanged,
         "dry_run": dry_run,
     }
 
@@ -206,7 +271,7 @@ async def _admin_id(db):
     return admin.id if admin else None
 
 
-async def run(*, apply: bool = False, remove: bool = False) -> dict:
+async def run(*, apply: bool = False, remove: bool = False, update: bool = False) -> dict:
     """Entry point used by the CLI and (only when opted in) app startup."""
     from app.core.config import settings
     from app.core.database import AsyncSessionLocal
@@ -217,7 +282,7 @@ async def run(*, apply: bool = False, remove: bool = False) -> dict:
         return {"skipped": "maintenance"}
 
     opted_in = bool(getattr(settings, "SEED_DEMO_CATALOG", False))
-    if (apply or remove) and not opted_in:
+    if (apply or remove or update) and not opted_in:
         print(
             "[REFUSED] SEED_DEMO_CATALOG is not true; demo catalog seeding is "
             "opt-in so a deploy alone never writes thousands of rows. "
@@ -227,10 +292,21 @@ async def run(*, apply: bool = False, remove: bool = False) -> dict:
 
     await ensure_default_tenant()
     async with AsyncSessionLocal() as db:
+        if update:
+            result = await update_demo_catalog(db, dry_run=False)
+            print(f"[OK] Updated {result['updated']} demo-catalog paper(s) "
+                  f"({result['unchanged']} already current).")
+            return result
         if remove:
             result = await remove_demo_catalog(db, dry_run=False)
             print(f"[OK] Removed {result['removed']} demo-catalog paper(s).")
             return result
+        if not apply:
+            upd = await update_demo_catalog(db, dry_run=True)
+            print(f"Dry-run update check: {upd['matched_existing']} existing "
+                  f"demo-catalog rows matched, {upd['would_update']} would "
+                  f"update to the OU sample pattern, {upd['unchanged']} "
+                  "already current.")
         admin_id = await _admin_id(db)
         if admin_id is None:
             print("[SKIP] no admin user found — run seed_demo_user first")
@@ -261,11 +337,14 @@ def main() -> None:
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--apply", action="store_true",
                        help="write rows (requires SEED_DEMO_CATALOG=true)")
+    group.add_argument("--update", action="store_true",
+                       help="refresh existing demo-catalog rows to the current "
+                            "OU sample pattern/titles (requires SEED_DEMO_CATALOG=true)")
     group.add_argument("--remove", action="store_true",
                        help="delete demo-catalog rows (requires SEED_DEMO_CATALOG=true)")
     args = parser.parse_args()
     try:
-        asyncio.run(run(apply=args.apply, remove=args.remove))
+        asyncio.run(run(apply=args.apply, remove=args.remove, update=args.update))
     except Exception:
         import logging
 

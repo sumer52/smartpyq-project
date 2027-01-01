@@ -10,7 +10,11 @@ from sqlalchemy import func, select
 
 from app.models.paper import ExamType, Paper, PaperStatus, ProcessingStatus
 from app.models.question import Question
-from app.scripts.seed_demo_catalog import remove_demo_catalog, seed_demo_catalog
+from app.scripts.seed_demo_catalog import (
+    remove_demo_catalog,
+    seed_demo_catalog,
+    update_demo_catalog,
+)
 from app.services.demo_catalog import (
     DEMO_YEARS,
     build_demo_pdf_bytes,
@@ -57,16 +61,43 @@ class TestTaxonomyCounts:
         assert len({slot.key for slot in slots}) == 2295
 
     def test_every_slot_is_labelled_demo_everywhere(self):
+        # Normal subject title + one small sample notice (2027-01-01);
+        # internal demo tags keep is_demo/counts honest.
         for slot in iter_demo_slots(years=(2025,)):
-            assert slot.title.startswith("Demo paper — ")
-            assert "not a real Osmania University paper" in slot.title
+            assert slot.title.startswith(slot.subject + " (")
+            assert "Demo" not in slot.title and "demo" not in slot.title
             assert slot.description.startswith(DEMO_NOTICE)
             assert "demo" in slot.tags and "demo-catalog" in slot.tags
-            assert slot.file_name.startswith("demo-paper-")
-            assert DEMO_NOTICE in slot.placeholder_text
-            # No invented exam claims in placeholder content.
-            assert "Max Marks" not in slot.placeholder_text
+            assert slot.file_name.startswith("sample-paper-")
+            assert slot.placeholder_text.count(DEMO_NOTICE) == 1
             assert "Main Examination" not in slot.placeholder_text
+
+    def test_ou_pattern_all_streams(self):
+        from app.services.exam_pattern import (
+            PART_A_ANSWER, PART_A_GIVEN, PART_A_MARKS_EACH, PART_A_TOTAL,
+            PART_B_ANSWER, PART_B_GIVEN, PART_B_MARKS_EACH, PART_B_TOTAL,
+            TOTAL_ANSWER, TOTAL_GIVEN, TOTAL_MARKS,
+        )
+
+        assert (PART_A_GIVEN, PART_A_ANSWER, PART_A_MARKS_EACH, PART_A_TOTAL) == (8, 5, 4, 20)
+        assert (PART_B_GIVEN, PART_B_ANSWER, PART_B_MARKS_EACH, PART_B_TOTAL) == (10, 5, 12, 60)
+        assert (TOTAL_GIVEN, TOTAL_ANSWER, TOTAL_MARKS) == (18, 10, 80)
+        seen_streams = set()
+        for slot in iter_demo_slots(years=(2025,)):
+            seen_streams.add(slot.stream)
+            text = slot.placeholder_text
+            assert "Osmania University" in text
+            assert slot.subject in text and slot.stream in text
+            assert "PART A" in text and "answer any 5" in text
+            assert "PART B" in text and "internal choice" in text
+            assert "Max. Marks: 80" in text
+            assert "may vary by subject and regulation" in text
+            assert "not real exam questions" in text
+            # 18 numbered placeholder slots, honest unit/type labels.
+            for n in range(1, 19):
+                assert f"\n{n}. [Unit " in text
+            assert text.count("placeholder") >= 18
+        assert seen_streams == {"B.Sc", "B.Com", "BCA", "BBA"}
 
     def test_generated_pdf_is_labelled_demo(self):
         import fitz
@@ -74,11 +105,12 @@ class TestTaxonomyCounts:
         slot = next(iter(iter_demo_slots(years=(2025,))))
         doc = fitz.open(stream=build_demo_pdf_bytes(slot), filetype="pdf")
         text = doc[0].get_text()
-        assert "DEMO PAPER" in text
+        assert "DEMO PAPER" not in text
         assert "not a real Osmania University paper" in text
+        assert "PART A" in text and "PART B" in text
+        assert "Max. Marks: 80" in text
         assert "Main Examination" not in text
-        assert "Max Marks" not in text
-        assert doc.metadata["title"].startswith("Demo paper")
+        assert doc.metadata["title"].startswith(slot.subject)
 
 
 class TestSeedSafety:
@@ -100,7 +132,7 @@ class TestSeedSafety:
         assert applied["created"] == 459
         rows = (await db_session.execute(select(Paper))).scalars().all()
         assert all(is_demo_paper(p) and is_demo_catalog_paper(p) for p in rows)
-        assert all(p.max_marks is None and p.duration_minutes is None for p in rows)
+        assert all(p.max_marks == 80 and p.duration_minutes is None for p in rows)
         assert all(p.file_url is None for p in rows)
         # No question rows: demo placeholders cannot feed repeated/AI evidence.
         assert (await db_session.execute(select(func.count(Question.id)))).scalar() == 0
@@ -157,6 +189,43 @@ class TestSeedSafety:
         assert [p.id for p in remaining] == [legacy.id]
 
     @pytest.mark.asyncio
+    async def test_update_refreshes_existing_rows_idempotently(
+        self, db_session, admin_user, tenant
+    ):
+        await seed_demo_catalog(
+            db_session, uploader_id=admin_user.id, tenant_id=tenant.id,
+            years=(2025,), dry_run=False,
+        )
+        # Simulate pre-pattern production rows.
+        rows = (await db_session.execute(select(Paper))).scalars().all()
+        for row in rows:
+            row.title = f"Demo paper — {row.subject} (old)"
+            row.description = "Demo paper — sample format only."
+            row.file_name = "demo-paper-old.pdf"
+            row.extracted_text = "old placeholder"
+            row.university = "Osmania University (demo slot — not a real paper)"
+            row.max_marks = None
+        await db_session.commit()
+
+        dry = await update_demo_catalog(db_session, years=(2025,), dry_run=True)
+        assert dry["matched_existing"] == 459
+        assert dry["would_update"] == 459 and dry["updated"] == 0
+        assert (await db_session.execute(select(Paper).limit(1))).scalars().first().title.startswith("Demo paper")
+
+        applied = await update_demo_catalog(db_session, years=(2025,), dry_run=False)
+        assert applied["updated"] == 459
+        rows = (await db_session.execute(select(Paper))).scalars().all()
+        assert all("Demo" not in r.title for r in rows)
+        assert all(r.description.startswith(DEMO_NOTICE) for r in rows)
+        assert all(r.file_name.startswith("sample-paper-") for r in rows)
+        assert all("PART A" in r.extracted_text and "PART B" in r.extracted_text for r in rows)
+        assert all(r.max_marks == 80 for r in rows)
+        assert all(is_demo_paper(r) for r in rows)
+
+        again = await update_demo_catalog(db_session, years=(2025,), dry_run=False)
+        assert again["updated"] == 0 and again["unchanged"] == 459
+
+    @pytest.mark.asyncio
     async def test_apply_refused_without_opt_in(self, monkeypatch):
         from app.core.config import settings
         from app.scripts.seed_demo_catalog import run
@@ -164,6 +233,7 @@ class TestSeedSafety:
         monkeypatch.setattr(settings, "SEED_DEMO_CATALOG", False)
         assert await run(apply=True) == {"refused": "SEED_DEMO_CATALOG not enabled"}
         assert await run(remove=True) == {"refused": "SEED_DEMO_CATALOG not enabled"}
+        assert await run(update=True) == {"refused": "SEED_DEMO_CATALOG not enabled"}
 
     def test_seed_flag_defaults_off(self):
         from app.core.config import Settings
@@ -200,7 +270,7 @@ class TestApiOrderingAndCounts:
         assert papers[0]["id"] == real.id and papers[0]["is_demo"] is False
         assert papers[1]["is_demo"] is True
         assert papers[1]["demo_notice"] == DEMO_NOTICE
-        assert papers[1]["title"].startswith("Demo paper")
+        assert "Demo" not in papers[1]["title"]
 
         catalog = (await client.get("/api/v1/papers/catalog")).json()
         assert catalog["paper_count"] == 460
@@ -244,12 +314,13 @@ class TestApiOrderingAndCounts:
         download = await client.get(f"/api/v1/papers/{demo.id}/download")
         assert download.status_code == 200
         assert download.headers["content-type"].startswith("application/pdf")
-        assert "demo-paper-" in download.headers["content-disposition"]
+        assert "sample-paper-" in download.headers["content-disposition"]
         import fitz
 
         text = fitz.open(stream=download.content, filetype="pdf")[0].get_text()
-        assert "DEMO PAPER" in text
+        assert "DEMO PAPER" not in text
         assert "not a real Osmania University paper" in text
+        assert "PART A" in text and "PART B" in text
 
     @pytest.mark.asyncio
     async def test_demo_catalog_never_becomes_question_rows(
@@ -278,12 +349,18 @@ class TestApiOrderingAndCounts:
 
 class TestLegacyDemoLabelling:
     def test_legacy_titles_carry_demo_label(self):
-        from app.scripts.seed_demo_papers import _demo_description, _demo_title
+        from app.scripts.seed_demo_papers import (
+            PART_A_HEADER, PART_B_HEADER, _demo_description, _demo_title,
+        )
 
         for year in (2023, 2024, 2025):
-            assert _demo_title(year).startswith("Demo paper — ")
-            assert "not a real Osmania University paper" in _demo_title(year)
+            assert _demo_title(year).startswith("Computer Science (")
+            assert "Demo" not in _demo_title(year)
             assert _demo_description(year).startswith(DEMO_NOTICE)
+            assert "answer any 5 of 8" in _demo_description(year)
+            assert "answer 5 of 10" in _demo_description(year)
+        assert "Answer any 5 of 8" in PART_A_HEADER and "20 marks" in PART_A_HEADER
+        assert "Answer 5 of 10" in PART_B_HEADER and "60 marks" in PART_B_HEADER
 
     def test_years_are_last_five_of_product_range(self):
         assert DEMO_YEARS == (2023, 2024, 2025, 2026, 2027)

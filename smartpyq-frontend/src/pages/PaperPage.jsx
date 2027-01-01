@@ -1,7 +1,7 @@
 import { paperStudyLabel } from '../lib/studyLinks';
 import MathText from '../components/MathText';
 import DemoBadge, { isDemoPaper } from '../components/DemoBadge';
-import { DEMO_NOTICE } from '../lib/demoPaper.js';
+import { DEMO_NOTICE, SAMPLE_PATTERN } from '../lib/demoPaper.js';
 import StudyCallout from '../components/chat/StudyCallout';
 import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
@@ -90,7 +90,7 @@ const PaperPage = () => {
   const demo = isDemoPaper(paper);
   const description = paper
     ? demo
-      ? `${DEMO_NOTICE} Sample format for ${paper.subject}${paper.year ? ` (${paper.year} slot)` : ''} on SmartPYQ. No real exam questions.`
+      ? `${DEMO_NOTICE} ${paper.subject}${paper.year ? ` (${paper.year})` : ''} in the Osmania University pattern on SmartPYQ. Placeholder question slots, no real exam questions.`
       : `${paper.subject}${paper.year ? ` ${paper.year}` : ''} previous year question paper` +
         `${paper.stream ? ` for ${paper.stream}` : ''}` +
         `${questions.length === 1 ? ' with 1 extracted question' : questions.length ? ` with ${questions.length} extracted questions` : ''}. ` +
@@ -226,7 +226,7 @@ const PaperPage = () => {
           className="mb-8"
         >
           <h1 className="text-2xl sm:text-3xl font-bold text-white leading-tight mb-3">{paper.title} <DemoBadge paper={paper} /></h1>
-          {demo && <p role="note" className="text-sm text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 mb-4"><strong>{paper.demo_notice || DEMO_NOTICE}</strong> This slot has no real paper yet; the download shows the sample format only, with no real exam questions.</p>}
+          {demo && <p role="note" className="text-xs text-amber-200/90 mb-4"><span className="font-semibold">{paper.demo_notice || DEMO_NOTICE}</span> {SAMPLE_PATTERN}</p>}
 
           <div className="flex flex-wrap items-center gap-2 mb-4">
             {paperMeta.map((item) => (
@@ -237,7 +237,7 @@ const PaperPage = () => {
           <p className="text-sm text-gray-400 flex flex-wrap items-center gap-x-4 gap-y-1">
             {paper.university && <span>{paper.university}</span>}
             {paper.page_count ? <span>{paper.page_count} page{paper.page_count === 1 ? '' : 's'}</span> : null}
-            <span>{demo && !questions.length ? 'No real questions — sample format only' : `${questions.length} question${questions.length === 1 ? '' : 's'} extracted`}</span>
+            <span>{demo && !questions.length ? 'No real questions — placeholder slots' : `${questions.length} question${questions.length === 1 ? '' : 's'} extracted`}</span>
             {paper.download_count > 0 && <span>{paper.download_count} download{paper.download_count === 1 ? '' : 's'}</span>}
           </p>
         </motion.header>
@@ -283,7 +283,7 @@ const PaperPage = () => {
             <div className="bg-white/5 border border-amber-500/30 rounded-xl p-4 flex items-start gap-3">
               <Flame className="h-5 w-5 text-amber-400 mt-0.5 shrink-0" aria-hidden="true" />
               <span>
-                <span className="block text-white font-medium">Demo only — nothing real to analyze</span>
+                <span className="block text-white font-medium">Sample only — nothing real to analyze</span>
                 <span className="block text-xs text-gray-400">Analysis and repeated questions use real papers only. Contribute the real paper for this slot.</span>
               </span>
             </div>
@@ -316,14 +316,14 @@ const PaperPage = () => {
           <div className="flex items-center gap-2 mb-3">
             <BookOpen className="h-4 w-4 text-brand-400" aria-hidden="true" />
             <h2 id="questions-heading" className="text-sm font-semibold uppercase tracking-wider text-gray-300">
-              {demo ? 'Sample questions in this demo paper' : 'Questions in this paper'} ({questions.length})
+              {demo ? 'Sample questions in this paper' : 'Questions in this paper'} ({questions.length})
             </h2>
           </div>
 
           {questions.length === 0 ? (
             <div className="bg-white/5 border border-white/10 rounded-xl p-5 text-sm text-gray-400">
               {demo ? (
-                <>{DEMO_NOTICE} Section A (short-answer format) and Section B (long-answer format) are placeholders in the download. Real questions will appear here when a genuine paper for this slot is contributed and approved.</>
+                <>{SAMPLE_PATTERN} The download shows placeholder question slots by unit and type (definition, formula, derivation, program, numerical). Real questions will appear here when a genuine paper for this slot is contributed and approved.</>
               ) : (
                 <>The questions inside this paper haven&apos;t been extracted yet. The PDF is still
                 available above, and you can{' '}

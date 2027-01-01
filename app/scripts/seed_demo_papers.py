@@ -7,10 +7,10 @@ demo catalog lives in seed_demo_catalog.py (opt-in, dry-run by default).
 
 Pattern followed by these sample papers:
 
-Pattern (applies to every subject):
-    PART A — 8 short questions × 4 marks = 32 marks
-    PART B — 6 long questions  × 8 marks = 48 marks
-    Total: 80 marks
+Pattern (Osmania University, all streams; may vary by subject/regulation):
+    PART A — 8 short questions given, answer any 5 × 4 marks = 20 marks
+    PART B — 10 long questions given, answer 5 × 12 marks = 60 marks
+    Total: answer 10 of 18 questions, 80 marks
 
 Creates three approved demo papers (2023 / 2024 / 2025) for Computer Science,
 generating a matching PDF for each. Idempotent — existing papers are skipped.
@@ -38,20 +38,36 @@ STREAM = "B.Sc"
 SPECIALIZATION = "MSCS"
 COURSE = "B.Sc Computer Science"
 SUBJECT = "Computer Science"
-UNIVERSITY = "Osmania University"
+UNIVERSITY = "Osmania University (sample)"
 SEMESTER = "sem5"
 YEAR_LABELS = {2023: "2022-23", 2024: "2023-24", 2025: "2024-25"}
 
-# Standard university question-paper pattern:
-#   PART A — 8 short questions × 4 marks = 32 marks
-#   PART B — 6 long questions  × 8 marks = 48 marks
-#   Total: 80 marks
-PART_A_COUNT, PART_A_MARKS = 8, 4
-PART_B_COUNT, PART_B_MARKS = 6, 8
-MAX_MARKS = PART_A_COUNT * PART_A_MARKS + PART_B_COUNT * PART_B_MARKS  # 80
+# Osmania University pattern (app/services/exam_pattern.py), all streams:
+#   PART A — 8 given, answer any 5 × 4 marks = 20 marks
+#   PART B — 10 given, answer 5 × 12 marks = 60 marks (internal choice)
+#   Total: answer 10 of 18, 80 marks. May vary by subject/regulation.
+from app.services.exam_pattern import (
+    PART_A_ANSWER,
+    PART_A_GIVEN,
+    PART_A_MARKS_EACH,
+    PART_A_TOTAL,
+    PART_B_ANSWER,
+    PART_B_GIVEN,
+    PART_B_MARKS_EACH,
+    PART_B_TOTAL,
+    TOTAL_MARKS,
+)
+
+PART_A_COUNT, PART_A_MARKS = PART_A_GIVEN, PART_A_MARKS_EACH
+# Sample questions stored per paper: 8 Part A + 6 Part B; the remaining
+# 4 Part B slots are labelled unit/type placeholders in the PDF.
+PART_B_SAMPLE_QUESTIONS = 6
+PART_B_COUNT, PART_B_MARKS = PART_B_GIVEN, PART_B_MARKS_EACH
+MAX_MARKS = TOTAL_MARKS  # 80
 
 # (text, repeated_in, variant_of) — marks come from the part the question sits in.
-# Part A = questions 1-8 (4 marks each), Part B = questions 9-14 (8 marks each).
+# Part A = questions 1-8 (4 marks each, answer any 5), Part B sample
+# questions 9-14 plus placeholder slots 15-18 (12 marks each, answer 5).
 # repeated_in: which years carry the question VERBATIM.
 # variant_of: a reworded twin of the same concept (TF-IDF should group).
 PAPER_QUESTIONS = {
@@ -112,23 +128,25 @@ PAPER_QUESTIONS = {
     ],
 }
 
-PART_A_HEADER = f"PART A — Answer ALL questions.  {PART_A_COUNT} × {PART_A_MARKS} = {PART_A_COUNT * PART_A_MARKS} marks"
-PART_B_HEADER = f"PART B — Answer ALL questions.  {PART_B_COUNT} × {PART_B_MARKS} = {PART_B_COUNT * PART_B_MARKS} marks"
+PART_A_HEADER = f"PART A - Short Answer. Answer any {PART_A_ANSWER} of {PART_A_GIVEN}. {PART_A_ANSWER} x {PART_A_MARKS} = {PART_A_TOTAL} marks"
+PART_B_HEADER = f"PART B - Long Answer. Answer {PART_B_ANSWER} of {PART_B_GIVEN} (internal choice). {PART_B_ANSWER} x {PART_B_MARKS} = {PART_B_TOTAL} marks"
 
 
 def _demo_title(year: int) -> str:
+    # Normal subject-paper title; small "Sample" tag + demo_notice label it.
     return (
-        f"Demo paper — {SUBJECT} (B.Sc {SPECIALIZATION}, Semester V, "
-        f"{YEAR_LABELS[year]} slot) — sample format only, "
-        "not a real Osmania University paper"
+        f"{SUBJECT} (B.Sc {SPECIALIZATION}, Semester V, {YEAR_LABELS[year]})"
     )
 
 
 def _demo_description(year: int) -> str:
     return (
-        "Demo paper — sample format only, not a real Osmania University "
-        f"paper. Sample {SUBJECT} questions ({YEAR_LABELS[year]} slot) kept "
-        "for trying SmartPYQ; not an original exam paper."
+        "Sample paper — not a real Osmania University paper. "
+        f"Sample {SUBJECT} questions in the Osmania University pattern "
+        f"({YEAR_LABELS[year]} slot): Part A answer any 5 of 8 "
+        "(4 marks each, 20 marks), Part B answer 5 of 10 "
+        "(12 marks each, 60 marks), total 80 marks. The exact pattern "
+        "may vary by subject and regulation."
     )
 
 
@@ -138,13 +156,15 @@ def _write_pdf(path: str, year: int) -> None:
     doc = fitz.open()
     page = doc.new_page()  # A4 default
     y = 60
-    page.insert_text((60, y), "DEMO PAPER", fontsize=18, fontname="hebo")
-    y += 24
-    page.insert_text((60, y), "Demo paper - sample format only, not a real Osmania University paper.", fontsize=11, fontname="hebo")
-    y += 20
-    page.insert_text((60, y), f"B.Sc {SPECIALIZATION} - {SUBJECT} - Semester V (demo slot {YEAR_LABELS[year]})", fontsize=12, fontname="helv")
+    page.insert_text((60, y), "Osmania University", fontsize=16, fontname="hebo")
+    y += 22
+    page.insert_text((60, y), f"B.Sc {SPECIALIZATION} - Semester V", fontsize=12, fontname="helv")
     y += 18
-    page.insert_text((60, y), "Sample questions for trying SmartPYQ. Not an original exam paper.", fontsize=11, fontname="helv")
+    page.insert_text((60, y), f"Subject: {SUBJECT} ({YEAR_LABELS[year]})   Max. Marks: {MAX_MARKS}", fontsize=12, fontname="helv")
+    y += 18
+    page.insert_text((60, y), "Sample paper - not a real Osmania University paper.", fontsize=9.5, fontname="hebo")
+    y += 16
+    page.insert_text((60, y), "Note: the exact structure may vary by subject and regulation.", fontsize=10, fontname="helv")
     y += 24
 
     def write_block(header: str, start_q: int, count: int, marks: int) -> None:
@@ -165,16 +185,23 @@ def _write_pdf(path: str, year: int) -> None:
         y += 8
 
     write_block(PART_A_HEADER, 1, PART_A_COUNT, PART_A_MARKS)
-    write_block(PART_B_HEADER, PART_A_COUNT + 1, PART_B_COUNT, PART_B_MARKS)
-    page.insert_text(
-        (60, y + 8),
-        "Demo paper - sample format only, not a real Osmania University paper.",
-        fontsize=11, fontname="hebo",
-    )
+    write_block(PART_B_HEADER, PART_A_COUNT + 1, PART_B_SAMPLE_QUESTIONS, PART_B_MARKS)
+    # Remaining Part B slots to reach 10 given: honest placeholders.
+    from app.services.exam_pattern import part_b_slots
+
+    for slot in part_b_slots()[PART_B_SAMPLE_QUESTIONS:]:
+        line = (
+            f"Q{slot['number']}. [Unit {slot['unit']} - {slot['type']} "
+            f"placeholder; internal choice with Q{slot['choice_with']}] "
+            f"({PART_B_MARKS} marks)"
+        )
+        page.insert_text((60, y), line, fontsize=11, fontname="helv")
+        y += 16
+    page.insert_text((60, y + 8), f"Total: {MAX_MARKS} marks.", fontsize=11, fontname="hebo")
     doc.set_metadata({
         "title": _demo_title(year),
-        "subject": "Demo paper - sample format only, not a real Osmania University paper.",
-        "keywords": "demo, sample format only, not a real paper",
+        "subject": "Sample paper - not a real Osmania University paper.",
+        "keywords": "sample paper, not a real paper, Osmania University pattern",
     })
     doc.save(path)
 
@@ -185,7 +212,7 @@ def _paper_pdf_path(year: int) -> str:
     # downloadable — not just analyzable.
     base = settings.LOCAL_STORAGE_PATH or "./storage"
     os.makedirs(base, exist_ok=True)
-    return os.path.join(base, f"demo_pyq_{year}.pdf")
+    return os.path.join(base, f"sample_pyq_{year}.pdf")
 
 
 async def seed() -> None:
@@ -222,7 +249,7 @@ async def seed() -> None:
                 # Always rewrite: older PDFs looked like authentic exam
                 # papers; the demo label must reach the downloaded file.
                 _write_pdf(pdf_path, year)
-                bare = f"demo_pyq_{year}.pdf"
+                bare = f"sample_pyq_{year}.pdf"
                 changed = False
                 if existing.file_url != bare:
                     existing.file_url = bare
@@ -236,6 +263,15 @@ async def seed() -> None:
                     changed = True
                 if existing.description != description:
                     existing.description = description
+                    changed = True
+                if existing.file_name != bare:
+                    existing.file_name = bare
+                    changed = True
+                if existing.university != UNIVERSITY:
+                    existing.university = UNIVERSITY
+                    changed = True
+                if existing.max_marks != MAX_MARKS:
+                    existing.max_marks = MAX_MARKS
                     changed = True
                 if changed:
                     await db.commit()
@@ -260,7 +296,7 @@ async def seed() -> None:
                 max_marks=MAX_MARKS,
                 difficulty_level=None,
                 tags=["demo", "pyq"],
-                file_url=f"demo_pyq_{year}.pdf",
+                file_url=f"sample_pyq_{year}.pdf",
                 file_name=os.path.basename(pdf_path),
                 file_size=size,
                 file_type="application/pdf",
