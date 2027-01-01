@@ -16,6 +16,7 @@ import {
 import { checkMetadata, applyCorrections, getConfidenceLabel } from '../lib/spellCheck';
 import { getAnonUploadToken, setAnonUploadToken } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
+import { isDemoPaper } from '../lib/demoPaper.js';
 
 const universities = [
   'Osmania University',
@@ -70,6 +71,12 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
     specialization: ''
   });
   const [errors, setErrors] = useState({});
+  // Uploader confirms they may share this paper; required before submit and
+  // enforced again by the backend for community uploads.
+  const [consent, setConsent] = useState(false);
+  // Real papers already in the library for this subject+year, checked when
+  // the confirm step opens so a duplicate is flagged BEFORE uploading.
+  const [existingReal, setExistingReal] = useState([]);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [dragActive, setDragActive] = useState(false);
@@ -411,6 +418,22 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
     setCurrentStep(3);
   };
 
+  // ─── Duplicate pre-check ──────────────────────────────────────────────────
+  // Sample papers fill most subject+year slots, so only REAL papers count as
+  // a possible duplicate — otherwise every upload would warn.
+  useEffect(() => {
+    if (currentStep !== 3 || !uploadData.subject || !uploadData.year) return undefined;
+    let cancelled = false;
+    apiClient.getPapers({ subject: uploadData.subject, year: uploadData.year, per_page: 20, paper_status: 'approved' })
+      .then((res) => {
+        if (cancelled) return;
+        const papers = res?.papers || [];
+        setExistingReal(papers.filter((paper) => !isDemoPaper(paper)).slice(0, 3));
+      })
+      .catch(() => { if (!cancelled) setExistingReal([]); });
+    return () => { cancelled = true; };
+  }, [currentStep, uploadData.subject, uploadData.year]);
+
   // ─── Navigation ───────────────────────────────────────────────────────────
   const nextStep = () => {
     if (currentStep === 2) {
@@ -486,6 +509,10 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
   };
 
   const handleSubmit = async () => {
+    if (!consent) {
+      setErrors(prev => ({ ...prev, consent: 'Please confirm you have the right to share this paper.' }));
+      return;
+    }
     // A double tap on "Confirm & Upload" used to send two requests; the lock
     // makes the second tap a no-op even before React re-renders the button.
     if (submitLockRef.current) return;
@@ -522,6 +549,7 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
       formData.append('exam', 'University Exam');
       formData.append('year', uploadData.year.toString());
       formData.append('tags', uploadData.tags.join(','));
+      formData.append('consent', 'true');
       if (uploadData.description) formData.append('description', uploadData.description);
 
       let response;
@@ -665,7 +693,7 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
             <motion.div key="step1" variants={stepAnim} initial="hidden" animate="visible" exit="exit" transition={{ duration: 0.3 }}>
               <div className="text-center mb-6">
                 <h3 className="text-base font-semibold text-white mb-1">Select Your Question Paper</h3>
-                <p className="text-sm text-gray-400">Upload a PDF, or up to 5 photos of the same paper (50MB each)</p>
+                <p className="text-sm text-gray-400">Upload a PDF, or up to 5 photos of the same paper (PDF, JPG, PNG or WebP · 50MB each). On a phone, photograph each page straight-on in good light, in page order.</p>
               </div>
 
               {/* Drop zone */}
@@ -1185,6 +1213,43 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
                     </div>
                   )}
                 </div>
+              </div>
+
+              {/* Duplicate warning — real papers only, before anything uploads */}
+              {existingReal.length > 0 && (
+                <div className="mb-5 flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-sm text-amber-200" role="note">
+                  <ExclamationTriangleIcon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>
+                    A real {uploadData.subject} paper from {uploadData.year} is already in the library
+                    ({existingReal.map((paper) => paper.title).join('; ')}).
+                    Upload anyway only if yours is a different paper — an admin double-checks duplicates.
+                  </span>
+                </div>
+              )}
+
+              {/* Consent — the uploader confirms the right to share */}
+              <div className="mb-5">
+                <label className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={consent}
+                    onChange={(e) => {
+                      setConsent(e.target.checked);
+                      if (e.target.checked) setErrors(prev => ({ ...prev, consent: '' }));
+                    }}
+                    aria-required="true"
+                    aria-invalid={Boolean(errors.consent)}
+                    className="mt-0.5 h-5 w-5 shrink-0 accent-brand-500"
+                  />
+                  <span className="text-sm leading-relaxed text-gray-300">
+                    I confirm this is a genuine question paper and I have the right to share it on
+                    SmartPYQ for other students to view and download.
+                    {isStudent && ' I understand an admin reviews it before it becomes public.'}
+                  </span>
+                </label>
+                {errors.consent && (
+                  <p className="mt-2 text-sm text-red-300" role="alert">{errors.consent}</p>
+                )}
               </div>
 
               {/* Upload progress */}

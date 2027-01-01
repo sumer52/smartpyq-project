@@ -56,7 +56,7 @@ const Footer = ({ className = "" }) => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Main footer content */}
         <div
-          className="py-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8"
+          className="py-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8"
         >
           {/* PYQ Portal - Brand Column */}
           <div className="lg:col-span-1">
@@ -66,7 +66,7 @@ const Footer = ({ className = "" }) => {
               </Link>
             </div>
             <p className="text-gray-300 mb-6 leading-relaxed">
-              Osmania University previous-year papers: browse, search, practise, and see which questions repeat.
+              Osmania University previous-year papers: browse, search, and see which questions repeat. Real papers and sample papers are labelled separately.
             </p>
             {/* Social Links */}
             <div className="flex space-x-4">
@@ -132,6 +132,35 @@ const Footer = ({ className = "" }) => {
                 </li>
               ))}
             </ul>
+          </div>
+          {/* Course landing pages — internal links to the library scopes */}
+          <div>
+            <h2 className="text-lg font-semibold mb-6 text-white/90">Papers by Course</h2>
+            <ul className="space-y-3">
+              {[
+                { name: 'B.Sc papers', to: '/pyq?stream=bsc' },
+                { name: 'B.Com papers', to: '/pyq?stream=bcom' },
+                { name: 'BCA papers', to: '/pyq?stream=bca' },
+                { name: 'BBA papers', to: '/pyq?stream=bba' },
+                { name: 'Contribute a paper', to: '/contribute' },
+              ].map((link) => (
+                <li key={link.to}>
+                  <Link
+                    viewTransition
+                    to={link.to}
+                    className="text-gray-400 hover:text-white transition-colors flex items-center group relative after:content-[''] after:absolute after:inset-x-0 after:-inset-y-2.5"
+                  >
+                    <span className="group-hover:translate-x-1 transition-transform">
+                      {link.name}
+                    </span>
+                    <ArrowTopRightOnSquareIcon className="h-3 w-3 ml-1 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-4 text-xs text-gray-500 leading-relaxed">
+              Slots without a real paper yet show a labelled sample paper.
+            </p>
           </div>
           {/* Support */}
           <div>

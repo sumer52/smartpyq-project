@@ -108,7 +108,10 @@ const PaperPage = () => {
       : 'Loading a previous year question paper from the SmartPYQ library.'),
     path: `/paper/${id}`,
     type: 'article',
-    noindex: status === 'missing' || status === 'error',
+    // Sample paper pages stay out of search results: they are labelled
+    // placeholders, and indexing thousands of them would bury the real
+    // papers. They remain fully browsable from the library.
+    noindex: status === 'missing' || status === 'error' || demo,
     jsonLd: paper && !demo ? {
       '@context': 'https://schema.org',
       '@type': 'LearningResource',
@@ -280,13 +283,13 @@ const PaperPage = () => {
         {/* Actions that turn this paper into study material */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-10">
           {demo ? (
-            <div className="bg-white/5 border border-amber-500/30 rounded-xl p-4 flex items-start gap-3">
+            <Link to="/contribute" className="bg-white/5 border border-amber-500/30 rounded-xl p-4 hover:border-amber-400/60 transition-colors flex items-start gap-3">
               <Flame className="h-5 w-5 text-amber-400 mt-0.5 shrink-0" aria-hidden="true" />
               <span>
-                <span className="block text-white font-medium">Sample only — nothing real to analyze</span>
-                <span className="block text-xs text-gray-400">Analysis and repeated questions use real papers only. Contribute the real paper for this slot.</span>
+                <span className="block text-white font-medium">Sample only — have a real paper? Upload it</span>
+                <span className="block text-xs text-gray-400">Analysis and repeated questions use real papers only. Upload the real paper for this slot — an admin reviews it before it goes public.</span>
               </span>
-            </div>
+            </Link>
           ) : (
           <Link to="/analyze" state={{ paperIds: [paper.id] }} className="bg-white/5 border border-white/10 rounded-xl p-4 hover:border-brand-500/40 transition-colors flex items-start gap-3">
             <Flame className="h-5 w-5 text-orange-400 mt-0.5 shrink-0" aria-hidden="true" />
