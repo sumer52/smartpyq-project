@@ -4,14 +4,36 @@ Provides async caching functionality for services that need it.
 """
 
 import asyncio
-
+import hashlib
+import json
 import logging
-import pickle
+from datetime import date, datetime
+from decimal import Decimal
 from typing import Any, Dict, List, Optional, Union
+from uuid import UUID
 from redis import asyncio as aioredis
 from app.core.config import settings
 
 logger = logging.getLogger(__name__)
+
+
+def stable_cache_key(*parts: Any) -> str:
+    """Deterministic cache-key fragment.
+
+    Python's built-in hash() is randomized per process for strings, so keys
+    built with it never hit across restarts/workers. SHA-256 over a stable
+    JSON rendering is identical in every process.
+    """
+    rendered = json.dumps(parts, sort_keys=True, default=str, separators=(",", ":"))
+    return hashlib.sha256(rendered.encode("utf-8")).hexdigest()[:32]
+
+
+def _json_default(value: Any) -> Any:
+    if isinstance(value, (datetime, date)):
+        return value.isoformat()
+    if isinstance(value, (Decimal, UUID)):
+        return str(value)
+    raise TypeError(f"Value of type {type(value).__name__} is not cache-serializable")
 
 class CacheService:
     """Async Redis-based cache service."""
@@ -34,7 +56,7 @@ class CacheService:
             try:
                 self.redis_client = aioredis.from_url(
                     settings.REDIS_URL,
-                    decode_responses=False  # Keep binary for pickle
+                    decode_responses=False  # Values are JSON bytes (never pickle)
                 )
                 # Test connection
                 await self.redis_client.ping()
@@ -65,11 +87,16 @@ class CacheService:
             if value is None:
                 return default
             
-            # Try to unpickle, fallback to string
+            # JSON only. Anything else (including legacy pickle entries
+            # written by older builds) is treated as a cache miss: a
+            # compromised or shared Redis must never get code execution
+            # through deserialization.
             try:
-                return pickle.loads(value)
-            except (pickle.PickleError, TypeError):
-                return value.decode('utf-8') if isinstance(value, bytes) else value
+                text = value.decode("utf-8") if isinstance(value, bytes) else value
+                return json.loads(text)
+            except (UnicodeDecodeError, ValueError, TypeError):
+                logger.warning("Ignoring non-JSON cache entry for key %s", key)
+                return default
                 
         except Exception as e:
             logger.error(f"Cache get error for key {key}: {str(e)}")
@@ -92,11 +119,7 @@ class CacheService:
             return False
         
         try:
-            # Serialize value
-            if isinstance(value, (str, int, float, bool)):
-                serialized_value = pickle.dumps(value)
-            else:
-                serialized_value = pickle.dumps(value)
+            serialized_value = json.dumps(value, default=_json_default).encode("utf-8")
             
             # Set with expiration
             if expire:
@@ -290,14 +313,14 @@ class AsyncCacheDecorator:
                     if isinstance(arg, (str, int, float, bool)):
                         key_parts.append(str(arg))
                     else:
-                        key_parts.append(str(hash(str(arg))))
+                        key_parts.append(stable_cache_key(str(arg)))
                 
                 # Add kwargs to key
                 for k, v in sorted(kwargs.items()):
                     if isinstance(v, (str, int, float, bool)):
                         key_parts.append(f"{k}:{v}")
                     else:
-                        key_parts.append(f"{k}:{hash(str(v))}")
+                        key_parts.append(f"{k}:{stable_cache_key(str(v))}")
                 
                 cache_key = ":".join(key_parts)
                 

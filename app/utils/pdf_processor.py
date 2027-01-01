@@ -377,7 +377,7 @@ class PDFProcessor:
         try:
             # Try to load a font
             font = ImageFont.truetype("arial.ttf", 16)
-        except:
+        except Exception:  # noqa: BLE001 - any font failure falls back
             font = ImageFont.load_default()
         
         # Draw PDF icon and text

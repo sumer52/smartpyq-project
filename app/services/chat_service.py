@@ -32,7 +32,7 @@ from app.schemas.chat import (
 from app.utils.ai import AIService, get_ai_response, stream_ai_response
 
 from app.utils.content_filter import ContentFilter, filter_user_content, moderate_ai_content
-from app.services.cache_service import CacheService
+from app.services.cache_service import CacheService, stable_cache_key
 
 
 class ChatService:
@@ -192,7 +192,7 @@ class ChatService:
             # Check cache for similar queries
             cache_key = None
             if self.cache_service and len(chat_request.prompt) > 20:
-                cache_key = f"chat_response:{hash(chat_request.prompt.lower().strip())}"
+                cache_key = f"chat_response:{stable_cache_key(chat_request.prompt.lower().strip())}"
                 cached_response = await self.cache_service.get(cache_key)
                 if cached_response:
                     # Store cached response as assistant message
