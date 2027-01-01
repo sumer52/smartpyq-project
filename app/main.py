@@ -34,7 +34,6 @@ from .routers import (
     admin_router
 )
 from .routers.bookmarks import router as bookmarks_router
-from .routers.metrics import router as metrics_router
 from .routers.analysis import router as analysis_router
 from .routers.answers import router as answers_router
 from .routers.intro_analytics import router as intro_analytics_router
@@ -86,6 +85,13 @@ async def lifespan(app: FastAPI):
             from app.scripts.seed_demo_papers import seed as _seed_papers
             await _seed_papers()
             logger.info("Demo paper seed checked")
+            # All-subjects demo catalog: opt-in only. A deploy alone never
+            # seeds thousands of rows into production; the owner flips
+            # SEED_DEMO_CATALOG=true for the approved seeding run only.
+            if getattr(settings, "SEED_DEMO_CATALOG", False):
+                from app.scripts.seed_demo_catalog import run as _seed_catalog
+                await _seed_catalog(apply=True)
+                logger.info("Demo catalog seed checked (opted in)")
         except Exception as e:
             logger.warning("Demo paper seed skipped: %s", type(e).__name__)
 
@@ -129,6 +135,7 @@ app = FastAPI(
     version="1.0.0",
     docs_url="/docs" if settings.ENV == "development" else None,
     redoc_url="/redoc" if settings.ENV == "development" else None,
+    openapi_url="/openapi.json" if settings.ENV == "development" else None,
     lifespan=lifespan
 )
 
@@ -191,17 +198,17 @@ for _src in (settings.ALLOWED_ORIGINS, settings.CORS_ORIGINS, settings.FRONTEND_
 
 logger.info(f"CORS allow-list: {cors_origins}")
 
-# Vercel preview deployments get a unique subdomain per build (e.g.
-# project-abc123-team.vercel.app); an exact-match list can never cover
-# them. This scoped regex accepts *.vercel.app WITHOUT the overly broad
-# "*". Trailing-slash mistakes in env vars are already stripped above.
+# Vercel preview deployments get a unique subdomain per build, but only
+# this project's previews under its own team slug are trusted. Any other
+# *.vercel.app origin (someone else's deployment) must not receive
+# credentialed CORS access. Production is in the exact allowlist above.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=cors_origins,
-    allow_origin_regex=r"https://[a-z0-9-]+\.vercel\.app",
+    allow_origin_regex=r"https://smartpyq-project(?:-[a-z0-9-]+)?-sumer7\.vercel\.app",
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PUT", "DELETE", "PATCH"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "Accept", "X-Request-ID"],
 )
 
 # Add trusted host middleware
@@ -246,7 +253,6 @@ app.include_router(chat_router, prefix="/api/v1")
 app.include_router(features_router, prefix="/api/v1")
 app.include_router(bookmarks_router, prefix="/api/v1")
 app.include_router(admin_router, prefix="/api/v1")
-app.include_router(metrics_router, prefix="/api/v1")
 app.include_router(answers_router, prefix="/api/v1")
 app.include_router(analysis_router, prefix="/api/v1/analysis")
 app.include_router(intro_analytics_router, prefix="/api/v1")
@@ -281,10 +287,7 @@ async def readiness_check():
         if engine is not None:
             async with engine.connect() as conn:
                 await conn.execute(__import__('sqlalchemy').text("SELECT 1"))
-            checks["database"] = {
-                "status": "healthy", "latency_ms": 0,
-                "provider": "neon" if is_neon_url(engine.url) else engine.url.get_backend_name(),
-            }
+            checks["database"] = {"status": "healthy"}
         else:
             checks["database"] = {"status": "unavailable"}
             overall_status = "not_ready"
@@ -302,22 +305,21 @@ async def readiness_check():
             if client is not None:
                 # Verify the bucket is actually reachable with the service key
                 client.storage.from_(settings.SUPABASE_STORAGE_BUCKET).list(options={"limit": 1})
-                checks["storage"] = {"status": "configured", "provider": "supabase", "bucket": settings.SUPABASE_STORAGE_BUCKET}
+                checks["storage"] = {"status": "configured"}
             else:
                 checks["storage"] = {"status": "misconfigured", "reason": "service-role/secret key missing"}
         except Exception as e:
             checks["storage"] = {"status": "degraded", "error": type(e).__name__}
             # Storage degradation is not critical for readiness
     else:
-        checks["storage"] = {"status": "not_configured", "provider": "local"}
+        checks["storage"] = {"status": "not_configured"}
 
     # OCR capability, without any secrets: tells operators whether image
     # papers can be read on this instance (vision API vs local ONNX models).
     try:
         from app.services.vision_ocr import availability as ocr_availability
         ocr = ocr_availability()
-        ocr["status"] = "configured" if (ocr["provider"] != "none" or ocr["local_ocr"]) else "disabled"
-        checks["ocr"] = ocr
+        checks["ocr"] = {"status": "configured" if (ocr["provider"] != "none" or ocr["local_ocr"]) else "disabled"}
     except Exception as exc:
         checks["ocr"] = {"status": "unavailable", "error": type(exc).__name__}
     
@@ -339,7 +341,7 @@ async def readiness_check():
 async def version_info():
     """Version and build information."""
     import os
-    git_commit = os.environ.get("GIT_COMMIT", "unknown")
+    git_commit = os.environ.get("GIT_COMMIT") or os.environ.get("RENDER_GIT_COMMIT", "unknown")
     build_time = os.environ.get("BUILD_TIME", "unknown")
     
     return {

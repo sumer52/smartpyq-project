@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import Optional, List, Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, computed_field
 
 
 class PaperCreateRequest(BaseModel):
@@ -78,6 +78,18 @@ class PaperResponse(BaseModel):
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
     approved_at: Optional[datetime] = None
+
+    @computed_field
+    @property
+    def is_demo(self) -> bool:
+        from app.services.paper_provenance import is_demo_paper
+        return is_demo_paper(self)
+
+    @computed_field
+    @property
+    def demo_notice(self) -> Optional[str]:
+        from app.services.paper_provenance import DEMO_NOTICE, is_demo_paper
+        return DEMO_NOTICE if is_demo_paper(self) else None
 
     @classmethod
     def from_orm(cls, obj):

@@ -13,6 +13,7 @@ from sqlalchemy import select, func, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
+from app.services.paper_provenance import is_demo_catalog_paper, is_demo_paper
 from app.core.dependencies import get_current_active_user, require_roles
 from app.core.exceptions import UNAUTHORIZED, NOT_FOUND, FORBIDDEN
 from app.models.user import User
@@ -96,6 +97,8 @@ async def start_analysis(
             if file_type != "application/pdf" and not file_type.startswith("image/"):
                 return None, False
             url = paper.file_url
+            if not url:
+                return None, False
             if url.startswith("http"):
                 m = re.search(r"/files/(.+)$", url)
                 rel = m.group(1) if m else None
@@ -138,7 +141,8 @@ async def start_analysis(
         for pid in paper_ids:
             pr = await db.execute(select(Paper).filter(Paper.id == pid))
             paper = pr.scalar_one_or_none()
-            if not paper:
+            if not paper or is_demo_catalog_paper(paper):
+                # Demo-catalog placeholders: no real questions to extract.
                 continue
             # Idempotent: papers already extracted keep their questions, so
             # re-running an analysis never duplicates rows or groups.
@@ -429,6 +433,10 @@ async def list_questions(
         group_year_map[_m.group_id].append(y)
         group_paper_hit_map[_m.group_id].add(q.paper_id)
 
+    paper_rows = (await db.execute(
+        select(PaperModel).filter(PaperModel.id.in_({x.paper_id for x in rows}))
+    )).scalars().all()
+    papers_by_id = {pp.id: pp for pp in paper_rows}
     out = []
     # Denominator for historical priority: the analyzed set when given,
     # otherwise all approved papers of the row's subject.
@@ -453,6 +461,9 @@ async def list_questions(
             "question_text": x.question_text, "section": x.section, "marks": x.marks,
             "question_type": x.question_type, "subject": x.subject, "topic": x.topic,
             "frequency": 1, "years_asked": [], "group_id": None,
+            "is_demo": is_demo_paper(papers_by_id.get(x.paper_id)) if papers_by_id.get(x.paper_id) else False,
+            "paper_title": papers_by_id[x.paper_id].title if x.paper_id in papers_by_id else None,
+            "paper_year": papers_by_id[x.paper_id].year if x.paper_id in papers_by_id else None,
             "priority": None, "priority_label": None,
         }
         m = member_by_qid.get(x.id)
@@ -558,6 +569,7 @@ async def question_detail(qid: int, papers: Optional[str] = None, db: AsyncSessi
                 "question_text": q.original_question_text or q.question_text,
                 "year": p.year if p else None,
                 "paper_title": p.title if p else None,
+                "is_demo": is_demo_paper(p) if p else False,
                 "is_exact_match": _m.is_exact_match,
             })
         frequency = len(related)
@@ -593,6 +605,7 @@ async def question_detail(qid: int, papers: Optional[str] = None, db: AsyncSessi
         "paper_id": x.paper_id,
         "paper_year": paper.year if paper else None,
         "paper_title": paper.title if paper else None,
+        "is_demo": is_demo_paper(paper) if paper else False,
         "group_id": group_id,
         "frequency": frequency,
         "years_asked": years_asked,
@@ -642,9 +655,9 @@ async def get_repeated_question_detail(gid: int, db: AsyncSession = Depends(get_
         q = m.question
         p = q.paper if q else None
         if q:
-            evidence.append({"question_id": q.id, "question_text": q.question_text, "paper_year": p.year if p else None, "paper_title": p.title if p else None, "similarity_score": m.similarity_score, "is_exact_match": m.is_exact_match})
+            evidence.append({"question_id": q.id, "question_text": q.question_text, "paper_year": p.year if p else None, "paper_title": p.title if p else None, "is_demo": is_demo_paper(p) if p else False, "similarity_score": m.similarity_score, "is_exact_match": m.is_exact_match})
     evidence.sort(key=lambda x: x.get("paper_year") or 0)
-    return {"id": g.id, "representative_text": g.representative_text, "subject": g.subject, "frequency": g.frequency, "evidence": evidence, "years": [e["paper_year"] for e in evidence if e.get("paper_year")]}
+    return {"id": g.id, "representative_text": g.representative_text, "subject": g.subject, "frequency": g.frequency, "evidence": evidence, "is_demo": bool(evidence) and all(e["is_demo"] for e in evidence), "years": [e["paper_year"] for e in evidence if e.get("paper_year")]}
 
 @router.post("/bookmarks")
 async def create_bookmark(question_id: Optional[int] = None, paper_id: Optional[int] = None, group_id: Optional[int] = None, bookmark_type: str = "question", db: AsyncSession = Depends(get_db), cu: User = Depends(get_current_active_user)):

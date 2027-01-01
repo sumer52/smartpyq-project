@@ -1,4 +1,7 @@
-import { paperStudyPrompt } from '../lib/studyLinks';
+import { paperStudyLabel } from '../lib/studyLinks';
+import MathText from '../components/MathText';
+import DemoBadge, { isDemoPaper } from '../components/DemoBadge';
+import { DEMO_NOTICE } from '../lib/demoPaper.js';
 import StudyCallout from '../components/chat/StudyCallout';
 import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
@@ -6,13 +9,12 @@ import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft, BookOpen, Bookmark, BookmarkCheck, Calendar, CheckCircle2,
   ChevronRight, Download, ExternalLink, FileText, Flame, Flag,
-  GraduationCap, Loader2, Search, Target,
+  GraduationCap, Loader2, Search,
 } from 'lucide-react';
 import api from '../lib/api';
 import { isPaperSaved, toggleSavedPaper } from '../lib/savedPapers';
 import { BACKEND_URL } from '../lib/backendUrl';
 import { usePageMeta } from '../lib/seo';
-import GlowEffect from '../components/ui/GlowEffect';
 import MagneticButton from '../components/ui/MagneticButton';
 
 const prettySemester = (name) => {
@@ -85,11 +87,14 @@ const PaperPage = () => {
     formatFileSize(paper?.file_size),
   ].filter(Boolean);
 
+  const demo = isDemoPaper(paper);
   const description = paper
-    ? `${paper.subject}${paper.year ? ` ${paper.year}` : ''} previous year question paper` +
-      `${paper.stream ? ` for ${paper.stream}` : ''}` +
-      `${questions.length === 1 ? ' with 1 extracted question' : questions.length ? ` with ${questions.length} extracted questions` : ''}. ` +
-      'Preview or download the PDF free on SmartPYQ.'
+    ? demo
+      ? `${DEMO_NOTICE} Sample format for ${paper.subject}${paper.year ? ` (${paper.year} slot)` : ''} on SmartPYQ. No real exam questions.`
+      : `${paper.subject}${paper.year ? ` ${paper.year}` : ''} previous year question paper` +
+        `${paper.stream ? ` for ${paper.stream}` : ''}` +
+        `${questions.length === 1 ? ' with 1 extracted question' : questions.length ? ` with ${questions.length} extracted questions` : ''}. ` +
+        'Preview or download the PDF free on SmartPYQ.'
     : undefined;
 
   usePageMeta({
@@ -104,7 +109,7 @@ const PaperPage = () => {
     path: `/paper/${id}`,
     type: 'article',
     noindex: status === 'missing' || status === 'error',
-    jsonLd: paper ? {
+    jsonLd: paper && !demo ? {
       '@context': 'https://schema.org',
       '@type': 'LearningResource',
       name: paper.title,
@@ -186,7 +191,6 @@ const PaperPage = () => {
   }
 
   const pdfUrl = `${BACKEND_URL}/api/v1/papers/${paper.id}/download`;
-  const analyzeUrl = `/analyze?papers=${paper.id}`;
   const subjectSearchUrl = `/search?q=${encodeURIComponent(paper.subject || '')}`;
 
   return (
@@ -221,7 +225,8 @@ const PaperPage = () => {
           animate={{ opacity: 1, y: 0 }}
           className="mb-8"
         >
-          <h1 className="text-2xl sm:text-3xl font-bold text-white leading-tight mb-3">{paper.title}</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-white leading-tight mb-3">{paper.title} <DemoBadge paper={paper} /></h1>
+          {demo && <p role="note" className="text-sm text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 mb-4"><strong>{paper.demo_notice || DEMO_NOTICE}</strong> This slot has no real paper yet; the download shows the sample format only, with no real exam questions.</p>}
 
           <div className="flex flex-wrap items-center gap-2 mb-4">
             {paperMeta.map((item) => (
@@ -232,13 +237,13 @@ const PaperPage = () => {
           <p className="text-sm text-gray-400 flex flex-wrap items-center gap-x-4 gap-y-1">
             {paper.university && <span>{paper.university}</span>}
             {paper.page_count ? <span>{paper.page_count} page{paper.page_count === 1 ? '' : 's'}</span> : null}
-            <span>{questions.length} question{questions.length === 1 ? '' : 's'} extracted</span>
+            <span>{demo && !questions.length ? 'No real questions — sample format only' : `${questions.length} question${questions.length === 1 ? '' : 's'} extracted`}</span>
             {paper.download_count > 0 && <span>{paper.download_count} download{paper.download_count === 1 ? '' : 's'}</span>}
           </p>
         </motion.header>
 
-        <StudyCallout title="Study this paper with AI" description="Analyze this exact paper, then ask for practice questions or explanations." mode="analysis" prompt={paperStudyPrompt("Analyze", [paper.id])} label="Analyze in AI chat" />
-        <GlowEffect className="mb-8" color="rgba(210,187,255,0.12)" size={420}>
+        {!demo && <StudyCallout title="Study this paper with AI" description="Analyze this exact paper, then ask for explanations." mode="analysis" paperIds={[paper.id]} prompt={paperStudyLabel("Analyze", paper)} label="Analyze in AI chat" />}
+        <div className="mb-8">
           <div className="bg-white/5 border border-white/10 rounded-2xl p-4 flex flex-col sm:flex-row gap-3 sm:items-center">
             <div className="flex-1 text-sm text-gray-400">
               {paper.description || 'The full question paper is available as a PDF — free, no sign-in required.'}
@@ -270,24 +275,27 @@ const PaperPage = () => {
               {actionError}
             </p>
           )}
-        </GlowEffect>
+        </div>
 
         {/* Actions that turn this paper into study material */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-10">
-          <Link to={`/practice?papers=${paper.id}`} className="bg-white/5 border border-white/10 rounded-xl p-4 hover:border-brand-500/40 transition-colors flex items-start gap-3">
-            <Target className="h-5 w-5 text-green-400 mt-0.5 shrink-0" aria-hidden="true" />
-            <span>
-              <span className="block text-white font-medium">Practise this paper</span>
-              <span className="block text-xs text-gray-400">Answer its extracted questions.</span>
-            </span>
-          </Link>
-          <Link to={analyzeUrl} className="bg-white/5 border border-white/10 rounded-xl p-4 hover:border-brand-500/40 transition-colors flex items-start gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-10">
+          {demo ? (
+            <div className="bg-white/5 border border-amber-500/30 rounded-xl p-4 flex items-start gap-3">
+              <Flame className="h-5 w-5 text-amber-400 mt-0.5 shrink-0" aria-hidden="true" />
+              <span>
+                <span className="block text-white font-medium">Demo only — nothing real to analyze</span>
+                <span className="block text-xs text-gray-400">Analysis and repeated questions use real papers only. Contribute the real paper for this slot.</span>
+              </span>
+            </div>
+          ) : (
+          <Link to="/analyze" state={{ paperIds: [paper.id] }} className="bg-white/5 border border-white/10 rounded-xl p-4 hover:border-brand-500/40 transition-colors flex items-start gap-3">
             <Flame className="h-5 w-5 text-orange-400 mt-0.5 shrink-0" aria-hidden="true" />
             <span>
               <span className="block text-white font-medium">Analyze this paper</span>
               <span className="block text-xs text-gray-400">Topics, difficulty and repeated questions.</span>
             </span>
           </Link>
+          )}
           <Link to={subjectSearchUrl} className="bg-white/5 border border-white/10 rounded-xl p-4 hover:border-brand-500/40 transition-colors flex items-start gap-3">
             <Search className="h-5 w-5 text-brand-400 mt-0.5 shrink-0" aria-hidden="true" />
             <span>
@@ -308,16 +316,20 @@ const PaperPage = () => {
           <div className="flex items-center gap-2 mb-3">
             <BookOpen className="h-4 w-4 text-brand-400" aria-hidden="true" />
             <h2 id="questions-heading" className="text-sm font-semibold uppercase tracking-wider text-gray-300">
-              Questions in this paper ({questions.length})
+              {demo ? 'Sample questions in this demo paper' : 'Questions in this paper'} ({questions.length})
             </h2>
           </div>
 
           {questions.length === 0 ? (
             <div className="bg-white/5 border border-white/10 rounded-xl p-5 text-sm text-gray-400">
-              The questions inside this paper haven&apos;t been extracted yet. The PDF is still
-              available above, and you can{' '}
-              <Link to={analyzeUrl} className="text-brand-300 hover:text-brand-200 underline">run an analysis</Link>{' '}
-              to pull out its topics.
+              {demo ? (
+                <>{DEMO_NOTICE} Section A (short-answer format) and Section B (long-answer format) are placeholders in the download. Real questions will appear here when a genuine paper for this slot is contributed and approved.</>
+              ) : (
+                <>The questions inside this paper haven&apos;t been extracted yet. The PDF is still
+                available above, and you can{' '}
+                <Link to="/analyze" state={{ paperIds: [paper.id] }} className="text-brand-300 hover:text-brand-200 underline">run an analysis</Link>{' '}
+                to pull out its topics.</>
+              )}
             </div>
           ) : (
             <ol className="space-y-3">
@@ -329,7 +341,7 @@ const PaperPage = () => {
                     </span>
                     <div className="min-w-0">
                       <p className="text-sm text-gray-100 leading-relaxed whitespace-pre-line">
-                        {question.text}
+                        <MathText text={question.text} />
                       </p>
                       <div className="flex flex-wrap items-center gap-2 mt-2">
                         {question.section && (
@@ -372,7 +384,7 @@ const PaperPage = () => {
                   className="group bg-white/5 border border-white/10 rounded-xl p-4 hover:border-brand-500/40 transition-colors"
                 >
                   <p className="text-white text-sm font-medium leading-snug line-clamp-2 group-hover:text-brand-300 transition-colors mb-2">
-                    {item.title}
+                    {item.title} <DemoBadge paper={item} />
                   </p>
                   <div className="flex flex-wrap items-center gap-2 text-xs text-gray-400">
                     {item.subject && <span>{item.subject}</span>}

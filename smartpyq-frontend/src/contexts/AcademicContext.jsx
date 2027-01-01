@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 // One place for the student's course choice: stream, specialization, semester
-// and subject. It is kept in this browser so Home, Papers, Practice and AI
+// and subject. It is kept in this browser so Home, Papers and AI
 // Analysis use the same selection. Guests keep it for the session; there is no
 // account requirement to browse papers.
 const STORAGE_KEY = 'smartpyq.academic.v1';

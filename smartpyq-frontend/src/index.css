@@ -2371,3 +2371,106 @@ html { color-scheme: dark; }
 @media (prefers-reduced-motion: reduce) {
   .fh__dropdown-enter { animation: none; }
 }
+
+/* ============================================================
+   Layout fixes only — colour theme intentionally unchanged
+   (user instruction 2027-01-01: do not change the palette).
+   ============================================================ */
+/* Active-tab highlight never slides across neighbouring labels:
+   it appears at the correct tab and only fades in. */
+.sliding-nav__pill { transition: opacity 140ms ease-out !important; }
+.card-nav:disabled { opacity: .55; cursor: not-allowed; }
+.study-course--empty { opacity: .6; cursor: default; }
+/* Floating chat: clear of the mobile tab bar, label never clipped */
+.floating-chat__trigger { white-space: nowrap; }
+@media (max-width: 767px) {
+  .floating-chat { bottom: calc(env(safe-area-inset-bottom, 0px) + 76px); right: 12px; }
+  .page-content { padding-bottom: 150px; }
+}
+/* Demo paper label + breadcrumb location cue */
+.demo-badge {
+  display: inline-block; vertical-align: middle; margin-left: 6px;
+  padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  line-height: 1.5; color: #7C360C; background: #F7E8D2; border: 1px solid #EFD3AC;
+  white-space: nowrap;
+}
+.location-cue {
+  display: flex; align-items: center; gap: 8px; max-width: 80rem; margin: 0 auto;
+  padding: 10px 16px 0; font-size: 13px; color: var(--text-muted);
+}
+.location-cue a { color: var(--text-accent); text-decoration: none; min-height: 32px; display: inline-flex; align-items: center; }
+.location-cue a:hover { text-decoration: underline; }
+.location-cue [aria-current="page"] { color: var(--text-primary); font-weight: 600; }
+.ai-available { margin-top: 20px; text-align: left; max-width: 560px; }
+.ai-available__subjects { color: var(--text-muted); font-size: 14px; }
+.ai-available__subjects a { color: var(--text-accent); }
+.ai-available__papers { margin-top: 10px; display: grid; gap: 6px; }
+.ai-available__papers li { font-size: 14px; }
+.ai-available__papers a { color: var(--text-primary); font-weight: 600; text-decoration: none; }
+.ai-available__papers a:hover { color: var(--text-accent); text-decoration: underline; }
+.ai-available__papers span { color: var(--text-muted); margin-left: 6px; font-size: 12px; }
+
+/* Structured AI components (existing palette, layout only) */
+.structured-reply { display: grid; gap: 12px; margin-top: 10px; }
+.structured-block { border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 12px 14px; background: rgba(255,255,255,.04); }
+.structured-block h4 { margin: 0 0 8px; font-size: 15px; }
+.structured-note { font-size: 12px; opacity: .75; margin-top: 6px; }
+.structured-warning { border-color: rgba(255,183,132,.45); }
+.structured-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.structured-table th, .structured-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,.1); vertical-align: top; }
+.structured-table th button { font: inherit; font-weight: 700; background: none; border: 0; color: inherit; cursor: pointer; padding: 4px 0; min-height: 32px; }
+.structured-bar-row { display: grid; grid-template-columns: minmax(80px,1fr) 2fr auto; gap: 10px; align-items: center; padding: 3px 0; font-size: 13px; }
+.structured-bar-track { height: 10px; border-radius: 999px; background: rgba(255,255,255,.1); overflow: hidden; }
+.structured-bar { display: block; height: 100%; background: var(--text-accent, #d2bbff); border-radius: 999px; }
+.structured-questions, .structured-checklist { display: grid; gap: 8px; list-style: none; padding: 0; margin: 0; }
+.structured-checklist label { display: flex; gap: 10px; align-items: center; min-height: 44px; cursor: pointer; }
+.structured-flashcards { display: grid; gap: 8px; }
+.structured-flashcard { text-align: left; border: 1px solid rgba(255,255,255,.14); border-radius: 10px; padding: 12px; background: rgba(255,255,255,.05); color: inherit; cursor: pointer; min-height: 56px; }
+.structured-quiz-options { display: grid; gap: 6px; margin-top: 6px; }
+.structured-quiz-option { text-align: left; border: 1px solid rgba(255,255,255,.16); border-radius: 8px; padding: 10px 12px; background: transparent; color: inherit; cursor: pointer; min-height: 44px; }
+.structured-quiz-option.is-correct { border-color: #34d399; }
+.structured-quiz-option.is-wrong { border-color: #ffb4ab; }
+.structured-code-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-bottom: 6px; }
+.structured-code { overflow-x: auto; padding: 12px; border-radius: 8px; background: rgba(0,0,0,.35); font-size: 13px; }
+.structured-plan-day { padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.08); }
+.structured-quick-replies { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 767px) {
+  .structured-bar-row { grid-template-columns: minmax(64px,1fr) 1.4fr auto; }
+  .structured-table { font-size: 12px; }
+}
+
+/* First-visit intro: fixed overlay over already-rendered content, so
+   dismissing it causes no layout shift. Existing dark palette only. */
+.first-intro {
+  position: fixed; inset: 0; z-index: 200;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 14px; padding: 24px; text-align: center;
+  background: var(--color-surface, #15121B);
+  opacity: 1; transition: opacity 180ms ease-out;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.first-intro--leaving { opacity: 0; pointer-events: none; }
+.first-intro__logo {
+  width: min(240px, 70vw); height: auto; user-select: none;
+  animation: first-intro-in 320ms ease-out both;
+}
+.first-intro__purpose {
+  margin: 6px 0 0; max-width: 34rem;
+  font-size: clamp(20px, 5.5vw, 30px); font-weight: 650; line-height: 1.25;
+  color: var(--color-on-surface, #E8DFEE);
+  animation: first-intro-in 320ms ease-out 60ms both;
+}
+.first-intro__sub {
+  margin: 0; max-width: 34rem;
+  font-size: clamp(14px, 4vw, 17px); line-height: 1.4;
+  color: var(--color-on-surface-variant, #CCC3D8);
+  animation: first-intro-in 320ms ease-out 120ms both;
+}
+@keyframes first-intro-in {
+  from { opacity: 0; transform: translateY(6px) scale(.98); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Belt and braces: the component already skips rendering entirely. */
+  .first-intro { display: none; }
+}

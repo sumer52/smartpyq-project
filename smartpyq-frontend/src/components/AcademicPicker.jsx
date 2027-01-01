@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { semesterLabel } from '../lib/academicCatalog';
+import { paperCountLabel } from '../lib/demoPaper.js';
 
 export default function AcademicPicker({ streams, resolved, update, id, showCounts = false }) {
   const prefix = useId();
@@ -14,7 +15,7 @@ export default function AcademicPicker({ streams, resolved, update, id, showCoun
       <span>{label}</span>
       <select id={prefix + key} data-academic-field={key} disabled={!choices.length} value={resolved[key]?.id || ''} onChange={event => update({ [key]: event.target.value })}>
         <option value="">{placeholder}</option>
-        {choices.map(choice => <option key={choice.id} value={choice.id}>{key === 'semester' ? semesterLabel(choice.name) : choice.name}{showCounts ? ` (${choice.paper_count})` : ''}</option>)}
+        {choices.map(choice => { const empty = showCounts && !choice.paper_count; const name = !choice.name?.trim() || choice.name.trim().toLowerCase() === 'unspecified' ? 'Specialization not recorded' : key === 'semester' ? semesterLabel(choice.name) : choice.name; return <option key={choice.id} value={choice.id} disabled={empty}>{name}{showCounts ? empty ? ' (coming soon)' : ` (${paperCountLabel(choice)})` : ''}</option>; })}
       </select>
     </label>)}
   </div>;

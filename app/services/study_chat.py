@@ -27,7 +27,6 @@ from app.services.paper_provenance import is_demo_paper
 Mode = Literal["auto", "doubt", "search", "analysis", "practice", "plan"]
 MAX_PAPERS = 6
 ANALYSIS_LOCK = asyncio.Lock()
-BANK = Path(__file__).resolve().parents[2] / "smartpyq-frontend/src/data/practiceQuestions.json"
 
 
 class StudyState(BaseModel):
@@ -46,6 +45,7 @@ class StudyState(BaseModel):
     guide_options: list[str] = Field(default_factory=list, max_length=30)
     practice_id: str = Field("", max_length=32)
     awaiting_selection: bool = False
+    explicit_selection: bool = False
     seen: list[str] = Field(default_factory=list, max_length=100)
     reviewed: list[str] = Field(default_factory=list, max_length=100)
     needs_practice: list[str] = Field(default_factory=list, max_length=100)
@@ -142,20 +142,6 @@ def safe_text(value, length=450):
     return re.sub(r"[\[\]<>]", "", re.sub(r"\s+", " ", str(value or ""))).strip()[:length]
 
 
-@lru_cache(maxsize=1)
-def local_bank():
-    try:
-        data = json.loads(BANK.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return []
-    return [
-        {"id": f"local:{n}", "subject": subject, "topic": topic, "text": q["q"], "answer": q["a"]}
-        for n, (subject, topic, q) in enumerate(
-            ((subject, topic, q) for subject, topics in data.items() for topic, qs in topics.items() for q in qs), 1
-        )
-    ]
-
-
 def match_subject(query: str, names: list[str]) -> str:
     names = sorted(set(names), key=lambda x: (-len(x), x.casefold()))
     direct = [name for name in names if contains(query, name)]
@@ -176,8 +162,6 @@ async def select_scope(db, query, mode, previous):
     papers = (await db.execute(stmt.order_by(Paper.year.desc(), Paper.id.desc()))).all()
     names = [p.subject for p in papers if p.subject]
     subject = match_subject(query, names)
-    if not subject and mode == "practice":
-        subject = match_subject(query, [q["subject"] for q in local_bank()])
     previous = previous if previous and (previous.mode == mode or mode in ("practice", "analysis")) else None
     semester = semester_number(query) if SEM.search(query) else None
     programs = {v for p in papers for v in (p.stream, p.specialization, p.course) if v and norm(v) not in {"general", "other"}}
@@ -189,7 +173,7 @@ async def select_scope(db, query, mode, previous):
     if id_match:
         ids = [int(n) for n in re.findall(r"\d+", next(g for g in id_match.groups() if g))]
     if len(set(ids)) > MAX_PAPERS:
-        return None, [], "Select at most 6 paper IDs, just like the PYQ Analysis page."
+        return None, [], "Select at most 6 papers, just like the PYQ Analysis page."
     if subject and previous and subject.casefold() != previous.subject.casefold():
         previous = None
     if id_match:
@@ -197,6 +181,17 @@ async def select_scope(db, query, mode, previous):
     subject = subject or (previous.subject if previous else "")
     semester = semester or (semester_number(previous.semester) if previous else None)
     years = years or (previous.years if previous else [])
+    if previous and previous.explicit_selection and previous.paper_ids and mode != "search":
+        # The UI selected exact papers (human-readable label shown to the
+        # student; ids travel only in state, never in the prompt/URL).
+        chosen = [p for p in papers if p.id in previous.paper_ids]
+        if len(chosen) != len(set(previous.paper_ids)):
+            return None, [], "One or more selected papers are unavailable. Only approved papers can be used."
+        subject = subject or (chosen[0].subject if chosen else "")
+        state = StudyState(mode=mode, subject=subject, semester=str(semester or (semester_number(chosen[0].semester) if chosen else "") or ""),
+                           years=sorted({p.year for p in chosen if p.year}), program=program,
+                           paper_ids=[p.id for p in chosen])
+        return state, chosen, None
     inherited_ids = previous.paper_ids if previous and mode != "search" and not (SEM.search(query) or YEAR.search(query)) and (not program or program == previous.program) and not (query and match_subject(query, names)) else []
     explicit_ids = ids or inherited_ids
     filtered = [p for p in papers if (
@@ -213,11 +208,9 @@ async def select_scope(db, query, mode, previous):
     if mode != "search" and not subject and not explicit_ids:
         possible = sorted({p.subject for p in filtered if p.subject}, key=str.casefold)
         if len(possible) != 1 or not (semester or years or program):
-            note = "Choose a subject or paste paper IDs (e.g. paper IDs 12, 13)."
+            note = "Choose a subject from the library, or open Analyze on a paper first."
             if possible:
                 note += "\n\nAvailable subjects: " + ", ".join(safe_text(x, 80) for x in possible[:18]) + "."
-            elif mode == "practice":
-                note += "\n\nBuilt-in practice subjects: " + ", ".join(sorted({q["subject"] for q in local_bank()})[:18]) + "."
             return None, [], note
         subject = possible[0]
     if mode != "search" and not explicit_ids and not re.search(r"\b(?:demo|sample)\b", query, re.I):
@@ -304,7 +297,7 @@ def analysis_text(insights, state, total_matching, query="", demo_ids=()):
     lines += ["", "### Year-wise papers and sources"]
     lines.extend(f"- [{safe_text(p['title'], 120)}](/paper/{p['paper_id']}) ({p['year'] or 'year unknown'}) — {p['question_count']} questions" + (" (demo/sample)" if p["paper_id"] in demo_ids else "") for p in insights["year_wise"])
     lines += ["", "Historical recurrence is evidence for revision, not a guarantee of future exam questions.",
-              f"[Full analysis dashboard](/analyze?papers={ids}) · [Practice these papers](/practice?papers={ids})"]
+              f"[Full analysis dashboard](/analyze) · [Repeated Questions](/repeated-questions)"]
     return "\n".join(lines)
 
 
@@ -359,102 +352,8 @@ async def search_reply(db, query, previous):
         lines.extend(f"- [{safe_text(p['title'], 150)}](/paper/{p['id']}) — {p['year'] or 'unknown year'}, {safe_text(p['subject'], 100)}, {safe_text(p['semester'], 30)}." + (" (demo/sample, not an original PYQ)" if p["is_demo"] else "") for p in papers[:8])
     if questions:
         lines += ["", "### Matching questions"]
-        lines.extend(f"- {question_text(q['text'])} — [{q['paper_year'] or 'source paper'}](/paper/{q['paper_id']}) (question ID {q['id']})" + (f", {q['marks']} marks" if q["marks"] is not None else "") + (" (demo/sample)" if q["is_demo"] else "") for q in questions[:8])
-    lines += ["", "Results use the same ranked search as SmartPYQ Search. Ask to analyze or practice these papers."]
-    return StudyReply("\n".join(lines), state)
-
-
-async def practice_candidates(db, state):
-    if state.paper_ids:
-        rows = (await db.execute(select(Question, Paper).join(Paper, Paper.id == Question.paper_id)
-            .where(Paper.status == PaperStatus.APPROVED, Paper.id.in_(state.paper_ids))
-            .order_by(Question.id).limit(300))).all()
-        insights = await build_insights(db, state.paper_ids)
-        frequency = {qid: r["frequency"] for r in insights["frequency_table"] for qid in r["question_ids"]}
-        rows.sort(key=lambda pair: (-frequency.get(pair[0].id, 1), pair[0].id))
-        return [{"id": f"db:{q.id}", "text": q.original_question_text or q.question_text, "subject": q.subject or p.subject,
-                 "topic": q.topic or "", "paper_id": p.id, "year": p.year, "marks": q.marks, "answer": q.answer_text, "is_demo": is_demo_paper(p),
-                 "answer_type": q.answer_type, "answer_file": bool(q.answer_file_url), "frequency": frequency.get(q.id, 1)}
-                for q,p in rows if q.original_question_text or q.question_text]
-    # Same built-in question bank as PracticePage, never label it as a PYQ.
-    if not state.semester and not state.years and not state.program and state.subject:
-        return [q for q in local_bank() if norm(q["subject"]) == norm(state.subject)]
-    return []
-
-
-async def practice_reply(db, query, state, previous):
-    if STOP.fullmatch(query):
-        return StudyReply("Practice ended. Select Auto or Ask AI to return to general questions.")
-    candidates = await practice_candidates(db, state)
-    # Reuse a selected topic from the bank, or recognize a topic on a new request.
-    matching_topics = sorted({q["topic"] for q in candidates if q["topic"] and contains(query, q["topic"])}, key=lambda t: (-len(t), t))
-    topic = matching_topics[0] if matching_topics else (previous.topic if previous and previous.mode == "practice" and previous.subject == state.subject else "")
-    state.topic = topic
-    if topic:
-        candidates = [q for q in candidates if q["topic"] == topic]
-    if not candidates:
-        return StudyReply("No practice questions are available for this exact selection. Choose different approved papers or a supported practice subject. No unrelated questions were substituted.", state)
-    same_scope = previous and previous.mode == "practice" and previous.paper_ids == state.paper_ids and previous.subject == state.subject and previous.topic == state.topic
-    state.seen = previous.seen if same_scope else []
-    state.reviewed = previous.reviewed if same_scope else []
-    state.needs_practice = previous.needs_practice if same_scope else []
-    active = next((q for q in candidates if same_scope and q["id"] == previous.practice_id), None)
-    if active and not NEXT.fullmatch(query) and not PRACTICE.search(query) and not re.match(r"^(?:start|restart|practice)\b", query, re.I):
-        state.practice_id = active["id"]
-        answer_type = active.get("answer_type")
-        answer = active.get("answer")
-        lines = ["### Review your answer", f"**Question:** {question_text(active['text'], 1500)}"]
-        if answer_type == "text" and answer:
-            lines += ["", "**Teacher-provided answer**", answer[:10000]]
-        elif answer_type in ("image", "pdf") and active.get("answer_file"):
-            lines += ["", f"[Open the original teacher answer in Practice Mode](/practice?papers={active['paper_id']}&q={active['id'].split(':')[1]}) ({answer_type.upper()})."]
-        elif active["id"].startswith("local:") and answer:
-            lines += ["", "**Built-in practice reference answer**", answer[:10000]]
-        else:
-            # No claim that an AI solution is verified. Reuse the existing
-            # doubt-solving provider when configured, without passing DB writes.
-            from app.utils.ai import ai_service, get_ai_response
-            if ai_service.gemini_client is not None or ai_service.openai_client is not None:
-                try:
-                    result = await get_ai_response(prompt=f"Provide a college-level worked solution for this practice question. Do not claim teacher verification. Question: {active['text'][:2000]}\nStudent attempt (if any): {query[:800]}")
-                    lines += ["", "**AI-generated solution — not teacher verified**", result.content]
-                except Exception:
-                    lines += ["", "No teacher answer is available, and AI solution generation is temporarily unavailable."]
-            else:
-                lines += ["", "No teacher-provided answer is available for this question. AI generation is not configured, so I cannot verify your answer."]
-        if not REVEAL.fullmatch(query) and answer:
-            if norm(query) == norm(answer):
-                lines.append("\nYour answer matches the reference text.")
-            else:
-                lines.append("\nCompare your attempt with the reference above; wording differences alone do not determine correctness.")
-        lines += ["", "Reply **reviewed** or **needs practice** to record progress and continue, **next** to skip, or **stop** to finish."]
-        return StudyReply("\n".join(lines), state)
-    if active and NEXT.fullmatch(query):
-        state.last_attempt_id = active["id"]
-        state.last_attempt_status = "reviewed" if query.strip().lower().rstrip(".!?") == "reviewed" else "attempted"
-        if active["id"] not in state.seen:
-            state.seen = (state.seen + [active["id"]])[-100:]
-        if state.last_attempt_status == "reviewed":
-            state.reviewed = list(dict.fromkeys([*state.reviewed, active["id"]]))[-100:]
-        elif re.match(r"needs? practice", query, re.I):
-            state.needs_practice = list(dict.fromkeys([*state.needs_practice, active["id"]]))[-100:]
-    candidate = next((q for q in candidates if q["id"] not in state.seen), None)
-    if candidate is None:
-        state.practice_id = ""
-        return StudyReply("You have reached the end of these available practice questions. Start a new subject or clear the chat to revise again.", state)
-    state.practice_id = candidate["id"]
-    source = f"[Source paper, {candidate['year']}](/paper/{candidate['paper_id']})" if candidate.get("paper_id") else "Built-in practice bank (not a verified PYQ)"
-    lines = [f"## Practice question {len(state.seen) + 1}", f"{safe_text(candidate['subject'])}" + (f" · {safe_text(candidate['topic'])}" if candidate["topic"] else ""), "", question_text(candidate["text"], 2000), "", source]
-    if candidate.get("marks") is not None:
-        lines.append(f"{candidate['marks']} marks.")
-    if candidate.get("is_demo"):
-        lines.append("Demo/sample paper — not a genuine previous-year exam.")
-    if candidate.get("frequency", 1) > 1:
-        label = "Sample recurrence" if candidate.get("is_demo") else "Historical recurrence"
-        lines.append(f"{label}: {candidate['frequency']} occurrences in the selected analysis.")
-    if state.seen:
-        lines += ["", f"Session progress: {len(state.reviewed)} reviewed · {len(state.needs_practice)} needs practice · {len(state.seen)} completed or skipped."]
-    lines += ["", "Type your answer, or reply **show answer**, **next**, or **stop**."]
+        lines.extend(f"- {question_text(q['text'])} — [{q['paper_year'] or 'source paper'}](/paper/{q['paper_id']})" + (f", {q['marks']} marks" if q["marks"] is not None else "") + (" (demo/sample)" if q["is_demo"] else "") for q in questions[:8])
+    lines += ["", "Results use the same ranked search as SmartPYQ Search. Ask to analyze these papers."]
     return StudyReply("\n".join(lines), state)
 
 
@@ -462,7 +361,7 @@ async def similar_reply(db, query, previous):
     match = re.search(r"similar questions?\s+(?:to|for|like)\s*[: ]*question\s*(?:id|#)\s*(\d+)", query, re.I)
     if not match:
         return None
-    from app.routers.ai import similar_questions
+    from app.routers.ai import similar_questions_impl as similar_questions
     try:
         result = await similar_questions(question_id=int(match.group(1)), limit=15, db=db)
     except HTTPException as exc:
@@ -526,20 +425,16 @@ async def study_reply(db: AsyncSession, query: str, payload: StudyInput) -> Opti
         similar = await similar_reply(db, query, previous)
         if similar is not None:
             return similar
-    if mode == "practice" and STOP.fullmatch(query):
-        return StudyReply("Practice ended. " + (
-            f"Session progress: {len(previous.reviewed)} reviewed, {len(previous.needs_practice)} needs practice, {len(previous.seen)} completed or skipped. " if previous and previous.mode == "practice" else ""
-        ) + "Ask a new question whenever you're ready.")
-    # An answer submission is not a new subject or a year filter: keep the
-    # active selection, checking it against approved papers again.
-    scope_query = query
-    if mode == "practice" and previous and previous.mode == "practice" and previous.practice_id and not PRACTICE.search(query):
-        scope_query = ""
-    state, matching, error = await select_scope(db, scope_query, mode, previous)
+    if mode == "practice":
+        # Practice was removed by the site owner; point to the real sections.
+        return StudyReply(
+            "Practice has been removed from SmartPYQ. "
+            "Use [Repeated Questions](/repeated-questions) to see which questions repeat, "
+            "or [Analyze PYQs](/analyze) for a subject, and ask me to explain any question."
+        )
+    state, matching, error = await select_scope(db, query, mode, previous)
     if error:
         return StudyReply(error, StudyState(mode=mode, awaiting_selection=True))
-    if mode == "practice":
-        return await practice_reply(db, query, state, previous)
     if not state.paper_ids:
         return StudyReply(f"No approved papers found for {scope_label(state)}. Try a different subject/year.", state)
     # Explicitly asking to run a full analysis uses the actual public
@@ -553,7 +448,7 @@ async def study_reply(db: AsyncSession, query: str, payload: StudyInput) -> Opti
                 result = await analyze_approved_papers(db, state.paper_ids)
                 insights = result["insights"]
         except HTTPException:
-            return StudyReply(f"Analysis could not extract questions from the selected papers. [Open the analysis dashboard](/analyze?papers={','.join(map(str, state.paper_ids))}) to inspect or retry.", state)
+            return StudyReply("Analysis could not extract questions from the selected papers. [Open Analyze PYQs](/analyze) to inspect or retry.", state)
     else:
         insights = await build_insights(db, state.paper_ids)
     demo_ids = {p.id for p in matching if p.id in state.paper_ids and is_demo_paper(p)}

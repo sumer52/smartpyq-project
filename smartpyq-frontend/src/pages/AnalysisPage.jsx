@@ -1,4 +1,6 @@
-import { paperStudyPrompt } from '../lib/studyLinks';
+import { paperStudyLabel, validPaperIds } from '../lib/studyLinks';
+import MathText from '../components/MathText';
+import DemoBadge from '../components/DemoBadge';
 import StudyCallout from '../components/chat/StudyCallout';
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { motion } from 'framer-motion';
@@ -79,13 +81,15 @@ const AnalysisPage = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // papers=1,2,3 in the URL is the single source of truth for "what is being
-  // analyzed" — refresh-safe and shareable. No papers = selection state.
-  const paperIds = useMemo(
-    () => (searchParams.get('papers') || '')
-      .split(',').map(x => parseInt(x, 10)).filter(x => !Number.isNaN(x)),
-    [searchParams],
-  );
+  // Selected papers arrive in router state; legacy ?papers= links still
+  // work, but new navigation never puts internal IDs in the URL.
+  const locationForIds = useLocation();
+  const paperIds = useMemo(() => {
+    const fromState = validPaperIds(locationForIds.state?.paperIds);
+    if (fromState.length) return fromState;
+    return (searchParams.get('papers') || '')
+      .split(',').map(x => parseInt(x, 10)).filter(x => !Number.isNaN(x));
+  }, [searchParams, locationForIds.state]);
 
   const [insights, setInsights] = useState(null);
   const [questions, setQuestions] = useState([]);
@@ -195,7 +199,6 @@ const AnalysisPage = () => {
     }
   };
 
-  const practiceUrl = `/practice?papers=${paperIds.join(',')}`;
 
   const breadcrumb = context
     ? [context.stream, context.spec, context.semester, context.subject].filter(Boolean).join(' → ')
@@ -208,13 +211,13 @@ const AnalysisPage = () => {
       <div className="min-h-screen">
         <div className="max-w-7xl mx-auto px-4 py-8">
           <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
-            <h1 className="text-2xl sm:text-3xl font-bold text-white mb-2">PYQ <span className="text-brand-gradient">Analysis</span></h1>
-            <p className="text-gray-400">Select papers from the <button onClick={() => navigate('/pyq')} className="text-brand-300 underline">PYQ Hub</button> — pick the years you want, then analyze them together.</p>
+            <h1 className="text-2xl sm:text-3xl font-bold text-white mb-2">Analyze PYQs</h1>
+            <p className="text-gray-400">Select papers from the <button onClick={() => navigate('/pyq')} className="text-brand-300 underline">paper library</button> — pick the years you want, then analyze them together.</p>
           </motion.div>
-          <StudyCallout title="Start with the AI assistant" description="Choose a subject or paper IDs to get guided analysis and an exam plan." mode="analysis" label="Analyze in AI chat" />
+          <StudyCallout title="Start with the AI assistant" description="Choose a subject to get guided analysis and an exam plan." mode="analysis" label="Analyze in AI chat" />
           <div className={card}>
             <p className="text-gray-400">
-              No papers selected. Go to the PYQ Hub, choose a subject, tick the years you want analyzed
+              No papers selected. Go to the paper library, choose a subject, tick the years you want analyzed
               (large checkboxes on each year card), and press <span className="text-white font-medium">Analyze Selected Papers</span>.
             </p>
           </div>
@@ -230,7 +233,7 @@ const AnalysisPage = () => {
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-white mb-2">PYQ <span className="text-brand-gradient">Analysis Dashboard</span></h1>
+              <h1 className="text-2xl sm:text-3xl font-bold text-white mb-2">Analyze PYQs</h1>
               {breadcrumb && <p className="text-gray-400 text-sm">{breadcrumb}</p>}
               {insights && (
                 <p className="text-gray-300 mt-1">
@@ -243,13 +246,16 @@ const AnalysisPage = () => {
             <div className="flex flex-wrap gap-2">
               <button onClick={() => navigate('/pyq')} className="btn btn-secondary">Back to PYQs</button>
               <button onClick={changePapers} className="btn btn-secondary">Change Papers</button>
-              <button onClick={() => navigate(practiceUrl)} disabled={!paperIds.length}
-                className="btn btn-primary disabled:opacity-40">Practice These Questions</button>
             </div>
           </div>
         </motion.div>
 
-        <StudyCallout title="Continue this analysis in AI chat" description="Ask about repetition, marks or practice using the same selected papers." mode="analysis" prompt={paperStudyPrompt("Analyze", paperIds)} label="Continue in AI chat" />
+        {insights?.demo_papers_analyzed > 0 && (
+          <div role="status" className="bg-amber-500/10 border border-amber-500/30 text-amber-200 rounded-xl p-4 text-sm mb-6">
+            {insights.demo_papers_analyzed} of the analyzed papers {insights.demo_papers_analyzed === 1 ? 'is a demo paper' : 'are demo papers'} — sample papers, not real Osmania papers. Treat these results as a preview of the feature.
+          </div>
+        )}
+        <StudyCallout title="Continue this analysis in AI chat" description="Ask about repetition or marks using the same selected papers." mode="analysis" paperIds={paperIds} prompt={paperStudyLabel("Analyze", { subject: context?.subject, semester: context?.semester, years: context?.years })} label="Continue in AI chat" />
         {/* Loading stages */}
         {analyzing && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={card + ' mb-6'}>
@@ -316,7 +322,7 @@ const AnalysisPage = () => {
                         <ul className="space-y-1">
                           {r.occurrences.map((o, i) => (
                             <li key={i} className="text-gray-400 text-xs">
-                              <span className="text-gray-300 font-medium">{o.year || o.paper_title || 'Paper'}:</span> {o.question_text}
+                              <span className="text-gray-300 font-medium">{o.year || o.paper_title || 'Paper'}:</span> <MathText text={o.question_text} /> <DemoBadge paper={o} />
                             </li>
                           ))}
                         </ul>
@@ -543,7 +549,7 @@ const AnalysisPage = () => {
                         {q.priority && <PriorityBadge p={q.priority} label="" />}
                         {q.frequency > 1 && <span className="text-[10px] text-orange-300">appeared {q.frequency}×</span>}
                       </div>
-                      <p className="text-gray-200 text-sm">{q.question_text}</p>
+                      <p className="text-gray-200 text-sm"><MathText text={q.question_text} /> <DemoBadge paper={q} /></p>
                     </button>
                   ))}
                 </div>
@@ -581,7 +587,7 @@ const AnalysisPage = () => {
             <div className="p-6 space-y-4">
               <div>
                 <p className="text-gray-500 text-xs uppercase tracking-wide mb-1">Question</p>
-                <p className="text-white">{detailQ.question_text}</p>
+                <p className="text-white"><MathText text={detailQ.question_text} /> <DemoBadge paper={detailQ} /></p>
               </div>
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
@@ -615,7 +621,7 @@ const AnalysisPage = () => {
                   <ul className="space-y-2">
                     {detailQ.related.filter(r => r.question_id !== detailQ.id).map(r => (
                       <li key={r.question_id} className="bg-white/5 rounded-lg p-3 text-sm">
-                        <p className="text-gray-200">{r.question_text}</p>
+                        <p className="text-gray-200"><MathText text={r.question_text} /> <DemoBadge paper={r} /></p>
                         <p className="text-gray-500 text-xs mt-1">
                           {r.year || r.paper_title || 'Paper'}{r.is_exact_match === false ? ' · conceptually repeated' : ''}
                         </p>
@@ -624,8 +630,6 @@ const AnalysisPage = () => {
                   </ul>
                 </div>
               )}
-              <button onClick={() => { setDetailQ(null); navigate(`/practice?papers=${paperIds.join(',')}&q=${detailQ.id}`); }}
-                className="btn btn-primary btn-block">Practice This Question</button>
             </div>
           </div>
         </div>

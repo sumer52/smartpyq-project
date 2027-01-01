@@ -88,18 +88,11 @@ async def test_search_same_source_and_transition_into_analysis(client, study_dat
 
 
 @pytest.mark.asyncio
-async def test_practice_reveal_next_stop(client, study_data, sample_question):
+async def test_practice_removed_points_to_real_sections(client, study_data):
     text, state = await ask(client, "Practice DBMS questions")
-    assert state["practice_id"] == f"db:{sample_question.id}"
-    assert "Normalization reduces redundancy" not in text
-    assert "Source paper" in text
-    answer, active = await ask(client, "Show answer", state, stream=True)
-    assert "Teacher-provided answer" in answer and sample_question.answer_text in answer
-    next_text, next_state = await ask(client, "Next question", active)
-    assert next_state["practice_id"] != state["practice_id"]
-    assert state["practice_id"] in next_state["seen"] and "Practice question 2" in next_text
-    stop, stop_state = await ask(client, "Stop practice", next_state)
-    assert stop_state is None and "Practice ended" in stop
+    assert "Practice has been removed" in text
+    assert "/repeated-questions" in text and "/analyze" in text
+    assert state is None
 
 
 @pytest.mark.asyncio
@@ -107,17 +100,16 @@ async def test_strict_filters_and_pending_paper_protection(client, study_data):
     text, _ = await ask(client, f"Analyze paper IDs {study_data[0]}, {study_data[2]}")
     assert "unavailable" in text and "PRIVATE" not in text
     text, state = await ask(client, "Practice DBMS semester 1", mode="practice")
-    assert "No practice questions" in text and not state["practice_id"]
+    assert "Practice has been removed" in text and state is None
 
 
 @pytest.mark.asyncio
-async def test_clarification_and_local_bank(client):
+async def test_clarification_without_fake_bank(client):
     text, state = await ask(client, "Analyze PYQ")
     assert state["awaiting_selection"] and "Choose a subject" in text
     response, practice = await ask(client, "Practice RDBMS")
-    assert "Built-in practice bank (not a verified PYQ)" in response
-    answer, _ = await ask(client, "Show answer", practice)
-    assert "Built-in practice reference answer" in answer
+    assert "Practice has been removed" in response and practice is None
+    assert "Built-in practice" not in response
 
 
 @pytest.mark.asyncio
@@ -147,14 +139,7 @@ async def test_doubt_mode_exact_arithmetic_still_available(client):
 
 
 @pytest.mark.asyncio
-async def test_practice_progress_and_similarity(client, study_data, sample_question):
-    _, state = await ask(client, "Practice DBMS questions")
-    _, state = await ask(client, "Show answer", state)
-    text, state = await ask(client, "Reviewed", state)
-    assert len(state["reviewed"]) == 1 and state["last_attempt_status"] == "reviewed"
-    assert "1 reviewed" in text
-    stop, _ = await ask(client, "Stop practice", state)
-    assert "1 reviewed" in stop
+async def test_similarity_still_works(client, study_data, sample_question):
     similarity, _ = await ask(client, f"Similar questions to question ID {sample_question.id}")
     assert "Exact repeat" in similarity and "PRIVATE" not in similarity
 
@@ -177,4 +162,4 @@ async def test_demo_paper_is_not_presented_as_original_pyq(client, study_data, d
     analysis, _ = await ask(client, f"Analyze paper IDs {paper.id}")
     assert "Demo-data warning" in analysis and "not evidence of real university exams" in analysis
     practice, _ = await ask(client, "Practice DBMS 2024")
-    assert "Demo/sample paper" in practice
+    assert "Practice has been removed" in practice

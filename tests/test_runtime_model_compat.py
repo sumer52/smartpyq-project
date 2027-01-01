@@ -230,8 +230,10 @@ class TestRuntimeModelCompat:
         cnt = _run(scenario())
         assert cnt >= 1
 
-    def test_seed_demo_user_runs_against_schema(self, migrated_db):
-        """The repaired seed script must succeed against the migrated schema."""
+    def test_seed_demo_user_runs_against_schema(self, migrated_db, monkeypatch):
+        """Seed succeeds when a demo password is supplied via environment."""
+        monkeypatch.setenv("DEMO_ACCOUNT_PASSWORD", "test-only-demo-password-123")
+        monkeypatch.setenv("ENABLE_DEMO_ACCOUNT", "true")
         from app.scripts import seed_demo_user as seed_mod
 
         _run(seed_mod.seed_demo_user())

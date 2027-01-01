@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, memo } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { CloudArrowUpIcon, UserIcon, ArrowRightOnRectangleIcon, Cog6ToothIcon, ShieldCheckIcon, BookmarkIcon } from '@heroicons/react/24/outline';
-import { buildNavItems } from '../lib/navItems';
+import { buildNavItems, isNavItemActive } from '../lib/navItems';
 import { useSlidingNavPill } from '../lib/useSlidingNavPill';
 import { useAuth } from '../contexts/AuthContext';
 import { useChatOpen, requestChatToggle } from '../lib/chatLauncher';
@@ -70,14 +70,14 @@ const FuturisticHeader = memo(() => {
   const navItems = buildNavItems(isAdmin);
 
   // Only highlight the item whose href exactly matches the current path
-  const isActive = (item) => location.pathname === item.href || (item.href === '/pyq' && location.pathname.startsWith('/paper/'));
+  const isActive = (item) => isNavItemActive(item, location.pathname);
 
   return (
     <header className={'fh fh--entered' + (scrolled ? ' fh--scrolled' : '')} role='banner'
       style={{ viewTransitionName: 'site-header' }}>
       <div className='fh__pill'>
         <Link to='/' className='fh__logo' viewTransition aria-label='SmartPYQ Home'>
-          <img src='/smartpyq-logo.svg' alt='SmartPYQ' className='fh__logo-img' width='458' height='112' />
+          <img src='/smartpyq-logo.svg' alt='SmartPYQ' className='fh__logo-img' width='178' height='40' />
         </Link>
 
         <nav ref={navRef} className='fh__nav sliding-nav' role='navigation' aria-label='Main navigation'>
@@ -115,7 +115,7 @@ const FuturisticHeader = memo(() => {
           {isAuthenticated && isAdmin ? (
             <div ref={userMenuRef} className='relative flex items-center gap-2'>
               <Link to='/admin' viewTransition className='fh__login' aria-label='Admin Dashboard' style={{ background: 'linear-gradient(135deg, rgba(16,185,129,0.25), rgba(5,150,105,0.2))', borderColor: 'rgba(16,185,129,0.4)', color: '#34D399' }}>
-                DASHBOARD
+                Admin
               </Link>
               <button ref={userMenuButtonRef} type='button' onClick={() => setShowUserMenu(!showUserMenu)} className='fh__avatar-btn' aria-label='Admin menu' aria-expanded={showUserMenu}>
                 <div className='fh__avatar'>{user?.name?.charAt(0)?.toUpperCase() || 'A'}</div>
@@ -167,28 +167,4 @@ const FuturisticHeader = memo(() => {
   );
 });
 
-// Demo-mode badge. Rendered OUTSIDE <header> on purpose: the header has a
-// transform (entrance animation), which makes it the containing block for
-// position:fixed descendants — a fixed badge inside it gets positioned
-// relative to the header and overlaps the nav links. From here it anchors to
-// the real viewport, bottom-center, where it collides with nothing.
-const DemoModeBadge = () => {
-  const { isAuthenticated, isDemoUser } = useAuth();
-  if (!(isAuthenticated && isDemoUser)) return null;
-  return (
-    <div className="demo-mode-badge" role="status">
-      <span aria-hidden="true">🎯</span>
-      Demo Mode — Full Access
-    </div>
-  );
-};
-
-const HeaderWithDemoBadge = (props) => (
-  <>
-    <FuturisticHeader {...props} />
-    <DemoModeBadge />
-  </>
-);
-
-export default HeaderWithDemoBadge;
-
+export default FuturisticHeader;
