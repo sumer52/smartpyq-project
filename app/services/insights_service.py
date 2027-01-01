@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.paper import Paper
 from app.models.question import Question, QuestionGroup, QuestionGroupMember
+from app.services.paper_provenance import is_demo_paper
 
 logger = logging.getLogger(__name__)
 
@@ -180,6 +181,7 @@ async def build_insights(db: AsyncSession, paper_ids: List[int], analysis_id: Op
             occurrences.append({
                 "year": p.year if p else None,
                 "paper_title": p.title if p else None,
+                "is_demo": is_demo_paper(p) if p else False,
                 "question_text": q.original_question_text or q.question_text,
             })
         occurrences.sort(key=lambda o: (o["year"] is None, o["year"] or 0))
@@ -321,11 +323,13 @@ async def build_insights(db: AsyncSession, paper_ids: List[int], analysis_id: Op
             "year": p.year,
             "semester": p.semester or None,
             "exam_type": p.exam_type.value if p.exam_type else None,
+            "is_demo": is_demo_paper(p),
         })
 
     return {
         "analysis_id": analysis_id,
         "papers_analyzed": len(paper_ids),
+        "demo_papers_analyzed": sum(1 for pp in papers if is_demo_paper(pp)),
         "multi_paper": multi_paper,
         "total_questions": total_questions,
         "unique_questions": unique_questions,

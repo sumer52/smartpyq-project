@@ -1,7 +1,7 @@
 {
-  "name": "SmartPYQ — Previous Year Papers",
+  "name": "SmartPYQ \u2014 Previous Year Papers",
   "short_name": "SmartPYQ",
-  "description": "AI-powered previous year papers, sorted by topic, frequency and pattern.",
+  "description": "Osmania University previous-year papers: browse, search, practise, repeated questions.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -28,4 +28,3 @@
     }
   ]
 }
-

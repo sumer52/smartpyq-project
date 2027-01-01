@@ -210,29 +210,28 @@ class TestUploadPaper:
 # ===================================================================
 
 class TestSearchPapers:
-    """Tests for the paper search endpoint."""
+    """One search behaviour: GET /papers/?q= (papers + question text).
+
+    The duplicate GET /papers/search endpoint was removed as waste.
+    """
 
     async def test_search_papers_empty(self, authed_client):
-        """Search with no results returns empty list."""
-        resp = await authed_client.get("/api/v1/papers/search?q=nonexistent")
+        resp = await authed_client.get("/api/v1/papers/?q=nonexistent")
         assert resp.status_code == 200
         assert resp.json()["total"] == 0
 
     async def test_search_papers_with_data(self, authed_client, sample_paper):
-        """Search finds matching papers."""
-        resp = await authed_client.get("/api/v1/papers/search?q=DBMS")
+        resp = await authed_client.get("/api/v1/papers/?q=DBMS")
         assert resp.status_code == 200
-        # May or may not find results depending on search implementation
-        assert "total" in resp.json()
+        assert any(p["id"] == sample_paper.id for p in resp.json()["papers"])
 
-    async def test_search_papers_min_query_length(self, authed_client):
-        """Query shorter than 2 chars returns 422."""
-        resp = await authed_client.get("/api/v1/papers/search?q=a")
-        assert resp.status_code == 422
+    async def test_duplicate_search_endpoint_removed(self, authed_client):
+        resp = await authed_client.get("/api/v1/papers/search?q=DBMS")
+        assert resp.status_code in (404, 422)
 
     async def test_search_papers_no_auth(self, client):
         """Search is public — unauthenticated requests succeed."""
-        resp = await client.get("/api/v1/papers/search?q=test")
+        resp = await client.get("/api/v1/papers/?q=test")
         assert resp.status_code == 200
 
 
@@ -264,13 +263,9 @@ class TestGetPaper:
         for status_value in ("draft", "archived", "pending", "rejected"):
             for c, label in ((client, "anonymous"), (authed_client, "student")):
                 resp = await c.get(f"/api/v1/papers/?paper_status={status_value}")
-                assert resp.status_code == 200, f"{label} browse {status_value} should not error"
-                papers = resp.json()["papers"]
-                # The lock silently coerces non-approved requests to APPROVED,
-                # so no draft/archived/pending/rejected paper can ever leak.
-                assert all(
-                    str(p.get("status", "")).lower() == "approved" for p in papers
-                ), f"{label} saw non-approved papers when browsing {status_value}"
+                # Honest 403 instead of silently coercing to APPROVED:
+                # non-approved statuses are admin-only, never leaked.
+                assert resp.status_code == 403, f"{label} browse {status_value} must be refused"
 
 
 # ===================================================================

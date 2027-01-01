@@ -1,8 +1,7 @@
 import { Suspense } from 'react';
-import { Outlet, RouterProvider, Navigate, useLocation, createBrowserRouter } from 'react-router-dom';
+import { Outlet, RouterProvider, Navigate, useLocation, createBrowserRouter, Link } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { AcademicProvider } from './contexts/AcademicContext';
-import { IntroExperienceProvider } from './components/intro/IntroExperienceContext';
 
 import FuturisticHeader from './components/FuturisticHeader';
 import Footer from './components/Footer';
@@ -39,9 +38,7 @@ const TermsPage = lazyMotionPage(() => import('./pages/TermsPage'));
 const ReportIssuePage = lazyMotionPage(() => import('./pages/ReportIssuePage'));
 const RepeatedQuestionsPage = lazyWithRetry(() => import('./pages/RepeatedQuestionsPage'));
 const AnalysisPage = lazyMotionPage(() => import('./pages/AnalysisPage'));
-const PracticePage = lazyMotionPage(() => import('./pages/PracticePage'));
 const SearchPage = lazyWithRetry(() => import('./pages/SearchPage'));
-const AnalysisHistoryPage = lazyMotionPage(() => import('./pages/AnalysisHistoryPage'));
 const NotFoundPage = lazyMotionPage(() => import('./pages/NotFoundPage'));
 const CookiePolicyPage = lazyMotionPage(() => import('./pages/CookiePolicyPage'));
 const ErrorPage = lazyMotionPage(() => import('./pages/ErrorPage'));
@@ -124,12 +121,12 @@ const router = createBrowserRouter([
       { path: '/paper/:id', element: pageElement(null, PaperPage) },
       { path: '/repeated-questions', element: pageElement(null, RepeatedQuestionsPage) },
       { path: '/analyze', element: pageElement(null, AnalysisPage) },
-      { path: '/practice', element: pageElement(null, PracticePage) },
+      { path: '/practice', element: <Navigate to="/pyq" replace /> },
       { path: '/search', element: pageElement(null, SearchPage) },
-      { path: '/analysis-history', element: pageElement(null, AnalysisHistoryPage) },
+      { path: '/analysis-history', element: <Navigate to="/repeated-questions?tab=history" replace /> },
       // Upload: admin-only content management. Non-admins are
       // routed to the admin login ("Upload PDF -> Admin Login").
-      { path: '/upload', element: <Navigate to="/my-papers" replace /> },
+      { path: '/upload', element: <Navigate to="/contribute" replace /> },
       { path: '/admin/upload', element: pageElement(AdminRoute, UploadPage) },
       { path: '/ai', element: pageElement(null, AIPage) },
       { path: '/intelligence', element: pageElement(null, QuestionIntelligencePage) },
@@ -148,7 +145,8 @@ const router = createBrowserRouter([
       { path: '/admin/answers', element: pageElement(AdminRoute, AdminAnswersPage) },
       // Public: community uploads need no account; the page
       // tracks anonymous contributions via a stored token.
-      { path: '/my-papers', element: pageElement(null, MySubmissionsPage) },
+      { path: '/contribute', element: pageElement(null, MySubmissionsPage) },
+      { path: '/my-papers', element: <Navigate to="/contribute" replace /> },
       { path: '/profile', element: pageElement(null, ProfilePage) },
       { path: '/saved-papers', element: <Navigate to="/profile?tab=saved" replace /> },
       { path: '/activity', element: <Navigate to="/profile?tab=activity" replace /> },
@@ -159,13 +157,34 @@ const router = createBrowserRouter([
   },
 ]);
 
+const LOCATION_LABELS = {
+  '/faq': 'FAQ', '/contact': 'Contact', '/privacy': 'Privacy Policy',
+  '/terms': 'Terms of Service', '/cookies': 'Cookie Policy',
+  '/accessibility': 'Accessibility', '/acceptable-use': 'Acceptable Use',
+  '/report-issue': 'Report an issue', '/profile': 'Profile',
+  '/analyze': 'Analyze PYQs', '/repeated-questions': 'Repeated questions',
+  '/intelligence': 'Corpus insights',
+};
+
+function LocationCue() {
+  const { pathname } = useLocation();
+  const label = LOCATION_LABELS[pathname.replace(/\/+$/, '')];
+  if (!label) return null;
+  return (
+    <nav aria-label="Breadcrumb" className="location-cue">
+      <Link to="/">Home</Link>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{label}</span>
+    </nav>
+  );
+}
+
 function AppLayout() {
   const { pathname } = useLocation();
   const isAdminLogin = pathname.replace(/\/+$/, '') === '/admin/login';
   return (
     <AuthProvider>
       <AcademicProvider>
-      <IntroExperienceProvider>
       <div className={`App min-h-screen${pathname === '/ai' ? ' App--study-chat' : ''}`} style={{position:"relative",zIndex:10}}>
         <SkipLink />
         {!isAdminLogin && <ScrollProgress />}
@@ -183,6 +202,7 @@ function AppLayout() {
 
         {/* .page-content owns the clearance for the fixed header and the
             floating chat widget (see index.css). */}
+        {!isAdminLogin && <LocationCue />}
         <main id="main-content" className={isAdminLogin ? 'flex-1 relative' : 'page-content flex-1 relative'} tabIndex={-1} style={{ zIndex: 10 }}>
           <Outlet />
         </main>
@@ -204,7 +224,6 @@ function AppLayout() {
           className="sr-only"
         ></div>
       </div>
-      </IntroExperienceProvider>
       </AcademicProvider>
     </AuthProvider>
   );

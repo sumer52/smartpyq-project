@@ -54,6 +54,7 @@ from ..models.paper import PaperStatus, ExamType
 from sqlalchemy.ext.asyncio import AsyncSession
 from ..core.database import get_db
 from ..services.paper_service import PaperService
+from ..services.paper_provenance import is_demo_paper
 from ..services.paper_extraction import extract_text_in_background
 from ..services.approved_index import index_approved_paper
 from app.utils.cache import app_cache
@@ -170,7 +171,8 @@ class PaperResponse(BaseModel):
     created_at: datetime = None
     download_count: int = 0
     file_size: Optional[int] = None
-    
+    is_demo: bool = False
+
 class PaperListResponse(BaseModel):
     """Paginated paper list response"""
     papers: List[PaperResponse]
@@ -273,6 +275,7 @@ def _level_condition(column, value: str):
 
 @router.get("/", response_model=PaperListResponse)
 async def get_papers(
+    request: Request,
     page: int = Query(1, ge=1, description="Page number"),
     per_page: int = Query(20, ge=1, le=100, description="Items per page"),
     subject: Optional[str] = Query(None, description="Filter by subject"),
@@ -292,6 +295,11 @@ async def get_papers(
     paper's own metadata, so a visitor can go straight from a search box to a
     paper instead of navigating a stream tree first.
     """
+    allowed_params = {"page", "per_page", "subject", "university", "stream",
+                      "specialization", "year", "semester", "q", "paper_status"}
+    unknown = set(request.query_params) - allowed_params
+    if unknown:
+        raise HTTPException(status_code=422, detail=f"Unknown query parameter(s): {', '.join(sorted(unknown))}")
     try:
         from sqlalchemy import select, func
         from app.models.paper import Paper as PaperModel
@@ -304,7 +312,7 @@ async def get_papers(
         requester_role = str(getattr(_raw_role, "value", _raw_role) or "").lower()
         is_admin = requester_role in ("admin", "tenant_admin", "super_admin")
         if paper_status != PaperStatus.APPROVED and not is_admin:
-            paper_status = PaperStatus.APPROVED
+            raise HTTPException(status_code=403, detail="Only approved papers are public; other statuses require an admin account.")
         conditions = [PaperModel.status == paper_status]
         if subject:
             conditions.append(PaperModel.subject.ilike(f'%{subject}%'))
@@ -329,6 +337,8 @@ async def get_papers(
                     conditions.append(PaperModel.year == int(term))
                 else:
                     text_terms.append(term)
+            from sqlalchemy import exists as _exists
+            from app.models.question import Question as _Question
             for term in text_terms:
                 like = f'%{term}%'
                 conditions.append(or_(
@@ -338,6 +348,16 @@ async def get_papers(
                     PaperModel.stream.ilike(like),
                     PaperModel.specialization.ilike(like),
                     PaperModel.semester.ilike(like),
+                    PaperModel.extracted_text.ilike(like),
+                    _exists().where(
+                        _Question.paper_id == PaperModel.id,
+                        or_(
+                            _Question.normalized_question_text.ilike(like),
+                            _Question.question_text.ilike(like),
+                            _Question.topic.ilike(like),
+                            _Question.subject.ilike(like),
+                        ),
+                    ),
                 ))
 
         count_q = select(func.count(PaperModel.id)).where(*conditions)
@@ -365,7 +385,8 @@ async def get_papers(
                 uploader_name="Student",
                 created_at=p.created_at,
                 download_count=p.download_count or 0,
-                file_size=p.file_size
+                file_size=p.file_size,
+                is_demo=is_demo_paper(p),
             ))
         
         return PaperListResponse(
@@ -375,8 +396,11 @@ async def get_papers(
             per_page=per_page,
             total_pages=(total + per_page - 1) // per_page
         )
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to retrieve papers: {str(e)}")
+    except HTTPException:
+        raise
+    except Exception:
+        _plog.getLogger(__name__).exception("Failed to retrieve papers")
+        raise HTTPException(status_code=500, detail="Failed to retrieve papers.")
 
 @router.get("/years")
 async def get_available_years(
@@ -417,8 +441,9 @@ async def get_available_years(
             "years": [yc["year"] for yc in year_counts],
             "year_counts": year_counts,
         }
-    except Exception as e:
-        return {"years": [], "year_counts": [], "error": str(e)}
+    except Exception:
+        _plog.getLogger(__name__).exception("Failed to load paper years")
+        raise HTTPException(status_code=500, detail="Failed to load paper years.")
 
 @router.get("/catalog")
 async def get_paper_catalog(db: AsyncSession = Depends(get_db)):
@@ -564,57 +589,6 @@ async def analyze_paper(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to analyze document."
-        )
-
-@router.get("/search")
-async def search_papers(
-    q: Optional[str] = Query(None, min_length=2, description="Search query (optional - returns all if empty)"),
-    page: int = Query(1, ge=1),
-    per_page: int = Query(20, ge=1, le=100),
-    subject: Optional[str] = Query(None),
-    stream: Optional[str] = Query(None),
-    university: Optional[str] = Query(None),
-    year: Optional[int] = Query(None, ge=2000, le=2030),
-    current_user: Optional[User] = Depends(get_current_user_optional),
-    db: AsyncSession = Depends(get_db)
-):
-    """Full-text search papers (public; approved-only for anonymous users)."""
-    try:
-        filters = {
-            "subject": subject,
-            "university": university,
-            "year": year
-        }
-        
-        # Remove None values
-        filters = {k: v for k, v in filters.items() if v is not None}
-        
-        paper_svc = PaperService(db=db)
-        search_request = PaperSearchRequest(
-            query=q,
-            subject=subject,
-            stream=stream,
-            university=university,
-            year=year,
-            tenant_id=None,
-            page=page,
-            limit=per_page
-        )
-        
-        result = await paper_svc.search_papers(
-            search_request=search_request,
-            user=current_user
-        )
-        
-        return result
-        
-    except Exception as e:
-        import traceback
-        _plog.getLogger(__name__).error(f"Search error: {type(e).__name__}")
-        _plog.getLogger(__name__).debug("Traceback omitted")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Search failed."
         )
 
 @router.post("/upload-student", status_code=status.HTTP_201_CREATED)
@@ -1003,6 +977,7 @@ async def get_paper_detail(
             "year": p.year,
             "exam_type": p.exam_type.value if p.exam_type else None,
             "file_size": p.file_size,
+            "is_demo": is_demo_paper(p),
         }
 
     same_subject = (await db.execute(
@@ -1056,6 +1031,7 @@ async def get_paper_detail(
             "year": paper.year,
             "exam_type": paper.exam_type.value if paper.exam_type else "",
             "tags": paper.tags or [],
+            "is_demo": is_demo_paper(paper),
             "file_name": paper.file_name,
             "file_size": paper.file_size,
             "page_count": paper.page_count,
@@ -1482,46 +1458,6 @@ async def download_paper(
         media_type=mime_type,
         filename=f"paper_{paper_id}{ext}"
     )
-
-@router.post("/{paper_id}/stamp", response_model=DownloadUrlResponse, responses={**UNAUTHORIZED, **NOT_FOUND})
-async def stamp_paper(
-    paper_id: int,
-    current_user: User = Depends(get_current_active_user),
-    current_tenant: Tenant = Depends(get_current_tenant),
-    client_ip: str = Depends(get_client_ip),
-    db: AsyncSession = Depends(get_db)
-):
-    """Generate watermarked version of paper
-    
-    Creates a watermarked copy with user information and returns download URL.
-    Used for tracking and preventing unauthorized distribution.
-    """
-    try:
-        paper_svc = PaperService(db=db)
-        result = await paper_svc.stamp_paper(
-            paper_id=paper_id,
-            user_id=current_user.id,
-            tenant_id=current_tenant.id,
-            client_ip=client_ip
-        )
-        
-        return DownloadUrlResponse(**result)
-        
-    except NotFoundError:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Paper not found"
-        )
-    except PermissionError:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Access denied"
-        )
-    except Exception as e:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to generate stamped paper"
-        )
 
 # Admin endpoints
 @router.post("/{paper_id}/publish", responses=PROTECTED_WITH_NOT_FOUND)

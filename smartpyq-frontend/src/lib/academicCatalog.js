@@ -66,7 +66,7 @@ export function academicLabel(resolved) {
 export function scopedStudyPrompt(mode, resolved) {
   const program = [resolved.stream?.name, resolved.specialization?.name, resolved.semester && semesterLabel(resolved.semester.name)].filter(Boolean).join(' ');
   const subject = resolved.subject?.name || '';
-  const action = { plan: 'Plan my exam', analysis: 'Analyze PYQs', practice: 'Practice questions', search: 'Find papers' }[mode];
+  const action = { plan: 'Plan my exam', analysis: 'Analyze PYQs', search: 'Find papers' }[mode];
   if (!action) return '';
   if (!program) return mode === 'plan' ? action : '';
   return [action + ' for', program, subject || (mode === 'plan' ? 'all subjects' : '')].filter(Boolean).join(' ');

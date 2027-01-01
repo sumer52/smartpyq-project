@@ -3,10 +3,12 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Search, FileText, BookOpen, Flame, ExternalLink, ArrowRight, X } from 'lucide-react';
 import api from '../lib/api';
-import GlowEffect from '../components/ui/GlowEffect';
 import { EmptyState, ErrorState, LoadingState } from '../components/feedback/States';
+import MathText from '../components/MathText';
+import DemoBadge from '../components/DemoBadge';
 
-const EXAMPLES = ['DBMS 2023', 'Data Structures', 'Computer Networks', 'Physics'];
+// Only suggest searches that can actually return papers/questions today.
+const EXAMPLES = ['DBMS', 'Mathematics', 'Computer Science'];
 
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -105,7 +107,7 @@ const SearchPage = () => {
           </p>
         </div>
 
-        <GlowEffect className="mb-4" color="rgba(210,187,255,0.12)" size={400}>
+        <div className="mb-4">
           <form onSubmit={submit} role="search" aria-busy={loading}>
             <div className="flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
@@ -114,7 +116,7 @@ const SearchPage = () => {
                   type="search"
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
-                  placeholder="Try “DBMS 2023” or a topic"
+                  placeholder="Try “DBMS” or a topic"
                   aria-label="Search papers and questions"
                   className="w-full bg-white/5 border border-white/10 rounded-xl pl-12 pr-11 py-3.5 sm:py-3 text-white placeholder-gray-500 focus:outline-hidden focus:border-brand-500/50 min-h-[48px] transition-colors"
                 />
@@ -134,8 +136,8 @@ const SearchPage = () => {
               </button>
             </div>
           </form>
-        </GlowEffect>
-        <StudyCallout title="Search in conversation" description="Let the assistant find matching papers and questions, then analyze them or start practice." mode="search" prompt={q ? "Find " + q : ""} label="Search in AI chat" />
+        </div>
+        <StudyCallout title="Search in conversation" description="Let the assistant find matching papers and questions, then analyze them." mode="search" prompt={q ? "Find " + q : ""} label="Search in AI chat" />
 
         {error && (
           <ErrorState
@@ -187,17 +189,17 @@ const SearchPage = () => {
                         key={paper.id}
 
 
-                        className="bg-white/5 backdrop-blur-sm rounded-xl border border-white/10 p-4 hover:border-brand-500/30 transition-colors"
+                        className="bg-white/5 rounded-xl border border-white/10 p-3 hover:border-brand-500/30 transition-colors"
                       >
                         <h3 className="text-white font-semibold leading-snug mb-1">
-                          <Highlight text={paper.title} terms={terms} />
+                          <Highlight text={paper.title} terms={terms} /> <DemoBadge paper={paper} />
                         </h3>
                         {paper.snippet && paper.snippet !== paper.title && (
-                          <p className="text-sm text-gray-400 leading-relaxed mb-3 line-clamp-2">
-                            <Highlight text={paper.snippet} terms={terms} />
+                          <p className="text-sm text-gray-400 leading-relaxed mb-2 line-clamp-2">
+                            <MathText text={paper.snippet} highlightTerms={terms} />
                           </p>
                         )}
-                        <div className="flex flex-wrap items-center gap-2 mb-3">
+                        <div className="flex flex-wrap items-center gap-2 mb-2">
                           {meta.map((item) => (
                             <span key={item} className="bg-white/10 text-gray-300 text-xs px-2 py-1 rounded-full">{item}</span>
                           ))}
@@ -206,7 +208,7 @@ const SearchPage = () => {
                           <Link to={paper.href} className="btn btn-sm btn-primary">
                             <ExternalLink className="h-4 w-4" aria-hidden="true" /> View paper
                           </Link>
-                          <Link to={`/analyze?papers=${paper.id}`} className="btn btn-sm btn-secondary">
+                          <Link to="/analyze" state={{ paperIds: [paper.id] }} className="btn btn-sm btn-secondary">
                             <Flame className="h-4 w-4" aria-hidden="true" /> Analyze
                           </Link>
                         </div>
@@ -231,10 +233,10 @@ const SearchPage = () => {
                       key={item.id}
 
 
-                      className="bg-white/5 backdrop-blur-sm rounded-xl border border-white/10 p-4"
+                      className="bg-white/5 rounded-xl border border-white/10 p-3"
                     >
                       <p className="text-white text-sm leading-relaxed mb-2">
-                        <Highlight text={item.snippet} terms={terms} />
+                        <MathText text={item.snippet} highlightTerms={terms} /> <DemoBadge paper={item} />
                       </p>
                       <div className="flex flex-wrap items-center gap-2 mb-3">
                         {item.subject && <span className="bg-brand-500/20 text-brand-400 text-xs px-2 py-1 rounded-full">{item.subject}</span>}
@@ -264,9 +266,9 @@ const SearchPage = () => {
               <EmptyState
                 icon={Search}
                 title="No papers or questions matched"
-                message={'Try fewer words, a subject name, or a year on its own — for example “Physics” or “2024”. ' +
+                message={'Try fewer words or a subject name — for example “DBMS” or “Mathematics”. ' +
                   'We have recorded this search so the missing content can be added.'}
-                action={<Link to="/pyq" className="btn btn-secondary">Browse the PYQ Hub</Link>}
+                action={<Link to="/pyq" className="btn btn-secondary">Browse papers</Link>}
               />
             )}
           </div>
@@ -274,7 +276,7 @@ const SearchPage = () => {
 
         {/* Initial state */}
         {!loading && !results && !error && (
-          <div className="text-center py-12">
+          <div className="text-center py-8">
             <p className="text-gray-400 text-sm mb-6">Search across every published paper and its extracted questions.</p>
             <div className="flex flex-wrap justify-center gap-2">
               {EXAMPLES.map((example) => (
@@ -286,19 +288,6 @@ const SearchPage = () => {
                 >
                   {example}
                 </button>
-              ))}
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl mx-auto mt-10">
-              {[
-                { icon: FileText, title: 'Papers', desc: 'Full papers with a link straight to them', color: 'text-accent-400', bg: 'bg-accent-500/10' },
-                { icon: BookOpen, title: 'Questions', desc: 'Individual questions with the paper they came from', color: 'text-brand-400', bg: 'bg-brand-500/10' },
-                { icon: Flame, title: 'Repeats', desc: 'Questions asked across several years are ranked higher', color: 'text-orange-400', bg: 'bg-orange-500/10' },
-              ].map((item) => (
-                <div key={item.title} className={`p-4 rounded-xl border border-white/5 ${item.bg}`}>
-                  <item.icon className={`h-6 w-6 ${item.color} mx-auto mb-2`} aria-hidden="true" />
-                  <h4 className="text-sm font-medium text-white mb-1">{item.title}</h4>
-                  <p className="text-xs text-gray-400">{item.desc}</p>
-                </div>
               ))}
             </div>
           </div>

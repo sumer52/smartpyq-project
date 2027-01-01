@@ -35,9 +35,10 @@ services:
         value: https://smartpyq-project.vercel.app
       - key: FRONTEND_URL
         value: https://smartpyq-project.vercel.app
-      # Public demo login (demo@smartpyq.com / demo123); set to false to disable
+      # Demo student account is OFF in production. Demo papers are kept
+      # and labelled in the UI; no public demo login is seeded.
       - key: ENABLE_DEMO_ACCOUNT
-        value: "true"
+        value: "false"
       # Supabase (private file storage) — secrets set in Render dashboard
       - key: SUPABASE_URL
         sync: false

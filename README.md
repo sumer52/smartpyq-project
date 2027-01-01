@@ -29,7 +29,6 @@ The homepage prioritizes course browsing and search on phones, with a two-column
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Node](https://img.shields.io/badge/node-18%2B-green)
 ![React](https://img.shields.io/badge/react-18-61dafb)
-![License](https://img.shields.io/badge/license-MIT-yellow)
 
 **Smart PYQ** is an intelligent previous-year question paper (PYQ) platform for Osmania University. Students browse, upload, search, and download past exam papers organized by course, semester, and subject — and then go further: an AI engine extracts the actual questions from each paper, classifies them by topic and type, finds questions that repeat across years, ranks the most important topics, and helps students practice what matters.
 
@@ -37,22 +36,22 @@ The student platform is **public and account-free**: no login is needed to brows
 
 ## Supported Courses
 
-- 🎓 B.Com
-- 🎓 B.Sc
-- 🎓 BCA
-- 🎓 BBA
+Osmania University undergraduate courses (B.Sc, B.Com, BCA, BBA) are in the
+catalog. Coverage is still growing: courses/subjects without papers yet are
+shown as "Coming soon" in the library instead of empty drill-downs. Papers
+marked "Demo paper" in the UI are samples for trying the site, not real
+Osmania papers.
 
 ## Application Flow
 
 ```mermaid
 flowchart TD
     U[Visitor] --> LP[Landing / Home Page]
-    LP --> NAV[Navigation: Home, PYQ Hub, Search, Practice, AI]
-    NAV --> PYQ[PYQ Hub]
+    LP --> NAV[Navigation: Home, PYQ Library, Repeated Questions, Search, AI Assistant, Contribute]
+    NAV --> PYQ[PYQ Library]
     PYQ --> DRILL[Stream → Specialization → Semester → Subject → Year]
     DRILL --> PAPER[Papers: View, Download, Analyze]
     PAPER --> ANALYZE[Paper Analysis: priority tiers, repeated questions, topic frequency, year-wise trends]
-    ANALYZE --> PRACTICE[Exam Practice Mode: questions with teacher answers]
     U --> UPLOAD[Student Upload → Admin Verification → Published to Hub]
     U --> SEARCH[Search papers & extracted questions]
     ADMIN[Admin] --> ALOGIN[Admin Login]
@@ -61,16 +60,16 @@ flowchart TD
 
 ## Features
 
-- **PYQ Hub** — Browse previous-year papers by Stream → Specialization → Semester → Subject → Year. Students can also upload papers themselves (see below).
+- **PYQ Library** — Browse previous-year papers by Stream → Specialization → Semester → Subject → Year. Students can also upload papers themselves (see below).
 - **Paper Analysis** — A real data pipeline: reads the PDF (or OCRs an uploaded photo), extracts each question with part/section, marks, type, and topic, then computes priority tiers (🔥 A / B / C from repetition × marks), repeated questions with per-year variants, topic frequency, marks weightage, year-wise breakdowns, exam focus, and a filterable Question Explorer. Single-paper analyses clearly show that repetition insights need multiple papers.
 - **Standard paper pattern** — The platform understands the common university pattern out of the box: **Part A: 8 × 4 = 32 marks (short answers)** + **Part B: 6 × 8 = 48 marks (long answers), 80 marks total**. Uploaded papers with part headers get their sections and per-question marks detected automatically; the upload wizard offers a one-click "apply standard pattern" helper. Questions carry only **4 or 8 marks** — there are no 12-mark questions; the engine reads whatever scheme each paper declares. See [the pattern reference](docs/QUESTION_PAPER_PATTERN.md).
-- **Exam Practice Mode** — Practice with questions extracted from actual papers. Each question can carry a **teacher answer in its original format**: formatted text, an image (with zoom lightbox), or a PDF document (inline preview + open-in-new-tab). Answers are never converted to text — students study from exactly what the teacher provided. Read-only for students; managed by admins.
-- **Student Paper Upload + Verification** — Students upload their own PYQ papers through a guided wizard; submissions enter an admin verification queue (with automatic duplicate detection) and only become public after approval. Students track their submission status on a "My Submissions" page. A pre-upload gate rejects files with no readable text (photos of signatures, blank pages, or unreadable scans) with a clear error message; disable it with `UPLOAD_TEXT_CHECK=false`.
+- **AI Assistant** — chat with evidence-based structured components (repeated-question tables, topic weightage charts, revision checklists, labelled AI practice predictions) built only from the approved paper corpus.
+- **Student Paper Upload + Verification** — Students upload their own PYQ papers through a guided wizard; submissions enter an admin verification queue (with automatic duplicate detection) and only become public after approval. Students track their submission status under "My contributions" on the Contribute page. A pre-upload gate rejects files with no readable text (photos of signatures, blank pages, or unreadable scans) with a clear error message; disable it with `UPLOAD_TEXT_CHECK=false`.
 - **Repeated Questions** — See which questions and topics recur across exam years, with per-year evidence.
 - **AI Study Assistant** — Chat assistant for concepts, programming, and exam strategy.
 - **Search** — Full-text search across papers and extracted questions.
 - **Admin Panel** — Admin-only: verify/reject student submissions, approve uploads, manage teacher answers per question.
-- **Demo Mode** — Optional seeded demo data (papers, questions, teacher answers) for development and demos, controlled by `ENABLE_DEMO_ACCOUNT`.
+- **Demo papers** — Optional seeded sample papers for development, always labelled "Demo paper" in the UI. There is no public demo login: the demo account is off in production (`ENABLE_DEMO_ACCOUNT=false` in `render.yaml`) and its password, when used in development, comes from the `DEMO_ACCOUNT_PASSWORD` environment variable.
 
 ## Technology Stack
 
@@ -96,7 +95,7 @@ smartpyq/
 │   └── utils/                 # answer storage, email, AI clients, Supabase client
 ├── smartpyq-frontend/         # React + Vite SPA
 │   ├── src/
-│   │   ├── pages/             # Home, PYQ, Analyze, Practice, Search, MySubmissions, admin/...
+│   │   ├── pages/             # Home, PYQ, Analyze, Repeated, Search, AI, Contribute, admin/...
 │   │   ├── components/        # Header, Footer, PYQNavigator, UploadStepper, AnswerView, ui kit
 │   │   ├── contexts/          # Auth (public + admin sessions)
 │   │   ├── lib/               # API client, cn() utility
@@ -137,7 +136,7 @@ python -m app.scripts.seed_demo_papers    # 3 approved demo papers (2023-2025, s
 python -m app.scripts.seed_demo_answers   # text/image/PDF teacher answers for practice mode
 ```
 
-Requires `ENABLE_DEMO_ACCOUNT=1`. Demo papers include repeated questions across years and a reworded variant so the analysis engine has something real to detect.
+Requires `ENABLE_DEMO_ACCOUNT=true` and `DEMO_ACCOUNT_PASSWORD` (12+ characters) in the environment — never commit a demo password. Demo papers include repeated questions across years and a reworded variant so the analysis engine has something real to detect.
 
 ## Development
 
@@ -152,7 +151,7 @@ cd smartpyq-frontend && npm run dev
 Or run `start.bat` on Windows to launch both.
 
 **Demo access:** development-only seed accounts are configured through the local ignored environment. Do not publish or reuse shared demo credentials.
-**Admin login** (`/admin/login`, reached via footer → Admin Login or the Upload page): requires an admin account — set `ADMIN_EMAIL` + `ADMIN_PASSWORD` before seeding, or promote a user in the database.
+**Admin login** (`/admin/login`, reached via the small Admin link in the footer): requires an admin account — set `ADMIN_EMAIL` + `ADMIN_PASSWORD` before seeding, or promote a user in the database.
 
 ## Testing
 
@@ -160,14 +159,13 @@ Or run `start.bat` on Windows to launch both.
 # Backend test suite (pytest)
 python -m pytest -q
 
-# Frontend: no unit-test harness is configured; quality gates are ESLint,
-# the production build, and the manual flow below.
-cd smartpyq-frontend && npm run build
+# Frontend unit tests (node:test) + production build
+cd smartpyq-frontend && npm test && npm run build
 ```
 
-Verified main flows (live UI): PYQ Hub drill-down to papers, multi-year paper analysis (priority tiers, repeated questions, question explorer), exam practice with text/image/PDF answers, student upload → admin verification, search, and AI chat.
+Verified main flows (live UI): PYQ Library drill-down to papers, multi-year paper analysis (priority tiers, repeated questions, question explorer), exam practice with text/image/PDF answers, student upload → admin verification, search, and AI chat.
 
-**Current result:** `393 passed, 4 skipped` (backend, including under CI's `ENV=test`), frontend `npm run build` succeeds.
+**Current result:** `579 passed, 1 skipped` (backend, 2027-01-01 fix branch), frontend `npm test` 16 passed and `npm run build` succeeds.
 
 ## Production Build
 
@@ -236,7 +234,7 @@ See `.env.example` for the full template.
 
 ## License
 
-MIT License — see [LICENSE](LICENSE) for details.
+No license file is included yet; all rights reserved by the project owner.
 
 ### Guided academic study workflow
 

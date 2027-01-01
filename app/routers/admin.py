@@ -638,8 +638,10 @@ async def get_system_stats(
             select(func.coalesce(func.sum(Paper.download_count), 0))
         )).scalar() or 0
 
-        # TODO: Calculate storage usage from file storage service
-        storage_used_gb = 0.0  # Placeholder
+        storage_bytes = (await db.execute(
+            select(func.coalesce(func.sum(Paper.file_size), 0))
+        )).scalar() or 0
+        storage_used_gb = round(storage_bytes / (1024 ** 3), 4)
         
         return SystemStatsResponse(
             total_users=total_users,
@@ -664,32 +666,18 @@ async def get_system_stats(
 
 @router.get("/health", responses=PROTECTED)
 async def health_check(
-    current_user: User = Depends(require_roles(["admin"]))
+    current_user: User = Depends(require_roles(["admin"])),
+    db: AsyncSession = Depends(get_db),
 ):
-    """System health check (admin only)
-    
-    Returns system health status and component availability.
-    """
+    """System health check (admin only): real DB probe, honest unknowns."""
+    from sqlalchemy import text as _text
     try:
-        # TODO: Implement actual health checks for:
-        # - Database connectivity
-        # - Redis connectivity
-        # - File storage availability
-        # - External API status (Gemini, etc.)
-        
-        return {
-            "status": "healthy",
-            "timestamp": datetime.utcnow(),
-            "components": {
-                "database": "healthy",
-                "redis": "healthy",
-                "storage": "healthy",
-                "ai_service": "healthy"
-            }
-        }
-        
-    except Exception as e:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Health check failed"
-        )
+        await db.execute(_text("SELECT 1"))
+        database = "healthy"
+    except Exception:
+        database = "unhealthy"
+    return {
+        "status": "healthy" if database == "healthy" else "degraded",
+        "timestamp": datetime.utcnow(),
+        "components": {"database": database},
+    }

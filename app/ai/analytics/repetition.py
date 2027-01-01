@@ -21,6 +21,19 @@ from app.ai.normalization.core import command_verb, normalize_text
 
 MAX_CORPUS_QUESTIONS = 600
 
+# Short TTL corpus cache: the corpus/index were rebuilt from the DB on
+# every AI request, which made /ai/ask crawl on the free worker. 60s keeps
+# answers fresh enough (new approvals appear within a minute) while repeat
+# requests reuse the loaded rows. Keyed by DB bind so tests/other engines
+# never share a corpus.
+import time as _time
+_CORPUS_CACHE: dict = {}
+CORPUS_CACHE_TTL = 60.0
+
+
+def clear_corpus_cache() -> None:
+    _CORPUS_CACHE.clear()
+
 
 @dataclass
 class CorpusQuestion:
@@ -36,6 +49,7 @@ class CorpusQuestion:
     section: Optional[str] = None
     marks: Optional[int] = None
     topic: Optional[str] = None
+    is_demo: bool = False
 
     @property
     def normalized(self) -> str:
@@ -55,6 +69,7 @@ class CorpusQuestion:
             "section": self.section,
             "marks": self.marks,
             "topic": self.topic,
+            "is_demo": self.is_demo,
             "needs_visual_review": False,
         }
 
@@ -77,9 +92,26 @@ async def load_corpus(
     years: Optional[Sequence[int]] = None,
     paper_ids: Optional[Sequence[int]] = None,
 ) -> Corpus:
-    """Load approved-paper questions for the AI views."""
+    """Load approved-paper questions for the AI views (60s TTL cache)."""
+    cache_key = (
+        id(db.get_bind()) if hasattr(db, "get_bind") else None,
+        (subject or "").strip().lower(), (semester or "").strip().lower(),
+        tuple(sorted(years or [])), tuple(sorted(paper_ids or [])),
+    )
+    hit = _CORPUS_CACHE.get(cache_key)
+    if hit and _time.monotonic() - hit[0] < CORPUS_CACHE_TTL:
+        return hit[1]
+    corpus = await _load_corpus_uncached(db, subject, semester, years, paper_ids)
+    if len(_CORPUS_CACHE) > 64:
+        _CORPUS_CACHE.clear()
+    _CORPUS_CACHE[cache_key] = (_time.monotonic(), corpus)
+    return corpus
+
+
+async def _load_corpus_uncached(db, subject=None, semester=None, years=None, paper_ids=None) -> Corpus:
     from app.models.paper import Paper, PaperStatus
     from app.models.question import Question
+    from app.services.paper_provenance import is_demo_paper
 
     conditions = [Paper.status == PaperStatus.APPROVED]
     if subject:
@@ -121,6 +153,7 @@ async def load_corpus(
                 section=question.section,
                 marks=question.marks,
                 topic=question.topic,
+                is_demo=is_demo_paper(paper),
             )
         )
 
@@ -143,6 +176,7 @@ def corpus_documents(corpus: Corpus) -> List[dict]:
             "section": q.section,
             "marks": q.marks,
             "topic": q.topic,
+            "is_demo": q.is_demo,
         }
         for q in corpus.questions
     ]
@@ -186,6 +220,7 @@ def repeat_groups(corpus: Corpus) -> List[dict]:
             source = by_id.get(member["question_id"])
             member["paper_id"] = source.paper_id if source else None
             member["paper_title"] = source.paper_title if source else None
+            member["is_demo"] = source.is_demo if source else False
         payload["coverage_note"] = (
             "Based on available and verified question papers "
             f"({corpus.papers_total} paper{'s' if corpus.papers_total != 1 else ''}). "

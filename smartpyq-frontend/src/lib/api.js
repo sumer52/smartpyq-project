@@ -2,8 +2,6 @@
 // Backend origin comes from the single config module (backendUrl.js).
 import { BACKEND_URL, isBackendConfigured, MISSING_BACKEND_URL_MESSAGE } from './backendUrl';
 
-import { recordChatPractice } from './practiceHistory';
-import { isDemoSessionActive, attachDemoBackendSession } from './demoSession';
 
 // Typed failure for API calls in a misconfigured production build: callers
 // already handle thrown ApiErrors, so data pages render their error states
@@ -201,21 +199,6 @@ class ApiClient {
       config.headers = headers;
     }
 
-    // A demo session silently attaches the real backend demo account so feature
-    // pages (PYQ Hub, Upload, Analysis, Practice) can load actual data. This is a
-    // no-op when no demo session is active or the backend is unreachable.
-    if (isDemoSessionActive() && !localStorage.getItem('auth_token') && !localStorage.getItem('authToken')) {
-      await attachDemoBackendSession();
-      const token = localStorage.getItem('auth_token') || localStorage.getItem('authToken');
-      if (options.headers) {
-        config.headers = token && !options.headers.Authorization
-          ? { ...options.headers, Authorization: `Bearer ${token}` }
-          : options.headers;
-      } else {
-        config.headers = this.getAuthHeaders();
-      }
-    }
-
     // One deadline covers the request and any single 401 retry below.
     const controller = new AbortController();
     let timedOut = false;
@@ -256,11 +239,6 @@ class ApiClient {
               config.headers = { ...config.headers, Authorization: `Bearer ${newToken}` };
               const retryResponse = await fetch(url, config);
               if (retryResponse.ok) return await retryResponse.json();
-            }
-            // Demo sessions are never force-logged-out here: when the backend is
-            // unreachable (or rejects the demo account) the caller handles it.
-            if (isDemoSessionActive()) {
-              throw new UnauthorizedError(errorMessage, errorData);
             }
             // If refresh failed or no refresh token, clear auth
             this.clearAuth();
@@ -346,12 +324,6 @@ class ApiClient {
     return this.request(`/api/v1/papers/?${queryString}`, options);
   }
 
-  async searchPapers(query = '', filters = {}) {
-    const params = { q: query, ...filters };
-    const queryString = new URLSearchParams(params).toString();
-    return this.request(`/api/v1/papers/?${queryString}`);
-  }
-
   async getPaperById(id) {
     return this.request(`/api/v1/papers/${id}`);
   }
@@ -397,14 +369,6 @@ class ApiClient {
     return { success: true, filename };
   }
 
-  async stampPaper(id, watermarkData) {
-    // TODO: Implement actual watermark stamping
-    return this.request(`/api/v1/papers/${id}/stamp`, {
-      method: 'POST',
-      body: JSON.stringify(watermarkData)
-    });
-  }
-
   async analyzePaper(formData) {
     const token = localStorage.getItem('auth_token') || localStorage.getItem('authToken');
     const headers = token ? { Authorization: `Bearer ${token}` } : {};
@@ -427,18 +391,6 @@ class ApiClient {
     });
   }
 
-  async sendChatMessage(message, sessionId) {
-    // TODO: Implement actual chat API
-    return this.request('/api/v1/chat', {
-      method: 'POST',
-      body: JSON.stringify({ message, session_id: sessionId })
-    });
-  }
-
-  // One-shot AI answer for the /ai page (public endpoint, no auth needed).
-  // Routed through request() so it inherits the abort deadline: a backend that
-  // accepts the connection and never answers must reject, not hang forever.
-  // Generation is slower than a list call, so it gets a longer (90s) budget.
   async simpleChat(prompt, sessionId, options = {}) {
     return this.request('/api/v1/chat/simple', {
       method: 'POST',
@@ -572,22 +524,11 @@ class ApiClient {
   }
 
 
-  async startPractice(questionId) {
-    const params = new URLSearchParams({ question_id: questionId });
-    return this.request('/api/v1/analysis/practice?' + params.toString(), { method: 'POST' });
-  }
 
-  async updatePractice(attemptId, status) {
-    const params = new URLSearchParams({ new_status: status });
-    return this.request(`/api/v1/analysis/practice/${attemptId}?${params}`, { method: 'PUT' });
-  }
 
-  async getPracticeHistory() {
-    return this.request('/api/v1/analysis/practice/history');
-  }
 
   // ------------------------------------------------------------------
-  // Teacher answers (Exam Practice Mode)
+  // Teacher answers (admin-managed; kept for existing answer data)
   // ------------------------------------------------------------------
 
   async saveQuestionAnswer(questionId, formData) {
@@ -751,6 +692,14 @@ class ApiClient {
     });
   }
 
+  async aiStructured(body, options = {}) {
+    return this.request('/api/v1/ai/structured', {
+      method: 'POST',
+      body: JSON.stringify(body),
+      ...options,
+    });
+  }
+
   async aiAsk(body) {
     return this.request('/api/v1/ai/ask', {
       method: 'POST',
@@ -784,12 +733,9 @@ export const apiClient = api; // Alias for compatibility
 export const {
   getFeatures,
   getPapers,
-  searchPapers,
   getPaperById,
   authorizePaperDownload,
-  stampPaper,
   uploadPaper,
-  sendChatMessage,
 } = api;
 
 export default api;
@@ -835,16 +781,3 @@ export async function downloadStudyPdf(messages) {
 }
 
 
-// Chat practice uses the same account history as PracticePage. Guests keep
-// their session progress in chat; an unavailable sync never blocks the quiz.
-export async function syncChatPractice(state, previous, query) {
-  if (!apiClient.isAuthenticated()) { recordChatPractice(state, previous, query); return; }
-  const id = state?.last_attempt_id;
-  if (!id?.startsWith('db:') || id !== previous?.practice_id || !apiClient.isAuthenticated()) return;
-  try {
-    const attempt = await apiClient.startPractice(Number(id.slice(3)));
-    if (state.last_attempt_status === 'reviewed' && attempt?.id) {
-      await apiClient.updatePractice(attempt.id, 'reviewed');
-    }
-  } catch { /* account sync is best-effort */ }
-}

@@ -1,4 +1,6 @@
-import { paperStudyPrompt } from '../lib/studyLinks';
+import { paperStudyLabel } from '../lib/studyLinks';
+import MathText from '../components/MathText';
+import DemoBadge, { isDemoPaper } from '../components/DemoBadge';
 import StudyCallout from '../components/chat/StudyCallout';
 import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
@@ -6,13 +8,12 @@ import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft, BookOpen, Bookmark, BookmarkCheck, Calendar, CheckCircle2,
   ChevronRight, Download, ExternalLink, FileText, Flame, Flag,
-  GraduationCap, Loader2, Search, Target,
+  GraduationCap, Loader2, Search,
 } from 'lucide-react';
 import api from '../lib/api';
 import { isPaperSaved, toggleSavedPaper } from '../lib/savedPapers';
 import { BACKEND_URL } from '../lib/backendUrl';
 import { usePageMeta } from '../lib/seo';
-import GlowEffect from '../components/ui/GlowEffect';
 import MagneticButton from '../components/ui/MagneticButton';
 
 const prettySemester = (name) => {
@@ -186,7 +187,6 @@ const PaperPage = () => {
   }
 
   const pdfUrl = `${BACKEND_URL}/api/v1/papers/${paper.id}/download`;
-  const analyzeUrl = `/analyze?papers=${paper.id}`;
   const subjectSearchUrl = `/search?q=${encodeURIComponent(paper.subject || '')}`;
 
   return (
@@ -221,7 +221,8 @@ const PaperPage = () => {
           animate={{ opacity: 1, y: 0 }}
           className="mb-8"
         >
-          <h1 className="text-2xl sm:text-3xl font-bold text-white leading-tight mb-3">{paper.title}</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-white leading-tight mb-3">{paper.title} <DemoBadge paper={paper} /></h1>
+          {isDemoPaper(paper) && <p role="note" className="text-sm text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 mb-4">This is a demo paper — a sample kept for trying the site. It is not a real Osmania University paper.</p>}
 
           <div className="flex flex-wrap items-center gap-2 mb-4">
             {paperMeta.map((item) => (
@@ -237,8 +238,8 @@ const PaperPage = () => {
           </p>
         </motion.header>
 
-        <StudyCallout title="Study this paper with AI" description="Analyze this exact paper, then ask for practice questions or explanations." mode="analysis" prompt={paperStudyPrompt("Analyze", [paper.id])} label="Analyze in AI chat" />
-        <GlowEffect className="mb-8" color="rgba(210,187,255,0.12)" size={420}>
+        <StudyCallout title="Study this paper with AI" description="Analyze this exact paper, then ask for explanations." mode="analysis" paperIds={[paper.id]} prompt={paperStudyLabel("Analyze", paper)} label="Analyze in AI chat" />
+        <div className="mb-8">
           <div className="bg-white/5 border border-white/10 rounded-2xl p-4 flex flex-col sm:flex-row gap-3 sm:items-center">
             <div className="flex-1 text-sm text-gray-400">
               {paper.description || 'The full question paper is available as a PDF — free, no sign-in required.'}
@@ -270,18 +271,11 @@ const PaperPage = () => {
               {actionError}
             </p>
           )}
-        </GlowEffect>
+        </div>
 
         {/* Actions that turn this paper into study material */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-10">
-          <Link to={`/practice?papers=${paper.id}`} className="bg-white/5 border border-white/10 rounded-xl p-4 hover:border-brand-500/40 transition-colors flex items-start gap-3">
-            <Target className="h-5 w-5 text-green-400 mt-0.5 shrink-0" aria-hidden="true" />
-            <span>
-              <span className="block text-white font-medium">Practise this paper</span>
-              <span className="block text-xs text-gray-400">Answer its extracted questions.</span>
-            </span>
-          </Link>
-          <Link to={analyzeUrl} className="bg-white/5 border border-white/10 rounded-xl p-4 hover:border-brand-500/40 transition-colors flex items-start gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-10">
+          <Link to="/analyze" state={{ paperIds: [paper.id] }} className="bg-white/5 border border-white/10 rounded-xl p-4 hover:border-brand-500/40 transition-colors flex items-start gap-3">
             <Flame className="h-5 w-5 text-orange-400 mt-0.5 shrink-0" aria-hidden="true" />
             <span>
               <span className="block text-white font-medium">Analyze this paper</span>
@@ -316,7 +310,7 @@ const PaperPage = () => {
             <div className="bg-white/5 border border-white/10 rounded-xl p-5 text-sm text-gray-400">
               The questions inside this paper haven&apos;t been extracted yet. The PDF is still
               available above, and you can{' '}
-              <Link to={analyzeUrl} className="text-brand-300 hover:text-brand-200 underline">run an analysis</Link>{' '}
+              <Link to="/analyze" state={{ paperIds: [paper.id] }} className="text-brand-300 hover:text-brand-200 underline">run an analysis</Link>{' '}
               to pull out its topics.
             </div>
           ) : (
@@ -329,7 +323,7 @@ const PaperPage = () => {
                     </span>
                     <div className="min-w-0">
                       <p className="text-sm text-gray-100 leading-relaxed whitespace-pre-line">
-                        {question.text}
+                        <MathText text={question.text} />
                       </p>
                       <div className="flex flex-wrap items-center gap-2 mt-2">
                         {question.section && (
@@ -372,7 +366,7 @@ const PaperPage = () => {
                   className="group bg-white/5 border border-white/10 rounded-xl p-4 hover:border-brand-500/40 transition-colors"
                 >
                   <p className="text-white text-sm font-medium leading-snug line-clamp-2 group-hover:text-brand-300 transition-colors mb-2">
-                    {item.title}
+                    {item.title} <DemoBadge paper={item} />
                   </p>
                   <div className="flex flex-wrap items-center gap-2 text-xs text-gray-400">
                     {item.subject && <span>{item.subject}</span>}

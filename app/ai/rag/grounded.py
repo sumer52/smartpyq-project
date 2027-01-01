@@ -72,6 +72,7 @@ def ask_grounded(
     question: str,
     papers_analyzed: int = 0,
     k: int = 5,
+    index=None,
 ) -> GroundedAnswer:
     """Retrieve evidence and answer extractively, or abstain."""
     query = (question or "").strip()
@@ -83,7 +84,7 @@ def ask_grounded(
         )
 
     by_id = {str(d.get("question_id")): d for d in documents}
-    index = HybridIndex(documents)
+    index = index or HybridIndex(documents)
     lexical = index.keyword.search(query, k)
     dense = index.semantic.search(query, max(k, 10))
 

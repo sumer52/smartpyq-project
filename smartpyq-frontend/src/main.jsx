@@ -54,48 +54,8 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   });
 }
 
-// app:ready handshake — reveal the app over the static splash.
-//
-// The splash is a full-screen, click-blocking overlay at z-index 9999, so it
-// MUST always be lifted. Two rAFs guarantee the first commit has painted
-// before [data-app-ready] flips (no flash of empty page), but rAF does not
-// fire at all in a background/hidden tab and can be throttled — which used to
-// leave the splash on screen forever, blocking every click on the site
-// underneath. So: reveal on paint when visible, plus a hard deadline and a
-// visibility-change fallback.
-let appRevealed = false;
-const reveal = () => {
-  if (appRevealed) return;
-  appRevealed = true;
-  document.documentElement.setAttribute('data-app-ready', '');
-  document.getElementById('splash')?.remove();
-};
-
-const revealApp = () => {
-  if (document.hidden) {
-    reveal();
-    return;
-  }
-  requestAnimationFrame(() => requestAnimationFrame(reveal));
-  // Deadline: never let a throttled frame callback keep the splash up.
-  setTimeout(reveal, 1200);
-};
-
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) reveal();
-});
-
-try {
-  ReactDOM.createRoot(document.getElementById('root')).render(
-    <React.StrictMode>
-      <App />
-    </React.StrictMode>,
-  );
-} finally {
-  // Always lift the splash, even when a page throws during the first render:
-  // the route error boundary still renders a usable page underneath, and the
-  // splash would otherwise stay on top of it at z-index 9999. (In development
-  // React re-throws a caught render error out of render(), which used to skip
-  // the reveal entirely.)
-  revealApp();
-}
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>,
+);

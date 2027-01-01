@@ -1,4 +1,5 @@
 import StudyCallout from './chat/StudyCallout';
+import DemoBadge from './DemoBadge';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Search, BookOpen, Calendar, GraduationCap, FileText, Download, Eye, Flame, CheckSquare, Loader2, X } from 'lucide-react';
@@ -28,7 +29,11 @@ const PARAM_KEYS = ['q', 'stream', 'specialization', 'semester', 'subject', 'yea
 // "bsc"/"sem3", while the database stores "B.Sc"/"sem3".
 const slug = levelKey;
 
-const displayName = (name, fallback = 'Unspecified') => (name && name.trim() ? name : fallback);
+// Papers whose specialization was never recorded are labelled honestly
+// instead of pretending they belong to a named specialization.
+const displayName = (name, fallback = 'Not recorded') =>
+  (name && name.trim() && name.trim().toLowerCase() !== 'unspecified' ? name : fallback);
+const specName = (name) => displayName(name, 'Specialization not recorded');
 
 const prettySemester = (name) => {
   const match = /^sem(?:ester)?\s*(\d+)$/i.exec(name || '');
@@ -255,9 +260,9 @@ const PYQNavigator = () => {
   const handleSearch = (e) => {
     e?.preventDefault();
     const next = queryDraft.trim();
-    // A search is global: start from a clean URL so results can't be
-    // silently narrowed by filters left over from browsing.
-    setSearchParams(next ? { q: next } : {});
+    // One search behaviour everywhere: the Search page searches papers and
+    // questions together. (Old /pyq?q= links still resolve below.)
+    navigate(next ? `/search?q=${encodeURIComponent(next)}` : '/search');
   };
 
   const handleReset = () => { setSearchParams({}); setSelectedYears([]); setAnalyzeError(''); };
@@ -290,8 +295,9 @@ const PYQNavigator = () => {
         return;
       }
       if (ids.length > 6) { setAnalyzeError('Choose years containing at most six papers, or open a paper individually.'); return; }
-      navigate(`/analyze?papers=${ids.join(',')}`, {
+      navigate('/analyze', {
         state: {
+          paperIds: ids,
           context: {
             stream: stream?.name,
             spec: specialization?.name,
@@ -317,7 +323,7 @@ const PYQNavigator = () => {
     const trail = [{ label: 'Papers', onClick: handleReset }];
     if (level === 'search') trail.push({ label: `Search: ${q}`, onClick: null });
     if (stream) trail.push({ label: displayName(stream.name), onClick: () => setParam({ stream: stream.name }, { clearDeeper: true }) });
-    if (specialization) trail.push({ label: displayName(specialization.name), onClick: () => setParam({ specialization: specialization.name }, { clearDeeper: true }) });
+    if (specialization) trail.push({ label: specName(specialization.name), onClick: () => setParam({ specialization: specialization.name }, { clearDeeper: true }) });
     if (semester) trail.push({ label: prettySemester(semester.name), onClick: () => setParam({ semester: semester.name }, { clearDeeper: true }) });
     if (subject) trail.push({ label: displayName(subject.name), onClick: () => setParam({ subject: subject.name }, { clearDeeper: true }) });
     if (yearParam) trail.push({ label: yearParam, onClick: null });
@@ -360,7 +366,7 @@ const PYQNavigator = () => {
           <FileText className="h-14 w-14 text-gray-500 mx-auto mb-4" />
           <h3 className="text-xl font-semibold text-white mb-2">No papers published yet</h3>
           <p className="text-gray-400 mb-4">The library is empty. Upload the first question paper and it will appear here once approved.</p>
-          <MagneticButton className="btn btn-primary" onClick={() => navigate('/my-papers')}>Upload a paper</MagneticButton>
+          <MagneticButton className="btn btn-primary" onClick={() => navigate('/contribute')}>Share a paper</MagneticButton>
         </div>
       );
     }
@@ -386,7 +392,8 @@ const PYQNavigator = () => {
             <motion.button
               key={s.name || 'unspecified'}
               variants={card}
-              className="card-nav p-8 cursor-pointer text-center"
+              disabled={!catalogLoading && !catalogError && !s.paper_count}
+              className="card-nav p-8 text-center disabled:cursor-not-allowed disabled:opacity-55"
               onClick={() => setParam({ stream: s.name }, { clearDeeper: true })}
             >
               <div className="w-16 h-16 bg-linear-to-r from-brand-500 to-accent-600 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -397,7 +404,7 @@ const PYQNavigator = () => {
                 {s.specializations.length} specialization{s.specializations.length === 1 ? '' : 's'}
                 {s.paper_count > 0
                   ? ` · ${s.paper_count} paper${s.paper_count === 1 ? '' : 's'}`
-                  : catalogLoading ? '' : ' · No papers yet'}
+                  : catalogLoading ? '' : ' · Coming soon — no papers yet'}
               </p>
             </motion.button>
           );
@@ -413,14 +420,15 @@ const PYQNavigator = () => {
         <motion.button
           key={spec.name || 'unspecified'}
           variants={card}
-          className="card-nav p-8 cursor-pointer text-center"
+          disabled={!catalogLoading && !catalogError && !spec.paper_count}
+          className="card-nav p-8 text-center disabled:cursor-not-allowed disabled:opacity-55"
           onClick={() => setParam({ specialization: spec.name }, { clearDeeper: true })}
         >
           <div className="w-16 h-16 bg-linear-to-r from-brand-500 to-accent-600 rounded-full flex items-center justify-center mx-auto mb-4">
             <GraduationCap className="w-8 h-8 text-white" />
           </div>
-          <h3 className="text-xl font-bold text-white mb-2">{displayName(spec.name)}</h3>
-          <p className="text-gray-400 text-sm">{spec.paper_count} paper{spec.paper_count === 1 ? '' : 's'}</p>
+          <h3 className="text-xl font-bold text-white mb-2">{specName(spec.name)}</h3>
+          <p className="text-gray-400 text-sm">{!catalogLoading && !catalogError && !spec.paper_count ? 'Coming soon — no papers yet' : `${spec.paper_count} paper${spec.paper_count === 1 ? '' : 's'}`}</p>
         </motion.button>
       ))}
     </motion.div>
@@ -432,7 +440,8 @@ const PYQNavigator = () => {
         <motion.button
           key={sem.name || 'unspecified'}
           variants={card}
-          className="card-nav p-6 cursor-pointer text-center"
+          disabled={!catalogLoading && !catalogError && !sem.paper_count}
+          className="card-nav p-6 text-center disabled:cursor-not-allowed disabled:opacity-55"
           onClick={() => setParam({ semester: sem.name }, { clearDeeper: true })}
         >
           <div className="w-14 h-14 bg-linear-to-r from-green-500 to-accent-600 rounded-full flex items-center justify-center mx-auto mb-3">
@@ -440,20 +449,49 @@ const PYQNavigator = () => {
           </div>
           <h3 className="text-xl font-bold text-white mb-1">{prettySemester(sem.name)}</h3>
           <p className="text-gray-400 text-xs">
-            {catalogLoading || catalogError ? 'Browse semester' : `${sem.paper_count} paper${sem.paper_count === 1 ? '' : 's'}`}
+            {catalogLoading || catalogError ? 'Browse semester' : sem.paper_count ? `${sem.paper_count} paper${sem.paper_count === 1 ? '' : 's'}` : 'Coming soon'}
           </p>
         </motion.button>
       ))}
     </motion.div>
   );
 
+  // Papers filed without a specialization (e.g. Mathematics) must still be
+  // findable from the named specialization's subject list — honestly
+  // labelled, never silently claimed as belonging to it.
+  const unrecordedMatches = () => {
+    if (!stream || !semester || catalogLoading || catalogError) return [];
+    const unrecorded = stream.specializations.find(
+      (sp) => sp !== specialization && (!sp.name?.trim() || sp.name.trim().toLowerCase() === 'unspecified'),
+    );
+    if (!unrecorded) return [];
+    const unSem = unrecorded.semesters.find((se) => slug(se.name) === slug(semester.name));
+    if (!unSem) return [];
+    return semester.subjects
+      .filter((sub) => !sub.paper_count)
+      .map((sub) => ({ sub, match: unSem.subjects.find((u) => slug(u.name) === slug(sub.name) && u.paper_count > 0) }))
+      .filter(({ match }) => match)
+      .map(({ sub, match }) => ({ name: sub.name, count: match.paper_count, spec: unrecorded.name }));
+  };
+
   const renderSubjects = () => (
+    <>
+    {unrecordedMatches().map(({ name, count, spec }) => (
+      <div key={name} className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm">
+        <span>{count} {name} paper{count === 1 ? '' : 's'} {count === 1 ? 'is' : 'are'} filed under “Specialization not recorded”, not {specName(specialization?.name)}.</span>
+        <button type="button" className="btn btn-sm btn-primary"
+          onClick={() => setSearchParams({ stream: stream.name, specialization: spec, semester: semester.name, subject: name })}>
+          View {name} papers
+        </button>
+      </div>
+    ))}
     <motion.div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" variants={container} initial={false} animate="visible" exit="exit">
       {semester.subjects.map((sub) => (
         <motion.button
           key={sub.name || 'unspecified'}
           variants={card}
-          className="card-nav p-6 cursor-pointer flex items-center gap-4 text-left"
+          disabled={!catalogLoading && !catalogError && !sub.paper_count}
+          className="card-nav p-6 flex items-center gap-4 text-left disabled:cursor-not-allowed disabled:opacity-55"
           onClick={() => setParam({ subject: sub.name }, { clearDeeper: true })}
         >
           <div className="w-12 h-12 bg-linear-to-r from-accent-500 to-accent-600 rounded-full flex items-center justify-center shrink-0">
@@ -461,11 +499,12 @@ const PYQNavigator = () => {
           </div>
           <div>
             <h3 className="text-lg font-bold text-white">{displayName(sub.name)}</h3>
-            <p className="text-gray-400 text-sm">{catalogLoading || catalogError ? 'Browse subject' : `${sub.paper_count} paper${sub.paper_count === 1 ? '' : 's'}`}</p>
+            <p className="text-gray-400 text-sm">{catalogLoading || catalogError ? 'Browse subject' : sub.paper_count ? `${sub.paper_count} paper${sub.paper_count === 1 ? '' : 's'}` : 'Coming soon — no papers yet'}</p>
           </div>
         </motion.button>
       ))}
     </motion.div>
+    </>
   );
 
   const renderYears = () => {
@@ -483,7 +522,7 @@ const PYQNavigator = () => {
             <FileText className="h-14 w-14 text-gray-500 mx-auto mb-4" />
             <h3 className="text-xl font-semibold text-white mb-2">No papers for this subject yet</h3>
             <p className="text-gray-400 mb-4">Papers appear here as soon as one is approved.</p>
-            <MagneticButton className="btn btn-primary" onClick={() => navigate('/my-papers')}>Upload a paper</MagneticButton>
+            <MagneticButton className="btn btn-primary" onClick={() => navigate('/contribute')}>Share a paper</MagneticButton>
           </div>
         ) : (
           <motion.div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-3" variants={container} initial={false} animate="visible" exit="exit">
@@ -541,7 +580,7 @@ const PYQNavigator = () => {
     const heading = level === 'search' ? 'Matching papers' : displayName(subject?.name);
     const subheading = level === 'search'
       ? `${paperTotal} paper${paperTotal === 1 ? ' matches' : 's match'} your search`
-      : [displayName(stream?.name), displayName(specialization?.name), prettySemester(semester?.name), yearParam].filter(Boolean).join(' / ');
+      : [displayName(stream?.name), specName(specialization?.name), prettySemester(semester?.name), yearParam].filter(Boolean).join(' / ');
     return (
       <motion.div className="space-y-6" variants={container} initial={false} animate="visible" exit="exit">
         <motion.div variants={card} className="bg-linear-to-r from-brand-500 to-accent-600 rounded-2xl p-6 text-white">
@@ -575,7 +614,7 @@ const PYQNavigator = () => {
             </p>
             {level === 'search'
               ? <button type="button" className="btn btn-secondary" onClick={handleReset}>Clear search</button>
-              : <MagneticButton className="btn btn-primary" onClick={() => navigate('/my-papers')}>Upload a paper</MagneticButton>}
+              : <MagneticButton className="btn btn-primary" onClick={() => navigate('/contribute')}>Share a paper</MagneticButton>}
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -588,7 +627,7 @@ const PYQNavigator = () => {
                       className="text-white group-hover:text-brand-300 transition-colors"
                     >
                       {paper.title}
-                    </Link>
+                    </Link> <DemoBadge paper={paper} />
                   </h4>
                   <div className="flex items-center gap-3 text-xs text-gray-400 mb-3 flex-wrap">
                     <span className="bg-accent-500/20 text-accent-400 px-2 py-1 rounded">{paper.exam_type || 'Exam'}</span>
@@ -602,8 +641,8 @@ const PYQNavigator = () => {
                     </MagneticButton>
                     <button className="btn btn-sm btn-secondary flex-1 justify-center" onClick={(e) => {
                       e.stopPropagation();
-                      navigate(`/analyze?papers=${paper.id}`, {
-                        state: { context: { stream: paper.stream, semester: paper.semester, subject: paper.subject, years: [paper.year] } },
+                      navigate('/analyze', {
+                        state: { paperIds: [paper.id], context: { stream: paper.stream, semester: paper.semester, subject: paper.subject, years: [paper.year] } },
                       });
                     }}><Flame className="h-4 w-4" /> <span>Analyze</span></button>
                     <button className="btn btn-icon btn-sm btn-secondary" onClick={(e) => { e.stopPropagation(); previewTrigger.current = e.currentTarget; setPreviewPaper(paper); }} aria-label={`Preview ${paper.title}`}>
@@ -638,8 +677,8 @@ const PYQNavigator = () => {
                 type="search"
                 value={queryDraft}
                 onChange={(e) => setQueryDraft(e.target.value)}
-                placeholder="Search papers — e.g. “DBMS 2023”, “Mathematics”, “B.Com”"
-                aria-label="Search question papers"
+                placeholder="Search papers and questions — e.g. DBMS, Mathematics"
+                aria-label="Search papers and questions"
                 className="w-full bg-white/5 border border-white/15 rounded-xl pl-12 pr-12 py-3 text-white placeholder-gray-500 focus:outline-hidden focus:border-brand-500/60 min-h-[48px]"
               />
               {(queryDraft || q) && (
@@ -654,7 +693,7 @@ const PYQNavigator = () => {
           </div>
         </form>
 
-        <StudyCallout title={q ? "Ask AI to find matching papers" : "Turn papers into an exam plan"} description={q ? "Search the same topic in chat and use matching papers for practice or analysis." : "Choose your stream and semester, then get section-wise revision suggestions from approved papers."} mode={q ? "search" : "plan"} prompt={q ? "Find " + q : "Plan my exam"} label={q ? "Search in AI chat" : "Plan my exam"} />
+        <StudyCallout title={q ? "Ask AI to find matching papers" : "Turn papers into an exam plan"} description={q ? "Search the same topic in chat and use matching papers for analysis." : "Choose your stream and semester, then get section-wise revision suggestions from approved papers."} mode={q ? "search" : "plan"} prompt={q ? "Find " + q : "Plan my exam"} label={q ? "Search in AI chat" : "Plan my exam"} />
         {/* Saved course selection from Home or Profile. It is only offered on
             the root level; once the student browses, the URL is the source. */}
         {level === 'streams' && hasContext && (() => {
@@ -748,7 +787,7 @@ const PYQNavigator = () => {
             onCloseAutoFocus={event => { event.preventDefault(); previewTrigger.current?.focus(); }}
             className="!w-[calc(100%-1rem)] !max-w-4xl !h-[85dvh] !p-0 !gap-0 !flex !flex-col overflow-hidden !bg-surface-container">
               <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-white/10">
-                <DialogTitle className="min-w-0 break-words">{previewPaper.title}</DialogTitle>
+                <DialogTitle className="min-w-0 break-words">{previewPaper.title} <DemoBadge paper={previewPaper} /></DialogTitle>
                 <button type="button" onClick={() => setPreviewPaper(null)} className="btn btn-icon btn-secondary shrink-0" aria-label="Close preview"><X className="h-5 w-5" aria-hidden="true" /></button>
               </div>
               <div className="flex-1 min-h-0 overflow-hidden rounded-b-2xl">

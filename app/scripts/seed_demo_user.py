@@ -4,8 +4,9 @@
 Behaviour:
     - Exits 0 and does nothing when ENABLE_DEMO_ACCOUNT is off
       (production default). Safe to run unconditionally at deploy time.
-    - demo@smartpyq.com  -> STUDENT role (public demo login; must NEVER be
-      an admin — the credentials are public on the login page).
+    - demo@smartpyq.com  -> STUDENT role, ONLY when ENABLE_DEMO_ACCOUNT is
+      on AND DEMO_ACCOUNT_PASSWORD (>=12 chars) is set in the environment.
+      There is no hardcoded/public demo password.
     - admin@smartpyq.com -> ADMIN role, ONLY when ADMIN_PASSWORD is set in
       the environment. There is no default password; the value is never
       logged. Running with a new ADMIN_PASSWORD rotates the stored hash.
@@ -30,16 +31,16 @@ from app.core.auth import AuthManager
 
 DEMO_EMAIL = "demo@smartpyq.com"
 DEMO_USERNAME = "demo"
-DEMO_PASSWORD = "demo123"  # public credentials; role is STUDENT by design
+DEMO_PASSWORD = os.environ.get("DEMO_ACCOUNT_PASSWORD", "")  # public credentials; role is STUDENT by design
 
 ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "admin@smartpyq.com").strip().lower()
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "").strip()
 
-# There is deliberately NO fallback admin password. The previous default
-# ("smartpyq@admin") was published on the public admin login page, so it can
-# never be trusted again. Set ADMIN_PASSWORD in the environment to create or
-# rotate the admin account; running this script with a new value rewrites the
-# stored hash, which is how the exposed password gets rotated.
+# There is deliberately NO fallback admin or demo password. A previous
+# admin default was published publicly, so it can never be trusted again.
+# Set ADMIN_PASSWORD in the environment to create or rotate the admin
+# account; running this script with a new value rewrites the stored hash,
+# which is how the exposed password gets rotated.
 
 
 async def _upsert_user(db, *, email: str, username: str, full_name: str,
@@ -111,17 +112,22 @@ async def seed_demo_user() -> None:
     auth_mgr = AuthManager()
 
     async with AsyncSessionLocal() as db:
-        await _upsert_user(
-            db=db,
-            email=DEMO_EMAIL,
-            username=DEMO_USERNAME,
-            full_name="Demo Student",
-            password_hash=auth_mgr.hash_password(DEMO_PASSWORD),
-            role=UserRole.STUDENT,
-            course="B.Sc Computer Science",
-            semester="sem5",
-            year_of_study=3,
-        )
+        demo_password = os.environ.get("DEMO_ACCOUNT_PASSWORD", "")
+        if demo_account_enabled() and len(demo_password) >= 12:
+            await _upsert_user(
+                db=db,
+                email=DEMO_EMAIL,
+                username=DEMO_USERNAME,
+                full_name="Demo Student",
+                password_hash=auth_mgr.hash_password(demo_password),
+                role=UserRole.STUDENT,
+                course="B.Sc Computer Science",
+                semester="sem5",
+                year_of_study=3,
+            )
+
+        elif demo_account_enabled():
+            print("[SKIP] DEMO_ACCOUNT_PASSWORD not set/short - demo student not seeded")
 
         # 2) Admin account — created or rotated from ADMIN_PASSWORD only.
         #    Without it the admin is left exactly as it is (no default, no
@@ -132,15 +138,15 @@ async def seed_demo_user() -> None:
             print("[WARN] ADMIN_PASSWORD is shorter than 12 chars — admin not seeded")
         else:
             await _upsert_user(
-                db=db,
-                email=ADMIN_EMAIL,
-                username="admin",
-                full_name="SmartPYQ Admin",
-                password_hash=auth_mgr.hash_password(ADMIN_PASSWORD),
-                role=UserRole.ADMIN,
-                course=None,
-                semester=None,
-                year_of_study=None,
+                    db=db,
+                    email=ADMIN_EMAIL,
+                    username="admin",
+                    full_name="SmartPYQ Admin",
+                    password_hash=auth_mgr.hash_password(ADMIN_PASSWORD),
+                    role=UserRole.ADMIN,
+                    course=None,
+                    semester=None,
+                    year_of_study=None,
             )
 
 
@@ -148,8 +154,8 @@ async def main() -> None:
     if settings.MIGRATION_MAINTENANCE_MODE:
         print("[SKIP] Database migration maintenance")
         return
-    if not demo_account_enabled():
-        print("[SKIP] Demo account disabled (ENABLE_DEMO_ACCOUNT) - seed skipped")
+    if not demo_account_enabled() and not ADMIN_PASSWORD:
+        print("[SKIP] Demo account disabled and ADMIN_PASSWORD not set - seed skipped")
         return
     try:
         await seed_demo_user()

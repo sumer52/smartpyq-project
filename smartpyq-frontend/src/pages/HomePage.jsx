@@ -1,23 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, BookOpen, Layers, GraduationCap, Bot, Upload, ArrowRight, Play, CheckCircle, Bookmark, Target, MessageCircle, FileText, History } from 'lucide-react';
+import { Search, BookOpen, Layers, GraduationCap, Bot, Upload, ArrowRight, CheckCircle, Bookmark, MessageCircle, FileText, History } from 'lucide-react';
 import { apiClient } from '../lib/api';
 import { getStreamIcon } from '../data/streamIcons';
-import { useSmartPYQIntroSafe } from '../components/intro/IntroExperienceContext';
 import { useAcademicContext } from '../contexts/AcademicContext';
 import AcademicPicker from '../components/AcademicPicker';
 import { academicLabel, academicLink, academicScope, cachedAcademicCatalog, listScopedPapers, mergeAcademicCatalog, rememberAcademicCatalog, resolveAcademic, scopedStudyPrompt, validateCatalog } from '../lib/academicCatalog';
 import { listSavedPapers, subscribeSavedPapers } from '../lib/savedPapers';
-import { listLocalPractice, subscribeLocalPractice } from '../lib/practiceHistory';
-import { studyLink, paperStudyPrompt } from '../lib/studyLinks';
+import { studyLink, studyNavigation } from '../lib/studyLinks';
+import DemoBadge from '../components/DemoBadge';
 import './HomePage.css';
 
 const tools = [
-  { Icon: GraduationCap, name: 'Plan my exam', desc: 'Build section-wise revision and model-paper suggestions.', mode: 'plan' },
-  { Icon: Layers, name: 'Analyze PYQs', desc: 'Compare repeated questions, marks and source years.', mode: 'analysis' },
-  { Icon: Target, name: 'Practice questions', desc: 'Revise actual questions from your selected papers.', mode: 'practice' },
-  { Icon: MessageCircle, name: 'Ask a doubt', desc: 'Ask any subject or attach up to 6 images, PDFs or notes.', mode: 'doubt' },
-  { Icon: Search, name: 'Find papers with AI', desc: 'Describe what you need in a conversation.', mode: 'search' },
+  { Icon: Layers, name: 'Analyze PYQs', desc: 'Repeated questions, marks and years for your subject.', mode: 'analysis' },
+  { Icon: GraduationCap, name: 'Plan my exam', desc: 'A revision plan from your papers.', mode: 'plan' },
+  { Icon: MessageCircle, name: 'Ask a doubt', desc: 'Ask the AI assistant a subject question.', mode: 'doubt' },
 ];
 const countText = new Intl.NumberFormat('en-IN');
 const number = n => countText.format(n || 0);
@@ -35,12 +32,11 @@ function PaperList({ papers, empty, loading, error, expectedCount }) {
   </div>;
   if (error) return <p className="study-list-state" role="status">Recent papers could not be loaded. <Link to="/pyq">Browse the library</Link>.</p>;
   if (!papers.length) return <p className="study-list-state">{empty}</p>;
-  return <ul className="study-paper-list">{papers.map(paper => <li key={paper.id}><Link to={'/paper/' + encodeURIComponent(paper.id)} viewTransition><FileText size={20} aria-hidden="true"/><span><strong>{paper.title || 'Question paper'}</strong><small>{[paper.subject, paper.year, paper.specialization].filter(Boolean).join(' · ')}</small></span><ArrowRight size={16} aria-hidden="true"/></Link></li>)}</ul>;
+  return <ul className="study-paper-list">{papers.map(paper => <li key={paper.id}><Link to={'/paper/' + encodeURIComponent(paper.id)} viewTransition><FileText size={20} aria-hidden="true"/><span><strong>{paper.title || 'Question paper'}</strong> <DemoBadge paper={paper} /><small>{[paper.subject, paper.year, paper.specialization].filter(Boolean).join(' · ')}</small></span><ArrowRight size={16} aria-hidden="true"/></Link></li>)}</ul>;
 }
 
 export default function HomePage() {
   const navigate = useNavigate();
-  const replayIntro = useSmartPYQIntroSafe()?.replayIntro ?? null;
   const { selection, update, clear } = useAcademicContext();
   const [query, setQuery] = useState('');
   const [raw, setRaw] = useState(cachedAcademicCatalog);
@@ -49,7 +45,6 @@ export default function HomePage() {
   const [recent, setRecent] = useState([]);
   const [recentStatus, setRecentStatus] = useState('loading');
   const [saved, setSaved] = useState(listSavedPapers);
-  const [practice, setPractice] = useState(listLocalPractice);
   const [busy, setBusy] = useState('');
   const [notice, setNotice] = useState('');
   const startRef = useRef(null);
@@ -63,7 +58,6 @@ export default function HomePage() {
   const ready = status === 'ready' || status === 'empty';
 
   useEffect(() => subscribeSavedPapers(() => setSaved(listSavedPapers())), []);
-  useEffect(() => subscribeLocalPractice(() => setPractice(listLocalPractice())), []);
   useEffect(() => () => scopeRequest.current?.abort(), []);
   useEffect(() => {
     let active = true;
@@ -103,14 +97,13 @@ export default function HomePage() {
     if (busy) return;
     setNotice('');
     if (mode === 'doubt') { navigate(studyLink(mode)); return; }
-    if (mode === 'search') { navigate(studyLink(mode, resolved.stream ? scopedStudyPrompt(mode, resolved) : '')); return; }
     const required = ['stream','specialization','semester', ...(mode === 'plan' ? [] : ['subject'])];
     const missing = required.find(key => !resolved[key]);
     if (missing) { focusMissing(missing, 'Choose your ' + (missing === 'stream' ? 'course' : missing) + ' to continue.'); return; }
     if (!ready) { setNotice('Paper availability is not confirmed yet. Retry the library check, or open the general AI assistant.'); return; }
     if (!selectedCount) { setNotice('No approved papers for this selection yet. Choose another subject or contribute a paper.'); return; }
     if (mode === 'plan') {
-      navigate(studyLink(mode, scopedStudyPrompt(mode, resolved)), { viewTransition: true }); return;
+      const nav = studyNavigation(mode, scopedStudyPrompt(mode, resolved)); navigate(nav.to, { state: nav.state, viewTransition: true }); return;
     }
     const controller = new AbortController(); scopeRequest.current = controller; setBusy(mode);
     try {
@@ -118,8 +111,9 @@ export default function HomePage() {
       if (controller.signal.aborted) return;
       const ids = matching.sort((a,b) => Number(b.year || 0) - Number(a.year || 0)).slice(0,6).map(p => p.id);
       if (!ids.length) { setNotice('No matching approved papers were found. Refresh availability or choose a different subject.'); return; }
-      // Explicit IDs are authoritative; no ambiguous program or subject inference.
-      navigate(studyLink(mode, paperStudyPrompt(mode === 'analysis' ? 'Analyze' : 'Practice', ids)), { viewTransition: true });
+      // Real sections, results first. Paper selection travels in router
+      // state only — never in the URL or in a visible prompt.
+      navigate('/analyze', { state: { paperIds: ids, subject: resolved.subject?.name }, viewTransition: true });
     } catch (error) {
       if (!controller.signal.aborted) setNotice('Unable to load papers for this selection. Please retry.');
     } finally { if (!controller.signal.aborted) setBusy(''); }
@@ -130,24 +124,23 @@ export default function HomePage() {
       <div className="study-wrap study-hero__grid">
         <div className="study-hero__copy">
           <p className="study-eyebrow"><BookOpen size={17} aria-hidden="true"/> Osmania University exam preparation</p>
-          <h1 id="home-title">Study with a plan.<br/><span>Prepare with evidence.</span></h1>
-          <p className="study-description">Find previous-year papers, identify repeated questions and turn them into focused revision with your AI study assistant.</p>
+          <h1 id="home-title">Osmania University previous-year papers</h1>
+          <p className="study-description">Browse papers, search questions, and see which questions repeat.</p>
           <div className="study-main-actions">
-            <button type="button" className="study-primary" disabled={Boolean(busy)} onClick={() => start('plan')}><GraduationCap size={19} aria-hidden="true"/> Plan my exam <ArrowRight size={16} aria-hidden="true"/></button>
-            <Link to={studyLink('doubt')} viewTransition className="study-link"><MessageCircle size={18} aria-hidden="true"/> Ask a doubt</Link>
+            <Link to="/pyq" viewTransition className="study-primary"><BookOpen size={19} aria-hidden="true"/> Browse papers</Link>
+            <Link to="/repeated-questions" viewTransition className="study-link"><Layers size={18} aria-hidden="true"/> Repeated questions</Link>
           </div>
           <form onSubmit={search} className="study-search" role="search" aria-label="Search papers and questions">
             <Search size={21} aria-hidden="true"/><input type="search" name="q" autoComplete="off" value={query} onChange={e => setQuery(e.target.value)} aria-label="Search papers and questions" placeholder="Subject, topic or year" maxLength={200}/>
             <button type="submit" className="study-primary">Search <ArrowRight size={17} aria-hidden="true"/></button>
           </form>
           <div className="study-hero__actions">
-            <Link to="/pyq" viewTransition className="study-link"><BookOpen size={18} aria-hidden="true"/> Browse all papers <ArrowRight size={15} aria-hidden="true"/></Link>
-            {replayIntro && <button onClick={replayIntro} type="button" className="study-quiet"><Play size={16} aria-hidden="true"/> Watch intro</button>}
+            <Link to="/search" viewTransition className="study-link"><Search size={18} aria-hidden="true"/> Search questions <ArrowRight size={15} aria-hidden="true"/></Link>
           </div>
           <div className="study-status" role="status" aria-live="polite">
             {status === 'loading' && <span>Checking paper availability…</span>}
             {status === 'ready' && <><CheckCircle size={17} className="text-success" aria-hidden="true"/><span><strong>{number(papers)}</strong> approved {papers === 1 ? 'paper' : 'papers'}</span><span className="study-status__separator"/><span><strong>{number(totalSubjects)}</strong> {totalSubjects === 1 ? 'subject' : 'subjects'}</span></>}
-            {status === 'empty' && <span>No approved papers yet. <Link to="/my-papers">Contribute a paper</Link>.</span>}
+            {status === 'empty' && <span>No approved papers yet. <Link to="/contribute">Contribute a paper</Link>.</span>}
             {status === 'error' && <span>Couldn't load library availability. <button type="button" onClick={() => setReload(n => n + 1)}>Retry</button></span>}
           </div>
           {label && <div className="study-resume"><History size={20} aria-hidden="true"/><div><h2>Continue studying</h2><p>{label}</p></div><Link to={academicLink(resolved)} className="study-link">Open my papers <ArrowRight size={15} aria-hidden="true"/></Link></div>}
@@ -158,7 +151,10 @@ export default function HomePage() {
             const available = ready && course.paper_count > 0;
             const knownEmpty = ready && !course.paper_count;
             const Icon = getStreamIcon(course.id);
-            return <Link key={course.id} to={'/pyq?stream=' + encodeURIComponent(course.id)} viewTransition className="study-course" data-available={available ? 'yes' : knownEmpty ? 'empty' : 'unknown'}><span className="study-course__icon"><Icon size={24} aria-hidden="true"/></span><span className="study-course__text"><strong>{course.name}</strong><span>{available ? paperText(course.paper_count) : knownEmpty ? 'No approved papers yet' : 'Browse course'}</span></span><ArrowRight className="study-course__arrow" size={16} aria-hidden="true"/></Link>;
+            const inner = <><span className="study-course__icon"><Icon size={24} aria-hidden="true"/></span><span className="study-course__text"><strong>{course.name}</strong><span>{available ? paperText(course.paper_count) : knownEmpty ? 'Coming soon — no papers yet' : 'Browse course'}</span></span>{!knownEmpty && <ArrowRight className="study-course__arrow" size={16} aria-hidden="true"/>}</>;
+            return knownEmpty
+              ? <div key={course.id} className="study-course study-course--empty" aria-disabled="true">{inner}</div>
+              : <Link key={course.id} to={'/pyq?stream=' + encodeURIComponent(course.id)} viewTransition className="study-course" data-available={available ? 'yes' : 'unknown'}>{inner}</Link>;
           })}</div>
         </section>
         <aside className="study-desk" aria-labelledby="desk-title" ref={startRef}>
@@ -168,7 +164,7 @@ export default function HomePage() {
           {notice && <p className="study-guide-notice" role="alert">{notice}</p>}
           {ready && resolved.subject && selectedCount === 1 && <p className="study-evidence">One paper is enough for review, not enough to establish repetition across years.</p>}
           <div className="study-desk__paper" aria-busy={Boolean(busy)}>{tools.map(({ Icon, name, desc, mode }) => <button key={mode} type="button" onClick={() => start(mode)} disabled={Boolean(busy)} className={'study-desk__row' + (mode === 'plan' ? ' study-desk__row--primary' : '')}><Icon size={21} aria-hidden="true"/><div><strong>{busy === mode ? 'Finding approved papers…' : name}</strong><span>{desc}</span></div><ArrowRight size={17} aria-hidden="true"/></button>)}</div>
-          <div className="study-desk__footer"><Link to="/practice" viewTransition><Target size={16} aria-hidden="true"/> General practice</Link><Link to="/ai" viewTransition><Bot size={17} aria-hidden="true"/> Open AI assistant</Link></div>
+          <div className="study-desk__footer"><Link to="/repeated-questions" viewTransition><Layers size={16} aria-hidden="true"/> Repeated Questions</Link><Link to="/ai" viewTransition><Bot size={17} aria-hidden="true"/> Open AI assistant</Link></div>
         </aside>
       </div>
     </section>
@@ -180,11 +176,10 @@ export default function HomePage() {
       <div className="study-shelf">
         <div className="study-section__head"><div><h2>Saved papers</h2><p>Keep frequently used papers close.</p></div><Link to="/profile?tab=saved" className="study-link"><Bookmark size={16} aria-hidden="true"/> View saved</Link></div>
         <PaperList papers={saved.slice(0,3)} empty="Save a paper from its details page to see it here."/>
-        {practice.length > 0 && <Link to="/profile?tab=activity" className="study-progress-link"><Target size={18} aria-hidden="true"/> {practice.filter(p => p.status === 'reviewed').length} reviewed · {practice.filter(p => p.status === 'attempted').length} need practice <ArrowRight size={15} aria-hidden="true"/></Link>}
       </div>
     </section>
     <section className="study-wrap study-section study-bottom" aria-label="Contribute to SmartPYQ">
-      <div className="study-contribute"><div className="study-contribute__icon"><Upload size={25} aria-hidden="true"/></div><div><h2>Help grow the paper library</h2><p>Share an original Osmania University paper. Approved and processed papers improve AI search, analysis, exam plans and practice.</p></div><Link to="/my-papers" viewTransition className="study-primary">Contribute a paper <ArrowRight size={17} aria-hidden="true"/></Link></div>
+      <div className="study-contribute"><div className="study-contribute__icon"><Upload size={25} aria-hidden="true"/></div><div><h2>Have a paper we are missing?</h2><p>Share an original Osmania University question paper.</p></div><Link to="/contribute" viewTransition className="study-primary">Contribute a paper <ArrowRight size={17} aria-hidden="true"/></Link></div>
       <p className="study-note">AI-generated answers may need checking. Revision and model papers are based on available historical evidence—not guaranteed exam questions.</p>
     </section>
   </div>;

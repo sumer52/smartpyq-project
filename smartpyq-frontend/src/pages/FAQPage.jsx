@@ -27,31 +27,31 @@ const FAQPage = () => {
       id: 1,
       category: 'general',
       question: 'What is SmartPYQ?',
-      answer: 'SmartPYQ is an intelligent platform that provides students with access to previous year question papers (PYQs) from various universities and courses. Our AI-powered assistant helps you study more effectively by providing personalized recommendations and answering your questions about the papers.'
+      answer: 'SmartPYQ is a library of Osmania University previous-year question papers. You can browse and download papers, search the questions inside them, practise, see which questions repeat, and ask the AI assistant about a subject.'
     },
     {
       id: 2,
       category: 'general',
       question: 'How do I get started with SmartPYQ?',
-      answer: 'No account is needed. Open the PYQ Hub to browse papers by course, semester and subject (or search by subject and year), use Exam Practice Mode to drill the extracted questions, and ask the AI assistant about anything you get stuck on. You can also upload a paper to contribute to the library — an admin reviews it before it is published.'
+      answer: 'No account is needed. Open PYQ Library to browse papers by course, semester and subject, check Repeated Questions, and ask the AI assistant about anything you get stuck on. You can also share a paper — an admin reviews it before it is published.'
     },
     {
       id: 3,
       category: 'account',
-      question: 'How do I create an account?',
-      answer: 'You do not need an account to use SmartPYQ — browsing, searching, practice and uploads are all open to visitors. Only the content-management area (/admin) requires an administrator sign-in, and those credentials are issued by the site owner, never published here.'
+      question: 'Do I need an account?',
+      answer: 'You do not need an account to use SmartPYQ — browsing, searching and uploads are all open to visitors. Only the content-management area (/admin) requires an administrator sign-in, and those credentials are issued by the site owner, never published here.'
     },
     {
       id: 4,
       category: 'account',
-      question: 'I forgot my password. How can I reset it?',
+      question: 'I am an admin and I am locked out. What do I do?',
       answer: 'Password resets apply to administrator accounts only. If you manage the site and are locked out, contact support from the address on our Contact page and we will help you regain access.'
     },
     {
       id: 5,
       category: 'papers',
       question: 'How do I search for specific papers?',
-      answer: 'Use our advanced search feature to filter papers by university, course, subject, year, and semester. You can also use keywords to find specific topics or question types. Our AI-powered search understands natural language queries.'
+      answer: 'Use Search to find papers and the questions inside them by subject, topic or year — for example “DBMS” or “Mathematics”. The same search is used everywhere on the site.'
     },
     {
       id: 6,
@@ -63,13 +63,13 @@ const FAQPage = () => {
       id: 7,
       category: 'papers',
       question: 'How do I upload a paper?',
-      answer: 'Open the Upload page (or “My Papers”), choose a PDF or a photo of the paper, and confirm the details our analysis detects — course, subject, semester and year. Your upload is stored as pending and becomes visible to everyone once an admin approves it. You can follow its status on the same page.'
+      answer: 'Open Contribute, choose a PDF or a photo of the paper, and confirm the details — course, subject, semester and year. Your upload stays pending until an admin approves it. You can follow its status under My contributions on the same page.'
     },
     {
       id: 8,
       category: 'ai',
       question: 'How does the AI assistant work?',
-      answer: 'Choose Exam plan to select your stream, course and semester and receive subject-wise Section A/B revision suggestions. You can also analyze papers, search, practice and ask any academic doubt in Hindi or English. Predictions are not guarantees; approved papers are indexed automatically after processing.'
+      answer: 'Choose Exam plan to select your stream, course and semester and receive subject-wise Section A/B revision suggestions. You can also analyze papers, search and ask any academic doubt in Hindi or English. Predictions are not guarantees; approved papers are indexed automatically after processing.'
     },
     {
       id: 9,
@@ -93,13 +93,13 @@ const FAQPage = () => {
       id: 13,
       category: 'general',
       question: 'Which universities and courses are supported?',
-      answer: 'We support papers from major Telangana universities including Osmania University for undergraduate degrees.'
+      answer: 'SmartPYQ focuses on Osmania University undergraduate papers. Coverage is still growing: some courses and subjects are marked “Coming soon” until real papers are added. Papers marked “Demo paper” are samples for trying the site, not real Osmania papers.'
     },
     {
       id: 14,
       category: 'papers',
       question: 'How often is new content added?',
-      answer: 'New papers are added regularly as they become available after each exam session. Our community also contributes by uploading papers, which are verified and added to our database after quality checks.'
+      answer: 'Papers are added as students share them and an admin approves them. If your subject shows “Coming soon”, sharing a paper is the fastest way to fill it.'
     }
   ];
   const toggleItem = (id) => {
