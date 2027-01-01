@@ -161,6 +161,18 @@ const MySubmissionsPage = () => {
             Upload a previous-year question paper — no account needed. An admin reviews it before it
             becomes visible to other students. Your contributions and their status are listed below.
           </p>
+          <ol className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-3xl text-sm" aria-label="How contributing works">
+            {[
+              ['1. Upload', 'One PDF, or up to 5 clear photos of the same paper (50MB each). Straight, well-lit pages read best.'],
+              ['2. Check details', 'Confirm the course, semester, subject and year so students can find it.'],
+              ['3. Admin review', 'Your paper stays private until an admin approves it, then it appears in the PYQ Library.'],
+            ].map(([step, text]) => (
+              <li key={step} className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5">
+                <span className="block font-semibold text-white">{step}</span>
+                <span className="mt-1 block text-gray-400 leading-relaxed">{text}</span>
+              </li>
+            ))}
+          </ol>
           {isAdmin && (
             <p className="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 rounded-full px-3 py-1.5">
               <ShieldCheckIcon className="h-4 w-4" /> Admin upload — papers you submit here are published immediately.
@@ -202,8 +214,8 @@ const MySubmissionsPage = () => {
                 </h2>
                 <p className="mt-1.5 text-sm leading-relaxed text-gray-300">
                   {submission.status === 'approved'
-                    ? 'Your question paper has been approved and is now available in the PYQ Hub.'
-                    : 'Your question paper has been uploaded and is now pending admin review. You will be able to track its status in My Uploads.'}
+                    ? 'Your question paper has been approved and is now available in the PYQ Library.'
+                    : 'Your question paper has been uploaded and is now pending admin review. It is not public yet — only you and the admin can see it. Once approved, it appears in the PYQ Library for every student. Track its status in My contributions below; if it is rejected, the reason is shown there.'}
                 </p>
 
                 <dl className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-sm">

@@ -649,6 +649,7 @@ async def upload_student_paper(
     description: str = Form("", max_length=1000),
     tags: str = Form("", max_length=500),
     anon_token: str = Form("", max_length=128),
+    consent: bool = Form(False),
     current_user: Optional[User] = Depends(get_current_user_optional),
     client_ip: str = Depends(get_client_ip),
     db: AsyncSession = Depends(get_db)
@@ -669,6 +670,15 @@ async def upload_student_paper(
     ``GET /papers/mine?anon_token=...`` without an account.
     """
     try:
+        # The uploader must confirm they have the right to share the paper.
+        # Admins publishing their own uploads are exempt (accountable account,
+        # instant approval); everyone else must send consent=true.
+        if not _is_admin_user(current_user) and not consent:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Please confirm you have the right to share this paper.",
+            )
+
         # Per-IP budget for signed-out visitors (authenticated admins/students
         # are exempt — they are already accountable accounts).
         if current_user is None:
@@ -795,7 +805,9 @@ async def upload_student_paper(
         # Best-effort duplicate flagging for the review screen.
         from sqlalchemy import select as _select
         from app.models.paper import Paper as PaperModel
-        dup_conditions = [PaperModel.subject == subject, PaperModel.year == year, PaperModel.status == PaperStatus.APPROVED, PaperModel.id != result["id"]]
+        # Sample papers fill most subject+year slots; only REAL papers count
+        # as possible duplicates, or every upload would be flagged.
+        dup_conditions = [PaperModel.subject == subject, PaperModel.year == year, PaperModel.status == PaperStatus.APPROVED, PaperModel.id != result["id"], ~demo_sql_condition(PaperModel)]
         dup_rows = (await db.execute(_select(PaperModel).filter(*dup_conditions).limit(5))).scalars().all()
         duplicates = [{"paper_id": p.id, "title": p.title, "match_type": "metadata"} for p in dup_rows]
 

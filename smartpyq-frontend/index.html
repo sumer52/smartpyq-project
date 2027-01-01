@@ -10,15 +10,18 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="description" content="Osmania University previous-year question papers: browse, search questions, practise, and see which questions repeat." />
+    <meta name="description" content="Osmania University previous-year question papers: browse, search questions, and see which questions repeat. Real papers and sample papers are labelled separately." />
+    <meta name="robots" content="index, follow" />
     <meta name="keywords" content="previous year papers, PYQ, AI study assistant, education, exam preparation, student platform" />
     <meta name="author" content="SmartPYQ Team" />
     
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SmartPYQ" />
+    <meta property="og:locale" content="en_IN" />
     <meta property="og:url" content="https://smartpyq-project.vercel.app/" />
     <meta property="og:title" content="SmartPYQ — Osmania University Previous-Year Papers" />
-    <meta property="og:description" content="Browse papers, search questions, practise, and see which questions repeat." />
+    <meta property="og:description" content="Browse papers, search questions, and see which questions repeat. Real papers and sample papers are labelled separately." />
     <meta property="og:image" content="https://smartpyq-project.vercel.app/og-image.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
@@ -26,12 +29,12 @@
     <meta property="og:image:alt" content="SmartPYQ wordmark with a simple paper icon" />
     
     <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://smartpyq-project.vercel.app/og-image.jpg" />
     <meta name="twitter:image:alt" content="SmartPYQ wordmark with a simple paper icon" />
-    <meta property="twitter:url" content="https://smartpyq-project.vercel.app/" />
-    <meta property="twitter:title" content="SmartPYQ — Osmania University Previous-Year Papers" />
-    <meta property="twitter:description" content="Browse papers, search questions, practise, and see which questions repeat." />
+    <meta name="twitter:url" content="https://smartpyq-project.vercel.app/" />
+    <meta name="twitter:title" content="SmartPYQ — Osmania University Previous-Year Papers" />
+    <meta name="twitter:description" content="Browse papers, search questions, and see which questions repeat. Real papers and sample papers are labelled separately." />
     
     <!-- Accessibility -->
     <meta name="theme-color" content="#15121B" />
@@ -45,6 +48,35 @@
     <!-- One font everywhere: IBM Plex Sans Variable, self-hosted via the
          production CSS bundle (no separate display/serif font files). -->
     
+    <script type="application/ld+json" id="site-structured-data">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://smartpyq-project.vercel.app/#organization",
+          "name": "SmartPYQ",
+          "url": "https://smartpyq-project.vercel.app/",
+          "logo": "https://smartpyq-project.vercel.app/icon-512.png",
+          "email": "smartpyq@gmail.com"
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://smartpyq-project.vercel.app/#website",
+          "name": "SmartPYQ",
+          "url": "https://smartpyq-project.vercel.app/",
+          "description": "Osmania University previous-year question papers: browse, search questions, and see which questions repeat. Real papers and sample papers are labelled separately.",
+          "inLanguage": "en-IN",
+          "publisher": { "@id": "https://smartpyq-project.vercel.app/#organization" },
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": { "@type": "EntryPoint", "urlTemplate": "https://smartpyq-project.vercel.app/search?q={search_term_string}" },
+            "query-input": "required name=search_term_string"
+          }
+        }
+      ]
+    }
+    </script>
     <title>SmartPYQ — Osmania University Previous-Year Papers</title>
     <link rel="canonical" href="https://smartpyq-project.vercel.app/" />
   </head>

@@ -70,7 +70,7 @@ class TestStudentUpload:
                 "stream": "bca",
                 "semester": "4",
                 "exam": "Final",
-                "year": "2022",
+                "year": "2022", "consent": "true",
             },
         )
         assert resp.status_code == 201, resp.text
@@ -101,7 +101,7 @@ class TestStudentUpload:
             files={"file": ("signature.png", io.BytesIO(tiny_png), "image/png")},
             data={
                 "title": "Signature Photo", "subject": "Botany", "stream": "B.Sc",
-                "semester": "sem2", "exam": "Final", "year": "2025",
+                "semester": "sem2", "exam": "Final", "year": "2025", "consent": "true",
             },
         )
         assert resp.status_code == 422
@@ -125,7 +125,7 @@ class TestStudentUpload:
             files={"file": ("paper_photo.png", buf, "image/png")},
             data={
                 "title": "Photo Paper 2025", "subject": "Computer Science",
-                "stream": "B.Sc", "semester": "sem5", "exam": "Final", "year": "2025",
+                "stream": "B.Sc", "semester": "sem5", "exam": "Final", "year": "2025", "consent": "true",
             },
         )
         assert resp.status_code == 201, resp.text
@@ -136,7 +136,7 @@ class TestStudentUpload:
             files={"file": ("paper.exe", io.BytesIO(b"MZ" + b"\x00" * 64), "application/octet-stream")},
             data={
                 "title": "Bad file", "subject": "OS", "stream": "bca",
-                "semester": "4", "exam": "Final", "year": "2022",
+                "semester": "4", "exam": "Final", "year": "2022", "consent": "true",
             },
         )
         assert resp.status_code == 400
@@ -152,7 +152,7 @@ class TestStudentUpload:
                 "stream": "bsc",
                 "semester": "5",
                 "exam": "Final",
-                "year": "2023",
+                "year": "2023", "consent": "true",
             },
         )
         assert resp.status_code == 201, resp.text
@@ -176,7 +176,7 @@ class TestStudentUpload:
             "/api/v1/papers/upload-student",
             files={"file": ("t.pdf", io.BytesIO(make_pdf_bytes()), "application/pdf")},
             data={"title": "Token Roundtrip Paper", "subject": "Compilers", "stream": "bsc",
-                  "semester": "6", "exam": "Final", "year": "2023"},
+                  "semester": "6", "exam": "Final", "year": "2023", "consent": "true"},
         )
         token = up.json()["anon_token"]
 
@@ -203,7 +203,7 @@ class TestStudentUpload:
         payload = {
             "files": {"file": ("r.pdf", io.BytesIO(make_pdf_bytes()), "application/pdf")},
             "data": {"title": "Rate Paper", "subject": "Networks", "stream": "bsc",
-                     "semester": "5", "exam": "Final", "year": "2023"},
+                     "semester": "5", "exam": "Final", "year": "2023", "consent": "true"},
         }
         codes = []
         for _ in range(5):
@@ -239,6 +239,58 @@ class TestStudentUpload:
         assert row.status == PaperStatus.APPROVED
         assert row.uploader_id == admin_user.id
         assert row.anon_token is None
+
+
+    async def test_upload_without_consent_rejected(self, client, db_session, tenant, test_user):
+        """No right-to-share confirmation -> 422, nothing enters the queue."""
+        resp = await client.post(
+            "/api/v1/papers/upload-student",
+            files={"file": ("noconsent.pdf", io.BytesIO(make_pdf_bytes()), "application/pdf")},
+            data={
+                "title": "No Consent Paper", "subject": "Networks", "stream": "bsc",
+                "semester": "5", "exam": "Final", "year": "2023",
+            },
+        )
+        assert resp.status_code == 422, resp.text
+        assert "right to share" in resp.json()["detail"].lower()
+        from app.models.paper import Paper
+        rows = (await db_session.execute(
+            select(Paper).filter(Paper.title == "No Consent Paper"))).scalars().all()
+        assert rows == []
+
+    async def test_sample_paper_does_not_flag_duplicate(self, student_client, db_session, tenant, test_user):
+        """Sample papers fill most slots; they must not flag every upload as
+        a possible duplicate. A real paper for the same slot still does."""
+        sample = await _upload(db_session, tenant, test_user, subject="Zoology",
+                               year=2024, status_from="admin")
+        sample.tags = ["demo-catalog", "sample"]
+        sample.title = "Zoology (B.Sc, Semester 5, 2024)"
+        await db_session.commit()
+
+        resp = await student_client.post(
+            "/api/v1/papers/upload-student",
+            files={"file": ("zoo.pdf", io.BytesIO(make_pdf_bytes()), "application/pdf")},
+            data={
+                "title": "Zoology Real Paper 2024", "subject": "Zoology", "stream": "bsc",
+                "semester": "5", "exam": "Final", "year": "2024", "consent": "true",
+            },
+        )
+        assert resp.status_code == 201, resp.text
+        assert resp.json()["possible_duplicates"] == []
+
+        real = await _upload(db_session, tenant, test_user, subject="Botany",
+                             year=2024, status_from="admin")
+        resp = await student_client.post(
+            "/api/v1/papers/upload-student",
+            files={"file": ("bot.pdf", io.BytesIO(make_pdf_bytes()), "application/pdf")},
+            data={
+                "title": "Botany Real Paper 2024", "subject": "Botany", "stream": "bsc",
+                "semester": "5", "exam": "Final", "year": "2024", "consent": "true",
+            },
+        )
+        assert resp.status_code == 201, resp.text
+        assert [d["paper_id"] for d in resp.json()["possible_duplicates"]] == [real.id]
+
 
 
 # ---------------------------------------------------------------------------
@@ -419,7 +471,7 @@ class TestAdminVerification:
                 "stream": "bca",
                 "semester": "4",
                 "exam": "Final",
-                "year": "2024",
+                "year": "2024", "consent": "true",
             },
         )
         assert resp.status_code == 201
@@ -439,7 +491,7 @@ class TestClientGeneratedTrackingToken:
             "/api/v1/papers/upload-student",
             files={"file": ("receipt.pdf", io.BytesIO(make_pdf_bytes()), "application/pdf")},
             data={"title": "Receipt Paper", "subject": "Compilers", "stream": "bsc",
-                  "semester": "6", "exam": "Final", "year": "2023", "anon_token": token},
+                  "semester": "6", "exam": "Final", "year": "2023", "consent": "true", "anon_token": token},
         )
         assert resp.status_code == 201, resp.text
         body = resp.json()
@@ -456,7 +508,7 @@ class TestClientGeneratedTrackingToken:
         payload = {
             "files": {"file": ("retry.pdf", io.BytesIO(pdf), "application/pdf")},
             "data": {"title": "Retry Paper", "subject": "Compilers", "stream": "bsc",
-                     "semester": "6", "exam": "Final", "year": "2023", "anon_token": token},
+                     "semester": "6", "exam": "Final", "year": "2023", "consent": "true", "anon_token": token},
         }
         first = await client.post("/api/v1/papers/upload-student", **payload)
         assert first.status_code == 201, first.text
@@ -495,7 +547,7 @@ class TestRetryAfterOlderCopyOfWorkflow:
 
         token = "browser-token-older-copy-0123456789"
         data = {"title": "Older Copy Retry", "subject": "Compilers", "stream": "bsc",
-                "semester": "6", "exam": "Final", "year": "2023", "anon_token": token}
+                "semester": "6", "exam": "Final", "year": "2023", "consent": "true", "anon_token": token}
         first = await client.post(
             "/api/v1/papers/upload-student",
             files={"file": ("retry.pdf", io.BytesIO(pdf), "application/pdf")}, data=data,

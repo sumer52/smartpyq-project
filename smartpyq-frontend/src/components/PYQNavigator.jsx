@@ -777,6 +777,19 @@ const PYQNavigator = () => {
 
         <motion.h2 className="text-2xl md:text-3xl font-bold text-white text-center mb-8" key={level} initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>{title}</motion.h2>
 
+        {(() => {
+          const sampleOnlyPapers = (level === 'papers' || level === 'search') && !papersLoading && papers.length > 0 && papers.every((paper) => isDemoPaper(paper));
+          const yearRows = Object.values(yearCounts);
+          const sampleOnlyYears = level === 'years' && !yearsLoading && yearRows.length > 0 && yearRows.every((row) => !row.real);
+          if (!sampleOnlyPapers && !sampleOnlyYears) return null;
+          return (
+            <div className="max-w-2xl mx-auto mb-8 flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm">
+              <p className="flex-1 text-amber-100">Sample only here — no real papers yet for this selection.</p>
+              <Link to="/contribute" className="btn btn-sm btn-primary shrink-0 justify-center">Have a real paper? Upload it</Link>
+            </div>
+          );
+        })()}
+
         <AnimatePresence mode="wait">
           {level === 'search' && renderPapers()}
           {level === 'streams' && renderStreams()}

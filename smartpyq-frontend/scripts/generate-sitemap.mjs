@@ -5,12 +5,24 @@
 // script writes public/sitemap.xml (and public/robots.txt) at build time and
 // the platform serves them as-is.
 //
+// Honesty rules for what gets submitted to search engines:
+// - Only routes that actually resolve (no /practice — removed, it redirects).
+// - Paper URLs only for REAL papers. The catalog is mostly labelled sample
+//   papers; submitting ~2,300 placeholder pages would misrepresent the
+//   library and bury the real papers. Sample paper pages are also noindex.
+// - Subject/semester landing URLs only for scopes that contain at least one
+//   real paper, generated from the live catalog so they grow automatically
+//   as real papers are contributed and approved. Stream landing pages are
+//   always included: they are linked from home/footer and label sample-only
+//   slots as sample.
+//
 // The paper list comes from the backend. When the API is unreachable the build
-// still succeeds: it warns and ships the static pages only, because a broken
-// sitemap must never block a deploy.
+// still succeeds: it warns and ships the static + stream pages only, because
+// a broken sitemap must never block a deploy.
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pyqData } from '../src/data/pyqData.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.resolve(HERE, '..', 'public');
@@ -18,16 +30,17 @@ const PUBLIC_DIR = path.resolve(HERE, '..', 'public');
 const SITE_URL = (process.env.VITE_SITE_URL || 'https://smartpyq-project.vercel.app').replace(/\/+$/, '');
 const BACKEND_URL = (process.env.VITE_BACKEND_URL || 'https://smartpyq-backend.onrender.com').replace(/\/+$/, '');
 
-// Static routes that are worth indexing. Excluded on purpose: /admin*, /upload
-// (admin-only), /my-papers (per-visitor), /analysis-history (client state) and
-// /error/* (never a destination).
-const STATIC_PAGES = [
+// Static routes that are worth indexing. Excluded on purpose: /admin*,
+// /profile (per-visitor), /upload + /my-papers + /practice (redirects),
+// /analysis-history (redirect/client state) and /error/* (never a destination).
+export const STATIC_PAGES = [
   { path: '/', changefreq: 'daily', priority: '1.0' },
   { path: '/pyq', changefreq: 'daily', priority: '0.9' },
-  { path: '/search', changefreq: 'weekly', priority: '0.7' },
+  { path: '/contribute', changefreq: 'weekly', priority: '0.8' },
   { path: '/repeated-questions', changefreq: 'weekly', priority: '0.8' },
+  { path: '/search', changefreq: 'weekly', priority: '0.7' },
   { path: '/analyze', changefreq: 'weekly', priority: '0.7' },
-  { path: '/practice', changefreq: 'weekly', priority: '0.6' },
+  { path: '/intelligence', changefreq: 'weekly', priority: '0.6' },
   { path: '/ai', changefreq: 'monthly', priority: '0.6' },
   { path: '/faq', changefreq: 'monthly', priority: '0.4' },
   { path: '/contact', changefreq: 'yearly', priority: '0.3' },
@@ -76,19 +89,75 @@ async function fetchApprovedPapers() {
   return papers;
 }
 
-function buildSitemap(paperUrls) {
-  const today = new Date().toISOString().slice(0, 10);
+// Stream landing pages from the bundled catalog (ids resolve in the library
+// URL: /pyq?stream=bsc). These exist whether or not the backend answered.
+export function streamLandingUrls(siteUrl = SITE_URL) {
+  return Object.values(pyqData.streams).map((stream) => ({
+    loc: `${siteUrl}/pyq?stream=${encodeURIComponent(stream.id)}`,
+    changefreq: 'weekly',
+    priority: '0.8',
+  }));
+}
+
+const isRealPaper = (paper) => paper && paper.id !== undefined && paper.id !== null && paper.is_demo !== true;
+
+// Real-paper URLs + the subject/semester landing scopes those papers prove
+// are real. Sample papers contribute neither.
+export function paperAndLandingUrls(papers, siteUrl = SITE_URL) {
+  const seenPapers = new Set();
+  const paperUrls = [];
+  const scopes = new Map();
+  for (const paper of papers || []) {
+    if (!isRealPaper(paper) || seenPapers.has(paper.id)) continue;
+    seenPapers.add(paper.id);
+    paperUrls.push({
+      loc: `${siteUrl}/paper/${paper.id}`,
+      changefreq: 'monthly',
+      priority: '0.8',
+      lastmod: (paper.approved_at || paper.updated_at || paper.created_at || '').slice(0, 10) || undefined,
+    });
+    // Landing scopes: stream+specialization+semester, and +subject. Param
+    // values come from the paper row itself, which is exactly what the
+    // library URL resolver matches against.
+    const base = new URLSearchParams();
+    if (paper.stream) base.set('stream', paper.stream);
+    if (paper.specialization) base.set('specialization', paper.specialization);
+    if (paper.semester) base.set('semester', paper.semester);
+    if (![...base.keys()].length) continue;
+    const semesterPath = `/pyq?${base}`;
+    if (!scopes.has(semesterPath)) {
+      scopes.set(semesterPath, { loc: `${siteUrl}${semesterPath}`, changefreq: 'weekly', priority: '0.7' });
+    }
+    if (paper.subject) {
+      const withSubject = new URLSearchParams(base);
+      withSubject.set('subject', paper.subject);
+      const subjectPath = `/pyq?${withSubject}`;
+      if (!scopes.has(subjectPath)) {
+        scopes.set(subjectPath, { loc: `${siteUrl}${subjectPath}`, changefreq: 'weekly', priority: '0.7' });
+      }
+    }
+  }
+  return { paperUrls, landingUrls: [...scopes.values()] };
+}
+
+export function buildSitemap(dynamicUrls, siteUrl = SITE_URL, today = new Date().toISOString().slice(0, 10)) {
   const entries = [
     ...STATIC_PAGES.map((page) => ({
-      loc: `${SITE_URL}${page.path}`,
+      loc: `${siteUrl}${page.path}`,
       changefreq: page.changefreq,
       priority: page.priority,
       lastmod: today,
     })),
-    ...paperUrls,
+    ...dynamicUrls,
   ];
+  const seen = new Set();
+  const unique = entries.filter((entry) => {
+    if (seen.has(entry.loc)) return false;
+    seen.add(entry.loc);
+    return true;
+  });
 
-  const body = entries
+  const body = unique
     .map((entry) => [
       '  <url>',
       `    <loc>${escapeXml(entry.loc)}</loc>`,
@@ -108,16 +177,18 @@ function buildSitemap(paperUrls) {
   ].join('\n');
 }
 
-function buildRobots() {
+export function buildRobots(siteUrl = SITE_URL) {
   return [
     'User-agent: *',
     'Allow: /',
     'Disallow: /admin',
+    'Disallow: /profile',
     'Disallow: /upload',
     'Disallow: /my-papers',
     'Disallow: /analysis-history',
+    'Disallow: /error/',
     '',
-    `Sitemap: ${SITE_URL}/sitemap.xml`,
+    `Sitemap: ${siteUrl}/sitemap.xml`,
     '',
   ].join('\n');
 }
@@ -125,37 +196,34 @@ function buildRobots() {
 async function main() {
   await mkdir(PUBLIC_DIR, { recursive: true });
 
-  let paperUrls = [];
+  let dynamicUrls = streamLandingUrls();
   try {
     const papers = await fetchApprovedPapers();
-    const seen = new Set();
-    paperUrls = papers
-      .filter((paper) => {
-        if (!paper || paper.id === undefined || paper.id === null) return false;
-        if (seen.has(paper.id)) return false;
-        seen.add(paper.id);
-        return true;
-      })
-      .map((paper) => ({
-        loc: `${SITE_URL}/paper/${paper.id}`,
-        changefreq: 'monthly',
-        priority: '0.8',
-        lastmod: (paper.approved_at || paper.updated_at || paper.created_at || '').slice(0, 10) || undefined,
-      }));
-    console.log(`[sitemap] ${paperUrls.length} paper URL(s) from ${BACKEND_URL}`);
+    const { paperUrls, landingUrls } = paperAndLandingUrls(papers);
+    const realCount = papers.filter(isRealPaper).length;
+    console.log(
+      `[sitemap] ${papers.length} approved paper(s) from ${BACKEND_URL}: ` +
+      `${realCount} real (listed), ${papers.length - realCount} sample (not listed); ` +
+      `${landingUrls.length} subject/semester landing URL(s)`,
+    );
+    dynamicUrls = [...dynamicUrls, ...landingUrls, ...paperUrls];
   } catch (error) {
     console.warn(
       `[sitemap] Could not reach the backend (${error?.message || error}). ` +
-      'Writing static pages only; paper URLs are missing from this build.',
+      'Writing static + stream pages only; paper URLs are missing from this build.',
     );
   }
 
-  await writeFile(path.join(PUBLIC_DIR, 'sitemap.xml'), buildSitemap(paperUrls), 'utf8');
+  const sitemap = buildSitemap(dynamicUrls);
+  await writeFile(path.join(PUBLIC_DIR, 'sitemap.xml'), sitemap, 'utf8');
   await writeFile(path.join(PUBLIC_DIR, 'robots.txt'), buildRobots(), 'utf8');
-  console.log(`[sitemap] Wrote ${STATIC_PAGES.length + paperUrls.length} URL(s) to public/sitemap.xml`);
+  console.log(`[sitemap] Wrote ${(sitemap.match(/<loc>/g) || []).length} URL(s) to public/sitemap.xml`);
 }
 
-main().catch((error) => {
-  // A generator failure must not break the deploy; say so loudly instead.
-  console.warn(`[sitemap] Generation failed: ${error?.stack || error}`);
-});
+// Run only when invoked directly (prebuild), not when imported by tests.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((error) => {
+    // A generator failure must not break the deploy; say so loudly instead.
+    console.warn(`[sitemap] Generation failed: ${error?.stack || error}`);
+  });
+}

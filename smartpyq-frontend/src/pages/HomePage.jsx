@@ -169,7 +169,7 @@ export default function HomePage() {
             {status === 'loading' && <span>Checking paper availability…</span>}
             {status === 'ready' && <><CheckCircle size={17} className="text-success" aria-hidden="true"/>{realPapers == null
               ? <span><strong>{number(papers)}</strong> approved {papers === 1 ? 'paper' : 'papers'}</span>
-              : <span><strong>{number(realPapers)}</strong> real approved {realPapers === 1 ? 'paper' : 'papers'}{demoPapers ? <> · <strong>{number(demoPapers)}</strong> sample {demoPapers === 1 ? 'paper' : 'papers'}</> : null}</span>}<span className="study-status__separator"/><span><strong>{number(totalSubjects)}</strong> {totalSubjects === 1 ? 'subject' : 'subjects'} with real papers</span></>}
+              : <span><strong>{number(realPapers)}</strong> real approved {realPapers === 1 ? 'paper' : 'papers'}{demoPapers ? <> · <strong>{number(demoPapers)}</strong> sample {demoPapers === 1 ? 'paper' : 'papers'}</> : null}</span>}<span className="study-status__separator"/><span><strong>{number(totalSubjects)}</strong> {totalSubjects === 1 ? 'subject' : 'subjects'} with real papers</span>{demoPapers ? <><span className="study-status__separator"/><Link to="/contribute" viewTransition>Have a real paper? Upload it</Link></> : null}</>}
             {status === 'empty' && <span>No papers yet — no real papers and no sample papers. <Link to="/contribute">Contribute a paper</Link>.</span>}
             {status === 'error' && <span>Couldn't load library availability. <button type="button" onClick={() => setReload(n => n + 1)}>Retry</button></span>}
           </div>
@@ -209,7 +209,7 @@ export default function HomePage() {
       </div>
     </section>
     <section className="study-wrap study-section study-bottom" aria-label="Contribute to SmartPYQ">
-      <div className="study-contribute"><div className="study-contribute__icon"><Upload size={25} aria-hidden="true"/></div><div><h2>Have a paper we are missing?</h2><p>Share an original Osmania University question paper.</p></div><Link to="/contribute" viewTransition className="study-primary">Contribute a paper <ArrowRight size={17} aria-hidden="true"/></Link></div>
+      <div className="study-contribute"><div className="study-contribute__icon"><Upload size={25} aria-hidden="true"/></div><div><h2>Have a real paper? Upload it</h2><p>Share an original Osmania University question paper. An admin reviews every upload before it becomes public — no account needed.</p></div><Link to="/contribute" viewTransition className="study-primary">Contribute a paper <ArrowRight size={17} aria-hidden="true"/></Link></div>
       <p className="study-note">AI-generated answers may need checking. Revision and model papers are based on available historical evidence—not guaranteed exam questions.</p>
     </section>
   </div>;

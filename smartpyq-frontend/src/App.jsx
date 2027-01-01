@@ -16,6 +16,7 @@ import OfflineBanner from './components/OfflineBanner';
 import MaintenanceBanner from './components/MaintenanceBanner';
 import ScrollProgress from './components/ui/ScrollProgress';
 import FirstVisitIntro from './components/FirstVisitIntro';
+import { routeMetaFor, usePageMeta } from './lib/seo';
 
 import HomePage from './pages/HomePage';
 
@@ -180,6 +181,15 @@ function LocationCue() {
   );
 }
 
+// Per-route title/description/canonical/OG/Twitter/robots from the registry
+// in lib/seo.js, so no page inherits the home page's canonical. Paper detail
+// pages return null here and set their own meta from the loaded paper.
+function RouteMeta() {
+  const { pathname, search } = useLocation();
+  usePageMeta(routeMetaFor(pathname, search) || {});
+  return null;
+}
+
 function AppLayout() {
   const { pathname } = useLocation();
   const isAdminLogin = pathname.replace(/\/+$/, '') === '/admin/login';
@@ -187,6 +197,7 @@ function AppLayout() {
     <AuthProvider>
       <AcademicProvider>
       <div className={`App min-h-screen${pathname === '/ai' ? ' App--study-chat' : ''}`} style={{position:"relative",zIndex:10}}>
+        <RouteMeta />
         {/* ~1s logo intro, first visit only; content loads underneath. */}
         {!isAdminLogin && <FirstVisitIntro />}
         <SkipLink />
