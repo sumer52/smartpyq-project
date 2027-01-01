@@ -7,6 +7,7 @@ import { ChevronLeft, ChevronRight, Search, BookOpen, Calendar, GraduationCap, F
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { getStreamIcon } from '../data/streamIcons';
 import { getSyllabus, patternForSubject } from '../data/syllabusData.js';
+import { getPyqIndex } from '../data/pyqIndexData.js';
 import { useAcademicContext } from '../contexts/AcademicContext';
 import { academicScope, levelKey, listScopedPapers, mergeAcademicCatalog, rememberAcademicCatalog, validateCatalog, yearCountsFor } from '../lib/academicCatalog';
 import { apiClient } from '../lib/api';
@@ -514,6 +515,14 @@ const PYQNavigator = () => {
             ? getSyllabus(syllabusSubject).map((line) => <p key={line}>{line}</p>)
             : <p>Syllabus text for this subject is not collected yet. It will appear here once added - nothing is invented.</p>}
           <p className="text-gray-400"><strong>Exam pattern:</strong> {patternForSubject(syllabusSubject, stream?.name)}</p>
+          {getPyqIndex(syllabusSubject) && (
+            <div className="border-t border-white/10 pt-3 space-y-2">
+              <p><strong>Previous year paper:</strong> {getPyqIndex(syllabusSubject).paper}</p>
+              <p className="text-gray-400">{getPyqIndex(syllabusSubject).structure}</p>
+              <p><strong>Part-A topics:</strong> {getPyqIndex(syllabusSubject).partA}</p>
+              {getPyqIndex(syllabusSubject).partB && <p><strong>Part-B topics:</strong> {getPyqIndex(syllabusSubject).partB}</p>}
+            </div>
+          )}
         </div>
       </DialogContent>
     </Dialog>
