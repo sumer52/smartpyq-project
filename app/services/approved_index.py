@@ -17,6 +17,7 @@ from app.core.config import settings
 from app.core.db_connection import is_neon_url
 from app.models.paper import Paper, PaperStatus
 from app.models.question import Question
+from app.services.paper_provenance import demo_catalog_sql_condition, is_demo_catalog_paper
 from app.services.question_extractor import extract_questions_from_text
 
 logger = logging.getLogger(__name__)
@@ -44,6 +45,9 @@ async def index_approved_paper(paper_id: int, raw_text: str | None = None, *, se
             async with factory() as db:
                 paper = await db.get(Paper, paper_id)
                 if not paper or paper.status != PaperStatus.APPROVED:
+                    return 0
+                # Demo-catalog placeholders have no real questions to index.
+                if is_demo_catalog_paper(paper):
                     return 0
                 if (await db.execute(select(Question.id).where(Question.paper_id == paper_id).limit(1))).scalar_one_or_none():
                     _last_failed.pop(paper_id, None)
@@ -97,6 +101,7 @@ async def index_missing_approved(*, session_factory=None, limit=BATCH_SIZE):
         pending = (await db.execute(
             select(Paper.id)
             .where(Paper.status == PaperStatus.APPROVED,
+                   ~demo_catalog_sql_condition(Paper),
                    ~exists(select(Question.id).where(Question.paper_id == Paper.id)))
             .order_by(Paper.approved_at.desc().nullslast(), Paper.id.desc())
         )).scalars().all()

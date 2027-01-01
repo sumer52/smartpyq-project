@@ -85,6 +85,13 @@ async def lifespan(app: FastAPI):
             from app.scripts.seed_demo_papers import seed as _seed_papers
             await _seed_papers()
             logger.info("Demo paper seed checked")
+            # All-subjects demo catalog: opt-in only. A deploy alone never
+            # seeds thousands of rows into production; the owner flips
+            # SEED_DEMO_CATALOG=true for the approved seeding run only.
+            if getattr(settings, "SEED_DEMO_CATALOG", False):
+                from app.scripts.seed_demo_catalog import run as _seed_catalog
+                await _seed_catalog(apply=True)
+                logger.info("Demo catalog seed checked (opted in)")
         except Exception as e:
             logger.warning("Demo paper seed skipped: %s", type(e).__name__)
 

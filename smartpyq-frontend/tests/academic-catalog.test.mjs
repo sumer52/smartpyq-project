@@ -25,5 +25,5 @@ test('scoped paging rejects mixed specializations, years and unapproved rows',as
   const api={getPapers:async params=>{calls.push(params);return params.page===1?{papers:[{...base,id:1},{...base,id:2,specialization:'MSDS'},{...base,id:3,status:'pending'}],total_pages:2}:{papers:[{...base,id:4,year:2025}],total_pages:2};}};
   const list=await listScopedPapers(api,academicScope(resolved));
   assert.deepEqual(list.map(x=>x.id),[1,4]);assert.equal(calls[0].specialization,'MSCS');
-  assert.deepEqual(yearCountsFor(list),{2024:1,2025:1});
+  assert.deepEqual(yearCountsFor(list),{2024:{total:1,real:1,demo:0},2025:{total:1,real:1,demo:0}});
 });

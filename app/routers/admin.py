@@ -33,6 +33,7 @@ from ..core.exceptions import (
 )
 from ..models.user import User, UserRole, UserStatus
 from ..models.paper import Paper, PaperStatus
+from ..services.paper_provenance import demo_sql_condition
 from ..models.audit_log import AuditLog
 from ..core.auth import AuthManager
 from ..models.tenant import Tenant
@@ -110,6 +111,8 @@ class SystemStatsResponse(BaseModel):
     active_tenants: int
     total_papers: int
     approved_papers: int
+    approved_real_papers: int = 0
+    demo_papers: int = 0
     pending_papers: int
     draft_papers: int = 0
     unpublished_papers: int = 0
@@ -617,8 +620,16 @@ async def get_system_stats(
         # Public model: APPROVED == published; DRAFT == awaiting review;
         # ARCHIVED == unpublished; PENDING/REJECTED == legacy moderation queue.
         total_papers = (await db.execute(select(func.count(Paper.id)))).scalar() or 0
+        # Demo placeholders are browsable but never counted as real papers.
         approved_papers = (await db.execute(
-            select(func.count(Paper.id)).where(Paper.status == PaperStatus.APPROVED)
+            select(func.count(Paper.id)).where(
+                Paper.status == PaperStatus.APPROVED, ~demo_sql_condition(Paper)
+            )
+        )).scalar() or 0
+        demo_papers = (await db.execute(
+            select(func.count(Paper.id)).where(
+                Paper.status == PaperStatus.APPROVED, demo_sql_condition(Paper)
+            )
         )).scalar() or 0
         pending_papers = (await db.execute(
             select(func.count(Paper.id)).where(Paper.status == PaperStatus.PENDING)
@@ -650,6 +661,8 @@ async def get_system_stats(
             active_tenants=active_tenants,
             total_papers=total_papers,
             approved_papers=approved_papers,
+            approved_real_papers=approved_papers,
+            demo_papers=demo_papers,
             pending_papers=pending_papers,
             draft_papers=draft_papers,
             unpublished_papers=unpublished_papers,

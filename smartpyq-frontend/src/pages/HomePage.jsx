@@ -9,6 +9,7 @@ import { academicLabel, academicLink, academicScope, cachedAcademicCatalog, list
 import { listSavedPapers, subscribeSavedPapers } from '../lib/savedPapers';
 import { studyLink, studyNavigation } from '../lib/studyLinks';
 import DemoBadge from '../components/DemoBadge';
+import { isDemoPaper, paperCountLabel, realFirst } from '../lib/demoPaper.js';
 import './HomePage.css';
 
 const tools = [
@@ -18,8 +19,7 @@ const tools = [
 ];
 const countText = new Intl.NumberFormat('en-IN');
 const number = n => countText.format(n || 0);
-const paperText = n => `${number(n)} ${n === 1 ? 'paper' : 'papers'}`;
-const subjectCount = catalog => new Set(catalog.flatMap(s => s.specializations.flatMap(sp => sp.semesters.flatMap(se => se.subjects.filter(sub => sub.paper_count > 0).map(sub => sub.name.toLowerCase()))))).size;
+const subjectCount = catalog => new Set(catalog.flatMap(s => s.specializations.flatMap(sp => sp.semesters.flatMap(se => se.subjects.filter(sub => (sub.real_paper_count ?? sub.paper_count) > 0).map(sub => sub.name.toLowerCase()))))).size;
 
 function PaperList({ papers, empty, loading, error, expectedCount }) {
   if (loading) return <div role="status" aria-busy="true">
@@ -52,8 +52,11 @@ export default function HomePage() {
   const streams = useMemo(() => mergeAcademicCatalog(raw), [raw]);
   const resolved = useMemo(() => resolveAcademic(streams, selection), [streams, selection]);
   const papers = raw ? (Number.isFinite(Number(raw.paper_count)) ? Number(raw.paper_count) : streams.reduce((sum, row) => sum + row.paper_count, 0)) : 0;
+  const realPapers = raw?.real_paper_count == null ? null : Number(raw.real_paper_count);
+  const demoPapers = raw?.demo_paper_count == null ? null : Number(raw.demo_paper_count);
   const totalSubjects = useMemo(() => subjectCount(streams), [streams]);
-  const selectedCount = (resolved.subject || resolved.semester || resolved.specialization || resolved.stream)?.paper_count || 0;
+  const selectedNode = resolved.subject || resolved.semester || resolved.specialization || resolved.stream;
+  const selectedCount = selectedNode?.paper_count || 0;
   const label = academicLabel(resolved);
   const ready = status === 'ready' || status === 'empty';
 
@@ -72,7 +75,7 @@ export default function HomePage() {
       apiClient.getPapers({ page: 1, per_page: 3, paper_status: 'approved' }).then(data => {
         if (!active) return;
         if (!Array.isArray(data?.papers)) throw new Error('Invalid paper list');
-        setRecent(data.papers.filter(p => p?.id != null && (!p.status || p.status === 'approved')).slice(0, 3));
+        setRecent(realFirst(data.papers.filter(p => p?.id != null && (!p.status || p.status === 'approved'))).slice(0, 3));
         setRecentStatus('ready');
       }).catch(() => { if (active) setRecentStatus('error'); });
     }).catch(() => { if (active) { setStatus('error'); setRecentStatus('error'); } });
@@ -101,7 +104,7 @@ export default function HomePage() {
     const missing = required.find(key => !resolved[key]);
     if (missing) { focusMissing(missing, 'Choose your ' + (missing === 'stream' ? 'course' : missing) + ' to continue.'); return; }
     if (!ready) { setNotice('Paper availability is not confirmed yet. Retry the library check, or open the general AI assistant.'); return; }
-    if (!selectedCount) { setNotice('No approved papers for this selection yet. Choose another subject or contribute a paper.'); return; }
+    if (!selectedCount) { setNotice('No papers for this selection yet — no real papers and no demo paper. Choose another subject or contribute a paper.'); return; }
     if (mode === 'plan') {
       const nav = studyNavigation(mode, scopedStudyPrompt(mode, resolved)); navigate(nav.to, { state: nav.state, viewTransition: true }); return;
     }
@@ -109,8 +112,9 @@ export default function HomePage() {
     try {
       const matching = await listScopedPapers(apiClient, academicScope(resolved), { signal: controller.signal });
       if (controller.signal.aborted) return;
-      const ids = matching.sort((a,b) => Number(b.year || 0) - Number(a.year || 0)).slice(0,6).map(p => p.id);
-      if (!ids.length) { setNotice('No matching approved papers were found. Refresh availability or choose a different subject.'); return; }
+      // Demo placeholders have no real questions to analyze.
+      const ids = matching.filter(p => !isDemoPaper(p)).sort((a,b) => Number(b.year || 0) - Number(a.year || 0)).slice(0,6).map(p => p.id);
+      if (!ids.length) { setNotice(matching.length ? 'Demo only — no real papers yet for this selection, so there is nothing real to analyze. Browse the demo paper in the library.' : 'No matching approved papers were found. Refresh availability or choose a different subject.'); return; }
       // Real sections, results first. Paper selection travels in router
       // state only — never in the URL or in a visible prompt.
       navigate('/analyze', { state: { paperIds: ids, subject: resolved.subject?.name }, viewTransition: true });
@@ -139,19 +143,21 @@ export default function HomePage() {
           </div>
           <div className="study-status" role="status" aria-live="polite">
             {status === 'loading' && <span>Checking paper availability…</span>}
-            {status === 'ready' && <><CheckCircle size={17} className="text-success" aria-hidden="true"/><span><strong>{number(papers)}</strong> approved {papers === 1 ? 'paper' : 'papers'}</span><span className="study-status__separator"/><span><strong>{number(totalSubjects)}</strong> {totalSubjects === 1 ? 'subject' : 'subjects'}</span></>}
-            {status === 'empty' && <span>No approved papers yet. <Link to="/contribute">Contribute a paper</Link>.</span>}
+            {status === 'ready' && <><CheckCircle size={17} className="text-success" aria-hidden="true"/>{realPapers == null
+              ? <span><strong>{number(papers)}</strong> approved {papers === 1 ? 'paper' : 'papers'}</span>
+              : <span><strong>{number(realPapers)}</strong> real approved {realPapers === 1 ? 'paper' : 'papers'}{demoPapers ? <> · <strong>{number(demoPapers)}</strong> demo {demoPapers === 1 ? 'paper' : 'papers'}</> : null}</span>}<span className="study-status__separator"/><span><strong>{number(totalSubjects)}</strong> {totalSubjects === 1 ? 'subject' : 'subjects'} with real papers</span></>}
+            {status === 'empty' && <span>No papers yet — no real papers and no demo papers. <Link to="/contribute">Contribute a paper</Link>.</span>}
             {status === 'error' && <span>Couldn't load library availability. <button type="button" onClick={() => setReload(n => n + 1)}>Retry</button></span>}
           </div>
           {label && <div className="study-resume"><History size={20} aria-hidden="true"/><div><h2>Continue studying</h2><p>{label}</p></div><Link to={academicLink(resolved)} className="study-link">Open my papers <ArrowRight size={15} aria-hidden="true"/></Link></div>}
         </div>
         <section className="study-section study-courses" aria-labelledby="course-title">
-          <div className="study-section__head"><div><h2 id="course-title">Browse by course</h2><p>Find original papers by degree.</p></div><Link to="/pyq" viewTransition className="study-link">All papers <ArrowRight size={17} aria-hidden="true"/></Link></div>
+          <div className="study-section__head"><div><h2 id="course-title">Browse by course</h2><p>Find original papers by degree. Demo-only slots are labelled.</p></div><Link to="/pyq" viewTransition className="study-link">All papers <ArrowRight size={17} aria-hidden="true"/></Link></div>
           <div className="study-course-grid">{streams.map(course => {
             const available = ready && course.paper_count > 0;
             const knownEmpty = ready && !course.paper_count;
             const Icon = getStreamIcon(course.id);
-            const inner = <><span className="study-course__icon"><Icon size={24} aria-hidden="true"/></span><span className="study-course__text"><strong>{course.name}</strong><span>{available ? paperText(course.paper_count) : knownEmpty ? 'Coming soon — no papers yet' : 'Browse course'}</span></span>{!knownEmpty && <ArrowRight className="study-course__arrow" size={16} aria-hidden="true"/>}</>;
+            const inner = <><span className="study-course__icon"><Icon size={24} aria-hidden="true"/></span><span className="study-course__text"><strong>{course.name}</strong><span>{available ? paperCountLabel(course) : knownEmpty ? 'Coming soon — no papers yet' : 'Browse course'}</span></span>{!knownEmpty && <ArrowRight className="study-course__arrow" size={16} aria-hidden="true"/>}</>;
             return knownEmpty
               ? <div key={course.id} className="study-course study-course--empty" aria-disabled="true">{inner}</div>
               : <Link key={course.id} to={'/pyq?stream=' + encodeURIComponent(course.id)} viewTransition className="study-course" data-available={available ? 'yes' : 'unknown'}>{inner}</Link>;
@@ -160,9 +166,9 @@ export default function HomePage() {
         <aside className="study-desk" aria-labelledby="desk-title" ref={startRef}>
           <div className="study-desk__top"><div className="study-desk__mark"><img src="/smartpyq-mark.svg" width="40" height="40" alt=""/></div><div><h2 id="desk-title">Your study desk</h2><p>Select your academic details once.</p></div></div>
           <AcademicPicker streams={streams} resolved={resolved} update={changeAcademic} showCounts={ready}/>
-          <div className="study-selection-status" role="status">{label ? <><span>{ready ? selectedCount ? paperText(selectedCount) + ' for your selection' : 'No approved papers for this selection' : 'Availability not confirmed'}</span><button type="button" onClick={() => { scopeRequest.current?.abort(); clear(); setBusy(''); setNotice(''); }}>Clear selection</button></> : <span>Your selection is remembered in this browser.</span>}</div>
+          <div className="study-selection-status" role="status">{label ? <><span>{ready ? selectedCount ? paperCountLabel(selectedNode) + ' for your selection' : 'No papers for this selection yet' : 'Availability not confirmed'}</span><button type="button" onClick={() => { scopeRequest.current?.abort(); clear(); setBusy(''); setNotice(''); }}>Clear selection</button></> : <span>Your selection is remembered in this browser.</span>}</div>
           {notice && <p className="study-guide-notice" role="alert">{notice}</p>}
-          {ready && resolved.subject && selectedCount === 1 && <p className="study-evidence">One paper is enough for review, not enough to establish repetition across years.</p>}
+          {ready && resolved.subject && (selectedNode?.real_paper_count ?? selectedCount) === 1 && <p className="study-evidence">One real paper is enough for review, not enough to establish repetition across years.</p>}
           <div className="study-desk__paper" aria-busy={Boolean(busy)}>{tools.map(({ Icon, name, desc, mode }) => <button key={mode} type="button" onClick={() => start(mode)} disabled={Boolean(busy)} className={'study-desk__row' + (mode === 'plan' ? ' study-desk__row--primary' : '')}><Icon size={21} aria-hidden="true"/><div><strong>{busy === mode ? 'Finding approved papers…' : name}</strong><span>{desc}</span></div><ArrowRight size={17} aria-hidden="true"/></button>)}</div>
           <div className="study-desk__footer"><Link to="/repeated-questions" viewTransition><Layers size={16} aria-hidden="true"/> Repeated Questions</Link><Link to="/ai" viewTransition><Bot size={17} aria-hidden="true"/> Open AI assistant</Link></div>
         </aside>
@@ -170,8 +176,8 @@ export default function HomePage() {
     </section>
     <section className="study-wrap study-section study-shelves" aria-label="Paper collection">
       <div className="study-shelf">
-        <div className="study-section__head"><div><h2>Recently added papers</h2><p>Latest approved additions to the library.</p></div><Link to="/pyq" className="study-link">View library <ArrowRight size={15} aria-hidden="true"/></Link></div>
-        <PaperList papers={recent} expectedCount={papers} loading={recentStatus === 'loading'} error={recentStatus === 'error'} empty="No approved papers have been added yet."/>
+        <div className="study-section__head"><div><h2>Recently added papers</h2><p>Real papers first; demo papers are labelled.</p></div><Link to="/pyq" className="study-link">View library <ArrowRight size={15} aria-hidden="true"/></Link></div>
+        <PaperList papers={recent} expectedCount={papers} loading={recentStatus === 'loading'} error={recentStatus === 'error'} empty="No papers have been added yet."/>
       </div>
       <div className="study-shelf">
         <div className="study-section__head"><div><h2>Saved papers</h2><p>Keep frequently used papers close.</p></div><Link to="/profile?tab=saved" className="study-link"><Bookmark size={16} aria-hidden="true"/> View saved</Link></div>

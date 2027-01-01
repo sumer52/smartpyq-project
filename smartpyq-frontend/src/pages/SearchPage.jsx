@@ -171,7 +171,8 @@ const SearchPage = () => {
                 <div className="flex items-center gap-2 mb-3">
                   <FileText className="h-4 w-4 text-accent-400" aria-hidden="true" />
                   <h2 id="papers-heading" className="text-sm font-semibold uppercase tracking-wider text-gray-300">
-                    Papers ({results.counts?.papers ?? papers.length})
+                    Papers ({results.counts?.papers ?? papers.length}
+                    {results.counts?.demo_papers ? ` — ${results.counts.real_papers ?? 0} real · ${results.counts.demo_papers} demo, real first` : ''})
                   </h2>
                 </div>
                 <div className="space-y-3">

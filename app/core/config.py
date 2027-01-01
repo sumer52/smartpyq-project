@@ -110,6 +110,12 @@ class Settings(BaseSettings):
     # production it must be turned on explicitly (ENABLE_DEMO_ACCOUNT=true).
     # None = auto (ON in development, OFF in production); see demo_account_enabled.
     ENABLE_DEMO_ACCOUNT: Optional[bool] = None
+
+    # All-subjects demo catalog seed (thousands of labelled placeholder
+    # papers). OFF by default: a backend deploy alone must never seed the
+    # production database. Set true only for the approved seeding run
+    # (python -m app.scripts.seed_demo_catalog --apply), then set it back.
+    SEED_DEMO_CATALOG: bool = False
     
     # Monitoring
     SENTRY_DSN: Optional[str] = None

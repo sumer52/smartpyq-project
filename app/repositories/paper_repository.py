@@ -718,18 +718,28 @@ class PaperRepository(BaseRepository[Paper]):
 
     async def get_paper_stats(self, tenant_id: int = None) -> Dict[str, Any]:
         """Get paper statistics."""
+        # Local import: app.services.__init__ imports PaperService, which
+        # imports this repository — a top-level import would be circular.
+        from app.services.paper_provenance import demo_sql_condition
         base_conditions = [Paper.status == PaperStatus.APPROVED]
         if tenant_id:
             base_conditions.append(Paper.tenant_id == tenant_id)
         
         total_q = select(func.count(Paper.id))
-        approved_q = select(func.count(Paper.id)).where(Paper.status == PaperStatus.APPROVED)
+        # Approved real papers exclude demo placeholders; demo counted apart.
+        approved_q = select(func.count(Paper.id)).where(
+            Paper.status == PaperStatus.APPROVED, ~demo_sql_condition(Paper)
+        )
+        demo_q = select(func.count(Paper.id)).where(
+            Paper.status == PaperStatus.APPROVED, demo_sql_condition(Paper)
+        )
         pending_q = select(func.count(Paper.id)).where(Paper.status == PaperStatus.PENDING)
         downloads_q = select(func.coalesce(func.sum(Paper.download_count), 0))
         
         if tenant_id:
             total_q = total_q.where(Paper.tenant_id == tenant_id)
             approved_q = approved_q.where(Paper.tenant_id == tenant_id)
+            demo_q = demo_q.where(Paper.tenant_id == tenant_id)
             pending_q = pending_q.where(Paper.tenant_id == tenant_id)
             downloads_q = downloads_q.where(Paper.tenant_id == tenant_id)
         
@@ -741,12 +751,13 @@ class PaperRepository(BaseRepository[Paper]):
         
         total = (await self.db.execute(total_q)).scalar()
         approved = (await self.db.execute(approved_q)).scalar()
+        demo = (await self.db.execute(demo_q)).scalar()
         pending = (await self.db.execute(pending_q)).scalar()
         downloads = (await self.db.execute(downloads_q)).scalar()
         recent = (await self.db.execute(recent_q)).scalar()
         
         return {
-            'total': total, 'approved': approved, 'pending': pending,
+            'total': total, 'approved': approved, 'demo': demo, 'pending': pending,
             'rejected': 0, 'total_downloads': downloads, 'recent_uploads': recent
         }
 

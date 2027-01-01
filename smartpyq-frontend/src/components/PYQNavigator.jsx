@@ -1,5 +1,6 @@
 import StudyCallout from './chat/StudyCallout';
 import DemoBadge from './DemoBadge';
+import { isDemoPaper, paperCountLabel, realFirst, splitPaperCounts } from '../lib/demoPaper.js';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Search, BookOpen, Calendar, GraduationCap, FileText, Download, Eye, Flame, CheckSquare, Loader2, X } from 'lucide-react';
@@ -219,7 +220,7 @@ const PYQNavigator = () => {
       : listScopedPapers(apiClient, { ...scope, year: yearParam }, { signal: controller.signal }).then(list => ({ list, total: list.length }));
     request.then(({ list, total }) => {
       if (controller.signal.aborted) return;
-      setPapers(list); setPaperTotal(total ?? list.length);
+      setPapers(realFirst(list)); setPaperTotal(total ?? list.length);
     }).catch(() => {
       if (controller.signal.aborted) return;
       setPapers([]); setPaperError('Could not load papers right now. Please try again.');
@@ -288,13 +289,15 @@ const PYQNavigator = () => {
       const yearsWithPapers = [];
       for (const year of selectedYears) {
         const list = await listScopedPapers(apiClient, { ...scope, year });
-        if (list.length) { ids.push(...list.map((p) => p.id)); yearsWithPapers.push(year); }
+        // Demo placeholders have no real questions: analyze real papers only.
+        const real = list.filter((p) => !isDemoPaper(p));
+        if (real.length) { ids.push(...real.map((p) => p.id)); yearsWithPapers.push(year); }
       }
       if (!ids.length) {
-        setAnalyzeError('No analyzable papers found for the selected year(s). Upload approved papers first.');
+        setAnalyzeError('Demo only — no real papers yet for the selected year(s), so there is nothing real to analyze. Demo papers are sample format only.');
         return;
       }
-      if (ids.length > 6) { setAnalyzeError('Choose years containing at most six papers, or open a paper individually.'); return; }
+      if (ids.length > 6) { setAnalyzeError('Choose years containing at most six real papers, or open a paper individually.'); return; }
       navigate('/analyze', {
         state: {
           paperIds: ids,
@@ -403,7 +406,7 @@ const PYQNavigator = () => {
               <p className="text-gray-400 text-sm">
                 {s.specializations.length} specialization{s.specializations.length === 1 ? '' : 's'}
                 {s.paper_count > 0
-                  ? ` · ${s.paper_count} paper${s.paper_count === 1 ? '' : 's'}`
+                  ? ` · ${paperCountLabel(s)}`
                   : catalogLoading ? '' : ' · Coming soon — no papers yet'}
               </p>
             </motion.button>
@@ -428,7 +431,7 @@ const PYQNavigator = () => {
             <GraduationCap className="w-8 h-8 text-white" />
           </div>
           <h3 className="text-xl font-bold text-white mb-2">{specName(spec.name)}</h3>
-          <p className="text-gray-400 text-sm">{!catalogLoading && !catalogError && !spec.paper_count ? 'Coming soon — no papers yet' : `${spec.paper_count} paper${spec.paper_count === 1 ? '' : 's'}`}</p>
+          <p className="text-gray-400 text-sm">{!catalogLoading && !catalogError && !spec.paper_count ? 'Coming soon — no papers yet' : paperCountLabel(spec)}</p>
         </motion.button>
       ))}
     </motion.div>
@@ -449,7 +452,7 @@ const PYQNavigator = () => {
           </div>
           <h3 className="text-xl font-bold text-white mb-1">{prettySemester(sem.name)}</h3>
           <p className="text-gray-400 text-xs">
-            {catalogLoading || catalogError ? 'Browse semester' : sem.paper_count ? `${sem.paper_count} paper${sem.paper_count === 1 ? '' : 's'}` : 'Coming soon'}
+            {catalogLoading || catalogError ? 'Browse semester' : sem.paper_count ? paperCountLabel(sem, { empty: 'Coming soon' }) : 'Coming soon'}
           </p>
         </motion.button>
       ))}
@@ -499,7 +502,7 @@ const PYQNavigator = () => {
           </div>
           <div>
             <h3 className="text-lg font-bold text-white">{displayName(sub.name)}</h3>
-            <p className="text-gray-400 text-sm">{catalogLoading || catalogError ? 'Browse subject' : sub.paper_count ? `${sub.paper_count} paper${sub.paper_count === 1 ? '' : 's'}` : 'Coming soon — no papers yet'}</p>
+            <p className="text-gray-400 text-sm">{catalogLoading || catalogError ? 'Browse subject' : paperCountLabel(sub)}</p>
           </div>
         </motion.button>
       ))}
@@ -521,7 +524,7 @@ const PYQNavigator = () => {
           <div className="text-center py-12 bg-white/5 rounded-xl border border-white/10">
             <FileText className="h-14 w-14 text-gray-500 mx-auto mb-4" />
             <h3 className="text-xl font-semibold text-white mb-2">No papers for this subject yet</h3>
-            <p className="text-gray-400 mb-4">Papers appear here as soon as one is approved.</p>
+            <p className="text-gray-400 mb-4">No real papers yet, and no demo paper for this slot. Papers appear here as soon as one is approved.</p>
             <MagneticButton className="btn btn-primary" onClick={() => navigate('/contribute')}>Share a paper</MagneticButton>
           </div>
         ) : (
@@ -543,7 +546,7 @@ const PYQNavigator = () => {
                     <Calendar className="w-6 h-6 text-white" />
                   </div>
                   <h3 className="text-lg font-bold text-white">{year}</h3>
-                  <p className="text-gray-400 text-xs mt-1">{count} paper{count === 1 ? '' : 's'}</p>
+                  <p className="text-gray-400 text-xs mt-1">{paperCountLabel({ paper_count: count?.total ?? count, real_paper_count: count?.real, demo_paper_count: count?.demo })}</p>
                   </button>
                 </motion.div>
               );
@@ -556,7 +559,7 @@ const PYQNavigator = () => {
         <div className="mt-6 z-20 sm:sticky sm:bottom-4">
           <div className="bg-gray-900/95 border border-white/15 rounded-2xl shadow-xl p-4 flex flex-col sm:flex-row items-center gap-3 backdrop-blur">
             <div className="text-white font-semibold whitespace-nowrap">
-              {selectedYears.length > 0 ? `${selectedYears.reduce((sum, year) => sum + (yearCounts[year] || 0), 0)} papers selected` : 'Select years to analyze'}
+              {selectedYears.length > 0 ? `${selectedYears.reduce((sum, year) => sum + (yearCounts[year]?.real || 0), 0)} real papers selected` : 'Select years to analyze'}
             </div>
             <div className="flex-1 text-xs text-gray-400 hidden sm:block">
               {selectedYears.length ? `Selected: ${selectedYears.join(', ')}` : 'Tick the checkbox on a year card, or tap a card to browse its papers.'}
@@ -591,7 +594,7 @@ const PYQNavigator = () => {
             </div>
             <div className="text-right shrink-0">
               <div className="text-2xl font-bold">{paperTotal}</div>
-              <div className="text-brand-100 text-sm">Paper{paperTotal === 1 ? '' : 's'}</div>
+              <div className="text-brand-100 text-sm">{(() => { const c = splitPaperCounts(papers); return c.demo && !c.real ? 'Demo only — no real papers yet' : c.demo ? `${c.real} real · ${c.demo} demo` : `Paper${paperTotal === 1 ? '' : 's'}`; })()}</div>
             </div>
           </div>
         </motion.div>
@@ -639,12 +642,16 @@ const PYQNavigator = () => {
                     <MagneticButton className="btn btn-sm btn-primary flex-1 justify-center" onClick={(e) => { e.stopPropagation(); handleDownload(paper); }}>
                       <Download className="h-4 w-4" /> <span>Download</span>
                     </MagneticButton>
+                    {isDemoPaper(paper) ? (
+                      <span className="btn btn-sm btn-secondary flex-1 justify-center opacity-70" title="Demo paper — sample format only, no real questions to analyze">Demo only</span>
+                    ) : (
                     <button className="btn btn-sm btn-secondary flex-1 justify-center" onClick={(e) => {
                       e.stopPropagation();
                       navigate('/analyze', {
                         state: { paperIds: [paper.id], context: { stream: paper.stream, semester: paper.semester, subject: paper.subject, years: [paper.year] } },
                       });
                     }}><Flame className="h-4 w-4" /> <span>Analyze</span></button>
+                    )}
                     <button className="btn btn-icon btn-sm btn-secondary" onClick={(e) => { e.stopPropagation(); previewTrigger.current = e.currentTarget; setPreviewPaper(paper); }} aria-label={`Preview ${paper.title}`}>
                       <Eye className="h-4 w-4" />
                     </button>

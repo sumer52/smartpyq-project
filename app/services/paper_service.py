@@ -1055,6 +1055,8 @@ class PaperService:
         return {
             'total_papers': stats.get('total', 0),
             'approved_papers': stats.get('approved', 0),
+            'approved_real_papers': stats.get('approved', 0),
+            'demo_papers': stats.get('demo', 0),
             'pending_papers': stats.get('pending', 0),
             'rejected_papers': stats.get('rejected', 0),
             'total_downloads': stats.get('total_downloads', 0),

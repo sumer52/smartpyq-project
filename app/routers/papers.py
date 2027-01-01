@@ -54,7 +54,13 @@ from ..models.paper import PaperStatus, ExamType
 from sqlalchemy.ext.asyncio import AsyncSession
 from ..core.database import get_db
 from ..services.paper_service import PaperService
-from ..services.paper_provenance import is_demo_paper
+from ..services.paper_provenance import (
+    DEMO_NOTICE,
+    demo_sql_condition,
+    is_demo_catalog_paper,
+    is_demo_paper,
+    real_first_order,
+)
 from ..services.paper_extraction import extract_text_in_background
 from ..services.approved_index import index_approved_paper
 from app.utils.cache import app_cache
@@ -172,6 +178,8 @@ class PaperResponse(BaseModel):
     download_count: int = 0
     file_size: Optional[int] = None
     is_demo: bool = False
+    description: Optional[str] = ""
+    demo_notice: Optional[str] = None
 
 class PaperListResponse(BaseModel):
     """Paginated paper list response"""
@@ -208,6 +216,10 @@ class PaperStatsResponse(BaseModel):
     """Paper statistics response"""
     total_papers: int
     approved_papers: int
+    # Demo papers are approved for browsing but never counted as real:
+    # approved_papers is the real count, demo_papers the separate demo count.
+    approved_real_papers: int = 0
+    demo_papers: int = 0
     pending_papers: int
     rejected_papers: int
     total_downloads: int
@@ -364,7 +376,10 @@ async def get_papers(
         total = (await db.execute(count_q)).scalar() or 0
         
         offset = (page - 1) * per_page
-        query = select(PaperModel).where(*conditions).order_by(PaperModel.created_at.desc()).offset(offset).limit(per_page)
+        # Real papers always rank before demo papers, however new the demo is.
+        query = select(PaperModel).where(*conditions).order_by(
+            real_first_order(PaperModel), PaperModel.created_at.desc(), PaperModel.id.desc()
+        ).offset(offset).limit(per_page)
         result = await db.execute(query)
         papers = result.scalars().all()
         
@@ -387,6 +402,8 @@ async def get_papers(
                 download_count=p.download_count or 0,
                 file_size=p.file_size,
                 is_demo=is_demo_paper(p),
+                description=p.description or "",
+                demo_notice=DEMO_NOTICE if is_demo_paper(p) else None,
             ))
         
         return PaperListResponse(
@@ -427,15 +444,27 @@ async def get_available_years(
             conditions.append(_level_condition(PaperModel.semester, semester))
 
         # Per-year counts (used by the PYQ Hub year cards).
+        from sqlalchemy import case as _case
+
+        demo_case = _case((demo_sql_condition(PaperModel), 1), else_=0)
         counts_result = await db.execute(
-            select(PaperModel.year, func.count(PaperModel.id))
+            select(
+                PaperModel.year,
+                func.count(PaperModel.id),
+                func.coalesce(func.sum(demo_case), 0),
+            )
             .where(*conditions)
             .group_by(PaperModel.year)
             .order_by(PaperModel.year)
         )
         year_counts = [
-            {"year": y, "paper_count": c}
-            for y, c in counts_result.all() if y is not None
+            {
+                "year": y,
+                "paper_count": c,
+                "real_paper_count": c - int(demo or 0),
+                "demo_paper_count": int(demo or 0),
+            }
+            for y, c, demo in counts_result.all() if y is not None
         ]
         return {
             "years": [yc["year"] for yc in year_counts],
@@ -462,6 +491,9 @@ async def get_paper_catalog(db: AsyncSession = Depends(get_db)):
         from sqlalchemy import select, func
         from app.models.paper import Paper as PaperModel
 
+        from sqlalchemy import case as _case
+
+        demo_case = _case((demo_sql_condition(PaperModel), 1), else_=0)
         rows = await db.execute(
             select(
                 PaperModel.stream,
@@ -469,6 +501,7 @@ async def get_paper_catalog(db: AsyncSession = Depends(get_db)):
                 PaperModel.semester,
                 PaperModel.subject,
                 func.count(PaperModel.id),
+                func.coalesce(func.sum(demo_case), 0),
             )
             .where(PaperModel.status == PaperStatus.APPROVED)
             .group_by(
@@ -481,7 +514,10 @@ async def get_paper_catalog(db: AsyncSession = Depends(get_db)):
 
         streams: dict = {}
         total = 0
-        for stream, spec, sem, subject, count in rows.all():
+        total_demo = 0
+        for stream, spec, sem, subject, count, demo_count in rows.all():
+            demo_count = int(demo_count or 0)
+            real_count = count - demo_count
             # Missing levels get the placeholder name so they stay selectable
             # (the filters above map it back to NULL/empty).
             stream_name = (stream or "").strip() or UNSPECIFIED_LEVEL
@@ -489,18 +525,24 @@ async def get_paper_catalog(db: AsyncSession = Depends(get_db)):
             sem_name = (sem or "").strip() or UNSPECIFIED_LEVEL
             subject_name = (subject or "").strip() or UNSPECIFIED_LEVEL
             total += count
+            total_demo += demo_count
 
-            s = streams.setdefault(stream_name, {"name": stream_name, "paper_count": 0, "specializations": {}})
-            s["paper_count"] += count
-            sp = s["specializations"].setdefault(spec_name, {"name": spec_name, "paper_count": 0, "semesters": {}})
-            sp["paper_count"] += count
-            se = sp["semesters"].setdefault(sem_name, {"name": sem_name, "paper_count": 0, "subjects": []})
-            se["paper_count"] += count
+            # paper_count stays the browsable total (demo slots are
+            # browsable); real/demo splits ride along so no surface ever
+            # counts demo papers as approved real papers.
+            s = streams.setdefault(stream_name, {"name": stream_name, "paper_count": 0, "real_paper_count": 0, "demo_paper_count": 0, "specializations": {}})
+            s["paper_count"] += count; s["real_paper_count"] += real_count; s["demo_paper_count"] += demo_count
+            sp = s["specializations"].setdefault(spec_name, {"name": spec_name, "paper_count": 0, "real_paper_count": 0, "demo_paper_count": 0, "semesters": {}})
+            sp["paper_count"] += count; sp["real_paper_count"] += real_count; sp["demo_paper_count"] += demo_count
+            se = sp["semesters"].setdefault(sem_name, {"name": sem_name, "paper_count": 0, "real_paper_count": 0, "demo_paper_count": 0, "subjects": []})
+            se["paper_count"] += count; se["real_paper_count"] += real_count; se["demo_paper_count"] += demo_count
             existing = next((x for x in se["subjects"] if x["name"] == subject_name), None)
             if existing:
                 existing["paper_count"] += count
+                existing["real_paper_count"] += real_count
+                existing["demo_paper_count"] += demo_count
             else:
-                se["subjects"].append({"name": subject_name, "paper_count": count})
+                se["subjects"].append({"name": subject_name, "paper_count": count, "real_paper_count": real_count, "demo_paper_count": demo_count})
 
         def _sem_key(name: str):
             # sem1..sem6 first, in numeric order, then anything custom.
@@ -521,7 +563,7 @@ async def get_paper_catalog(db: AsyncSession = Depends(get_db)):
                 specializations.append({**spec_entry, "semesters": semesters})
             catalog.append({**stream_entry, "specializations": specializations})
 
-        return {"streams": catalog, "paper_count": total}
+        return {"streams": catalog, "paper_count": total, "real_paper_count": total - total_demo, "demo_paper_count": total_demo}
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -987,7 +1029,7 @@ async def get_paper_detail(
             PaperModel.id != paper_id,
             func.lower(PaperModel.subject) == (paper.subject or "").lower(),
         )
-        .order_by(PaperModel.year.desc(), PaperModel.id.desc())
+        .order_by(real_first_order(PaperModel), PaperModel.year.desc(), PaperModel.id.desc())
         .limit(6)
     )).scalars().all()
 
@@ -1008,7 +1050,7 @@ async def get_paper_detail(
         filler_rows = (await db.execute(
             select(PaperModel)
             .where(and_(*filler_conditions))
-            .order_by(PaperModel.year.desc(), PaperModel.id.desc())
+            .order_by(real_first_order(PaperModel), PaperModel.year.desc(), PaperModel.id.desc())
             .limit(12)
         )).scalars().all()
         for p in filler_rows:
@@ -1032,6 +1074,7 @@ async def get_paper_detail(
             "exam_type": paper.exam_type.value if paper.exam_type else "",
             "tags": paper.tags or [],
             "is_demo": is_demo_paper(paper),
+            "demo_notice": DEMO_NOTICE if is_demo_paper(paper) else None,
             "file_name": paper.file_name,
             "file_size": paper.file_size,
             "page_count": paper.page_count,
@@ -1345,6 +1388,38 @@ async def download_paper(
                 detail="You do not have access to papers from this stream."
             )
     
+    # Demo-catalog papers have no stored file: generate the clearly
+    # labelled sample-format PDF on the fly (no thousands of stored PDFs).
+    if is_demo_catalog_paper(paper):
+        from starlette.responses import Response as _Response
+        from sqlalchemy import text as _sa_text
+
+        from app.services.demo_catalog import DemoSlot, build_demo_pdf_bytes
+
+        slot = DemoSlot(
+            stream=paper.stream or "",
+            specialization=paper.specialization or "",
+            semester=paper.semester or "",
+            subject=paper.subject or "",
+            year=paper.year or 0,
+        )
+        try:
+            await db.execute(
+                _sa_text('UPDATE papers SET download_count = download_count + 1 WHERE id = :pid'),
+                {'pid': paper_id},
+            )
+            await db.commit()
+        except Exception:
+            pass
+        return _Response(
+            content=build_demo_pdf_bytes(slot),
+            media_type="application/pdf",
+            headers={
+                "Content-Disposition": f'attachment; filename="{slot.file_name}"',
+                "X-SmartPYQ-Demo-Paper": "sample-format-only",
+            },
+        )
+
     # After authorization, try Supabase signed URL
     if is_supabase_storage_enabled() and paper.file_url:
         admin = get_supabase_admin()

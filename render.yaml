@@ -39,6 +39,11 @@ services:
       # and labelled in the UI; no public demo login is seeded.
       - key: ENABLE_DEMO_ACCOUNT
         value: "false"
+      # All-subjects demo catalog seeding is OFF: deploying this backend
+      # must not write thousands of demo rows to production. Flip to "true"
+      # only for the explicitly approved seeding run, then back to "false".
+      - key: SEED_DEMO_CATALOG
+        value: "false"
       # Supabase (private file storage) — secrets set in Render dashboard
       - key: SUPABASE_URL
         sync: false

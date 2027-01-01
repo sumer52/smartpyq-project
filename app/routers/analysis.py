@@ -13,7 +13,7 @@ from sqlalchemy import select, func, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
-from app.services.paper_provenance import is_demo_paper
+from app.services.paper_provenance import is_demo_catalog_paper, is_demo_paper
 from app.core.dependencies import get_current_active_user, require_roles
 from app.core.exceptions import UNAUTHORIZED, NOT_FOUND, FORBIDDEN
 from app.models.user import User
@@ -97,6 +97,8 @@ async def start_analysis(
             if file_type != "application/pdf" and not file_type.startswith("image/"):
                 return None, False
             url = paper.file_url
+            if not url:
+                return None, False
             if url.startswith("http"):
                 m = re.search(r"/files/(.+)$", url)
                 rel = m.group(1) if m else None
@@ -139,7 +141,8 @@ async def start_analysis(
         for pid in paper_ids:
             pr = await db.execute(select(Paper).filter(Paper.id == pid))
             paper = pr.scalar_one_or_none()
-            if not paper:
+            if not paper or is_demo_catalog_paper(paper):
+                # Demo-catalog placeholders: no real questions to extract.
                 continue
             # Idempotent: papers already extracted keep their questions, so
             # re-running an analysis never duplicates rows or groups.

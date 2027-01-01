@@ -93,7 +93,7 @@ const FAQPage = () => {
       id: 13,
       category: 'general',
       question: 'Which universities and courses are supported?',
-      answer: 'SmartPYQ focuses on Osmania University undergraduate papers. Coverage is still growing: some courses and subjects are marked “Coming soon” until real papers are added. Papers marked “Demo paper” are samples for trying the site, not real Osmania papers.'
+      answer: 'SmartPYQ focuses on Osmania University undergraduate papers. Coverage is still growing. Every stream, subject and year slot has a clearly labelled demo paper so you can browse the library, but a slot marked “Demo only — no real papers yet” has no real paper yet. Demo papers are sample format only, not real Osmania University papers, contain no real exam questions, and are never counted as real papers or used as repeated-question evidence.'
     },
     {
       id: 14,

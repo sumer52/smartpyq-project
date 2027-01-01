@@ -132,7 +132,11 @@ cp .env.example .env.local  # VITE_BACKEND_URL defaults to http://127.0.0.1:8000
 
 ```bash
 python -m app.scripts.seed_demo_user      # demo student (+ admin when ADMIN_EMAIL/ADMIN_PASSWORD set)
-python -m app.scripts.seed_demo_papers    # 3 approved demo papers (2023-2025, standard Part A/B pattern)
+python -m app.scripts.seed_demo_papers    # 3 legacy Computer Science demo papers (labelled demo)
+python -m app.scripts.seed_demo_catalog   # DRY-RUN counts: demo papers for all streams/subjects/years 2023-2027
+# Applying/removing the demo catalog is opt-in and needs explicit approval:
+#   SEED_DEMO_CATALOG=true python -m app.scripts.seed_demo_catalog --apply
+#   SEED_DEMO_CATALOG=true python -m app.scripts.seed_demo_catalog --remove
 python -m app.scripts.seed_demo_answers   # text/image/PDF teacher answers for practice mode
 ```
 
