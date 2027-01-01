@@ -3,7 +3,9 @@
 // appear and never counted or ranked as real papers. Detection mirrors the
 // backend is_demo flag; the tag/title/description fallback covers older
 // cached payloads and the production backend until it redeploys.
-export const DEMO_NOTICE = 'Demo paper — sample format only, not a real Osmania University paper.';
+export const DEMO_NOTICE = 'Sample paper — not a real Osmania University paper.';
+// Osmania University sample pattern (all streams; may vary by subject/regulation).
+export const SAMPLE_PATTERN = 'Part A: answer any 5 of 8 (4 marks each, 20 marks) · Part B: answer 5 of 10 (12 marks each, 60 marks) · Total 80 marks. Exact pattern may vary by subject and regulation.';
 
 export const isDemoPaper = (paper) => {
   if (!paper) return false;
@@ -12,7 +14,8 @@ export const isDemoPaper = (paper) => {
   return tags.some((tag) => ['demo', 'sample', 'synthetic', 'demo-catalog'].includes(String(tag).trim().toLowerCase()))
     || /^demo paper\b/i.test(paper.title || '')
     || /^demo (paper|previous-year question paper)\b/i.test(paper.description || '')
-    || /^demo[-_]/.test(paper.file_name || '');
+    || /^sample paper\b/i.test(paper.description || '')
+    || /^(demo|sample)[-_]/.test(paper.file_name || '');
 };
 
 // Real papers always show before demo papers, whatever the source order.
@@ -41,7 +44,7 @@ export const paperCountLabel = (node, { empty = 'Coming soon — no papers yet' 
   if (!Number.isFinite(Number(real)) || !Number.isFinite(Number(demo)) || real == null || demo == null) {
     return `${total} paper${total === 1 ? '' : 's'}`;
   }
-  if (!Number(real) && Number(demo)) return `Demo only — no real papers yet · ${demo} demo`;
-  if (Number(real) && Number(demo)) return `${real} real · ${demo} demo`;
+  if (!Number(real) && Number(demo)) return `Sample only — no real papers yet · ${demo} sample`;
+  if (Number(real) && Number(demo)) return `${real} real · ${demo} sample`;
   return `${real} real paper${Number(real) === 1 ? '' : 's'}`;
 };

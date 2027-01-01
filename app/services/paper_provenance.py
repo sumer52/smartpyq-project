@@ -8,9 +8,11 @@ real papers always rank before them, and they are never counted as approved
 real papers.
 """
 
-DEMO_NOTICE = (
-    "Demo paper — sample format only, not a real Osmania University paper."
-)
+# One small, honest notice (user asked to drop repeated big "Demo paper"
+# labelling, 2027-01-01; compromise: a small "Sample" tag + this notice).
+# API fields stay is_demo/demo_notice so honesty is machine-readable.
+DEMO_NOTICE = "Sample paper — not a real Osmania University paper."
+SAMPLE_NOTICE = DEMO_NOTICE
 DEMO_TAGS = {"demo", "sample", "synthetic", "demo-catalog"}
 DEMO_CATALOG_TAG = "demo-catalog"
 
@@ -27,10 +29,15 @@ def is_demo_paper(paper) -> bool:
         any(tag in DEMO_TAGS for tag in _tags(paper))
         or str(getattr(paper, "file_name", "") or "").casefold().startswith("demo_pyq_")
         or str(getattr(paper, "file_name", "") or "").casefold().startswith("demo-paper-")
+        or str(getattr(paper, "file_name", "") or "").casefold().startswith("sample-paper-")
+        or str(getattr(paper, "file_name", "") or "").casefold().startswith("sample_pyq_")
         or str(getattr(paper, "title", "") or "").casefold().startswith("demo paper")
         or str(getattr(paper, "description", "") or "").casefold().startswith("demo paper")
         or str(getattr(paper, "description", "") or "").casefold().startswith(
             "demo previous-year question paper"
+        )
+        or str(getattr(paper, "description", "") or "").casefold().startswith(
+            "sample paper"
         )
     )
 
@@ -69,6 +76,9 @@ def demo_sql_condition(model):
         ),
         func.lower(func.coalesce(model.file_name, "")).like("demo_pyq_%"),
         func.lower(func.coalesce(model.file_name, "")).like("demo-paper-%"),
+        func.lower(func.coalesce(model.file_name, "")).like("sample-paper-%"),
+        func.lower(func.coalesce(model.file_name, "")).like("sample_pyq_%"),
+        func.lower(func.coalesce(model.description, "")).like("sample paper%"),
     )
 
 

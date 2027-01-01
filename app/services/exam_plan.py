@@ -73,12 +73,12 @@ async def subject_plan(db, subject, papers, full):
     if corpus.empty:
         if not actual:
             return [heading,
-                    "**Demo only — no real papers yet for this subject.** Demo papers are sample format only, not real Osmania University papers, so there are no real questions or exam patterns to plan from yet.",
+                    "**Sample only — no real papers yet for this subject.** Sample papers are not real Osmania University papers, so there are no real questions to plan from yet.",
                     *[f"- [{safe_text(p.title, 120)}](/paper/{p.id}) ({p.year})" for p in selected]]
         return [heading, "No indexed questions yet. Approved PDFs are being indexed automatically; try again after processing.", *[f"- [{safe_text(p.title, 120)}](/paper/{p.id}) ({p.year})" for p in selected]]
     lines = [heading, f"{corpus.papers_total}/{len(selected)} selected papers indexed · {len(corpus.questions)} questions · years: {', '.join(map(str, sorted({q.year for q in corpus.questions if q.year}))) or 'unknown'}."]
     if not actual:
-        lines.append("**Demo/sample data only — not genuine university exam history.**")
+        lines.append("**Sample data only — not genuine university exam history.**")
     if len(source) > len(selected):
         lines.append(f"Using the latest {len(selected)} of {len(source)} available papers.")
     if corpus.truncated:

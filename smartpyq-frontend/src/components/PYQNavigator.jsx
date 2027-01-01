@@ -294,7 +294,7 @@ const PYQNavigator = () => {
         if (real.length) { ids.push(...real.map((p) => p.id)); yearsWithPapers.push(year); }
       }
       if (!ids.length) {
-        setAnalyzeError('Demo only — no real papers yet for the selected year(s), so there is nothing real to analyze. Demo papers are sample format only.');
+        setAnalyzeError('Sample only — no real papers yet for the selected year(s), so there is nothing real to analyze.');
         return;
       }
       if (ids.length > 6) { setAnalyzeError('Choose years containing at most six real papers, or open a paper individually.'); return; }
@@ -524,7 +524,7 @@ const PYQNavigator = () => {
           <div className="text-center py-12 bg-white/5 rounded-xl border border-white/10">
             <FileText className="h-14 w-14 text-gray-500 mx-auto mb-4" />
             <h3 className="text-xl font-semibold text-white mb-2">No papers for this subject yet</h3>
-            <p className="text-gray-400 mb-4">No real papers yet, and no demo paper for this slot. Papers appear here as soon as one is approved.</p>
+            <p className="text-gray-400 mb-4">No real papers yet, and no sample paper for this slot. Papers appear here as soon as one is approved.</p>
             <MagneticButton className="btn btn-primary" onClick={() => navigate('/contribute')}>Share a paper</MagneticButton>
           </div>
         ) : (
@@ -594,7 +594,7 @@ const PYQNavigator = () => {
             </div>
             <div className="text-right shrink-0">
               <div className="text-2xl font-bold">{paperTotal}</div>
-              <div className="text-brand-100 text-sm">{(() => { const c = splitPaperCounts(papers); return c.demo && !c.real ? 'Demo only — no real papers yet' : c.demo ? `${c.real} real · ${c.demo} demo` : `Paper${paperTotal === 1 ? '' : 's'}`; })()}</div>
+              <div className="text-brand-100 text-sm">{(() => { const c = splitPaperCounts(papers); return c.demo && !c.real ? 'Sample only — no real papers yet' : c.demo ? `${c.real} real · ${c.demo} sample` : `Paper${paperTotal === 1 ? '' : 's'}`; })()}</div>
             </div>
           </div>
         </motion.div>
@@ -643,7 +643,7 @@ const PYQNavigator = () => {
                       <Download className="h-4 w-4" /> <span>Download</span>
                     </MagneticButton>
                     {isDemoPaper(paper) ? (
-                      <span className="btn btn-sm btn-secondary flex-1 justify-center opacity-70" title="Demo paper — sample format only, no real questions to analyze">Demo only</span>
+                      <span className="btn btn-sm btn-secondary flex-1 justify-center opacity-70" title="Sample paper — no real questions to analyze">Sample only</span>
                     ) : (
                     <button className="btn btn-sm btn-secondary flex-1 justify-center" onClick={(e) => {
                       e.stopPropagation();

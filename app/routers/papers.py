@@ -1416,7 +1416,7 @@ async def download_paper(
             media_type="application/pdf",
             headers={
                 "Content-Disposition": f'attachment; filename="{slot.file_name}"',
-                "X-SmartPYQ-Demo-Paper": "sample-format-only",
+                "X-SmartPYQ-Sample-Paper": "not-a-real-paper",
             },
         )
 

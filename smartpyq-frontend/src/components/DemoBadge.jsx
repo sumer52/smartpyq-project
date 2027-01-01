@@ -12,9 +12,9 @@ export default function DemoBadge({ paper, isDemo, className = '' }) {
   return (
     <span
       className={`inline-flex items-center rounded-full border border-amber-600/40 bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-900 ${className}`}
-      title="Demo paper — sample format only, not a real Osmania University paper"
+      title="Sample paper — not a real Osmania University paper"
     >
-      Demo paper
+      Sample
     </span>
   );
 }

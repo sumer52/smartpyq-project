@@ -58,7 +58,7 @@ def detect_intent(query: str) -> str:
 def _demo_warning(questions) -> WarningComponent | None:
     if any(q.is_demo for q in questions):
         return WarningComponent(
-            markdown="Some evidence below comes from **demo papers** (samples kept for trying the site), "
+            markdown="Some evidence below comes from **sample papers** (kept for trying the site), "
                      "not real Osmania University papers. It is labelled wherever it appears."
         )
     return None
@@ -176,7 +176,7 @@ async def build_structured_reply(db, query: str, subject=None, semester=None, la
                           "no marking scheme is invented where the source papers do not state one.",
             )],
             based_on=f"{corpus.papers_total} approved paper(s), {len(questions)} extracted questions"
-                     + (" (includes labelled demo papers)" if any(q.is_demo for q in questions) else ""),
+                     + (" (includes labelled sample papers)" if any(q.is_demo for q in questions) else ""),
         ))
         fallback = "AI practice prediction based on available papers — not a real paper or a guarantee."
 
