@@ -1,15 +1,15 @@
 import { Link, useLocation } from 'react-router-dom';
 import { buildMobileNavItems, isNavItemActive } from '../lib/navItems';
-import { useSlidingNavPill } from '../lib/useSlidingNavPill';
 
 // Phone bottom nav: Home | PYQ | Repeated | Search | AI (5 thumb targets).
 export default function MobileTabBar() {
   const { pathname } = useLocation();
-  const navRef = useSlidingNavPill(pathname);
+  const items = buildMobileNavItems();
+  const index = items.findIndex(item => isNavItemActive(item, pathname));
   return (
-    <nav ref={navRef} className="mtb sliding-nav" aria-label="Primary navigation">
+    <nav className="mtb sliding-nav" aria-label="Primary navigation" data-pill-ready={index >= 0} data-pill-animated="true" style={{ '--mobile-pill-index': Math.max(0, index), '--mobile-pill-count': items.length }}>
       <span className="sliding-nav__pill" aria-hidden="true" />
-      {buildMobileNavItems().map(item => {
+      {items.map(item => {
         const Icon = item.icon;
         const active = isNavItemActive(item, pathname);
         return <Link key={item.href} to={item.href}

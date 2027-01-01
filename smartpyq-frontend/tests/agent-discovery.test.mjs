@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const file = p => readFileSync(new URL('../public/'+p,import.meta.url),'utf8');
+test('agent discovery metadata is consistent and public-only',()=>{
+ const a=file('.well-known/ard.json'), b=file('.well-known/ai-catalog.json');
+ assert.equal(a,b);
+ const manifest=JSON.parse(a);
+ assert.equal(manifest.entries.length,1);
+ const entry=manifest.entries[0];
+ assert.equal(entry.type,'application/agent-skills+md');
+ assert.match(entry.identifier,/^urn:air:smartpyq-project\.vercel\.app:/);
+ assert.ok(entry.representativeQueries.length>=2);
+ const path=new URL(entry.url).pathname.slice(1);
+ const guide=file(path);
+ assert.match(guide,/^---\nname: smartpyq-paper-search\n/);
+ assert.match(guide,/read-only/i);
+ const summary=file('llms.txt');
+ assert.match(summary,/^# SmartPYQ\n/);
+ assert.match(summary,/\[Search\]\(https:\/\/smartpyq-project\.vercel\.app\/search\)/);
+ for(const text of [a,guide,summary]) assert.doesNotMatch(text,/https?:\/\/[^\s)"']+\/admin(?:\/|\b)/i);
+});

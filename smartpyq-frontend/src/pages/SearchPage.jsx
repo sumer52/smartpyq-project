@@ -1,4 +1,5 @@
 import StudyCallout from '../components/chat/StudyCallout';
+import './SearchPage.css';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Search, FileText, BookOpen, Flame, ExternalLink, ArrowRight, X } from 'lucide-react';
@@ -93,8 +94,8 @@ const SearchPage = () => {
   const nothingFound = !!results && totalShown === 0;
 
   return (
-    <div className="min-h-screen">
-      <div className="max-w-4xl mx-auto px-4 py-8">
+    <div className="search-page min-h-screen">
+      <div className="max-w-4xl mx-auto px-4 py-5 sm:py-8">
         <div className="mb-5">
           <div className="flex items-center gap-3 mb-2">
             <div className="w-10 h-10 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center">
@@ -109,8 +110,8 @@ const SearchPage = () => {
 
         <div className="mb-4">
           <form onSubmit={submit} role="search" aria-busy={loading}>
-            <div className="flex flex-col sm:flex-row gap-3">
-              <div className="relative flex-1">
+            <div className="search-form-row flex gap-2 sm:gap-3">
+              <div className="relative flex-1 min-w-0">
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400 pointer-events-none" aria-hidden="true" />
                 <input
                   type="search"
@@ -125,13 +126,13 @@ const SearchPage = () => {
                     type="button"
                     onClick={clear}
                     aria-label="Clear search"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white p-1 rounded-md"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white p-2 rounded-md"
                   >
                     <X className="h-4 w-4" />
                   </button>
                 )}
               </div>
-              <button type="submit" disabled={loading} className="btn btn-primary btn-lg w-full sm:w-auto">
+              <button type="submit" disabled={loading} className="btn btn-primary btn-lg shrink-0 search-submit">
                 {loading ? 'Searching…' : 'Search'}
               </button>
             </div>
@@ -154,7 +155,7 @@ const SearchPage = () => {
 
         {/* Results */}
         {!loading && results && (
-          <div className="space-y-8">
+          <div className="space-y-5 sm:space-y-8">
             <div className="flex items-center justify-between text-sm text-gray-400" role="status">
               <p>
                 {totalShown > 0
@@ -190,7 +191,7 @@ const SearchPage = () => {
                         key={paper.id}
 
 
-                        className="bg-white/5 rounded-xl border border-white/10 p-3 hover:border-brand-500/30 transition-colors"
+                        className="search-result bg-white/5 sm:backdrop-blur-sm rounded-xl border border-white/10 p-4 hover:border-brand-500/30 transition-colors"
                       >
                         <h3 className="text-white font-semibold leading-snug mb-1">
                           <Highlight text={paper.title} terms={terms} /> <DemoBadge paper={paper} />
@@ -234,7 +235,7 @@ const SearchPage = () => {
                       key={item.id}
 
 
-                      className="bg-white/5 rounded-xl border border-white/10 p-3"
+                      className="search-result bg-white/5 sm:backdrop-blur-sm rounded-xl border border-white/10 p-4"
                     >
                       <p className="text-white text-sm leading-relaxed mb-2">
                         <MathText text={item.snippet} highlightTerms={terms} /> <DemoBadge paper={item} />

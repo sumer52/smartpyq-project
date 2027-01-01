@@ -31,10 +31,11 @@ jobs:
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npx vite build
         env:
-          VITE_BACKEND_URL: https://smartpyq-backend.onrender.com
+          VITE_BACKEND_URL: http://127.0.0.1:4180
       - name: Run route and authenticated UI audits against fixtures
         env:
           AUDIT_FIXTURE: '1'
+          AUDIT_FIXTURE_BACKEND: http://127.0.0.1:4180
           AUDIT_OUTPUT: quality-reports
         run: |
           set -o pipefail

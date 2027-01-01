@@ -49,6 +49,9 @@ for (const path of routes) for (let round = 1; round <= 3; round++) {
         accessibility: Math.round(100 * lhr.categories.accessibility.score),
         bestPractices: Math.round(100 * lhr.categories['best-practices'].score),
         seo: Math.round(100 * lhr.categories.seo.score),
+        agentic: Math.round(100 * (lhr.categories['agentic-browsing']?.score ?? 0)),
+        llmsTxt: lhr.audits['llms-txt']?.score ?? null,
+        ardSchema: lhr.audits['ard-schema']?.score ?? null,
         lcp: Math.round(lhr.audits['largest-contentful-paint'].numericValue),
         tbt: Math.round(lhr.audits['total-blocking-time'].numericValue),
         cls: lhr.audits['cumulative-layout-shift'].numericValue,
@@ -67,7 +70,7 @@ const summaries = [];
 for (const path of routes) for (const name of Object.keys(origins)) {
   const samples = results.filter(r => r.name === name && r.path === path);
   if (samples.length !== 3) { failed = true; continue; }
-  const metrics = Object.fromEntries(['performance','accessibility','bestPractices','seo','lcp','tbt','cls'].map(key => [key, median(samples.map(s => s[key]))]));
+  const metrics = Object.fromEntries(['performance','accessibility','bestPractices','seo','agentic','llmsTxt','ardSchema','lcp','tbt','cls'].map(key => [key, median(samples.map(s => s[key]))]));
   const summary = { path, name, factor, samples: samples.length, ...metrics };
   summaries.push(summary);
   console.log('MEDIAN', JSON.stringify(summary));
