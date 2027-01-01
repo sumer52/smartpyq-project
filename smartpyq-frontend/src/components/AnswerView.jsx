@@ -211,7 +211,7 @@ const AnswerView = ({ answer, answerUrl }) => {
             <img src={src} alt={answer.answer_file_name || 'Teacher answer'}
               className="w-full h-full object-contain max-h-80 group-hover:scale-[1.02] transition-transform duration-200" />
             <div className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/30 transition-colors">
-              <span className="opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/60 text-white text-xs">
+              <span className="answer-download-hint opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/60 text-white text-xs">
                 <ArrowsPointingOutIcon className="h-4 w-4" /> Click to zoom
               </span>
             </div>

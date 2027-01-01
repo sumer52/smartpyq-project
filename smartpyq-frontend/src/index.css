@@ -2489,3 +2489,50 @@ html { color-scheme: dark; }
   /* Belt and braces: the component already skips rendering entirely. */
   .first-intro { display: none; }
 }
+
+/* ============================================================
+   LOOK-GOOD PASS (L1-L33) — finishing details only.
+   Dark theme #15121B, IBM Plex Sans and the small Sample tag
+   are unchanged. No layout, data or routing changes.
+   ============================================================ */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+::selection { background: rgba(124,58,237,.55); color: #fff; }
+input, textarea, select { caret-color: var(--text-accent); accent-color: var(--brand-500); }
+input[type="checkbox"], input[type="radio"] { width: 1.125rem; height: 1.125rem; flex: none; }
+/* Placeholder text must be readable, not a faint hint (was white/30). */
+input::placeholder, textarea::placeholder { color: #AFA5BB; opacity: 1; }
+/* Chrome autofill otherwise paints fields pale yellow on the dark theme. */
+input:-webkit-autofill, textarea:-webkit-autofill, select:-webkit-autofill {
+  -webkit-text-fill-color: #E8DFEE;
+  -webkit-box-shadow: 0 0 0 60px #221E28 inset;
+  caret-color: #E8DFEE;
+  transition: background-color 9999s ease-out;
+}
+/* Long unbroken words/URLs/titles wrap instead of pushing the page wide. */
+p, li, td, th, h1, h2, h3, h4 { overflow-wrap: break-word; }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+pre, code { tab-size: 2; }
+summary { cursor: pointer; }
+button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
+dialog::backdrop { background: rgba(16,13,22,.72); backdrop-filter: blur(4px); }
+/* Themed thin scrollbars instead of the default light OS bar. */
+* { scrollbar-width: thin; scrollbar-color: #4A4455 transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #4A4455; border-radius: 8px; border: 2px solid #15121B; }
+::-webkit-scrollbar-track { background: transparent; }
+/* Hover-only hints must also appear for keyboard and touch users. */
+a:focus-visible svg.opacity-0 { opacity: 1; }
+@media (hover: none) {
+  .answer-download-hint { opacity: 1; }
+}
+/* The mobile block above shrank .btn-sm to 36px after setting the 44px
+   floor; restore the floor so every tap target stays >= 44px. */
+@media (max-width: 768px) {
+  .btn-xs, .btn-sm { min-height: 44px; }
+}
+/* Windows forced-colours: keep focus and controls visible. */
+@media (forced-colors: active) {
+  :focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+  .btn, button, input, select, textarea { forced-color-adjust: auto; }
+}

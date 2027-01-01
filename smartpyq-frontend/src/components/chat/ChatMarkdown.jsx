@@ -76,7 +76,7 @@ function CodeBlock({ code, lang }) {
         <button
           type="button"
           onClick={onCopy}
-          className="text-[11px] text-gray-300 hover:text-white transition-colors focus:outline-hidden"
+          className="min-h-8 rounded-md px-2 py-1 text-xs text-gray-300 hover:bg-white/10 hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-300"
           aria-label="Copy code"
         >
           {copied ? 'Copied!' : 'Copy'}
