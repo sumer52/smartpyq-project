@@ -116,7 +116,7 @@ from app.schemas.paper import (
     PaperVersionResponse
 )
 from app.utils.storage import StorageService
-from app.services.cache_service import CacheService
+from app.services.cache_service import CacheService, stable_cache_key
 from app.utils.pdf import PDFProcessor
 
 
@@ -295,7 +295,7 @@ class PaperService:
         # Check cache for common searches
         cache_key = None
         if self.cache_service and not search_request.query:
-            cache_key = f"search:{hash(str(sorted(filters.items())))}:{search_request.page}:{search_request.limit}"
+            cache_key = f"search:{stable_cache_key(sorted(filters.items()))}:{search_request.page}:{search_request.limit}"
             cached_result = await self.cache_service.get(cache_key)
             if cached_result:
                 return PaperSearchResponse.parse_obj(cached_result)
@@ -572,7 +572,7 @@ class PaperService:
             # Clean up paper record if upload fails
             try:
                 await self.paper_repo.delete(paper.id)
-            except:
+            except Exception:  # noqa: BLE001 - cleanup is best-effort
                 pass
             raise ValidationError(f"Upload failed: {str(e)}")
 
