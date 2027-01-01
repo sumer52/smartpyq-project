@@ -29,7 +29,7 @@ const lazyMotionPage = (factory) => lazyWithRetry(async () => {
   ]);
   return { default: withMotionPreference(Page) };
 });
-const PYQPage = lazyMotionPage(() => import('./pages/PYQPage'));
+const PYQPage = lazyWithRetry(() => import('./pages/PYQPage'));
 const PaperPage = lazyMotionPage(() => import('./pages/PaperPage'));
 const UploadPage = lazyMotionPage(() => import('./pages/UploadPage'));
 const AIPage = lazyWithRetry(() => import('./pages/AIPage'));

@@ -1,28 +1,11 @@
 import React, { useMemo } from 'react';
-import katex from 'katex';
-import 'katex/dist/katex.min.css';
+import MathFormula from '../LazyMathFormula';
 
 // Lightweight Markdown and KaTeX renderer for chat answers.
 // Supports: headings, bold/italic/inline code, fenced code blocks with a
 // copy button, unordered/ordered lists, tables, and links. Everything is
 // rendered through React elements, except KaTeX's own generated markup.
 // KaTeX runs with trust disabled and bounded expansion; raw answers never become HTML.
-
-function MathFormula({ source, display = false, raw }) {
-  const rendered = useMemo(() => {
-    try {
-      return katex.renderToString(source.trim(), {
-        displayMode: display, throwOnError: true, trust: false,
-        maxExpand: 200, maxSize: 20, output: 'htmlAndMathml',
-      });
-    } catch {
-      return null; // Preserve malformed or partially streamed input.
-    }
-  }, [source, display]);
-  return rendered
-    ? <span className={display ? 'block max-w-full overflow-x-auto py-1' : 'inline-block max-w-full'} dangerouslySetInnerHTML={{ __html: rendered }} />
-    : <span className="whitespace-pre-wrap">{raw}</span>;
-}
 
 function InlineText({ text }) {
   const nodes = useMemo(() => {

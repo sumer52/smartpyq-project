@@ -12,7 +12,7 @@ import {
   GraduationCap, Loader2, Search,
 } from 'lucide-react';
 import api from '../lib/api';
-import { isPaperSaved, toggleSavedPaper } from '../lib/savedPapers';
+import { isPaperSaved, subscribeSavedPapers, toggleSavedPaper } from '../lib/savedPapers';
 import { BACKEND_URL } from '../lib/backendUrl';
 import { usePageMeta } from '../lib/seo';
 import MagneticButton from '../components/ui/MagneticButton';
@@ -67,12 +67,16 @@ const PaperPage = () => {
   const paper = data?.paper;
 
   useEffect(() => {
-    setSaved(paper ? isPaperSaved(paper.id) : false);
+    const sync = () => setSaved(paper ? isPaperSaved(paper.id) : false);
+    sync();
+    return subscribeSavedPapers(sync);
   }, [paper]);
 
   const handleSave = () => {
     if (!paper) return;
-    setSaved(toggleSavedPaper(paper));
+    setActionError('');
+    try { setSaved(toggleSavedPaper(paper)); }
+    catch (err) { setActionError(err.message); }
   };
   const questions = data?.questions || [];
   const related = data?.related_papers || [];
