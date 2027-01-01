@@ -1,14 +1,22 @@
 import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
-import { Sparkles, GraduationCap, BarChart3, BookOpen, Search, Download, Plus, ChevronDown, ArrowUp, PenSquare, UserRound, Loader2, Paperclip, FileText, X, Image as ImageIcon } from 'lucide-react';
+import { Sparkles, GraduationCap, BarChart3, Search, Download, Plus, ChevronDown, ArrowUp, PenSquare, UserRound, Paperclip, FileText, X, Image as ImageIcon, History, Square, RotateCcw, Pencil, Copy, Check, ThumbsUp, ThumbsDown, Trash2 } from 'lucide-react';
 import { apiClient, downloadStudyPdf, isPdfRequest, pdfAnswerPrompt } from '../lib/api';
 import { studyModes, studyPlaceholder } from '../components/chat/StudyTools';
 import { contextualPrompt } from '../lib/contextualPrompt';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import DemoBadge from '../components/DemoBadge';
+import AcademicPicker from '../components/AcademicPicker';
+import { pyqYears } from '../data/pyqData';
+import {
+  LANGUAGES, LANGUAGE_KEY, LANGUAGE_INSTRUCTION, detectLanguage, loadHistory,
+  saveHistory, upsertConversation, renameConversation, deleteConversation,
+  searchConversations, conversationTitle, conversationMarkdown, downloadTextFile,
+  toggleFeedback,
+} from '../lib/chatPhase2';
 import StructuredReply from '../components/chat/StructuredReply';
 import { validPaperIds } from '../lib/studyLinks';
 import { useAcademicContext } from '../contexts/AcademicContext';
-import { academicLabel, cachedAcademicCatalog, mergeAcademicCatalog, resolveAcademic, scopedStudyPrompt } from '../lib/academicCatalog';
+import { academicLabel, cachedAcademicCatalog, mergeAcademicCatalog, rememberAcademicCatalog, resolveAcademic, scopedStudyPrompt } from '../lib/academicCatalog';
 import { useAuth } from '../contexts/AuthContext';
 import { STUDY_MODES } from '../lib/studyLinks';
 import { CHAT_FILE_LIMIT, CHAT_FILE_ACCEPT, mergeChatAttachments, fileKey, isChatImage, attachmentSize, isAttachmentPdfExport } from '../lib/chatAttachments';
@@ -70,21 +78,17 @@ function AttachmentChip({ file, onRemove, disabled }) {
   );
 }
 
+const welcomeMessage = () => ({
+  id: 1, type: 'ai',
+  content: 'Ask a doubt or plan revision from real papers.',
+  timestamp: new Date().toISOString(), suggestions: [],
+});
+const newConversationId = () => `chat_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+
 const AIPage = () => {
   const [isMobile, setIsMobile] = useState(mobileChat);
   const { isAdmin } = useAuth();
-  const { selection } = useAcademicContext();
-  const academic = React.useMemo(() => resolveAcademic(mergeAcademicCatalog(cachedAcademicCatalog()), selection), [selection]);
-  const academicName = academicLabel(academic);
-  const [messages, setMessages] = useState([
-    {
-      id: 1,
-      type: 'ai',
-      content: 'Ask a doubt or plan revision from real papers.',
-      timestamp: new Date().toISOString(),
-      suggestions: []
-    }
-  ]);
+  const { selection, update: updateSelection, clear: clearSelection } = useAcademicContext();
   const [params] = useSearchParams();
   const location = useLocation();
   const stateMode = location.state?.studyMode;
@@ -92,7 +96,34 @@ const AIPage = () => {
     : STUDY_MODES.includes(params.get('mode')) ? params.get('mode') : 'auto';
   const linkedPrompt = (location.state?.studyPrompt || params.get('prompt') || '').slice(0, 3500);
   const linkedPaperIds = validPaperIds(location.state?.studyPaperIds);
-  const [studyMode, setStudyMode] = useState(linkedMode);
+  // Local history boot: restore the latest conversation (messages + context)
+  // unless a linked action is starting a fresh, scoped chat.
+  const [boot] = useState(() => {
+    const conversations = loadHistory(window.localStorage);
+    return { conversations, restored: linkedPrompt ? null : conversations[0] || null };
+  });
+  const [conversations, setConversations] = useState(boot.conversations);
+  const [activeId, setActiveId] = useState(() => boot.restored?.id || newConversationId());
+  const [catalogRaw, setCatalogRaw] = useState(() => cachedAcademicCatalog());
+  const streams = React.useMemo(() => mergeAcademicCatalog(catalogRaw), [catalogRaw]);
+  const academic = React.useMemo(() => resolveAcademic(streams, selection), [streams, selection]);
+  const academicName = academicLabel(academic);
+  const [language, setLanguage] = useState(() => boot.restored?.context?.language
+    || window.localStorage.getItem(LANGUAGE_KEY) || 'auto');
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [historyQuery, setHistoryQuery] = useState('');
+  const [renamingId, setRenamingId] = useState(null);
+  const [renameText, setRenameText] = useState('');
+  const [contextOpen, setContextOpen] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [editText, setEditText] = useState('');
+  const [copiedId, setCopiedId] = useState(null);
+  const stopRequestedRef = useRef(false);
+  const restoredRef = useRef(false);
+  const [messages, setMessages] = useState(() => boot.restored
+    ? [welcomeMessage(), ...boot.restored.messages]
+    : [welcomeMessage()]);
+  const [studyMode, setStudyMode] = useState(() => boot.restored?.context?.studyMode || linkedMode);
   const studyStateRef = useRef(null);
   const [inputMessage, setInputMessage] = useState('');
   const [attachments, setAttachments] = useState([]);
@@ -120,7 +151,7 @@ const AIPage = () => {
   const [recentPapers, setRecentPapers] = useState([]);
   useEffect(() => {
     let active = true;
-    apiClient.getPaperCatalog().then((data) => { if (active) setSubjectsWithPapers(subjectsFromCatalog(data)); }).catch(() => {});
+    apiClient.getPaperCatalog().then((data) => { if (active) { setSubjectsWithPapers(subjectsFromCatalog(data)); setCatalogRaw(data); rememberAcademicCatalog(data); } }).catch(() => {});
     apiClient.getPapers({ page: 1, per_page: 3, paper_status: 'approved' })
       .then((data) => { if (active && Array.isArray(data?.papers)) setRecentPapers(data.papers.slice(0, 3)); })
       .catch(() => {});
@@ -137,7 +168,7 @@ const AIPage = () => {
     catch (error) { setPdfStatus(error.message || 'PDF download failed. Please retry.'); }
     finally { setPdfBusy(false); }
   };
-  const [sessionId, setSessionId] = useState(newSession);
+  const [sessionId, setSessionId] = useState(() => boot.restored?.context?.sessionId || newSession());
   const messagesEndRef = useRef(null);
   const messagesRef = useRef(null);
   const inputRef = useRef(null);
@@ -145,6 +176,43 @@ const AIPage = () => {
   // Monotonic id per send: a slow reply that lands after a newer one is dropped
   // instead of overwriting the newer conversation state.
   const lastRequestRef = useRef(0);
+  // Restore the saved conversation's context once (selection, language,
+  // study state). Later changes persist through the effect below.
+  useEffect(() => {
+    if (restoredRef.current) return;
+    restoredRef.current = true;
+    const ctx = boot.restored?.context;
+    if (!ctx) return;
+    if (ctx.selection && Object.values(ctx.selection).some(Boolean)) updateSelection(ctx.selection);
+    if (ctx.studyState) studyStateRef.current = ctx.studyState;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    try { window.localStorage.setItem(LANGUAGE_KEY, language); } catch { /* private mode */ }
+  }, [language]);
+  // Persist the active conversation locally (messages + context snapshot).
+  // Streaming partials are skipped; the settled answer is what gets saved.
+  useEffect(() => {
+    const real = messages.filter((m) => m.id !== 1 && !m.streaming);
+    if (!real.some((m) => m.type === 'user')) return;
+    if (messages.some((m) => m.streaming)) return;
+    setConversations((prev) => {
+      const existing = prev.find((c) => c.id === activeId);
+      const next = upsertConversation(prev, {
+        id: activeId,
+        title: existing?.title || conversationTitle(real),
+        messages: real,
+        context: {
+          selection, language, studyMode, sessionId,
+          studyState: studyStateRef.current,
+        },
+        updatedAt: new Date().toISOString(),
+      });
+      saveHistory(window.localStorage, next);
+      return next;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [messages, activeId, selection, language, studyMode, sessionId]);
   const linkedContextRef = useRef(null);
   useEffect(() => {
     const key = JSON.stringify([linkedMode, linkedPrompt]);
@@ -229,17 +297,24 @@ const AIPage = () => {
     input.style.height = 'auto';
     input.style.height = `${Math.min(144, Math.max(isMobile ? 48 : messages.length === 1 ? 76 : 48, input.scrollHeight))}px`;
   }, [inputMessage, isMobile, messages.length]);
-  const handleSendMessage = async (message = inputMessage, selectedMode = studyMode, priorState = studyStateRef.current) => {
-    const files = [...attachments];
+  // options.baseMessages: history to keep (edit/regenerate truncation).
+  // options.existingUser: reuse that user message instead of appending one
+  // (regenerate). Non-file sends stream over the existing SSE endpoint;
+  // file sends keep the existing bounded upload endpoint.
+  const handleSendMessage = async (message = inputMessage, selectedMode = studyMode, priorState = studyStateRef.current, options = {}) => {
+    const files = (options.existingUser || options.noFiles) ? [] : [...attachments];
     const text = message.trim() || (files.length ? 'Explain the attached material and help me study it.' : '');
     if (!text || isLoading) return;
     const wantsPdf = files.length ? isAttachmentPdfExport(text) : isPdfRequest(text);
+    const replyLanguage = detectLanguage(text, language);
     const controller = new AbortController();
     requestAbortRef.current?.abort();
     requestAbortRef.current = controller;
+    stopRequestedRef.current = false;
     const requestId = lastRequestRef.current + 1;
     lastRequestRef.current = requestId;
-    const userMessage = {
+    const base = options.baseMessages || messages;
+    const userMessage = options.existingUser || {
       id: Date.now(),
       type: 'user',
       content: text,
@@ -247,54 +322,80 @@ const AIPage = () => {
       selectedMode, priorState,
       attachmentNames: files.map(file => file.name)
     };
-    setMessages(prev => [...prev, userMessage]);
+    const replyId = Date.now() + 1;
+    setMessages(options.existingUser ? base : [...base, userMessage]);
     setInputMessage('');
     setAttachmentError('');
     setIsLoading(true);
     setIsTyping(true);
+    const upsertReply = (content, extra = {}) => {
+      if (requestId !== lastRequestRef.current) return;
+      setMessages(prev => {
+        const existing = prev.find(m => m.id === replyId);
+        const reply = { id: replyId, type: 'ai', content,
+          timestamp: new Date().toISOString(), ...extra };
+        return existing ? prev.map(m => (m.id === replyId ? { ...m, ...reply } : m))
+          : [...prev, reply];
+      });
+    };
     try {
-      // apiClient (not a bare fetch) so the request has a deadline: the old
-      // fetch had none, so a stalled backend left the spinner running forever.
       const question = wantsPdf ? pdfAnswerPrompt(text) : text;
-      // Preserve the original study query for exact paper lookup and guided steps.
-      const context = contextualPrompt(question, messages);
-      const data = files.length
-        ? await apiClient.chatWithFiles(context, sessionId, files, { signal: controller.signal })
-        : await apiClient.simpleChat(context, sessionId, {
+      const instruction = LANGUAGE_INSTRUCTION[replyLanguage];
+      const context = contextualPrompt(question, base)
+        + (instruction ? `\n${instruction}` : '');
+      let data;
+      if (files.length) {
+        data = await apiClient.chatWithFiles(context, sessionId, files, { signal: controller.signal });
+      } else {
+        data = await apiClient.streamChat(context, {
           study: { study_query: text, study_mode: selectedMode, study_state: priorState },
-          signal: controller.signal
+          signal: controller.signal,
+          onChunk: (partial) => { setIsTyping(false); upsertReply(partial, { streaming: true }); },
         });
-      if (requestId !== lastRequestRef.current) return; // a newer send superseded this one
-      const answer = typeof data?.response === 'string' ? data.response.trim() : '';
-      if (!answer) {
-        throw new Error('The AI assistant returned an empty answer.');
       }
+      if (requestId !== lastRequestRef.current) return;
+      const answer = typeof data?.response === 'string' ? data.response.trim() : '';
+      if (!answer) throw new Error('The AI assistant returned an empty answer.');
       studyStateRef.current = data.study_state || null;
-      const reply = { id: Date.now() + 1, type: 'ai', content: answer,
-        timestamp: new Date().toISOString(), suggestions: data.study_state?.mode === 'plan' ? data.study_state.guide_options || []
-          : data.study_state?.mode === 'analysis' && data.study_state.paper_ids?.length
-            ? ['Show marks weightage']
-            : data.study_state?.mode === 'search' && data.study_state.paper_ids?.length
-              ? ['Analyze these papers']
-              : data.study_state ? [] : generateSuggestions(text) };
-      setMessages(prev => [...prev, reply]);
+      const suggestions = data.study_state?.mode === 'plan' ? data.study_state.guide_options || []
+        : data.study_state?.mode === 'analysis' && data.study_state.paper_ids?.length
+          ? ['Show marks weightage']
+          : data.study_state?.mode === 'search' && data.study_state.paper_ids?.length
+            ? ['Analyze these papers']
+            : data.study_state ? [] : generateSuggestions(text);
+      upsertReply(answer, { streaming: false, suggestions });
+      const reply = { id: replyId, type: 'ai', content: answer };
       if (wantsPdf) void exportPdf([userMessage, reply]);
-      // Adaptive UI: evidence-based components (tables/charts/plans) from
-      // the genuine corpus, rendered under the text answer. Failures are
-      // silent — the markdown answer is the fallback.
+      // Adaptive UI: evidence-based components from the approved corpus,
+      // rendered under the text answer. Failures are silent — the markdown
+      // answer is the fallback (e.g. preview against an older backend).
       if (!files.length) {
-        apiClient.aiStructured({ query: text, subject: academic.subject?.name || undefined,
-          semester: academic.semester?.name || undefined })
+        apiClient.aiStructured({
+          query: text,
+          subject: academic.subject?.name || undefined,
+          semester: academic.semester?.name || undefined,
+          stream: academic.stream?.name || undefined,
+          specialization: academic.specialization?.name || undefined,
+          year: selection.year ? Number(selection.year) : undefined,
+          language: replyLanguage,
+        })
           .then((structured) => {
             if (requestId !== lastRequestRef.current) return;
             if (structured?.components?.length) {
-              setMessages(prev => prev.map(m => m.id === reply.id ? { ...m, structured } : m));
+              setMessages(prev => prev.map(m => m.id === replyId ? { ...m, structured } : m));
             }
           })
           .catch(() => {});
       }
     } catch (error) {
       if (requestId !== lastRequestRef.current) return;
+      if (error?.name === 'AbortError' && stopRequestedRef.current) {
+        // Stop pressed: keep whatever streamed in, clearly marked.
+        const partial = (error.partial || '').trim();
+        upsertReply(partial ? `${partial}\n\n_(Stopped)_` : '_(Stopped)_',
+          { streaming: false, stopped: true });
+        return;
+      }
       if (import.meta.env.DEV) console.error('Chat API error:', error);
       const detail = files.length && typeof error?.data?.detail === 'string' ? error.data.detail : '';
       const reason = detail || (error?.code === 'TIMEOUT'
@@ -303,16 +404,12 @@ const AIPage = () => {
           ? 'The AI service is not configured for this deployment.'
           : error?.status
             ? `The AI assistant returned an error (HTTP ${error.status}).`
-            : 'The AI assistant could not be reached.');
+            : error?.message || 'The AI assistant could not be reached.');
       if (files.length) setInputMessage(text);
-      setMessages(prev => [...prev, {
-        id: Date.now() + 1,
-        type: 'ai',
-        content: files.length ? reason : `${reason} Please try again.`,
-        timestamp: new Date().toISOString(),
-        isError: true,
-        retryPrompt: files.length ? null : text, retryMode: selectedMode, retryState: priorState
-      }]);
+      upsertReply(files.length ? reason : `${reason} Please try again.`, {
+        streaming: false, isError: true,
+        retryPrompt: files.length ? null : text, retryMode: selectedMode, retryState: priorState,
+      });
     } finally {
       if (requestId === lastRequestRef.current) {
         setIsLoading(false);
@@ -320,6 +417,34 @@ const AIPage = () => {
         requestAbortRef.current = null;
       }
     }
+  };
+  const stopGenerating = () => {
+    stopRequestedRef.current = true;
+    requestAbortRef.current?.abort();
+  };
+  const regenerate = (aiMessage) => {
+    const index = messages.findIndex(m => m.id === aiMessage.id);
+    const user = [...messages.slice(0, index)].reverse().find(m => m.type === 'user');
+    if (!user || isLoading) return;
+    handleSendMessage(user.content, user.selectedMode || studyMode,
+      user.priorState ?? null,
+      { baseMessages: messages.slice(0, index), existingUser: user });
+  };
+  const editAndResend = (userMessage) => {
+    const text = editText.trim();
+    if (!text || isLoading) return;
+    const index = messages.findIndex(m => m.id === userMessage.id);
+    setEditingId(null);
+    handleSendMessage(text, userMessage.selectedMode || studyMode,
+      userMessage.priorState ?? null,
+      { baseMessages: messages.slice(0, index), noFiles: true });
+  };
+  const copyMessage = async (message) => {
+    try {
+      await navigator.clipboard.writeText(message.content);
+      setCopiedId(message.id);
+      setTimeout(() => setCopiedId(null), 1500);
+    } catch { /* clipboard unavailable */ }
   };
   // This function is no longer needed since we use real AI responses
   // Keeping generateSuggestions for follow-up questions
@@ -342,14 +467,15 @@ const AIPage = () => {
     }
   };
   const handleSuggestionClick = (suggestion) => {
-    const mode = studyStateRef.current?.mode === 'plan' && studyStateRef.current.guide_options?.includes(suggestion) || /^plan my exam$/i.test(suggestion) ? 'plan' : /^(?:analyze|show marks)/i.test(suggestion) ? 'analysis'
+    const mode = studyStateRef.current?.mode === 'plan' && studyStateRef.current.guide_options?.includes(suggestion) || /^plan my exam$/i.test(suggestion) || /रिवीजन योजना|రివిజన్ ప్లాన్|revision plan/i.test(suggestion) ? 'plan'
+      : /^(?:analyze|show marks)/i.test(suggestion) || /बार-बार|मళ్లీ వచ్చిన|repeated|वेटेज|వెయిటేజ్|weightage/i.test(suggestion) ? 'analysis'
       : /^find/i.test(suggestion) ? 'search' : 'auto';
     setStudyMode(hasAttachments ? 'doubt' : mode);
     handleSendMessage(suggestion, hasAttachments ? 'doubt' : mode);
   };
+  // New chat keeps the previous conversation in local history (sidebar),
+  // and keeps the academic context + language for the next chat.
   const clearChat = () => {
-    if ((messages.length > 1 || inputMessage.trim() || attachments.length) &&
-      !window.confirm('Start a new chat? Your current conversation and attachments will be cleared.')) return;
     requestAbortRef.current?.abort();
     setAttachments([]);
     setAttachmentError('');
@@ -360,16 +486,53 @@ const AIPage = () => {
     setIsLoading(false);
     setIsTyping(false);
     setPdfStatus('');
+    setEditingId(null);
+    setActiveId(newConversationId());
     setSessionId(newSession());
-    setMessages([
-      {
-        id: 1,
-        type: 'ai',
-        content: 'Ask a doubt or plan revision from real papers.',
-        timestamp: new Date().toISOString(),
-        suggestions: []
-      }
-    ]);
+    setMessages([welcomeMessage()]);
+    setSidebarOpen(false);
+  };
+  const openConversation = (conversation) => {
+    if (conversation.id === activeId) { setSidebarOpen(false); return; }
+    requestAbortRef.current?.abort();
+    lastRequestRef.current += 1;
+    setIsLoading(false);
+    setIsTyping(false);
+    setAttachments([]);
+    setAttachmentError('');
+    setEditingId(null);
+    setActiveId(conversation.id);
+    setMessages([welcomeMessage(), ...conversation.messages]);
+    const ctx = conversation.context || {};
+    if (ctx.selection) updateSelection(ctx.selection);
+    if (ctx.language) setLanguage(ctx.language);
+    setStudyMode(ctx.studyMode || 'auto');
+    setSessionId(ctx.sessionId || newSession());
+    studyStateRef.current = ctx.studyState || null;
+    setSidebarOpen(false);
+  };
+  const removeConversation = (id) => {
+    setConversations(prev => {
+      const next = deleteConversation(prev, id);
+      saveHistory(window.localStorage, next);
+      return next;
+    });
+    if (id === activeId) clearChat();
+  };
+  const commitRename = (id) => {
+    setConversations(prev => {
+      const next = renameConversation(prev, id, renameText);
+      saveHistory(window.localStorage, next);
+      return next;
+    });
+    setRenamingId(null);
+  };
+  const exportMarkdown = () => {
+    const current = conversations.find(c => c.id === activeId);
+    downloadTextFile('smartpyq-chat.md', conversationMarkdown({
+      title: current?.title || conversationTitle(messages),
+      messages: messages.filter(m => m.id !== 1),
+    }));
   };
   const canExport = !isLoading && !pdfBusy && messages.some(m => m.type === 'ai' && m.id !== 1 && !m.isError);
   const chooseMode = (mode) => {
@@ -413,19 +576,96 @@ const AIPage = () => {
           <img src="/smartpyq-logo.svg" width="178" height="40" alt="SmartPYQ" />
         </Link>
         <div className="ai-mobile-actions">
+          <button type="button" aria-label="Chat history" title="Chat history" onClick={() => setSidebarOpen(true)}><History size={19} aria-hidden="true" /></button>
           {canExport && <button type="button" aria-label="Download answers (PDF)" title="Download PDF" onClick={pdfClick}><Download size={19} aria-hidden="true" /></button>}
           <button type="button" aria-label="New chat" title="New chat" onClick={clearChat}><PenSquare size={19} aria-hidden="true" /></button>
           <Link className="ai-account" to={isAdmin ? '/admin' : '/profile'} aria-label={isAdmin ? 'Admin dashboard' : 'Account profile'}><UserRound size={18} aria-hidden="true" /></Link>
         </div>
       </header>
       <div className="ai-desktop-header">
-        <div className="ai-desktop-title"><h1>AI Assistant</h1><span>Hindi &amp; English</span></div>
+        <div className="ai-desktop-title"><h1>AI Assistant</h1><span>English · हिन्दी · Hinglish · తెలుగు</span></div>
         <div className="ai-desktop-actions">
+          <button type="button" disabled={!canExport} onClick={exportMarkdown}><Download size={16} aria-hidden="true" /> Export .md</button>
           <button type="button" disabled={!canExport} onClick={pdfClick}><Download size={16} aria-hidden="true" /> {pdfBusy ? 'Preparing PDF…' : 'Download PDF'}</button>
           <button type="button" onClick={clearChat}><Plus size={18} aria-hidden="true" /> New chat</button>
         </div>
       </div>
       {pdfStatus && <p className="ai-pdf-status" role="status">{pdfStatus}</p>}
+      <div className="ai-contextbar">
+        <button type="button" className="ai-context-toggle" aria-expanded={contextOpen}
+          onClick={() => setContextOpen(open => !open)}>
+          {academicName || selection.year
+            ? `Context: ${[academicName, selection.year].filter(Boolean).join(' · ')}`
+            : 'Set course context'}
+          <ChevronDown size={14} aria-hidden="true" />
+        </button>
+        <label className="ai-language">
+          <span className="sr-only">Reply language</span>
+          <select aria-label="Reply language" value={language} onChange={e => setLanguage(e.target.value)}>
+            {LANGUAGES.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+          </select>
+        </label>
+        {canExport && <button type="button" className="ai-context-export" onClick={exportMarkdown}>Export .md</button>}
+      </div>
+      {contextOpen && (
+        <div className="ai-context-panel">
+          <AcademicPicker streams={streams} resolved={academic} update={updateSelection} />
+          <label className="ai-context-year">
+            <span>Year</span>
+            <select aria-label="Paper year" value={selection.year || ''}
+              onChange={e => updateSelection({ year: e.target.value })}>
+              <option value="">All years</option>
+              {[...pyqYears].reverse().map(year => <option key={year} value={year}>{year}</option>)}
+            </select>
+          </label>
+          <button type="button" className="btn btn-sm btn-ghost"
+            onClick={() => { clearSelection(); }}>
+            Clear context
+          </button>
+          <p className="ai-context-note">Saved in this browser and restored with each chat.</p>
+        </div>
+      )}
+      <div className="ai-layout">
+        {sidebarOpen && <button type="button" className="ai-sidebar-scrim" aria-label="Close chat history" onClick={() => setSidebarOpen(false)} />}
+        <aside className={`ai-sidebar${sidebarOpen ? ' is-open' : ''}`} aria-label="Chat history">
+          <div className="ai-sidebar-head">
+            <strong>Chats</strong>
+            <button type="button" onClick={clearChat}><Plus size={16} aria-hidden="true" /> New</button>
+            <button type="button" className="ai-sidebar-close" aria-label="Close chat history" onClick={() => setSidebarOpen(false)}><X size={17} aria-hidden="true" /></button>
+          </div>
+          <label className="ai-sidebar-search">
+            <Search size={15} aria-hidden="true" />
+            <input type="search" aria-label="Search chats" placeholder="Search chats"
+              value={historyQuery} onChange={e => setHistoryQuery(e.target.value)} />
+          </label>
+          <ul className="ai-sidebar-list">
+            {searchConversations(conversations, historyQuery).map(conversation => (
+              <li key={conversation.id} className={conversation.id === activeId ? 'is-active' : ''}>
+                {renamingId === conversation.id ? (
+                  <form onSubmit={e => { e.preventDefault(); commitRename(conversation.id); }}>
+                    <input aria-label="Chat name" value={renameText} autoFocus
+                      onChange={e => setRenameText(e.target.value)} />
+                    <button type="submit" aria-label="Save name"><Check size={15} aria-hidden="true" /></button>
+                  </form>
+                ) : (
+                  <>
+                    <button type="button" className="ai-sidebar-title"
+                      onClick={() => openConversation(conversation)}>{conversation.title}</button>
+                    <button type="button" aria-label={`Rename ${conversation.title}`}
+                      onClick={() => { setRenamingId(conversation.id); setRenameText(conversation.title); }}>
+                      <Pencil size={14} aria-hidden="true" /></button>
+                    <button type="button" aria-label={`Delete ${conversation.title}`}
+                      onClick={() => removeConversation(conversation.id)}>
+                      <Trash2 size={14} aria-hidden="true" /></button>
+                  </>
+                )}
+              </li>
+            ))}
+            {!conversations.length && <li className="ai-sidebar-empty">No saved chats yet. Chats are saved in this browser only.</li>}
+            {conversations.length > 0 && !searchConversations(conversations, historyQuery).length &&
+              <li className="ai-sidebar-empty">No chats match your search.</li>}
+          </ul>
+        </aside>
       <div className={`ai-stage${empty ? ' ai-stage--empty' : ''}`}>
         <div ref={messagesRef} className="ai-conversation" role="log" aria-live="polite" aria-label="AI assistant conversation">
           {empty && (
@@ -492,13 +732,23 @@ const AIPage = () => {
                           {message.attachmentNames?.length > 0 && <div className="ai-sent-files" aria-label="Attached files">
                             {message.attachmentNames.map((name, index) => <span key={index}><Paperclip size={14} aria-hidden="true" />{name}</span>)}
                           </div>}
-                          {message.type === 'ai' && !message.isError && message.id !== 1
+                          {editingId === message.id ? (
+                            <div className="ai-edit-box">
+                              <textarea aria-label="Edit message" value={editText} autoFocus
+                                onChange={e => setEditText(e.target.value)} rows={3} maxLength={3500} />
+                              <div>
+                                <button type="button" disabled={!editText.trim() || isLoading}
+                                  onClick={() => editAndResend(message)}>Save &amp; resend</button>
+                                <button type="button" onClick={() => setEditingId(null)}>Cancel</button>
+                              </div>
+                            </div>
+                          ) : message.type === 'ai' && !message.isError && message.id !== 1
                             ? <Suspense fallback={<PlainAnswer content={message.content} />}><ChatMarkdown content={message.content} /></Suspense>
                             : <div className="whitespace-pre-wrap">{message.content}</div>}
                           {message.isError && message.retryPrompt && (
                             <button
                               type="button"
-                              onClick={() => handleSendMessage(message.retryPrompt, message.retryMode, message.retryState)}
+                              onClick={() => regenerate(message)}
                               disabled={isLoading}
                               aria-label="Retry the last message"
                               className="ai-message-retry mt-3 inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium"
@@ -507,14 +757,48 @@ const AIPage = () => {
                             </button>
                           )}
                         </div>
-                        {message.type === 'ai' && message.id !== 1 && !message.isError && (
-                          <button type="button" disabled={pdfBusy} className="mt-2 btn btn-sm btn-secondary"
-                            onClick={() => exportPdf([messages[messages.indexOf(message) - 1], message].filter(Boolean))}>
-                            Download answer PDF
-                          </button>
+                        {message.id !== 1 && !message.streaming && editingId !== message.id && (
+                          <div className="ai-message-actions">
+                            <button type="button" aria-label="Copy message" title="Copy"
+                              onClick={() => copyMessage(message)}>
+                              {copiedId === message.id ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+                            </button>
+                            {message.type === 'user' && (
+                              <button type="button" aria-label="Edit and resend" title="Edit and resend"
+                                disabled={isLoading}
+                                onClick={() => { setEditingId(message.id); setEditText(message.content); }}>
+                                <Pencil size={15} aria-hidden="true" />
+                              </button>
+                            )}
+                            {message.type === 'ai' && !message.isError && (
+                              <>
+                                <button type="button" aria-label="Regenerate answer" title="Regenerate"
+                                  disabled={isLoading} onClick={() => regenerate(message)}>
+                                  <RotateCcw size={15} aria-hidden="true" />
+                                </button>
+                                <button type="button" aria-label="Good answer" title="Good answer"
+                                  aria-pressed={message.feedback === 'up'}
+                                  className={message.feedback === 'up' ? 'is-on' : ''}
+                                  onClick={() => setMessages(prev => prev.map(m => m.id === message.id ? toggleFeedback(m, 'up') : m))}>
+                                  <ThumbsUp size={15} aria-hidden="true" />
+                                </button>
+                                <button type="button" aria-label="Bad answer" title="Bad answer"
+                                  aria-pressed={message.feedback === 'down'}
+                                  className={message.feedback === 'down' ? 'is-on' : ''}
+                                  onClick={() => setMessages(prev => prev.map(m => m.id === message.id ? toggleFeedback(m, 'down') : m))}>
+                                  <ThumbsDown size={15} aria-hidden="true" />
+                                </button>
+                                <button type="button" disabled={pdfBusy} className="btn btn-sm btn-secondary"
+                                  onClick={() => exportPdf([messages[messages.indexOf(message) - 1], message].filter(Boolean))}>
+                                  Download answer PDF
+                                </button>
+                              </>
+                            )}
+                          </div>
                         )}
                         {message.structured && (
                           <StructuredReply payload={message.structured}
+                            language={message.structured.language}
                             onQuickReply={(option) => handleSuggestionClick(option)} />
                         )}
                         {/* AI Suggestions */}
@@ -607,14 +891,22 @@ const AIPage = () => {
                 <ChevronDown size={14} aria-hidden="true" />
               </div>}
               <div className="ai-composer-actions">
-                <button type="submit" className="ai-send" aria-label="Send message" title="Send message" disabled={(!inputMessage.trim() && !hasAttachments) || isLoading}>
-                  {isLoading ? <Loader2 size={20} className="animate-spin" aria-hidden="true" /> : <ArrowUp size={22} aria-hidden="true" />}
-                </button>
+                {isLoading ? (
+                  <button type="button" className="ai-send ai-stop" aria-label="Stop generating"
+                    title="Stop generating" onClick={stopGenerating}>
+                    <Square size={18} aria-hidden="true" />
+                  </button>
+                ) : (
+                  <button type="submit" className="ai-send" aria-label="Send message" title="Send message" disabled={!inputMessage.trim() && !hasAttachments}>
+                    <ArrowUp size={22} aria-hidden="true" />
+                  </button>
+                )}
               </div>
             </div>
           </div>
           {empty && !hasAttachments && suggestions('ai-desktop-starters')}
         </form>
+      </div>
       </div>
       <p className="ai-footer-note">Model papers are revision suggestions, not guaranteed exam questions.<span> · Enter to send</span></p>
     </div>

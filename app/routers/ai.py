@@ -352,8 +352,12 @@ async def ask(request: Request, body: AskRequest, db: AsyncSession = Depends(get
 
 class StructuredRequest(BaseModel):
     query: str = Field(..., min_length=1, max_length=1000)
-    subject: Optional[str] = None
-    semester: Optional[str] = None
+    subject: Optional[str] = Field(None, max_length=120)
+    semester: Optional[str] = Field(None, max_length=40)
+    stream: Optional[str] = Field(None, max_length=120)
+    specialization: Optional[str] = Field(None, max_length=120)
+    year: Optional[int] = Field(None, ge=1900, le=2100)
+    # en | hi | hinglish | te | auto (script/keyword detection)
     language: str = Field("en", max_length=20)
 
 
@@ -368,7 +372,8 @@ async def structured(request: Request, body: StructuredRequest, db: AsyncSession
     from app.services.structured_reply import build_structured_reply
     reply = await build_structured_reply(
         db, body.query, subject=body.subject, semester=body.semester,
-        language=body.language,
+        language=body.language, stream=body.stream,
+        specialization=body.specialization, year=body.year,
     )
     return reply.model_dump()
 

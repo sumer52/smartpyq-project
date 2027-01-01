@@ -8,9 +8,11 @@ frontend before rendering.
 """
 from __future__ import annotations
 
+import math
+import re
 from typing import List, Literal, Optional, Union
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 class TextComponent(BaseModel):
@@ -173,6 +175,97 @@ class ProgressComponent(BaseModel):
     note: str = Field("", max_length=1000)
 
 
+class FlowchartNode(BaseModel):
+    id: str = Field(..., max_length=40)
+    label: str = Field(..., max_length=200)
+    kind: Literal["start", "step", "decision", "end"] = "step"
+
+    @field_validator("id")
+    @classmethod
+    def _safe_id(cls, value: str) -> str:
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,40}", value or ""):
+            raise ValueError("flowchart node id must be alphanumeric, '-' or '_'")
+        return value
+
+
+class FlowchartEdge(BaseModel):
+    source: str = Field(..., max_length=40)
+    target: str = Field(..., max_length=40)
+    label: str = Field("", max_length=80)
+
+
+class FlowchartComponent(BaseModel):
+    """Data-driven step diagram. Plain node/edge data only — no HTML/JS."""
+
+    type: Literal["flowchart"] = "flowchart"
+    title: str = Field("", max_length=200)
+    nodes: List[FlowchartNode] = Field(..., min_length=1, max_length=30)
+    edges: List[FlowchartEdge] = Field(default_factory=list, max_length=60)
+    note: str = Field("", max_length=1000)
+    text_alternative: str = Field("", max_length=2000)
+
+    @model_validator(mode="after")
+    def _graph_is_sound(self):
+        ids = [node.id for node in self.nodes]
+        if len(set(ids)) != len(ids):
+            raise ValueError("flowchart node ids must be unique")
+        known = set(ids)
+        for edge in self.edges:
+            if edge.source not in known or edge.target not in known:
+                raise ValueError("flowchart edges must reference known nodes")
+            if edge.source == edge.target:
+                raise ValueError("flowchart self-edges are not allowed")
+        return self
+
+
+class MathGraphPoint(BaseModel):
+    x: float
+    y: float
+    label: str = Field("", max_length=80)
+
+    @field_validator("x", "y")
+    @classmethod
+    def _finite(cls, value: float) -> float:
+        if not math.isfinite(value):
+            raise ValueError("graph points must be finite numbers")
+        return value
+
+
+class MathGraphSeries(BaseModel):
+    name: str = Field("", max_length=120)
+    points: List[MathGraphPoint] = Field(..., min_length=1, max_length=60)
+
+
+class MathGraphComponent(BaseModel):
+    """Numeric series plotted by the frontend; never an expression to eval."""
+
+    type: Literal["math_graph"] = "math_graph"
+    title: str = Field("", max_length=200)
+    x_label: str = Field("", max_length=80)
+    y_label: str = Field("", max_length=80)
+    series: List[MathGraphSeries] = Field(..., min_length=1, max_length=4)
+    note: str = Field("", max_length=1000)
+    text_alternative: str = Field("", max_length=2000)
+
+
+class PdfPreviewComponent(BaseModel):
+    """Preview of an existing approved paper, referenced by id only.
+
+    The frontend builds the download URL from ``paper_id`` against the
+    configured backend origin, so no arbitrary URL can be injected.
+    Sample papers keep ``is_demo`` + the small sample notice.
+    """
+
+    type: Literal["pdf_preview"] = "pdf_preview"
+    paper_id: int = Field(..., gt=0)
+    title: str = Field(..., max_length=300)
+    subject: str = Field("", max_length=120)
+    semester: str = Field("", max_length=40)
+    year: Optional[int] = None
+    is_demo: bool = False
+    notice: str = Field("", max_length=300)
+
+
 Component = Union[
     TextComponent,
     ExplanationComponent,
@@ -189,12 +282,16 @@ Component = Union[
     QuickRepliesComponent,
     WarningComponent,
     ProgressComponent,
+    FlowchartComponent,
+    MathGraphComponent,
+    PdfPreviewComponent,
 ]
 
 COMPONENT_TYPES = {
     "text", "explanation", "question_list", "table", "chart", "mathematics",
     "code_block", "revision_checklist", "study_plan", "flashcards", "quiz",
     "predicted_paper", "quick_replies", "warning", "progress_report",
+    "flowchart", "math_graph", "pdf_preview",
 }
 
 
