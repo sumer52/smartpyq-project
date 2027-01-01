@@ -5,7 +5,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 // Analysis use the same selection. Guests keep it for the session; there is no
 // account requirement to browse papers.
 const STORAGE_KEY = 'smartpyq.academic.v1';
-const EMPTY = { stream: '', specialization: '', semester: '', subject: '' };
+const EMPTY = { stream: '', specialization: '', semester: '', subject: '', year: '' };
 
 const AcademicContext = createContext(null);
 
@@ -20,6 +20,7 @@ const readStored = () => {
       specialization: String(parsed.specialization || ''),
       semester: String(parsed.semester || ''),
       subject: String(parsed.subject || ''),
+      year: String(parsed.year || ''),
     };
   } catch {
     return EMPTY;
@@ -67,7 +68,7 @@ export const AcademicProvider = ({ children }) => {
   const clear = useCallback(() => setSelection(EMPTY), []);
 
   const value = useMemo(
-    () => ({ selection, update, clear, hasContext: Boolean(selection.stream || selection.semester || selection.subject) }),
+    () => ({ selection, update, clear, hasContext: Boolean(selection.stream || selection.semester || selection.subject || selection.year) }),
     [selection, update, clear],
   );
 

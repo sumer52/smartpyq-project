@@ -2432,6 +2432,23 @@ html { color-scheme: dark; }
 .structured-code { overflow-x: auto; padding: 12px; border-radius: 8px; background: rgba(0,0,0,.35); font-size: 13px; }
 .structured-plan-day { padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.08); }
 .structured-quick-replies { display: flex; flex-wrap: wrap; gap: 8px; }
+.structured-flow { list-style: none; margin: 0; padding: 0; display: grid; justify-items: start; gap: 0; }
+.structured-flow-node { display: grid; justify-items: start; }
+.structured-flow-node > span:first-child { border: 1px solid rgba(255,255,255,.18); border-radius: 10px;
+  padding: 8px 14px; background: rgba(255,255,255,.05); font-size: 14px; }
+.structured-flow-node.is-start > span:first-child, .structured-flow-node.is-end > span:first-child {
+  border-color: rgba(210,187,255,.55); font-weight: 600; }
+.structured-flow-arrow { padding: 2px 0 2px 18px; opacity: .7; font-size: 14px; line-height: 1; }
+.structured-graph { width: 100%; max-width: 520px; height: auto; display: block; }
+.structured-block details { margin-top: 8px; }
+.structured-block summary { cursor: pointer; font-size: 13px; padding: 6px 0; }
+.structured-pdf-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+.structured-pdf-frame { width: 100%; height: 480px; border: 1px solid rgba(255,255,255,.16);
+  border-radius: 10px; margin-top: 12px; background: #fff; }
+.structured-export { margin-top: 10px; }
+.structured-block { animation: structured-in 240ms ease-out both; }
+@keyframes structured-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .structured-block { animation: none; } }
 @media (max-width: 767px) {
   .structured-bar-row { grid-template-columns: minmax(64px,1fr) 1.4fr auto; }
   .structured-table { font-size: 12px; }

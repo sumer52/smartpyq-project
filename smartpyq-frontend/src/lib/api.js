@@ -400,6 +400,82 @@ class ApiClient {
     });
   }
 
+  // Streaming chat over the existing stateless SSE endpoint (same one the
+  // chat widget uses; its rate limit/timeouts are unchanged). Chunks are
+  // reported through onChunk as they arrive; the caller signal is the Stop
+  // button. Resolves with the full answer + study_state.
+  async streamChat(prompt, options = {}) {
+    ensureBackendConfigured();
+    const { study = {}, signal, onChunk } = options;
+    const controller = new AbortController();
+    const watchdog = setTimeout(() => controller.abort(), 90000);
+    const onAbort = () => controller.abort();
+    if (signal) {
+      if (signal.aborted) controller.abort();
+      else signal.addEventListener('abort', onAbort, { once: true });
+    }
+    let accumulated = '';
+    try {
+      const response = await fetch(`${this.baseURL}/api/v1/chat/ask`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...this.getAuthHeaders() },
+        body: JSON.stringify({ message: prompt, ...study }),
+        signal: controller.signal,
+      });
+      if (!response.ok || !response.body) {
+        throw new ApiError(`The AI assistant returned an error (HTTP ${response.status}).`, response.status);
+      }
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let studyState = null;
+      let sawDone = false;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const frames = buffer.replace(/\r\n/g, '\n').split('\n\n');
+        buffer = frames.pop() || '';
+        for (const frame of frames) {
+          for (const line of frame.split('\n')) {
+            if (!line.startsWith('data:')) continue;
+            let data;
+            try { data = JSON.parse(line.slice(5).trim()); } catch { continue; }
+            if (data.type === 'content' && data.content) {
+              accumulated += data.content;
+              onChunk?.(accumulated);
+            } else if (data.type === 'error') {
+              const error = new ApiError(data.message || 'The AI assistant could not answer.', 0);
+              error.partial = accumulated;
+              throw error;
+            } else if (data.type === 'done') {
+              sawDone = true;
+              studyState = data.study_state || null;
+            }
+          }
+        }
+        if (sawDone) { reader.cancel().catch(() => {}); break; }
+      }
+      if (!accumulated.trim()) {
+        const error = new ApiError('The AI assistant returned an empty answer.', 0);
+        error.partial = accumulated;
+        throw error;
+      }
+      return { response: accumulated, study_state: studyState };
+    } catch (error) {
+      if (error?.name === 'AbortError' && !signal?.aborted) {
+        const timeout = timeoutError(this.baseURL, 90000);
+        timeout.partial = accumulated;
+        throw timeout;
+      }
+      if (error && error.partial === undefined) error.partial = accumulated;
+      throw error;
+    } finally {
+      clearTimeout(watchdog);
+      signal?.removeEventListener?.('abort', onAbort);
+    }
+  }
+
   // Files are sent only for this message; the browser retains the selected
   // files for follow-ups. The server does not publish them to the PYQ library.
   async chatWithFiles(prompt, sessionId, files, options = {}) {
