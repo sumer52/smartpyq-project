@@ -36,7 +36,7 @@
   color: var(--ai-text);
   font-family: var(--font-body);
 }
-.ai-page button, .ai-page select { font-family: inherit; }
+.ai-page button, .ai-page input, .ai-page select, .ai-page textarea { font-family: inherit; }
 .ai-page button { cursor: pointer; transition: background-color .12s, border-color .12s; }
 .ai-page button:disabled { cursor: default; opacity: .44; }
 .ai-page button:focus-visible, .ai-page select:focus-visible, .ai-page a:focus-visible { outline: 2px solid var(--ai-accent); outline-offset: 3px; }
@@ -76,7 +76,7 @@
 .ai-stage--empty .ai-conversation { flex: 0 1 auto; padding: 0; }
 .ai-welcome { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; margin-inline: auto; }
 .ai-hero-mark { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px; background: var(--ai-selected); color: var(--ai-accent); margin-bottom: 3px; }
-.ai-welcome h2 { font-family: Oxanium, var(--font-body); font-size: clamp(27px, 3vw, 36px); font-weight: 700; line-height: 1.22; letter-spacing: -.025em; margin: 0; color: var(--ai-text); text-wrap: balance; }
+.ai-welcome h2 { font-family: var(--font-body); font-size: clamp(27px, 3vw, 36px); font-weight: 600; line-height: 1.22; letter-spacing: -0.02em; margin: 0; color: var(--ai-text); text-wrap: balance; }
 .ai-welcome p { font-size: 16px; line-height: 1.5; margin: 0; color: var(--ai-muted); max-width: 550px; text-wrap: pretty; }
 .ai-composer { flex: 0 0 auto; min-width: 0; width: 100%; }
 .ai-composer-box { border: 1px solid var(--ai-rule); background: var(--ai-panel); border-radius: 24px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
