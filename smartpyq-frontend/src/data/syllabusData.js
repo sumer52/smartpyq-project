@@ -1,3 +1,4 @@
+import { officialSyllabus } from './officialSyllabus.js';
 // Collected syllabus text, keyed by exact subject title.
 // Subjects not listed here show an honest "syllabus not collected yet" state
 // with the exam pattern - syllabus is never invented.
@@ -80,7 +81,17 @@ export const syllabusBySubject = {
   ],
 };
 
-export const getSyllabus = (subjectName) => syllabusBySubject[subjectName] || null;
+const norm = (v) => (v || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+export const getSyllabus = (subjectName) => {
+  if (!subjectName) return null;
+  if (syllabusBySubject[subjectName]) return syllabusBySubject[subjectName];
+  const n = norm(subjectName);
+  for (const [key, value] of Object.entries(officialSyllabus)) {
+    const k = norm(key.replace(/^BCA - /, ''));
+    if (n === k || n.endsWith(k) || k.endsWith(n)) return value;
+  }
+  return null;
+};
 
 export const patternForSubject = (subjectName, streamName) => {
   if (/pharmacy|pharmaceutics|pharmacology|pharmacognosy/i.test(subjectName || '') || streamName === 'B.Pharmacy') return examPatterns.pharmacy;
