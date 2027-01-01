@@ -1,13 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import {
-  DocumentTextIcon,
-  UserIcon,
-  ShieldExclamationIcon,
-  ExclamationTriangleIcon,
-  ScaleIcon,
-  CogIcon,
-} from '@heroicons/react/24/outline';
+import { FileText as DocumentTextIcon, User as UserIcon, ShieldAlert as ShieldExclamationIcon, AlertTriangle as ExclamationTriangleIcon, Scale as ScaleIcon, Settings as CogIcon } from 'lucide-react';
 const TermsPage = () => {
   const sections = [
     {

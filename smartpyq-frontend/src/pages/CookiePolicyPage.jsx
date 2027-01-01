@@ -1,13 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import {
-  ShieldCheckIcon,
-  CogIcon,
-  ChartBarIcon,
-  ExclamationTriangleIcon,
-  InformationCircleIcon,
-} from '@heroicons/react/24/outline';
+import { ShieldCheck as ShieldCheckIcon, Settings as CogIcon, BarChart3 as ChartBarIcon, AlertTriangle as ExclamationTriangleIcon, Info as InformationCircleIcon } from 'lucide-react';
 
 const CookiePolicyPage = () => {
   const sections = [

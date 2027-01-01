@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, memo } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { CloudArrowUpIcon, UserIcon, ArrowRightOnRectangleIcon, Cog6ToothIcon, ShieldCheckIcon, BookmarkIcon } from '@heroicons/react/24/outline';
+import { UploadCloud as CloudArrowUpIcon, User as UserIcon, LogOut as ArrowRightOnRectangleIcon, Settings as Cog6ToothIcon, ShieldCheck as ShieldCheckIcon, Bookmark as BookmarkIcon } from 'lucide-react';
 import { buildNavItems, isNavItemActive } from '../lib/navItems';
 import { useSlidingNavPill } from '../lib/useSlidingNavPill';
 import { useAuth } from '../contexts/AuthContext';

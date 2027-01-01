@@ -2233,7 +2233,7 @@ html { color-scheme: dark; }
 .fh__nav-item { min-height: 44px; }
 .fh__nav-item:focus-visible, .mtb__item:focus-visible { outline: 2px solid #d2bbff; outline-offset: -2px; }
 .fh__dd-item { min-height: 44px; }
-.study-atmosphere__light { animation: none; inset: 0; background: radial-gradient(ellipse at 95% 0%, #2a203c 0%, transparent 52%); }
+.study-atmosphere__light { display: none; }
 .study-atmosphere__lines { display: none; }
 .site-footer { position: relative; }
 .chat-load-error, .intro-loading { color: #f6f0fa; background: #221e28; border: 1px solid #665285; padding: 12px; border-radius: 12px; }
@@ -2489,3 +2489,16 @@ html { color-scheme: dark; }
   /* Belt and braces: the component already skips rendering entirely. */
   .first-intro { display: none; }
 }
+
+/* Route skeletons follow the task rather than hiding every route behind a spinner. */
+.route-skeleton { max-width:1200px; min-height:60vh; margin:0 auto; padding:clamp(16px,4vw,48px); }
+.route-skeleton__bar,.route-skeleton__field,.route-skeleton__card { background:var(--color-surface-container); border:1px solid var(--color-outline-variant); border-radius:10px; }
+.route-skeleton__bar { height:32px; width:min(65%,360px); margin-bottom:18px; }
+.route-skeleton__field { height:48px; margin-bottom:18px; }
+.route-skeleton__grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.route-skeleton__card { min-height:100px; }
+.route-skeleton--form .route-skeleton__grid { grid-template-columns:1fr; max-width:720px; }
+.route-skeleton--chat .route-skeleton__grid { grid-template-columns:1fr; max-width:800px; margin:auto; }
+.route-skeleton--chat .route-skeleton__card { min-height:84px; width:78%; }
+.route-skeleton--chat .route-skeleton__card:nth-child(even) { margin-left:auto; width:60%; }
+@media(max-width:640px) { .route-skeleton__grid { grid-template-columns:1fr; } }

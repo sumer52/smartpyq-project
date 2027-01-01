@@ -17,6 +17,7 @@ import MaintenanceBanner from './components/MaintenanceBanner';
 import ScrollProgress from './components/ui/ScrollProgress';
 import FirstVisitIntro from './components/FirstVisitIntro';
 import { routeMetaFor, usePageMeta } from './lib/seo';
+import { routeSkeletonKind } from './lib/routeSkeleton';
 
 import HomePage from './pages/HomePage';
 
@@ -52,15 +53,19 @@ const AdminAnswersPage = lazyMotionPage(() => import('./pages/admin/AdminAnswers
 const MySubmissionsPage = lazyMotionPage(() => import('./pages/MySubmissionsPage'));
 const ProfilePage = lazyWithRetry(() => import('./pages/ProfilePage'));
 
-// Loading component with skeleton
-const SpinLoader = () => (
-  <div className="min-h-screen flex items-center justify-center" role="status" aria-live="polite" aria-busy="true">
-    <div className="text-center">
-      <div aria-hidden="true" className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-500 mx-auto mb-4"></div>
-      <p className="text-muted-400">Loading page…</p>
+// Route-level placeholders reserve content space without inventing data.
+function RouteSkeleton() {
+  const { pathname } = useLocation();
+  const kind = routeSkeletonKind(pathname);
+  return <div className={`route-skeleton route-skeleton--${kind}`} role="status" aria-live="polite" aria-busy="true">
+    <span className="sr-only">Loading page…</span>
+    <div aria-hidden="true">
+      <div className="route-skeleton__bar"/>
+      <div className="route-skeleton__field"/>
+      <div className="route-skeleton__grid">{Array.from({ length: kind === 'library' ? 6 : 3 }, (_, i) => <div key={i} className="route-skeleton__card"/>)}</div>
     </div>
-  </div>
-);
+  </div>;
+}
 
 const SkipLink = () => (
   <a href="#main-content" className="skip-link">
@@ -74,7 +79,7 @@ const SkipLink = () => (
 const AdminRoute = ({ children }) => {
   const { isAuthenticated, isLoading, isAdmin } = useAuth();
   const location = useLocation();
-  if (isLoading) return <SpinLoader />;
+  if (isLoading) return <RouteSkeleton />;
   if (!isAuthenticated || !isAdmin) {
     return <Navigate to="/admin/login" state={{ from: location }} replace />;
   }
@@ -95,7 +100,7 @@ function RouteBoundary({ children }) {
 // `viewTransition`); no per-page motion wrappers.
 function pageElement(Guard, Page) {
   const content = (
-    <Suspense fallback={<SpinLoader />}>
+    <Suspense fallback={<RouteSkeleton />}>
       <Page />
     </Suspense>
   );
@@ -204,8 +209,7 @@ function AppLayout() {
         {!isAdminLogin && <ScrollProgress />}
 
         <div className="study-atmosphere" aria-hidden="true">
-          <div className="study-atmosphere__light" key={pathname} />
-          <div className="study-atmosphere__lines" />
+
         </div>
         {!isAdminLogin && <FuturisticHeader />}
         <ScrollToTop />

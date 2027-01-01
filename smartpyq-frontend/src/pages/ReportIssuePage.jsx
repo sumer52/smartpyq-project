@@ -1,15 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import api from '../lib/api';
-import {
-  ExclamationTriangleIcon,
-  BugAntIcon,
-  DevicePhoneMobileIcon,
-  GlobeAltIcon,
-  DocumentTextIcon,
-  PhotoIcon,
-  PaperClipIcon,
-} from '@heroicons/react/24/outline';
+import { AlertTriangle as ExclamationTriangleIcon, Bug as BugAntIcon, Smartphone as DevicePhoneMobileIcon, Globe as GlobeAltIcon, FileText as DocumentTextIcon, Image as PhotoIcon, Paperclip as PaperClipIcon } from 'lucide-react';
 const ReportIssuePage = () => {
   const [formData, setFormData] = useState({
     title: '',

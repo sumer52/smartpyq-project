@@ -2,10 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../contexts/AuthContext';
 import UploadStepper from '../components/UploadStepper';
-import {
-  ArrowUpTrayIcon, SparklesIcon, ShieldCheckIcon, StarIcon,
-  QuestionMarkCircleIcon, ChevronDownIcon, ChevronUpIcon
-} from '@heroicons/react/24/outline';
+import { Upload as ArrowUpTrayIcon, Sparkles as SparklesIcon, ShieldCheck as ShieldCheckIcon, Star as StarIcon, HelpCircle as QuestionMarkCircleIcon, ChevronDown as ChevronDownIcon, ChevronUp as ChevronUpIcon } from 'lucide-react';
 
 const fadeUp = {
   hidden: { opacity: 0, y: 30 },

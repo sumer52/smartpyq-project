@@ -1,13 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import {
-  ShieldCheckIcon,
-  EyeIcon,
-  LockClosedIcon,
-  UserGroupIcon,
-  DocumentTextIcon,
-  ExclamationTriangleIcon,
-} from '@heroicons/react/24/outline';
+import { ShieldCheck as ShieldCheckIcon, Eye as EyeIcon, Lock as LockClosedIcon, UsersRound as UserGroupIcon, FileText as DocumentTextIcon, AlertTriangle as ExclamationTriangleIcon } from 'lucide-react';
 const PrivacyPage = () => {
   const sections = [
     {

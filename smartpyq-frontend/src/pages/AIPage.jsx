@@ -211,7 +211,6 @@ const AIPage = () => {
       saveHistory(window.localStorage, next);
       return next;
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [messages, activeId, selection, language, studyMode, sessionId]);
   const linkedContextRef = useRef(null);
   useEffect(() => {

@@ -1,13 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  CloudArrowUpIcon, DocumentIcon, CheckCircleIcon,
-  ExclamationTriangleIcon, XMarkIcon, TagIcon,
-  AcademicCapIcon, CalendarIcon, BuildingLibraryIcon,
-  MagnifyingGlassIcon, PhotoIcon, ArrowPathIcon,
-  PencilSquareIcon, SparklesIcon
-} from '@heroicons/react/24/outline';
-import { CheckCircleIcon as CheckCircleIconSolid } from '@heroicons/react/24/solid';
+import { UploadCloud as CloudArrowUpIcon, File as DocumentIcon, CheckCircle as CheckCircleIcon, AlertTriangle as ExclamationTriangleIcon, X as XMarkIcon, Tag as TagIcon, GraduationCap as AcademicCapIcon, Calendar as CalendarIcon, Landmark as BuildingLibraryIcon, Search as MagnifyingGlassIcon, Image as PhotoIcon, RefreshCw as ArrowPathIcon, Pencil as PencilSquareIcon, Sparkles as SparklesIcon } from 'lucide-react';
+import { CheckCircle as CheckCircleIconSolid } from 'lucide-react';
 import { apiClient } from '../lib/api';
 import {
   pyqData, getStreams, getSpecializations,

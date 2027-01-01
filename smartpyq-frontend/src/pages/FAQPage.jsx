@@ -1,15 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  ChevronDownIcon,
-  MagnifyingGlassIcon,
-  QuestionMarkCircleIcon,
-  BookOpenIcon,
-  UserIcon,
-  ShieldCheckIcon,
-  ChatBubbleLeftRightIcon,
-} from '@heroicons/react/24/outline';
+import { ChevronDown as ChevronDownIcon, Search as MagnifyingGlassIcon, HelpCircle as QuestionMarkCircleIcon, BookOpen as BookOpenIcon, User as UserIcon, ShieldCheck as ShieldCheckIcon, MessagesSquare as ChatBubbleLeftRightIcon } from 'lucide-react';
 const FAQPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
