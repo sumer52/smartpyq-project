@@ -513,7 +513,7 @@ const PYQNavigator = () => {
         <div className="space-y-3 text-sm leading-relaxed">
           {getSyllabus(syllabusSubject)
             ? getSyllabus(syllabusSubject).map((line) => <p key={line}>{line}</p>)
-            : <p>Syllabus text for this subject is not collected yet. It will appear here once added - nothing is invented.</p>}
+            : <p>Syllabus text for this subject is being added. Exam pattern and previous-paper topics below are available now.</p>}
           <p className="text-gray-400"><strong>Exam pattern:</strong> {patternForSubject(syllabusSubject, stream?.name)}</p>
           {getPyqIndex(syllabusSubject) && (
             <div className="border-t border-white/10 pt-3 space-y-2">
