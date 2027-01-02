@@ -95,10 +95,10 @@ const PyqIndexSection = ({ pyq, libraryCount = 0 }) => {
     <section aria-label="Previous year paper index" className="rounded-xl border border-[#F0DFC4] bg-[#FFF6E8] p-4 text-left">
       <h3 className="text-base font-bold text-[#1E2A44]">
         Previous year paper — collected index
-        {model && <span className="ml-2 rounded bg-amber-500/20 px-1.5 py-0.5 text-[11px] font-semibold text-amber-200">Sample</span>}
+        {model && <span className="ml-2 rounded bg-amber-500/20 px-1.5 py-0.5 text-xs font-semibold text-amber-200">Model</span>}
       </h3>
       {model && (
-        <p className="mt-1 text-sm text-gray-300">Sample paper — not a real Osmania University paper.</p>
+        <p className="mt-1 text-sm text-gray-300">Model paper — not a real Osmania University paper.</p>
       )}
       <p className="mt-1 break-words"><span className="text-gray-400">Paper:</span> {paperLabelForDisplay(pyq.paper)}</p>
       {pyq.structure && <p className="break-words text-gray-300"><span className="text-gray-400">Pattern:</span> {pyq.structure}</p>}
@@ -126,6 +126,53 @@ const PyqIndexSection = ({ pyq, libraryCount = 0 }) => {
           ? 'Paper files for this subject are in the PYQ library — open them with the PYQs button.'
           : 'The full paper file is not in the PYQ library yet; this index is what has been collected so far.'}
       </p>
+    </section>
+  );
+};
+
+// A model paper for EVERY subject, so no subject page is a dead end.
+// Built only from what is already collected for that subject: syllabus
+// units first, then previous-paper topics, then an honest subject outline
+// while topics are still being added. It is practice material in the
+// Osmania pattern — never a real Osmania University paper, and it says so.
+const cleanTopic = (topic) => {
+  const text = String(topic || '').trim().replace(/[.;:,]+$/, '');
+  return text ? text.charAt(0).toUpperCase() + text.slice(1) : '';
+};
+
+const ModelPaperSection = ({ subject, units, pyq }) => {
+  const syllabusTopics = (units || []).flatMap((unit) => unit.topics.map(cleanTopic)).filter(Boolean);
+  const pyqTopics = [...splitTopics(pyq?.partA), ...splitTopics(pyq?.partB)].map(cleanTopic).filter(Boolean);
+  const topics = syllabusTopics.length ? syllabusTopics : pyqTopics;
+  const source = syllabusTopics.length
+    ? 'Built from the syllabus units above, so you can practise the pattern topic by topic.'
+    : pyqTopics.length
+      ? 'Built from the previous-paper topics collected for this subject, so you can practise the pattern topic by topic.'
+      : `Syllabus topics for ${subject} are still being added, so this is the model-paper outline for the subject. Questions will fill in topic by topic as the syllabus is collected.`;
+  const partA = topics.slice(0, 8);
+  const partB = (units || []).map((unit) => cleanTopic(unit.title || unit.topics[0])).filter(Boolean).slice(0, 5);
+  const longTopics = partB.length ? partB : topics.slice(8, 13).length ? topics.slice(8, 13) : topics.slice(0, 5);
+  return (
+    <section aria-label="Model paper" className="rounded-xl border border-amber-500/25 bg-amber-500/[0.06] p-4">
+      <h3 className="text-base font-bold text-[#1E2A44]">Model paper — {subject} <span className="ml-1 rounded bg-amber-500/20 px-1.5 py-0.5 text-xs font-semibold text-amber-200">Model</span></h3>
+      <p className="mt-1 text-sm leading-6 text-gray-300">Model paper — not a real Osmania University paper. {source}</p>
+      <h4 className="mt-3 font-semibold text-[#1E2A44]">Part A — short questions (answer any 5 of 8 · 4 marks each)</h4>
+      {partA.length ? (
+        <ol className="mt-1.5 list-decimal space-y-1.5 pl-5 text-[15px] leading-7 marker:font-semibold marker:text-gray-500">
+          {partA.map((topic) => <li key={topic} className="break-words">Write a short note on: {topic}.</li>)}
+        </ol>
+      ) : (
+        <p className="mt-1.5 text-[15px] leading-7">Eight short questions from the units of {subject}, one or two from each unit.</p>
+      )}
+      <h4 className="mt-3 font-semibold text-[#1E2A44]">Part B — long questions (answer 5 of 10 · 12 marks each)</h4>
+      {longTopics.length ? (
+        <ol className="mt-1.5 list-decimal space-y-1.5 pl-5 text-[15px] leading-7 marker:font-semibold marker:text-gray-500">
+          {longTopics.map((topic) => <li key={topic} className="break-words">Discuss in detail, with examples where suitable: {topic}. <span className="text-gray-400">(OR choice from the same unit)</span></li>)}
+        </ol>
+      ) : (
+        <p className="mt-1.5 text-[15px] leading-7">Ten long questions from the units of {subject}, with OR choice in each unit.</p>
+      )}
+      <button type="button" className="btn btn-sm mt-3 min-h-[44px]" onClick={() => window.print()}><Printer size={15} aria-hidden="true"/> Print / save syllabus &amp; model paper as PDF</button>
     </section>
   );
 };
@@ -382,7 +429,7 @@ const PYQNavigator = () => {
         if (real.length) { ids.push(...real.map((p) => p.id)); yearsWithPapers.push(year); }
       }
       if (!ids.length) {
-        setAnalyzeError('Sample only — no real papers yet for the selected year(s), so there is nothing real to analyze.');
+        setAnalyzeError('Model only — no real papers yet for the selected year(s), so there is nothing real to analyze.');
         return;
       }
       if (ids.length > 6) { setAnalyzeError('Choose years containing at most six real papers, or open a paper individually.'); return; }
@@ -650,17 +697,7 @@ const PYQNavigator = () => {
                 </ul>
               </section>
 
-              {syllabus && (
-                <section aria-label="Sample paper" className="rounded-xl border border-amber-500/25 bg-amber-500/[0.06] p-4">
-                  <h3 className="text-base font-bold text-[#1E2A44]">Sample paper <span className="ml-1 rounded bg-amber-500/20 px-1.5 py-0.5 text-[11px] font-semibold text-amber-200">Sample</span></h3>
-                  <p className="mt-1 text-sm text-gray-300">Sample paper — not a real Osmania University paper. Built from the units above so you can practise the pattern.</p>
-                  <ul className="mt-2 list-disc space-y-1.5 pl-5 marker:text-gray-500">
-                    <li><strong className="text-[#1E2A44]">Part A:</strong> short questions from each unit ({units.map((u) => u.heading).filter(Boolean).join(', ')}).</li>
-                    <li><strong className="text-[#1E2A44]">Part B:</strong> one long question from each unit, with OR choice.</li>
-                  </ul>
-                  <button type="button" className="btn btn-sm mt-3 min-h-[44px]" onClick={() => window.print()}><Printer size={15} aria-hidden="true"/> Print / save syllabus as PDF</button>
-                </section>
-              )}
+              <ModelPaperSection subject={syllabusSubject} units={units} pyq={pyq} />
 
               <PyqIndexSection
                 pyq={pyq}
@@ -691,13 +728,13 @@ const PYQNavigator = () => {
               <p className="text-gray-400 mb-4">
                 {getPyqIndex(subject?.name)
                   ? 'No downloadable paper file is in the library yet. What has been collected for this subject is shown below — the same index as in the Syllabus dialog.'
-                  : 'No real papers yet, and no sample paper for this slot. Papers appear here as soon as one is approved.'}
+                  : 'No real papers yet, and no model paper for this slot. Papers appear here as soon as one is approved.'}
               </p>
               <div className="flex flex-wrap justify-center gap-2">
                 <MagneticButton className="btn btn-primary" onClick={() => navigate('/contribute')}><Upload aria-hidden="true" /> Share a paper</MagneticButton>
-                {getSyllabus(subject?.name) && (
+                {subject?.name && (
                   <button type="button" className="btn btn-secondary min-h-[44px]" onClick={() => setSyllabusSubject(subject.name)}>
-                    <BookOpen size={15} aria-hidden="true"/> View syllabus &amp; sample paper
+                    <BookOpen size={15} aria-hidden="true"/> View syllabus &amp; model paper
                   </button>
                 )}
               </div>
@@ -771,7 +808,7 @@ const PYQNavigator = () => {
             </div>
             <div className="text-right shrink-0">
               <div className="text-2xl font-bold">{paperTotal}</div>
-              <div className="text-brand-100 text-sm">{(() => { const c = splitPaperCounts(papers); return c.demo && !c.real ? 'Sample only — no real papers yet' : c.demo ? `${c.real} real · ${c.demo} sample` : `Paper${paperTotal === 1 ? '' : 's'}`; })()}</div>
+              <div className="text-brand-100 text-sm">{(() => { const c = splitPaperCounts(papers); return c.demo && !c.real ? 'Model only — no real papers yet' : c.demo ? `${c.real} real · ${c.demo} model` : `Paper${paperTotal === 1 ? '' : 's'}`; })()}</div>
             </div>
           </div>
         </motion.div>
@@ -826,7 +863,7 @@ const PYQNavigator = () => {
                       <Download className="h-4 w-4" /> <span>Download</span>
                     </MagneticButton>
                     {isDemoPaper(paper) ? (
-                      <span className="btn btn-sm btn-secondary flex-1 justify-center opacity-70" title="Sample paper — no real questions to analyze">Sample only</span>
+                      <span className="btn btn-sm btn-secondary flex-1 justify-center opacity-70" title="Model paper — no real questions to analyze">Model only</span>
                     ) : (
                     <button className="btn btn-sm btn-secondary flex-1 justify-center" onClick={(e) => {
                       e.stopPropagation();
@@ -967,7 +1004,7 @@ const PYQNavigator = () => {
           if (!sampleOnlyPapers && !sampleOnlyYears) return null;
           return (
             <div className="max-w-2xl mx-auto mb-8 flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm">
-              <p className="flex-1 text-amber-100">Sample only here — no real papers yet for this selection.</p>
+              <p className="flex-1 text-amber-100">Model only here — no real papers yet for this selection.</p>
               <Link to="/contribute" className="btn btn-sm btn-primary shrink-0 justify-center"><Upload aria-hidden="true" /> Have a real paper? Upload it</Link>
             </div>
           );

@@ -1,7 +1,7 @@
 import { paperStudyLabel } from '../lib/studyLinks';
 import MathText from '../components/MathText';
 import DemoBadge, { isDemoPaper } from '../components/DemoBadge';
-import { DEMO_NOTICE, SAMPLE_PATTERN } from '../lib/demoPaper.js';
+import { DEMO_NOTICE, MODEL_PATTERN } from '../lib/demoPaper.js';
 import StudyCallout from '../components/chat/StudyCallout';
 import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
@@ -108,7 +108,7 @@ const PaperPage = () => {
       : 'Loading a previous year question paper from the SmartPYQ library.'),
     path: `/paper/${id}`,
     type: 'article',
-    // Sample paper pages stay out of search results: they are labelled
+    // Model paper pages stay out of search results: they are labelled
     // placeholders, and indexing thousands of them would bury the real
     // papers. They remain fully browsable from the library.
     noindex: status === 'missing' || status === 'error' || demo,
@@ -229,7 +229,7 @@ const PaperPage = () => {
           className="mb-8"
         >
           <h1 className="text-2xl sm:text-3xl font-bold text-[#1E2A44] leading-tight mb-3">{paper.title} <DemoBadge paper={paper} /></h1>
-          {demo && <p role="note" className="text-xs text-amber-200/90 mb-4"><span className="font-semibold">{paper.demo_notice || DEMO_NOTICE}</span> {SAMPLE_PATTERN}</p>}
+          {demo && <p role="note" className="text-xs text-amber-200/90 mb-4"><span className="font-semibold">{paper.demo_notice || DEMO_NOTICE}</span> {MODEL_PATTERN}</p>}
 
           <div className="flex flex-wrap items-center gap-2 mb-4">
             {paperMeta.map((item) => (
@@ -286,7 +286,7 @@ const PaperPage = () => {
             <Link to="/contribute" className="bg-[#FFF6E8] border border-amber-500/30 rounded-xl p-4 hover:border-amber-400/60 transition-colors flex items-start gap-3">
               <Flame className="h-5 w-5 text-amber-400 mt-0.5 shrink-0" aria-hidden="true" />
               <span>
-                <span className="block text-[#1E2A44] font-medium">Sample only — have a real paper? Upload it</span>
+                <span className="block text-[#1E2A44] font-medium">Model only — have a real paper? Upload it</span>
                 <span className="block text-xs text-gray-400">Analysis and repeated questions use real papers only. Upload the real paper for this slot — an admin reviews it before it goes public.</span>
               </span>
             </Link>
@@ -319,14 +319,14 @@ const PaperPage = () => {
           <div className="flex items-center gap-2 mb-3">
             <BookOpen className="h-4 w-4 text-brand-400" aria-hidden="true" />
             <h2 id="questions-heading" className="text-sm font-semibold uppercase tracking-wider text-gray-300">
-              {demo ? 'Sample questions in this paper' : 'Questions in this paper'} ({questions.length})
+              {demo ? 'Model questions in this paper' : 'Questions in this paper'} ({questions.length})
             </h2>
           </div>
 
           {questions.length === 0 ? (
             <div className="bg-[#FFF6E8] border border-[#F0DFC4] rounded-xl p-5 text-sm text-gray-400">
               {demo ? (
-                <>{SAMPLE_PATTERN} The download shows placeholder question slots by unit and type (definition, formula, derivation, program, numerical). Real questions will appear here when a genuine paper for this slot is contributed and approved.</>
+                <>{MODEL_PATTERN} The download shows placeholder question slots by unit and type (definition, formula, derivation, program, numerical). Real questions will appear here when a genuine paper for this slot is contributed and approved.</>
               ) : (
                 <>The questions inside this paper haven&apos;t been extracted yet. The PDF is still
                 available above, and you can{' '}

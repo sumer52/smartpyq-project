@@ -412,7 +412,7 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
   };
 
   // ─── Duplicate pre-check ──────────────────────────────────────────────────
-  // Sample papers fill most subject+year slots, so only REAL papers count as
+  // Model papers fill most subject+year slots, so only REAL papers count as
   // a possible duplicate — otherwise every upload would warn.
   useEffect(() => {
     if (currentStep !== 3 || !uploadData.subject || !uploadData.year) return undefined;
@@ -766,12 +766,12 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
                 <div className="mt-3 space-y-2">
                   {uploadData.pages.map((page, index) => (
                     <div key={`${page.name}-${index}`} className="flex items-center gap-3 p-2.5 bg-[#FFF6E8] border border-[#F0DFC4] rounded-xl">
-                      <span className="w-6 h-6 shrink-0 rounded-md bg-[#FFF6E8] text-gray-400 text-[11px] font-semibold flex items-center justify-center">
+                      <span className="w-6 h-6 shrink-0 rounded-md bg-[#FFF6E8] text-gray-400 text-xs font-semibold flex items-center justify-center">
                         {index + 1}
                       </span>
                       <div className="flex-1 min-w-0">
                         <p className="text-[#1E2A44] text-xs font-medium truncate">{page.name}</p>
-                        <p className="text-gray-500 text-[11px]">{formatFileSize(page.size)}</p>
+                        <p className="text-gray-500 text-xs">{formatFileSize(page.size)}</p>
                       </div>
                       <button onClick={() => removePage(index)} aria-label={`Remove page ${index + 1}`}
                         className="p-1.5 text-gray-500 hover:text-[#9A3412] rounded-lg hover:bg-[#FFF6E8] transition-colors">

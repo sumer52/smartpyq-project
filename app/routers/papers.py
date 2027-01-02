@@ -805,7 +805,7 @@ async def upload_student_paper(
         # Best-effort duplicate flagging for the review screen.
         from sqlalchemy import select as _select
         from app.models.paper import Paper as PaperModel
-        # Sample papers fill most subject+year slots; only REAL papers count
+        # Model papers fill most subject+year slots; only REAL papers count
         # as possible duplicates, or every upload would be flagged.
         dup_conditions = [PaperModel.subject == subject, PaperModel.year == year, PaperModel.status == PaperStatus.APPROVED, PaperModel.id != result["id"], ~demo_sql_condition(PaperModel)]
         dup_rows = (await db.execute(_select(PaperModel).filter(*dup_conditions).limit(5))).scalars().all()
@@ -1428,7 +1428,7 @@ async def download_paper(
             media_type="application/pdf",
             headers={
                 "Content-Disposition": f'attachment; filename="{slot.file_name}"',
-                "X-SmartPYQ-Sample-Paper": "not-a-real-paper",
+                "X-SmartPYQ-Model-Paper": "not-a-real-paper",
             },
         )
 

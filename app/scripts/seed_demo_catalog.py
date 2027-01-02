@@ -153,7 +153,7 @@ async def seed_demo_catalog(db, *, uploader_id: int, tenant_id: int = TENANT_ID,
                 page_count=1,
                 processing_status=ProcessingStatus.COMPLETED,
                 status=PaperStatus.APPROVED,
-                moderation_notes="Generated sample paper — OU pattern placeholders, not a real paper.",
+                moderation_notes="Generated model paper — OU pattern placeholders, not a real paper.",
                 tenant_id=tenant_id,
                 uploader_id=uploader_id,
                 approved_at=now,
@@ -180,7 +180,7 @@ async def update_demo_catalog(db, *, years=DEMO_YEARS, dry_run: bool = True) -> 
     Updates title/description/file_name/extracted_text/university/max_marks
     for rows tagged "demo-catalog" matched to a generated slot (by stable
     key tag, checksum, or slot identity). Dry-run by default: counts only.
-    Never touches real/pending/rejected papers or the legacy sample papers
+    Never touches real/pending/rejected papers or the legacy model papers
     (those are normalized by seed_demo_papers on backend boot). Applying
     requires SEED_DEMO_CATALOG=true + --update, i.e. separate approval for
     the production data update.

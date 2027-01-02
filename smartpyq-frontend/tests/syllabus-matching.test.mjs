@@ -111,7 +111,7 @@ test('syllabus dialog and PYQ page share one collected-index section', () => {
   assert.match(navigator, /full paper file is not in the PYQ library yet/);
   assert.match(navigator, /Exam month\/year not stated on the collected paper/);
   const headerPrint = navigator.indexOf('Print / save syllabus as PDF');
-  const sampleSection = navigator.indexOf('aria-label="Sample paper"');
+  const sampleSection = navigator.indexOf('<ModelPaperSection');
   assert.ok(headerPrint > -1 && headerPrint < sampleSection);
 });
 

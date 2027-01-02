@@ -59,7 +59,7 @@ const Footer = ({ className = "" }) => {
               </Link>
             </div>
             <p className="text-gray-300 mb-6 leading-relaxed">
-              Osmania University previous-year papers: browse, search, and see which questions repeat. Real papers and sample papers are labelled separately.
+              Osmania University previous-year papers: browse, search, and see which questions repeat. Real papers and model papers are labelled separately.
             </p>
             {/* Social Links */}
             <div className="flex space-x-4">
@@ -152,7 +152,7 @@ const Footer = ({ className = "" }) => {
               ))}
             </ul>
             <p className="mt-4 text-xs text-gray-500 leading-relaxed">
-              Slots without a real paper yet show a labelled sample paper.
+              Slots without a real paper yet show a labelled model paper.
             </p>
           </div>
           {/* Support */}

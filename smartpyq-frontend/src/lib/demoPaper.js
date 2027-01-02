@@ -1,20 +1,20 @@
-// Demo/sample papers are kept in the library (user decision: demo papers
+// Demo/model papers are kept in the library (user decision: demo papers
 // for all streams/subjects/years) but must be labelled everywhere they
 // appear and never counted or ranked as real papers. Detection mirrors the
 // backend is_demo flag; the tag/title/description fallback covers older
 // cached payloads and the production backend until it redeploys.
-export const DEMO_NOTICE = 'Sample paper — not a real Osmania University paper.';
-// Osmania University sample pattern (all streams; may vary by subject/regulation).
-export const SAMPLE_PATTERN = 'Part A: answer any 5 of 8 (4 marks each, 20 marks) · Part B: answer 5 of 10 (12 marks each, 60 marks) · Total 80 marks. Exact pattern may vary by subject and regulation.';
+export const DEMO_NOTICE = 'Model paper — not a real Osmania University paper.';
+// Osmania University model-paper pattern (all streams; may vary by subject/regulation).
+export const MODEL_PATTERN = 'Part A: answer any 5 of 8 (4 marks each, 20 marks) · Part B: answer 5 of 10 (12 marks each, 60 marks) · Total 80 marks. Exact pattern may vary by subject and regulation.';
 
 export const isDemoPaper = (paper) => {
   if (!paper) return false;
   if (typeof paper.is_demo === 'boolean') return paper.is_demo;
   const tags = Array.isArray(paper.tags) ? paper.tags : [];
-  return tags.some((tag) => ['demo', 'sample', 'synthetic', 'demo-catalog'].includes(String(tag).trim().toLowerCase()))
+  return tags.some((tag) => ['demo', 'sample', 'model', 'synthetic', 'demo-catalog'].includes(String(tag).trim().toLowerCase()))
     || /^demo paper\b/i.test(paper.title || '')
     || /^demo (paper|previous-year question paper)\b/i.test(paper.description || '')
-    || /^sample paper\b/i.test(paper.description || '')
+    || /^model paper\b/i.test(paper.description || '')
     || /^(demo|sample)[-_]/.test(paper.file_name || '');
 };
 
@@ -44,7 +44,9 @@ export const paperCountLabel = (node, { empty = 'Browse subjects' } = {}) => {
   if (!Number.isFinite(Number(real)) || !Number.isFinite(Number(demo)) || real == null || demo == null) {
     return `${total} paper${total === 1 ? '' : 's'}`;
   }
-  if (!Number(real) && Number(demo)) return `${demo} sample paper${Number(demo) === 1 ? '' : 's'}`;
-  if (Number(real) && Number(demo)) return `${real} real · ${demo} sample`;
+  if (!Number(real) && Number(demo)) return `${demo} model paper${Number(demo) === 1 ? '' : 's'}`;
+  if (Number(real) && Number(demo)) return `${real} real · ${demo} model`;
   return `${real} real paper${Number(real) === 1 ? '' : 's'}`;
 };
+
+export const SAMPLE_PATTERN = MODEL_PATTERN;

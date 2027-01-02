@@ -19,7 +19,7 @@ export const SITE_NAME = 'SmartPYQ';
 
 export const DEFAULT_TITLE = 'SmartPYQ — Osmania University Previous-Year Papers';
 export const DEFAULT_DESCRIPTION =
-  'Osmania University previous-year question papers: browse, search questions, and see which questions repeat. Real papers and sample papers are labelled separately.';
+  'Osmania University previous-year question papers: browse, search questions, and see which questions repeat. Real papers and model papers are labelled separately.';
 
 export const absoluteUrl = (path = '/') => `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`;
 
@@ -149,7 +149,7 @@ const STATIC_ROUTES = {
   },
   '/pyq': page(
     'PYQ Library — Osmania University Papers by Course',
-    'Browse Osmania University previous-year papers by course, specialization, semester and subject. Sample-only slots are labelled Sample; real papers come first.',
+    'Browse Osmania University previous-year papers by course, specialization, semester and subject. Model-only slots are labelled Model; real papers come first.',
     '/pyq',
   ),
   '/search': page(
@@ -174,10 +174,10 @@ const STATIC_ROUTES = {
   ),
   '/intelligence': page(
     'Corpus Insights',
-    'Question patterns across the real papers in the SmartPYQ library — topics, marks and repetition, with sample papers excluded.',
+    'Question patterns across the real papers in the SmartPYQ library — topics, marks and repetition, with model papers excluded.',
     '/intelligence',
   ),
-  '/faq': page('Frequently Asked Questions', 'Common questions about SmartPYQ: papers, sample papers, uploads, review and the AI assistant.', '/faq'),
+  '/faq': page('Frequently Asked Questions', 'Common questions about SmartPYQ: papers, model papers, uploads, review and the AI assistant.', '/faq'),
   '/contact': page('Contact', 'Contact the SmartPYQ team about papers, uploads or problems with the site.', '/contact'),
   '/report-issue': page('Report an Issue', 'Report a wrong paper, broken page or other problem on SmartPYQ.', '/report-issue'),
   '/privacy': page('Privacy Policy', 'How SmartPYQ handles your data.', '/privacy'),
@@ -253,7 +253,7 @@ function pyqMeta(params) {
   const description =
     `Osmania University previous-year papers${subject ? ` for ${subject.trim()}` : ''}` +
     `${scope ? ` (${scope})` : ''}${year ? `, ${year}` : ''} on SmartPYQ. ` +
-    'Real papers come first; slots without a real paper yet show a labelled sample paper.';
+    'Real papers come first; slots without a real paper yet show a labelled model paper.';
   return page(title, description, path);
 }
 

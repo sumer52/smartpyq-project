@@ -96,13 +96,13 @@ test('markdown export keeps sample + predicted honesty labels', () => {
       { id: 2, type: 'user', content: 'show paper' },
       { id: 3, type: 'ai', content: 'Here it is.', structured: { components: [
         { type: 'pdf_preview', paper_id: 9, title: 'Mathematics (B.Sc, 2024)', year: 2024,
-          is_demo: true, notice: 'Sample paper — not a real Osmania University paper.' },
+          is_demo: true, notice: 'Model paper — not a real Osmania University paper.' },
         predicted,
       ] } },
     ],
   });
-  assert.match(chat, /\(Sample\)/);
-  assert.match(chat, /Sample paper — not a real/);
+  assert.match(chat, /\(Model\)/);
+  assert.match(chat, /Model paper — not a real/);
   assert.match(chat, /## You/);
   assert.doesNotMatch(chat, /welcome/);
 });

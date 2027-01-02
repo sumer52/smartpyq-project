@@ -214,7 +214,7 @@ const AnswerView = ({ answer, answerUrl }) => {
             </div>
           </div>
         </button>
-        <div className="mt-2 flex items-center justify-between text-[11px] text-gray-500">
+        <div className="mt-2 flex items-center justify-between text-xs text-gray-500">
           <span className="truncate max-w-[70%]">{answer.answer_file_name}</span>
           {answer.answer_file_size ? <span>{(answer.answer_file_size / 1024).toFixed(0)} KB</span> : null}
         </div>

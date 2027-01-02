@@ -248,7 +248,7 @@ def analysis_text(insights, state, total_matching, query="", demo_ids=()):
     lines = [heading, f"Analyzed **{n} approved paper{'s' if n != 1 else ''}**, **{qn} extracted questions**, **{insights['unique_questions']} unique questions**. "
              f"**{insights['repeated_count']} repeated groups**, **{insights['high_priority_count']} high-priority question occurrences**."]
     if demo_ids:
-        lines.append(f"**Demo-data warning:** {len(demo_ids)} selected paper(s) are generated sample papers. Their recurrence and marks are not evidence of real university exams.")
+        lines.append(f"**Demo-data warning:** {len(demo_ids)} selected paper(s) are generated model papers. Their recurrence and marks are not evidence of real university exams.")
     if total_matching > n:
         lines.append(f"Showing the latest {n} of {total_matching} matching papers (the analysis page supports up to 6 per run).")
     missing = [p for p in insights["year_wise"] if not p["question_count"]]

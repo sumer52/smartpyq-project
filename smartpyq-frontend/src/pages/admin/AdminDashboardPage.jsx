@@ -25,7 +25,7 @@ const STATUS_BADGES = {
 
 const StatusBadge = ({ status }) => {
   const s = STATUS_BADGES[String(status || '').toUpperCase()] || { label: String(status || '?').toUpperCase(), cls: 'bg-[#FFF6E8] text-gray-300 border-[#F0DFC4]' };
-  return <span className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold tracking-wide ${s.cls}`}>{s.label}</span>;
+  return <span className={`rounded-full border px-2 py-0.5 text-xs font-semibold tracking-wide ${s.cls}`}>{s.label}</span>;
 };
 
 const AdminDashboardPage = () => {
@@ -35,6 +35,8 @@ const AdminDashboardPage = () => {
   const [papersTotal, setPapersTotal] = useState(0);
   const [statusFilter, setStatusFilter] = useState('APPROVED');
   const [loading, setLoading] = useState(true);
+  const [statsError, setStatsError] = useState('');
+  const [listError, setListError] = useState('');
   const [listLoading, setListLoading] = useState(true);
   const [actionError, setActionError] = useState('');
   const [busyId, setBusyId] = useState(null);
@@ -44,6 +46,7 @@ const AdminDashboardPage = () => {
   // ---- Student paper verification (PENDING -> APPROVED/REJECTED) ----
   const [pendingQueue, setPendingQueue] = useState([]);
   const [pendingLoading, setPendingLoading] = useState(true);
+  const [pendingError, setPendingError] = useState('');
   const [reviewItem, setReviewItem] = useState(null);   // queue row under review
   const [reviewUrl, setReviewUrl] = useState(null);     // blob URL of the file
   const [reviewLoadingFile, setReviewLoadingFile] = useState(false);
@@ -57,33 +60,48 @@ const AdminDashboardPage = () => {
 
   const loadPendingQueue = useCallback(async () => {
     setPendingLoading(true);
+    setPendingError('');
     try {
       const res = await api.getPendingReview();
       setPendingQueue(Array.isArray(res?.papers) ? res.papers : []);
     } catch (e) {
+      // A failed load is not an empty queue — say so, with retry.
       setPendingQueue([]);
+      setPendingError('The verification queue could not be loaded. Pending submissions may still be waiting — try again.');
     } finally {
       setPendingLoading(false);
     }
   }, []);
 
   const loadStats = useCallback(async () => {
+    setStatsError('');
     try {
       setStats(await api.request('/api/v1/admin/stats'));
     } catch (e) {
-      if (e instanceof ApiError && e.status === 403) setActionError('Your account cannot view system statistics.');
+      // Never leave skeletons spinning or show invented zeros: say the
+      // numbers could not be loaded, with retry.
+      setStats(null);
+      setStatsError(e instanceof ApiError && e.status === 403
+        ? 'Your account cannot view system statistics.'
+        : 'Statistics could not be loaded right now. The numbers are not shown rather than guessed.');
+    } finally {
+      setLoading(false);
     }
   }, []);
 
   const loadPapers = useCallback(async (filter) => {
     setListLoading(true);
+    setListError('');
     try {
       const data = await api.request(`/api/v1/papers/?paper_status=${filter.toLowerCase()}&per_page=50`);
       setPapers(Array.isArray(data?.papers) ? data.papers : []);
       setPapersTotal(data?.total ?? 0);
     } catch (e) {
       setPapers([]);
-      if (e instanceof ApiError && e.status === 403) setActionError('Your account cannot list papers of this status.');
+      setPapersTotal(0);
+      setListError(e instanceof ApiError && e.status === 403
+        ? 'Your account cannot list papers of this status.'
+        : 'The paper list could not be loaded right now.');
     } finally {
       setListLoading(false);
     }
@@ -219,15 +237,15 @@ const AdminDashboardPage = () => {
   };
 
   const statCards = useMemo(() => stats ? [
-    { label: 'Published real PYQs', value: stats.approved_real_papers ?? stats.approved_papers, icon: GlobeAltIcon, tone: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20' },
-    { label: 'Sample papers (labelled)', value: stats.demo_papers ?? 0, icon: GlobeAltIcon, tone: 'text-amber-400 bg-amber-500/10 border-amber-500/20' },
+    { label: 'Published real PYQs', sub: 'approved, model excluded', value: stats.approved_real_papers ?? stats.approved_papers, icon: GlobeAltIcon, tone: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20' },
+    { label: 'Model papers (labelled)', value: stats.demo_papers ?? 0, icon: GlobeAltIcon, tone: 'text-amber-400 bg-amber-500/10 border-amber-500/20' },
     { label: 'Drafts', value: stats.draft_papers, icon: PencilSquareIcon, tone: 'text-amber-400 bg-amber-500/10 border-amber-500/20' },
     { label: 'Unpublished', value: stats.unpublished_papers, icon: ArchiveBoxIcon, tone: 'text-slate-400 bg-slate-500/10 border-slate-500/20' },
-    { label: 'Uploaded PDFs', value: stats.total_papers, icon: DocumentTextIcon, tone: 'text-brand-400 bg-brand-500/10 border-brand-500/20' },
-    { label: 'AI Analyses', value: stats.ai_analyses, icon: SparklesIcon, tone: 'text-brand-400 bg-brand-500/10 border-brand-500/20' },
+    { label: 'All paper records', sub: 'real + model + pending + drafts', value: stats.total_papers, icon: DocumentTextIcon, tone: 'text-brand-400 bg-brand-500/10 border-brand-500/20' },
+    { label: 'AI analysis runs', sub: 'completed + started runs', value: stats.ai_analyses, icon: SparklesIcon, tone: 'text-brand-400 bg-brand-500/10 border-brand-500/20' },
     { label: 'Users', value: stats.total_users, icon: UsersIcon, tone: 'text-accent-400 bg-accent-500/10 border-accent-500/20' },
     { label: 'Downloads', value: stats.total_downloads, icon: CloudArrowDownIcon, tone: 'text-accent-400 bg-accent-500/10 border-accent-500/20' },
-    { label: 'Pending Review', value: stats.pending_papers, icon: ClockIcon, tone: 'text-yellow-400 bg-yellow-500/10 border-yellow-500/20' },
+    { label: 'Pending review', sub: 'student uploads awaiting verification', value: stats.pending_papers, icon: ClockIcon, tone: 'text-yellow-400 bg-yellow-500/10 border-yellow-500/20' },
   ] : [], [stats]);
 
   return (
@@ -236,8 +254,8 @@ const AdminDashboardPage = () => {
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center">
-              <ShieldCheckIcon className="h-6 w-6 text-emerald-400" />
+            <div className="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center">
+              <ShieldCheckIcon className="h-6 w-6 text-amber-600" />
             </div>
             <div>
               <h1 className="text-3xl font-bold text-[#1E2A44]">Admin Dashboard</h1>
@@ -247,7 +265,7 @@ const AdminDashboardPage = () => {
           <div className="flex items-center gap-2">
             <Link
               to="/admin/upload"
-              className="inline-flex items-center gap-2 rounded-lg bg-linear-to-r from-emerald-500 to-accent-600 px-4 py-2 text-sm font-semibold text-[#1E2A44] shadow-sm hover:from-emerald-400 hover:to-accent-500"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#D97706] px-4 py-2 text-sm font-semibold text-[#1E2A44] shadow-sm hover:bg-[#B45309] min-h-[44px]"
             >
               <ArrowUpTrayIcon className="h-4 w-4" /> Upload PDF
             </Link>
@@ -266,9 +284,18 @@ const AdminDashboardPage = () => {
           </div>
         </div>
 
+        {statsError && (
+          <div className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700 flex flex-wrap items-center gap-3" role="alert">
+            <span>{statsError}</span>
+            <button type="button" onClick={loadStats} className="btn btn-secondary min-h-[44px]">Retry statistics</button>
+          </div>
+        )}
+        {listError && (
+          <div className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700" role="alert">{listError}</div>
+        )}
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
-          {(stats ? statCards : [...Array(8)].map((_, i) => null)).map((s, i) => s ? (
+          {(stats ? statCards : [...Array(9)].map((_, i) => null)).map((s, i) => s ? (
             <motion.div
               key={s.label}
               initial={false}
@@ -285,6 +312,7 @@ const AdminDashboardPage = () => {
                   : (s.value ?? '—')}
               </p>
               <p className="text-xs text-gray-400">{s.label}</p>
+              {s.sub && <p className="text-xs text-gray-500">{s.sub}</p>}
             </motion.div>
           ) : (
             <div key={i} className="h-28 rounded-xl bg-[#FFF6E8] border border-[#F0DFC4] animate-pulse" />
@@ -341,10 +369,10 @@ const AdminDashboardPage = () => {
           <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-yellow-500/20">
             <h2 ref={queueHeading} tabIndex={-1} className="font-semibold text-[#1E2A44] flex items-center gap-2">
               <ClipboardDocumentCheckIcon className="h-5 w-5 text-yellow-400" /> PYQ Paper Verification
-              <span className="ml-1 rounded-full bg-yellow-500/15 px-2 py-0.5 text-xs text-yellow-300">{pendingQueue.length} pending</span>
+              <span className="ml-1 rounded-full bg-yellow-500/15 px-2 py-0.5 text-xs text-yellow-300">{pendingError ? 'queue not loaded' : `${pendingQueue.length} pending`}</span>
             </h2>
             <div className="flex items-center gap-2">
-              <Link to="/admin/answers" className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs text-emerald-300 hover:bg-emerald-500/20">
+              <Link to="/admin/answers" className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs text-amber-700 hover:bg-amber-500/20 min-h-[44px]">
                 <PencilSquareIcon className="h-4 w-4" /> Manage Answers
               </Link>
               <button onClick={loadPendingQueue} className="p-1.5 rounded-lg text-gray-400 hover:text-[#9A3412]" aria-label="Refresh queue">
@@ -355,6 +383,11 @@ const AdminDashboardPage = () => {
 
           {pendingLoading ? (
             <div className="px-5 py-10 text-center text-gray-400 text-sm">Loading verification queue…</div>
+          ) : pendingError ? (
+            <div className="px-5 py-10 text-center text-sm" role="alert">
+              <p className="text-red-700">{pendingError}</p>
+              <button type="button" onClick={loadPendingQueue} className="btn btn-secondary mt-3 min-h-[44px]">Retry loading queue</button>
+            </div>
           ) : pendingQueue.length === 0 ? (
             <div className="px-5 py-10 text-center text-gray-400 text-sm">No student submissions waiting for verification.</div>
           ) : (
@@ -380,10 +413,10 @@ const AdminDashboardPage = () => {
                       <td className="px-3 py-3 text-gray-300 hidden md:table-cell">{p.stream || '—'} · {p.semester || '—'}</td>
                       <td className="px-3 py-3 text-gray-300">{p.subject}</td>
                       <td className="px-3 py-3 text-gray-300 hidden lg:table-cell">{p.year}</td>
-                      <td className="px-3 py-3"><span className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-semibold bg-yellow-500/15 text-yellow-300 border-yellow-500/30">🟠 Pending</span></td>
+                      <td className="px-3 py-3"><span className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-semibold bg-yellow-500/15 text-yellow-300 border-yellow-500/30">🟠 Pending</span></td>
                       <td className="px-5 py-3 text-right">
                         <button onClick={event => openReview(p, event.currentTarget)} disabled={busyId === p.id}
-                          className="inline-flex items-center gap-1 rounded-lg bg-brand-500/15 border border-brand-500/30 px-2.5 py-1.5 text-xs text-brand-300 hover:bg-brand-500/25 disabled:opacity-50">
+                          className="inline-flex items-center gap-1 rounded-lg bg-brand-500/15 border border-brand-500/30 px-2.5 py-1.5 text-xs min-h-[44px] text-brand-300 hover:bg-brand-500/25 disabled:opacity-50">
                           <EyeIcon className="h-3.5 w-3.5" /> Review
                         </button>
                       </td>
@@ -453,7 +486,7 @@ const AdminDashboardPage = () => {
                             <button
                               onClick={() => act(p.id, 'unpublish')}
                               disabled={busyId === p.id}
-                              className="inline-flex items-center gap-1 rounded-lg bg-slate-500/15 border border-slate-500/30 px-2.5 py-1.5 text-xs text-slate-300 hover:bg-slate-500/25 disabled:opacity-50"
+                              className="inline-flex items-center gap-1 rounded-lg bg-slate-500/15 border border-slate-500/30 px-2.5 py-1.5 text-xs min-h-[44px] text-slate-300 hover:bg-slate-500/25 disabled:opacity-50"
                               title="Hide from the public PYQ Hub (keeps the file)"
                             >
                               <EyeIcon className="h-3.5 w-3.5" /> Unpublish
@@ -462,7 +495,7 @@ const AdminDashboardPage = () => {
                             <button
                               onClick={() => act(p.id, 'publish')}
                               disabled={busyId === p.id}
-                              className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1.5 text-xs text-emerald-300 hover:bg-emerald-500/25 disabled:opacity-50"
+                              className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1.5 text-xs min-h-[44px] text-emerald-300 hover:bg-emerald-500/25 disabled:opacity-50"
                               title="Make publicly visible in the PYQ Hub"
                             >
                               <GlobeAltIcon className="h-3.5 w-3.5" /> Publish
@@ -471,7 +504,7 @@ const AdminDashboardPage = () => {
                           <button
                             onClick={() => runAnalyze(p.id)}
                             disabled={busyId === p.id}
-                            className="inline-flex items-center gap-1 rounded-lg bg-brand-500/15 border border-brand-500/30 px-2.5 py-1.5 text-xs text-brand-300 hover:bg-brand-500/25 disabled:opacity-50"
+                            className="inline-flex items-center gap-1 rounded-lg bg-brand-500/15 border border-brand-500/30 px-2.5 py-1.5 text-xs min-h-[44px] text-brand-300 hover:bg-brand-500/25 disabled:opacity-50"
                             title="Run AI analysis (questions, repeats, patterns)"
                           >
                             <SparklesIcon className="h-3.5 w-3.5" /> Analyze
@@ -479,7 +512,7 @@ const AdminDashboardPage = () => {
                           <button
                             onClick={() => act(p.id, 'delete')}
                             disabled={busyId === p.id}
-                            className="inline-flex items-center rounded-lg bg-red-500/15 border border-red-500/30 px-2 py-1.5 text-xs text-red-300 hover:bg-red-500/25 disabled:opacity-50"
+                            className="inline-flex items-center rounded-lg bg-red-500/15 border border-red-500/30 px-2 py-1.5 text-xs min-h-[44px] text-red-300 hover:bg-red-500/25 disabled:opacity-50"
                             aria-label={`Delete ${p.title}`}
                             title="Delete permanently"
                           >
@@ -560,11 +593,11 @@ const AdminDashboardPage = () => {
                   {!rejectMode ? (
                     <>
                       <button onClick={() => approveSubmission(reviewItem.id, reviewNote)} disabled={reviewBusy}
-                        className="w-full inline-flex justify-center items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-[#1E2A44] disabled:opacity-50">
+                        className="w-full inline-flex justify-center items-center gap-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white min-h-[44px] disabled:opacity-50">
                         <CheckCircleIcon className="h-4 w-4" /> Approve Paper
                       </button>
                       <button onClick={() => { setRejectMode(true); }} disabled={reviewBusy}
-                        className="w-full inline-flex justify-center items-center gap-2 rounded-xl bg-red-600/90 hover:bg-red-500 px-4 py-2.5 text-sm font-semibold text-[#1E2A44] disabled:opacity-50">
+                        className="w-full inline-flex justify-center items-center gap-2 rounded-xl bg-red-700 hover:bg-red-600 px-4 py-2.5 text-sm font-semibold text-white min-h-[44px] disabled:opacity-50">
                         <XCircleIcon className="h-4 w-4" /> Reject Paper
                       </button>
                     </>
@@ -572,7 +605,7 @@ const AdminDashboardPage = () => {
                     <>
                       <button onClick={() => { if (rejectReason.trim().length >= 10) rejectSubmission(reviewItem.id, rejectReason.trim()); }}
                         disabled={reviewBusy || rejectReason.trim().length < 10}
-                        className="w-full inline-flex justify-center items-center gap-2 rounded-xl bg-red-600 hover:bg-red-500 px-4 py-2.5 text-sm font-semibold text-[#1E2A44] disabled:opacity-50">
+                        className="w-full inline-flex justify-center items-center gap-2 rounded-xl bg-red-700 hover:bg-red-600 px-4 py-2.5 text-sm font-semibold text-white min-h-[44px] disabled:opacity-50">
                         <XCircleIcon className="h-4 w-4" /> Confirm Rejection
                       </button>
                       <button onClick={() => setRejectMode(false)} disabled={reviewBusy}

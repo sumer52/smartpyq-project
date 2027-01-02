@@ -128,7 +128,7 @@ export default function HomePage() {
     const missing = required.find(key => !resolved[key]);
     if (missing) { focusMissing(missing, 'Choose your ' + (missing === 'stream' ? 'course' : missing) + ' to continue.'); return; }
     if (!ready) { setNotice('Paper availability is not confirmed yet. Retry the library check, or open the general AI assistant.'); return; }
-    if (!selectedCount) { setNotice('No papers for this selection yet — no real papers and no sample paper. Choose another subject or contribute a paper.'); return; }
+    if (!selectedCount) { setNotice('No papers for this selection yet — no real papers and no model paper. Choose another subject or contribute a paper.'); return; }
     if (mode === 'plan') {
       const nav = studyNavigation(mode, scopedStudyPrompt(mode, resolved)); navigate(nav.to, { state: nav.state, viewTransition: true }); return;
     }
@@ -138,7 +138,7 @@ export default function HomePage() {
       if (controller.signal.aborted) return;
       // Demo placeholders have no real questions to analyze.
       const ids = matching.filter(p => !isDemoPaper(p)).sort((a,b) => Number(b.year || 0) - Number(a.year || 0)).slice(0,6).map(p => p.id);
-      if (!ids.length) { setNotice(matching.length ? 'Sample only — no real papers yet for this selection, so there is nothing real to analyze. Browse the sample paper in the library.' : 'No matching approved papers were found. Refresh availability or choose a different subject.'); return; }
+      if (!ids.length) { setNotice(matching.length ? 'Model only — no real papers yet for this selection, so there is nothing real to analyze. Browse the model paper in the library.' : 'No matching approved papers were found. Refresh availability or choose a different subject.'); return; }
       // Real sections, results first. Paper selection travels in router
       // state only — never in the URL or in a visible prompt.
       navigate('/analyze', { state: { paperIds: ids, subject: resolved.subject?.name }, viewTransition: true });
@@ -166,8 +166,8 @@ export default function HomePage() {
             {status === 'loading' && <span>Checking paper availability…</span>}
             {status === 'ready' && <><CheckCircle size={17} className="text-success" aria-hidden="true"/>{realPapers == null
               ? <span><strong>{number(papers)}</strong> approved {papers === 1 ? 'paper' : 'papers'}</span>
-              : <span><strong>{number(realPapers)}</strong> real approved {realPapers === 1 ? 'paper' : 'papers'}{demoPapers ? <> · <strong>{number(demoPapers)}</strong> sample {demoPapers === 1 ? 'paper' : 'papers'}</> : null}</span>}<span className="study-status__separator"/><span><strong>{number(totalSubjects)}</strong> {totalSubjects === 1 ? 'subject' : 'subjects'} with real papers</span></>}
-            {status === 'empty' && <span>No papers yet — no real papers and no sample papers. <Link to="/contribute">Contribute a paper</Link>.</span>}
+              : <span><strong>{number(realPapers)}</strong> real approved {realPapers === 1 ? 'paper' : 'papers'}{demoPapers ? <> · <strong>{number(demoPapers)}</strong> model {demoPapers === 1 ? 'paper' : 'papers'}</> : null}</span>}<span className="study-status__separator"/><span><strong>{number(totalSubjects)}</strong> {totalSubjects === 1 ? 'subject' : 'subjects'} with real papers</span></>}
+            {status === 'empty' && <span>No papers yet — no real papers and no model papers. <Link to="/contribute">Contribute a paper</Link>.</span>}
             {status === 'error' && <span>Couldn't load library availability. <button type="button" onClick={() => setReload(n => n + 1)}><RotateCcw size={14} aria-hidden="true"/> Retry</button></span>}
           </div>
           {label && <div className="study-resume"><History size={20} aria-hidden="true"/><div><h2>Continue studying</h2><p>{label}</p></div><Link to={academicLink(resolved)} className="study-link">Open my papers <ArrowRight size={15} aria-hidden="true"/></Link></div>}
@@ -194,7 +194,7 @@ export default function HomePage() {
     </section>
     <section ref={shelfRef} onFocus={() => setShelfNear(true)} className="study-wrap study-section study-shelves" aria-label="Paper collection">
       <div className="study-shelf">
-        <div className="study-section__head"><div><h2>Recently added papers</h2><p>Real papers first; sample papers carry a Sample tag.</p></div><Link to="/pyq" className="study-link">View library <ArrowRight size={15} aria-hidden="true"/></Link></div>
+        <div className="study-section__head"><div><h2>Recently added papers</h2><p>Real papers first; model papers carry a Model tag.</p></div><Link to="/pyq" className="study-link">View library <ArrowRight size={15} aria-hidden="true"/></Link></div>
         <PaperList papers={recent} expectedCount={papers} loading={recentStatus === 'loading'} error={recentStatus === 'error'} empty="No papers have been added yet."/>
       </div>
       <div className="study-shelf">

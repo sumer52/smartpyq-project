@@ -1,4 +1,4 @@
-// Demo/sample papers are kept in the library (user decision) but must be
+// Demo/model papers are kept in the library (user decision) but must be
 // labelled everywhere they appear so nobody mistakes them for original
 // university papers. Detection mirrors the backend (is_demo flag); the
 // tag/title fallback covers older cached payloads without the flag.
@@ -11,10 +11,10 @@ export default function DemoBadge({ paper, isDemo, className = '' }) {
   if (!demo) return null;
   return (
     <span
-      className={`inline-flex items-center rounded-full border border-amber-600/40 bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-900 ${className}`}
-      title="Sample paper — not a real Osmania University paper"
+      className={`inline-flex items-center rounded-full border border-amber-600/40 bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900 ${className}`}
+      title="Model paper — not a real Osmania University paper"
     >
-      Sample
+      Model
     </span>
   );
 }

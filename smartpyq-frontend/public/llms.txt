@@ -2,7 +2,7 @@
 
 > An Osmania University study platform for previous-year question papers, evidence-based revision, repeated-question insights, and AI-assisted practice.
 
-The public library and search do not require a student account. Browse real approved records by course, specialization, semester, subject and year. Library coverage varies; sample papers are labelled "Sample" and are not original exam evidence; most catalog slots are sample-only until real papers are contributed. AI-generated explanations and predictions should be checked against the source papers.
+The public library and search do not require a student account. Browse real approved records by course, specialization, semester, subject and year. Library coverage varies; model papers are labelled "Model" and are not original exam evidence; most catalog slots are sample-only until real papers are contributed. AI-generated explanations and predictions should be checked against the source papers.
 
 ## Public study resources
 

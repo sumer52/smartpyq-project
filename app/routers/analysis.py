@@ -631,7 +631,7 @@ async def get_repeated_questions(subject: Optional[str] = None, min_frequency: i
     cached = app_cache.get(cache_key)
     if cached is not None:
         return cached
-    # Sample/demo papers never count as historical repeated evidence:
+    # Model/demo papers never count as historical repeated evidence:
     # frequency is recomputed from genuine papers only.
     from sqlalchemy.orm import selectinload
     q = select(QuestionGroup).options(

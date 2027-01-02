@@ -3,7 +3,7 @@
 Applied to sample/demo papers for ALL streams (B.Sc, B.Com, BCA, BBA) per
 the user's "all stream same" clarification. This is the sample format used
 by SmartPYQ placeholders; the exact structure may vary by subject and
-regulation, and sample papers are never presented as authentic PYQs.
+regulation, and model papers are never presented as authentic PYQs.
 
     Part A — Short Answer: 8 questions given, answer any 5,
              4 marks each = 20 marks (different units;
