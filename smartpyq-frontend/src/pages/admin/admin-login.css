@@ -156,3 +156,7 @@
 @media (prefers-reduced-motion: reduce) {
   .admin-signin__spinner { animation: none; }
 }
+/* THEME 1 — LIGHT CREAM */
+.admin-signin__panel{border-color:#F0DFC4;background:#FFFFFF;box-shadow:0 12px 36px rgba(180,120,40,.16)}
+.admin-signin__field input{border-color:#EAD9BC;background:#FFFFFF;color:#1E2A44}
+.admin-signin__field input:focus{box-shadow:0 0 0 3px rgba(249,115,22,.18)}
