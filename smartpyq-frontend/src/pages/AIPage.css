@@ -434,3 +434,46 @@
   .ai-stage--empty{gap:10px}
   .ai-stage--empty .ai-conversation{padding:12px 2px 16px}
 }
+
+/* No-scroll empty state (user 2027-01-02: "scroll hona hi nahi chahiye"):
+   the whole empty state fits one screen, laptop and mobile, composer
+   pinned. Compact dvh-scaled hero, one-line papers summary (recent-paper
+   rows hidden here — Browse the library keeps them reachable), starters
+   in one row. Active conversations still scroll normally. */
+.ai-stage--empty{gap:10px;overflow:hidden}
+.ai-stage--empty .ai-conversation{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:8px 4px}
+.ai-stage--empty .ai-welcome{gap:6px;margin:0 auto;flex:0 1 auto;min-height:0}
+.ai-stage--empty .ai-hero-mark{width:40px;height:40px;border-radius:13px;margin:0}
+.ai-stage--empty .ai-welcome h2{font-size:clamp(24px,4.2dvh,34px);line-height:1.15}
+.ai-stage--empty .ai-welcome p{font-size:15px;line-height:1.4}
+.ai-stage--empty .ai-available__papers{display:none}
+.ai-stage--empty .ai-available{margin-top:2px}
+.ai-stage--empty .ai-available__subjects{margin:0}
+.ai-stage--empty .ai-composer #ai-page-message{height:40px;min-height:40px}
+.ai-stage--empty .ai-desktop-starters{margin-top:10px;flex-wrap:nowrap;overflow:hidden}
+.ai-page:has(.ai-stage--empty) .ai-footer-note{padding-block:8px}
+@media(max-height:760px){
+  .ai-stage--empty .ai-hero-mark{width:34px;height:34px}
+  .ai-stage--empty .ai-welcome h2{font-size:clamp(22px,3.8dvh,28px)}
+  .ai-stage--empty .ai-welcome p{font-size:14px}
+  .ai-page:has(.ai-stage--empty) .ai-desktop-header{padding-block:5px}
+  .ai-page:has(.ai-stage--empty) .ai-contextbar{padding-bottom:4px}
+}
+@media(max-width:767px){
+  .ai-stage--empty{gap:6px}
+  .ai-stage--empty .ai-conversation{padding:6px 2px;justify-content:center}
+  .ai-stage--empty .ai-welcome{gap:5px;max-width:100%}
+  .ai-stage--empty .ai-hero-mark{width:34px;height:34px}
+  .ai-stage--empty .ai-welcome h2{font-size:clamp(21px,3.6dvh,27px)}
+  .ai-stage--empty .ai-welcome p{font-size:13.5px;line-height:1.35;max-width:330px}
+  .ai-stage--empty .ai-mobile-quick-tools{margin-top:6px;gap:6px}
+  .ai-stage--empty .ai-mobile-quick-tools button{min-height:42px;padding:8px 10px}
+  .ai-stage--empty .ai-mobile-starters{margin-top:2px;flex-wrap:nowrap;overflow:hidden}
+  .ai-stage--empty .ai-mobile-starters button{min-height:36px;white-space:nowrap}
+  .ai-stage--empty .ai-available__subjects{font-size:13px!important}
+  .ai-page:has(.ai-stage--empty) .ai-footer-note{padding-block:5px}
+}
+@media(max-width:767px) and (max-height:700px){
+  .ai-stage--empty .ai-hero-mark{display:none}
+  .ai-stage--empty .ai-mobile-starters{display:none}
+}
