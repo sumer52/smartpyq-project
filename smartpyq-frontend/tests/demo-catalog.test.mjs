@@ -42,7 +42,7 @@ test('real papers always show before demo papers', () => {
 
 test('count labels never count demo as real', () => {
   assert.equal(paperCountLabel({ paper_count: 0, real_paper_count: 0, demo_paper_count: 0 }),
-    'Coming soon — no papers yet');
+    'Browse subjects');
   assert.equal(paperCountLabel({ paper_count: 5, real_paper_count: 0, demo_paper_count: 5 }),
     'Sample only — no real papers yet · 5 sample');
   assert.equal(paperCountLabel({ paper_count: 7, real_paper_count: 2, demo_paper_count: 5 }),
