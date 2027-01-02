@@ -6,7 +6,7 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { motion } from 'framer-motion';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import api from '../lib/api';
-import { FileText, Sparkles, Repeat2, BookOpen, Star, Flame, Target, RefreshCw } from 'lucide-react';
+import { ArrowLeft, Download, FileText, Sparkles, Repeat2, BookOpen, Star, Flame, Target, RefreshCw } from 'lucide-react';
 import { stagger, cardUp, EASE } from '../lib/motion';
 
 const STAGES = [

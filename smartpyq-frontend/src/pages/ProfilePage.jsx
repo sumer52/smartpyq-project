@@ -3,7 +3,7 @@ import DemoBadge from '../components/DemoBadge';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Bookmark, User, Settings, Activity, Upload, Sparkles, Trash2,
-  LogOut, ShieldCheck, GraduationCap, X,
+  LogOut, ShieldCheck, GraduationCap, X, FileText,
 } from 'lucide-react';
 import api from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';

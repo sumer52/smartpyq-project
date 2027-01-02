@@ -136,6 +136,10 @@ async def _load_corpus_uncached(db, subject=None, semester=None, years=None, pap
 
     questions: List[CorpusQuestion] = []
     for question, paper in rows:
+        # Sample/demo papers are format examples, never historical evidence:
+        # exclude them from repeated-question and topic statistics.
+        if is_demo_paper(paper):
+            continue
         text = (question.original_question_text or question.question_text or "").strip()
         if not text:
             continue

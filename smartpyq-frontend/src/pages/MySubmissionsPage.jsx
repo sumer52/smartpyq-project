@@ -4,7 +4,6 @@ import { motion } from 'framer-motion';
 import api, { getAnonUploadToken } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 import UploadStepper from '../components/UploadStepper';
-import { contributions } from '../data/contributions.js';
 import { EmptyState, ErrorState, LoadingState } from '../components/feedback/States';
 
 /**
@@ -267,20 +266,6 @@ const MySubmissionsPage = () => {
             <UploadStepper key={wizardKey} mode={isAdmin ? 'admin' : 'student'} onUploadComplete={handleUploadComplete} />
           </div>
         )}
-
-        {/* Community contributions */}
-        <section className="mb-10">
-          <h2 className="text-xl font-bold text-[#1E2A44] mb-4">Community contributions</h2>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {contributions.map((c) => (
-              <div key={c.paperCode} className="rounded-xl border border-[#F0DFC4] bg-[#FFF6E8] p-4">
-                <p className="font-semibold text-[#1E2A44]">{c.subject}</p>
-                <p className="text-sm text-gray-300">Contributed by {c.contributor} · {c.date}</p>
-                <p className="text-sm text-gray-400">{c.course} · {c.stream} · Year {c.year} · Semester {c.semester} · {c.examYear} · {c.paperCode} · {c.status}</p>
-              </div>
-            ))}
-          </div>
-        </section>
 
         {/* My submissions */}
         <div ref={uploadsRef} className="scroll-mt-24 flex flex-wrap items-center justify-between gap-3 mb-4">
