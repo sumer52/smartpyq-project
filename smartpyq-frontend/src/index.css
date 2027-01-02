@@ -2690,6 +2690,113 @@ input,select,textarea{font-size:16px} /* no iOS zoom */
   .card,.course-card,.flash-card{box-shadow:var(--shadow-card)}
 }
 
+/* ============================================================
+   RICH STUDY ROOM (2027-01-02, user: background + subject
+   card colours not good) — deep green-teal room, warm amber
+   lamplight, cream paper text. Cards get real saturated
+   surfaces in six harmonious tints (teal / amber / sage /
+   rust / olive / petrol) instead of flat translucent grey.
+   No violet, no blue-purple AI gradient, no dull wash.
+   ============================================================ */
+:root{
+  --room-1:#081713; --room-2:#0C211C; --room-3:#12302A;
+  --cream:#FBF3E4; --cream-2:#EFE3CC; --cream-3:#D9C9A8;
+  --lamp:#F5A524; --lamp-soft:#FFC978;
+  --leaf:#2DD4BF; --leaf-deep:#0F766E;
+}
+body{
+  background-color:var(--room-1);
+  background-image:
+    radial-gradient(900px 520px at 10% -10%, rgba(45,212,191,.30), transparent 60%),
+    radial-gradient(820px 500px at 96% -4%, rgba(245,165,36,.24), transparent 58%),
+    radial-gradient(1000px 680px at 50% 118%, rgba(15,118,110,.22), transparent 64%),
+    radial-gradient(rgba(251,243,228,.06) 1px, transparent 1.4px),
+    linear-gradient(180deg, #144036 0%, #0E2C24 42%, #0A201A 100%);
+  background-size:auto,auto,auto,26px 26px,auto;
+  background-attachment:fixed,fixed,fixed,fixed,fixed;
+  color:var(--cream);
+}
+::selection{background:rgba(245,165,36,.45);color:#1A1206}
+/* The fixed atmosphere layer paints over body — give it the room */
+.study-atmosphere{
+  background:
+    radial-gradient(900px 520px at 10% -10%, rgba(45,212,191,.30), transparent 60%),
+    radial-gradient(820px 500px at 96% -4%, rgba(245,165,36,.24), transparent 58%),
+    radial-gradient(1000px 680px at 50% 118%, rgba(15,118,110,.26), transparent 64%),
+    radial-gradient(rgba(251,243,228,.06) 1px, transparent 1.4px),
+    linear-gradient(180deg, #144036 0%, #0E2C24 42%, #0A201A 100%);
+  background-size:auto,auto,auto,26px 26px,auto;
+}
+.study-atmosphere__light{
+  background:
+    radial-gradient(ellipse at 91% 9%, rgba(245,165,36,.20) 0%, transparent 52%),
+    radial-gradient(ellipse at 0% 90%, rgba(45,212,191,.18) 0%, transparent 52%);
+}
+.fh__pill{background:rgba(14,44,36,.94);border-color:rgba(45,212,191,.35)}
+
+/* --- Course / subject / semester cards: rich tinted surfaces --- */
+.course-card,.card-nav,.study-course,.flash-card{
+  --card-a:#1A6B5C; --card-b:#124A40; --card-edge:rgba(45,212,191,.45);
+  --card-glow:rgba(45,212,191,.20); --card-ink:#7FF0DC;
+  background:
+    radial-gradient(340px 200px at 88% -20%, var(--card-glow), transparent 62%),
+    linear-gradient(160deg, var(--card-a) 0%, var(--card-b) 100%);
+  border:1px solid var(--card-edge);
+  box-shadow:inset 0 1px 0 rgba(251,243,228,.14), inset 0 -18px 32px rgba(0,0,0,.22), 0 12px 28px rgba(0,0,0,.38);
+  color:var(--cream);
+}
+.course-card:nth-child(6n+2),.card-nav:nth-child(6n+2),.study-course:nth-child(6n+2),.flash-card:nth-child(6n+2){
+  --card-a:#7A5514; --card-b:#543A0E; --card-edge:rgba(245,165,36,.50);
+  --card-glow:rgba(245,165,36,.22); --card-ink:#FFC978;
+}
+.course-card:nth-child(6n+3),.card-nav:nth-child(6n+3),.study-course:nth-child(6n+3),.flash-card:nth-child(6n+3){
+  --card-a:#40682F; --card-b:#2C4A22; --card-edge:rgba(163,230,53,.38);
+  --card-glow:rgba(163,230,53,.16); --card-ink:#CDEB9B;
+}
+.course-card:nth-child(6n+4),.card-nav:nth-child(6n+4),.study-course:nth-child(6n+4),.flash-card:nth-child(6n+4){
+  --card-a:#7A4126; --card-b:#572D18; --card-edge:rgba(251,146,60,.48);
+  --card-glow:rgba(251,146,60,.20); --card-ink:#FFBE8A;
+}
+.course-card:nth-child(6n+5),.card-nav:nth-child(6n+5),.study-course:nth-child(6n+5),.flash-card:nth-child(6n+5){
+  --card-a:#5C6120; --card-b:#424615; --card-edge:rgba(250,204,21,.40);
+  --card-glow:rgba(250,204,21,.16); --card-ink:#F5E08A;
+}
+.course-card:nth-child(6n+6),.card-nav:nth-child(6n+6),.study-course:nth-child(6n+6),.flash-card:nth-child(6n+6){
+  --card-a:#1A5E6B; --card-b:#12424C; --card-edge:rgba(45,212,191,.42);
+  --card-glow:rgba(34,211,238,.16); --card-ink:#8FE8E0;
+}
+/* Card text stays cream-readable on every tint */
+.course-card h2,.course-card h3,.card-nav h2,.card-nav h3,.card-nav h4,
+.study-course strong,.flash-card h3{color:var(--cream) !important}
+.course-card p,.card-nav p,.study-course__text>span,.flash-card p{color:var(--cream-2) !important}
+.course-card .course-icon,.card-nav .course-icon,.study-course__icon,.flash-card .flash-icon{
+  color:var(--card-ink);
+  background:linear-gradient(145deg, rgba(251,243,228,.18), rgba(0,0,0,.18));
+  border:1px solid var(--card-edge);
+  box-shadow:inset 0 1px 0 rgba(251,243,228,.25), 0 8px 18px rgba(0,0,0,.35);
+}
+.study-course__arrow{color:var(--card-ink)}
+@media(hover:hover) and (pointer:fine){
+  .course-card:hover,.card-nav:hover,.study-course:not(:disabled):hover,.flash-card:hover{
+    transform:translateY(-4px);
+    border-color:var(--card-ink);
+    filter:brightness(1.10) saturate(1.08);
+    box-shadow:inset 0 1px 0 rgba(251,243,228,.18), 0 20px 40px rgba(0,0,0,.46), 0 6px 20px var(--card-glow);
+  }
+}
+/* Generic panels pick up the room instead of grey */
+.card,.glass-card,.ai-card,.nav-step-card{
+  background:linear-gradient(160deg, rgba(18,48,42,.92), rgba(10,30,25,.94));
+  border-color:rgba(45,212,191,.28);
+  box-shadow:inset 0 1px 0 rgba(251,243,228,.10), 0 12px 28px rgba(0,0,0,.36);
+}
+@media(max-width:767px){
+  body{background-size:auto,auto,auto,20px 20px,auto}
+}
+@media(prefers-reduced-motion:reduce){
+  .course-card,.card-nav,.study-course,.flash-card{transition:none !important;transform:none !important}
+}
+
 /* Print / save-as-PDF for the syllabus dialog: print only the dialog,
    in plain black on white, instead of the whole dark page behind it. */
 @media print {
