@@ -18,7 +18,7 @@ const Footer = ({ className = "" }) => {
     {
       name: 'LinkedIn',
       icon: LinkedInIcon,
-      url: 'https://www.linkedin.com/in/sumer2201',
+      url: 'https://www.linkedin.com/in/1sumer/',
       color: 'hover:text-accent-300'
     },
     {

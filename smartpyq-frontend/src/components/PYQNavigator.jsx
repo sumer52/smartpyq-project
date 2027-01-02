@@ -477,7 +477,7 @@ const PYQNavigator = () => {
         </div>
       )}
       <motion.div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" variants={container} initial={false} animate="visible" exit="exit">
-        {catalog.streams.map((s) => {
+        {catalog.streams.filter((s) => !s.legacyBroad).map((s) => {
           const StreamIcon = getStreamIcon(s.name);
           return (
             <motion.button
@@ -486,12 +486,12 @@ const PYQNavigator = () => {
               className="card-nav p-8 text-center"
               onClick={() => setParam({ stream: s.name }, { clearDeeper: true })}
             >
-              <div className="w-16 h-16 bg-linear-to-r from-brand-500 to-accent-600 rounded-full flex items-center justify-center mx-auto mb-4">
+              <div className="w-12 h-12 bg-[#FFEDD5] border border-[#FED7AA] rounded-2xl flex items-center justify-center mx-auto mb-4">
                 <StreamIcon className="w-8 h-8 text-[#1E2A44]" />
               </div>
               <h3 className="text-2xl font-bold text-[#1E2A44] mb-2">{displayName(s.name)}</h3>
               <p className="text-gray-400 text-sm">
-                {s.specializations.length} batch year{s.specializations.length === 1 ? '' : 's'}
+                {s.specializations.length} admission batch{s.specializations.length === 1 ? '' : 'es'} (Batch Year)
                 {s.paper_count > 0
                   ? ` · ${paperCountLabel(s)}`
                   : ''}
@@ -513,7 +513,7 @@ const PYQNavigator = () => {
           className="card-nav p-8 text-center"
           onClick={() => setParam({ specialization: spec.name }, { clearDeeper: true })}
         >
-          <div className="w-16 h-16 bg-linear-to-r from-brand-500 to-accent-600 rounded-full flex items-center justify-center mx-auto mb-4">
+          <div className="w-12 h-12 bg-[#FFEDD5] border border-[#FED7AA] rounded-2xl flex items-center justify-center mx-auto mb-4">
             <GraduationCap className="w-8 h-8 text-[#1E2A44]" />
           </div>
           <h3 className="text-xl font-bold text-[#1E2A44] mb-2">{specName(spec.name)}</h3>
@@ -532,7 +532,7 @@ const PYQNavigator = () => {
           className="card-nav p-6 text-center"
           onClick={() => setParam({ semester: sem.name }, { clearDeeper: true })}
         >
-          <div className="w-14 h-14 bg-linear-to-r from-green-500 to-accent-600 rounded-full flex items-center justify-center mx-auto mb-3">
+          <div className="w-12 h-12 bg-[#FFEDD5] border border-[#FED7AA] rounded-2xl flex items-center justify-center mx-auto mb-3">
             <BookOpen className="w-7 h-7 text-[#1E2A44]" />
           </div>
           <h3 className="text-xl font-bold text-[#1E2A44] mb-1">{prettySemester(sem.name)}</h3>
@@ -577,7 +577,7 @@ const PYQNavigator = () => {
       {semester.subjects.map((sub) => (
         <motion.div key={sub.name || 'unspecified'} variants={card} className="card-nav p-6 text-left">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-linear-to-r from-accent-500 to-accent-600 rounded-full flex items-center justify-center shrink-0">
+            <div className="w-12 h-12 bg-[#FFEDD5] border border-[#FED7AA] rounded-2xl flex items-center justify-center shrink-0">
               <FileText className="w-6 h-6 text-[#1E2A44]" />
             </div>
             <div>
@@ -658,7 +658,7 @@ const PYQNavigator = () => {
                     <li><strong className="text-[#1E2A44]">Part A:</strong> short questions from each unit ({units.map((u) => u.heading).filter(Boolean).join(', ')}).</li>
                     <li><strong className="text-[#1E2A44]">Part B:</strong> one long question from each unit, with OR choice.</li>
                   </ul>
-                  <button type="button" className="btn btn-sm mt-3 min-h-[44px]" onClick={() => window.print()}><Printer aria-hidden="true" /><Printer size={15} aria-hidden="true"/> Print / save syllabus as PDF</button>
+                  <button type="button" className="btn btn-sm mt-3 min-h-[44px]" onClick={() => window.print()}><Printer size={15} aria-hidden="true"/> Print / save syllabus as PDF</button>
                 </section>
               )}
 

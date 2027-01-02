@@ -175,7 +175,7 @@ const QuestionIntelligencePage = () => {
           </p>
           {coverage && (
             <div className="flex flex-wrap gap-2 mt-3 text-xs text-gray-400">
-              <Pill>{coverage.papers} papers</Pill>
+              <Pill>{coverage.papers} genuine papers (sample excluded)</Pill>
               <Pill>{coverage.questions} extracted questions</Pill>
               <Pill>{years.length ? `years: ${years.join(', ')}` : 'no years recorded'}</Pill>
               <Pill>{coverage.corpus_truncated ? 'corpus truncated' : 'full corpus'}</Pill>
@@ -546,7 +546,7 @@ const QuestionIntelligencePage = () => {
             )}
             <p className="text-gray-500 text-[11px] mt-3">
               Benchmarks are reproducible with <code>python -m app.ai.evaluation.run_benchmarks</code>.
-              The corpus is one paper, far below the roadmap target; see the tracker for limits.
+              Benchmarks use a frozen one-paper reviewed set, separate from the live genuine-paper corpus shown above; sample papers are excluded from both.
             </p>
           </Card>
         </div>

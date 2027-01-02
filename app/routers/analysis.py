@@ -141,7 +141,7 @@ async def start_analysis(
         for pid in paper_ids:
             pr = await db.execute(select(Paper).filter(Paper.id == pid))
             paper = pr.scalar_one_or_none()
-            if not paper or is_demo_catalog_paper(paper):
+            if not paper or is_demo_paper(paper):
                 # Demo-catalog placeholders: no real questions to extract.
                 continue
             # Idempotent: papers already extracted keep their questions, so

@@ -11,7 +11,7 @@
 @theme {
   /* One clean font everywhere (body, headings, wordmark, forms). Code
      keeps the mono stack and KaTeX keeps its own maths fonts. */
-  --font-sans: 'IBM Plex Sans Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'IBM Plex Sans Variable','Noto Sans Devanagari','Noto Sans Telugu',-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
   /* Teal primary ramp. */
   --color-brand-50: #FFF7E6;
@@ -217,7 +217,7 @@
   --fw-body: 400;
   --fw-sub: 500;
   --fw-heading: 600;
-  --font-body: 'IBM Plex Sans Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'IBM Plex Sans Variable','Noto Sans Devanagari','Noto Sans Telugu',-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
   /* Semantic text tokens — cream on warm charcoal surfaces. */
   --text-primary: #1E2A44;
@@ -3054,7 +3054,7 @@ button:active,a:active,.fh__nav-item:active,.mtb__item:active{transform:scale(.9
 .fh__dropdown,.fh__dd{background:#FFFFFF!important;color:#1E2A44;border:1px solid #F0DFC4;box-shadow:0 16px 44px rgba(120,80,30,.18)}
 .fh__dd-item{color:#43506B}.fh__dd-item:hover{background:#FFF3DF!important;color:#9A3412!important}
 .fh__logo-img{filter:none!important;opacity:1}
-body{font-family:'IBM Plex Sans Variable',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#1E2A44;background:#FFF8EC}
+body{font-family:'IBM Plex Sans Variable','Noto Sans Devanagari','Noto Sans Telugu',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#1E2A44;background:#FFF8EC}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.28s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
 @media(prefers-reduced-motion:reduce){button,a,.fh__avatar{transition:none!important;transform:none!important}::view-transition-old(root),::view-transition-new(root){animation:none}}
 /* Contrast final: chatbot suggestions + panels readable on cream */
@@ -3152,3 +3152,49 @@ img,svg,video,canvas{max-width:100%}
   .ai-composer-box{padding:10px;border-radius:18px}
   .floating-chat>div[role="dialog"]{max-width:calc(100vw - 16px);max-height:calc(100dvh - 96px)}
 }
+
+/* === UI-01..25 + 1..20 audit final (2027-01-02) ===
+   Semantic foregrounds on champagne cream. Legacy gray/brand classes were
+   authored for a dark theme; their low steps must never render cream text. */
+:root{
+ --color-gray-100:#1E2A44;--color-gray-200:#33415C;--color-gray-300:#43506B;
+ --color-gray-400:#55647E;--color-gray-500:#5B6779;--color-gray-600:#43506B;
+ --color-slate-100:#1E2A44;--color-slate-200:#33415C;--color-slate-300:#43506B;--color-slate-400:#55647E;
+ --color-brand-100:#9A3412;--color-brand-200:#9A3412;--color-brand-300:#C2410C;--color-brand-400:#C2410C;
+ --color-accent-300:#C2410C;--color-accent-400:#C2410C;
+ --color-amber-200:#92400E;--color-amber-300:#92400E;
+ --text-muted:#55647E;--text-faint:#5B6779;
+}
+:lang(hi),[lang="hi"]{font-family:'Noto Sans Devanagari','IBM Plex Sans Variable',sans-serif;line-height:1.75}
+:lang(te),[lang="te"]{font-family:'Noto Sans Telugu','IBM Plex Sans Variable',sans-serif;line-height:1.75}
+/* Prose, extracted questions, KaTeX, markdown, tables */
+.prose,.chat-msg-body,.ai-message-bubble,.katex{color:#1E2A44}
+.katex .mord,.katex .mop,.katex .mbin,.katex .mrel,.katex .mopen,.katex .mclose,.katex .mpunct{color:inherit}
+pre code,.chat-msg-body code{color:#7C2D12;background:#FFF3DF}
+/* Restrained primary: deep amber, navy label passes contrast, no glow */
+.btn-primary,.study-primary,a.btn-primary{background:#D97706!important;border-color:#B45309!important;color:#1E2A44!important;box-shadow:0 2px 8px rgba(180,120,40,.18)!important}
+.btn-primary svg,.study-primary svg{color:#1E2A44!important}
+@media(hover:hover){.btn-primary:hover,.study-primary:hover{background:#F59E0B!important;color:#1E2A44!important;box-shadow:0 4px 12px rgba(180,120,40,.22)!important}.btn-primary:hover svg{color:#1E2A44!important}}
+.btn-primary:disabled,.study-primary:disabled{background:#EAD9BC!important;color:#5B6779!important;border-color:#EAD9BC!important}
+.floating-chat__trigger,.cmd-bar__signup,.skip-link{background:#D97706!important;color:#1E2A44!important;box-shadow:0 4px 14px rgba(180,120,40,.25)!important}
+.demo-badge{color:#7C2D12!important;background:#FFEDD5!important;border:1px solid #C2410C!important}
+/* Floating chat: one shell, consistent cream surface, launcher aligned */
+.floating-chat{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:60;display:flex;flex-direction:column;align-items:flex-end}
+.floating-chat>div[role="dialog"]{background:#FFFFFF!important;border:1px solid #EAD9BC!important;box-shadow:0 16px 44px rgba(120,80,30,.18)!important}
+.floating-chat__trigger{align-self:flex-end;margin:0!important}
+.floating-chat [class*="composer"],.floating-chat form{background:#FFFFFF!important;color:#1E2A44!important}
+input::placeholder,textarea::placeholder{color:#5B6779!important;opacity:1}
+/* Subject cards equal height, actions pinned */
+.card-nav{display:flex;flex-direction:column;height:100%}
+.card-nav .mt-4{margin-top:auto;padding-top:1rem}
+/* Small text floor + touch targets + inputs */
+@media(max-width:767px){input,select,textarea{font-size:16px!important}button,a.btn{min-height:44px}}
+.text-\[10px\],.text-\[11px\]{font-size:12px!important;line-height:1.45!important}
+/* PDF preview never overlaps / overflows */
+iframe[src*=".pdf"],embed[type="application/pdf"],object[type="application/pdf"]{max-width:100%;width:100%;min-height:60dvh;border:1px solid #EAD9BC;border-radius:12px;background:#FFFFFF}
+[role="dialog"]{max-width:calc(100vw - 16px)}
+/* Empty decorative bars carry no height */
+.study-atmosphere__light,.gradient-glow,.cta-glow{display:none!important}
+
+/* answer overlay: light label only on genuinely dark overlay */
+.bg-black .text-gray-300,.bg-black\/80 .text-gray-300{color:#FFFFFF!important}

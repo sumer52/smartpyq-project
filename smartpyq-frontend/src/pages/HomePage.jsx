@@ -174,7 +174,7 @@ export default function HomePage() {
         </div>
         <section className="study-section study-courses" aria-labelledby="course-title">
           <div className="study-section__head"><div><h2 id="course-title">Browse by course</h2><p>Find papers by degree.</p></div><Link to="/pyq" viewTransition className="study-link">All papers <ArrowRight size={17} aria-hidden="true"/></Link></div>
-          <div className="study-course-grid">{streams.map(course => {
+          <div className="study-course-grid">{streams.filter(c=>!c.legacyBroad).map(course => {
             const available = ready && course.paper_count > 0;
             const Icon = getStreamIcon(course.name || course.id);
             const inner = <><span className="study-course__icon"><Icon size={24} aria-hidden="true"/></span><span className="study-course__text"><strong>{course.name}</strong><span>{available ? paperCountLabel(course) : 'Browse course'}</span></span>{<ArrowRight className="study-course__arrow" size={16} aria-hidden="true"/>}</>;

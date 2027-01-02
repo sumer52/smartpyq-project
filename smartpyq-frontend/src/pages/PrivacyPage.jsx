@@ -265,10 +265,10 @@ const PrivacyPage = () => {
                 Contact Support
               </motion.button>
               <motion.a
-                href="mailto:privacy@smartpyq.com"
+                href="mailto:smartpyq@gmail.com"
                 className="btn btn-secondary btn-lg font-semibold"
               >
-                privacy@smartpyq.com
+                smartpyq@gmail.com
               </motion.a>
             </div>
           </motion.div>

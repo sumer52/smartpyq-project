@@ -4,7 +4,7 @@
 // the legacy generic tree below is kept only as demo reference data.
 import { osmaniaStreams } from './osmaniaCatalog.js';
 
-export const pyqYears = [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027];
+export const pyqYears = Array.from({length: new Date().getFullYear()-2018},(_,i)=>2019+i); // never future years
 
 export const legacyDemoData = {
   streams: {

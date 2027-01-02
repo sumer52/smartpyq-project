@@ -6,7 +6,7 @@ import { Search, FileText, BookOpen, Flame, ExternalLink, ArrowRight, X } from '
 import api from '../lib/api';
 import { EmptyState, ErrorState, LoadingState } from '../components/feedback/States';
 import MathText from '../components/MathText';
-import DemoBadge from '../components/DemoBadge';
+import DemoBadge, { isDemoPaper } from '../components/DemoBadge';
 
 // Only suggest searches that can actually return papers/questions today.
 const EXAMPLES = ['DBMS', 'Mathematics', 'Computer Science'];
@@ -172,7 +172,7 @@ const SearchPage = () => {
                 <div className="flex items-center gap-2 mb-3">
                   <FileText className="h-4 w-4 text-accent-400" aria-hidden="true" />
                   <h2 id="papers-heading" className="text-sm font-semibold uppercase tracking-wider text-gray-300">
-                    Papers ({results.counts?.papers ?? papers.length}
+                    Papers (showing {papers.length} of {results.counts?.papers ?? papers.length} matched
                     {results.counts?.demo_papers ? ` — ${results.counts.real_papers ?? 0} real · ${results.counts.demo_papers} demo, real first` : ''})
                   </h2>
                 </div>
@@ -202,7 +202,7 @@ const SearchPage = () => {
                           </p>
                         )}
                         <div className="flex flex-wrap items-center gap-2 mb-2">
-                          {meta.map((item) => (
+                          {meta.map((item) => item === 'Maths' ? 'Mathematics' : item).map((item) => (
                             <span key={item} className="bg-[#FFF6E8] text-gray-300 text-xs px-2 py-1 rounded-full">{item}</span>
                           ))}
                         </div>
@@ -210,9 +210,15 @@ const SearchPage = () => {
                           <Link to={paper.href} className="btn btn-sm btn-primary">
                             <ExternalLink className="h-4 w-4" aria-hidden="true" /> View paper
                           </Link>
-                          <Link to="/analyze" state={{ paperIds: [paper.id] }} className="btn btn-sm btn-secondary">
-                            <Flame className="h-4 w-4" aria-hidden="true" /> Analyze
-                          </Link>
+                          {isDemoPaper(paper) ? (
+                            <Link to={paper.href} className="btn btn-sm btn-secondary">
+                              <BookOpen className="h-4 w-4" aria-hidden="true" /> Practice sample
+                            </Link>
+                          ) : (
+                            <Link to="/analyze" state={{ paperIds: [paper.id] }} className="btn btn-sm btn-secondary">
+                              <Flame className="h-4 w-4" aria-hidden="true" /> Analyze
+                            </Link>
+                          )}
                         </div>
                       </div>
                     );
@@ -226,7 +232,7 @@ const SearchPage = () => {
                 <div className="flex items-center gap-2 mb-3">
                   <BookOpen className="h-4 w-4 text-brand-400" aria-hidden="true" />
                   <h2 id="questions-heading" className="text-sm font-semibold uppercase tracking-wider text-gray-300">
-                    Questions ({results.counts?.questions ?? questions.length})
+                    Questions (showing {questions.length} of {results.counts?.questions ?? questions.length} matched)
                   </h2>
                 </div>
                 <div className="space-y-3">

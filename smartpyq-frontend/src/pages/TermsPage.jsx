@@ -288,10 +288,10 @@ const TermsPage = () => {
                 Contact Support
               </motion.button>
               <motion.a
-                href="mailto:legal@smartpyq.com"
+                href="mailto:smartpyq@gmail.com"
                 className="btn btn-secondary btn-lg font-semibold"
               >
-                legal@smartpyq.com
+                smartpyq@gmail.com
               </motion.a>
             </div>
           </motion.div>

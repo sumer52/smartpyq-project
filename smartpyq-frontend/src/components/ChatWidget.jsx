@@ -377,7 +377,7 @@ Question: ${raw.slice(0, 3400)}`
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            className="mb-4 bg-[#282522] rounded-2xl shadow-2xl border border-[#F0DFC4] overflow-hidden flex flex-col"
+            className="mb-4 bg-white rounded-2xl shadow-2xl border border-[#F0DFC4] overflow-hidden flex flex-col"
             role="dialog"
             aria-label="Ask SmartPYQ assistant"
             initial={reduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.8, y: 20 }}
@@ -392,7 +392,7 @@ Question: ${raw.slice(0, 3400)}`
             }}
           >
             {/* Header */}
-            <div className="bg-linear-to-r from-brand-600 to-brand-700 px-4 py-3 flex items-center justify-between shrink-0">
+            <div className="bg-[#FFEDD5] border-b border-[#F0DFC4] px-4 py-3 flex items-center justify-between shrink-0">
               <div className="flex items-center">
                 <div className="w-8 h-8 bg-[#FFEDD5] rounded-full flex items-center justify-center mr-3">
                   <SparklesIcon className="h-5 w-5 text-[#1E2A44]" aria-hidden="true" />
@@ -457,7 +457,7 @@ Question: ${raw.slice(0, 3400)}`
                         </div>
                         <p className="text-sm font-semibold text-[#1E2A44]">Ask SmartPYQ</p>
                         <p className="mt-1 max-w-[18rem] text-xs text-gray-300">
-                          Hi! I can guide you by stream and semester, build a source-backed exam plan, find repeated questions, search papers, or answer any doubt in Hindi or English.
+                          Hi! I can guide you by stream and semester, build a source-backed exam plan, find repeated questions, search papers, or answer any doubt in English, Hindi, Hinglish or Telugu.
                         </p>
                         <div className="mt-3 grid w-full grid-cols-1 gap-1.5">
                           {QUICK_ACTIONS.map((action) => (

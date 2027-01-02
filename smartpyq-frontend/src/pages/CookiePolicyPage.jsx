@@ -139,7 +139,7 @@ const CookiePolicyPage = () => {
               SmartPYQ does not set cookies. Sign-in state and preferences are kept in your browser's own localStorage, which is described in detail below. We do <strong className="text-[#1E2A44]">not</strong> use advertising or third-party tracking cookies, and the only usage data we record is anonymous and cookieless.
             </p>
             <p className="text-gray-300 leading-relaxed">
-              Because we only use essential cookies, we do not display a cookie consent banner. By using SmartPYQ, you consent to the use of essential cookies described in this policy.
+              SmartPYQ sets no cookies of its own, so there is no cookie consent banner. Browser local storage described above is used only for sign-in and your own submissions.
             </p>
           </motion.div>
 
@@ -195,8 +195,8 @@ const CookiePolicyPage = () => {
               <Link to="/contact" className="btn btn-primary btn-lg font-semibold">
                 Contact Support
               </Link>
-              <a href="mailto:privacy@smartpyq.com" className="btn btn-secondary btn-lg font-semibold">
-                privacy@smartpyq.com
+              <a href="mailto:smartpyq@gmail.com" className="btn btn-secondary btn-lg font-semibold">
+                smartpyq@gmail.com
               </a>
             </div>
           </motion.div>

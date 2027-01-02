@@ -18,3 +18,30 @@ test('no fabricated community contributions are published', async () => {
   assert.deepEqual(contributions, []);
   assert.doesNotMatch(read('../src/pages/MySubmissionsPage.jsx'), /Community contributions/);
 });
+
+test('UI-01..25 semantic foregrounds, contrast, Indic fonts', () => {
+  const css = read('../src/index.css');
+  assert.match(css, /--color-gray-100:#1E2A44/);
+  assert.match(css, /--color-gray-200:#33415C/);
+  assert.match(css, /Noto Sans Devanagari/);
+  assert.match(css, /Noto Sans Telugu/);
+  assert.match(css, /\.btn-primary[^{]*\{background:#D97706!important[^}]*color:#1E2A44!important/);
+});
+test('search distinguishes shown vs matched and samples practice only', () => {
+  const src = read('../src/pages/SearchPage.jsx');
+  assert.match(src, /showing \{papers\.length\} of/);
+  assert.match(src, /Practice sample/);
+  assert.match(src, /isDemoPaper\(paper\)/);
+});
+test('broad legacy courses are not duplicate cards', async () => {
+  const { mergeAcademicCatalog, visibleCourseStreams } = await import('../src/lib/academicCatalog.js');
+  const rows = mergeAcademicCatalog({ streams: [{ name: 'B.Sc', paper_count: 2, specializations: [] }, { name: 'B.Com', paper_count: 1, specializations: [] }] });
+  assert.equal(rows.filter(r => r.legacyBroad).length, 2);
+  assert.ok(!visibleCourseStreams(rows).some(r => ['B.Sc','B.Com'].includes(r.name)));
+});
+test('footer LinkedIn and policies use verified contacts', () => {
+  assert.match(read('../src/components/Footer.jsx'), /linkedin\.com\/in\/1sumer\//);
+  for (const f of ['CookiePolicyPage.jsx','PrivacyPage.jsx','TermsPage.jsx'])
+    assert.doesNotMatch(read(`../src/pages/${f}`), /@(smartpyq\.com)/);
+  assert.doesNotMatch(read('../src/pages/CookiePolicyPage.jsx'), /consent to the use of essential cookies/);
+});

@@ -672,7 +672,7 @@ const AIPage = () => {
             <div className="ai-welcome">
               <span className="ai-hero-mark"><Sparkles size={28} aria-hidden="true" /></span>
               <h2>What are you studying?</h2>
-              <p>{academicName ? `Your saved selection: ${academicName}. Choose a study tool or ask a question.` : 'Ask about your notes, upload a question photo, or get a study plan in Hindi or English.'}</p>
+              <p>{academicName ? `Your saved selection: ${academicName}. Choose a study tool or ask a question.` : 'Ask about your notes, upload a question photo, or get a study plan in English, Hindi, Hinglish or Telugu.'}</p>
               {studyMode !== 'auto' && studyMode !== 'doubt' && <Link to="/" className="text-brand-300 text-sm underline underline-offset-4">Choose course, semester and source papers on the home study desk</Link>}
               {tools('ai-mobile-quick-tools')}
               {suggestions('ai-mobile-starters')}
@@ -872,7 +872,7 @@ const AIPage = () => {
             <textarea ref={inputRef} id="ai-page-message" aria-label="Ask the AI assistant"
               value={inputMessage} onChange={(event) => setInputMessage(event.target.value)} onKeyDown={handleKeyPress}
               onPaste={event => { if (event.clipboardData.files.length) { event.preventDefault(); addFiles(event.clipboardData.files); } }}
-              placeholder={hasAttachments ? 'Ask about your attached files…' : studyMode === 'auto' ? 'Ask anything in Hindi or English, or pick a study tool…' : isMobile ? mobilePlaceholders[studyMode] : studyPlaceholder(studyMode)}
+              placeholder={hasAttachments ? 'Ask about your attached files…' : studyMode === 'auto' ? 'Ask anything in English, Hindi, Hinglish or Telugu…' : isMobile ? mobilePlaceholders[studyMode] : studyPlaceholder(studyMode)}
               rows={1} enterKeyHint="enter" disabled={isLoading} maxLength={3500} />
             <div className="ai-composer-controls">
               <button type="button" className="ai-attach" aria-label="Attach files or images" title="Attach up to 6 files (5 MB each, 10 MB total)"

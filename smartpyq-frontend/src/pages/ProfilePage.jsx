@@ -84,7 +84,7 @@ const ProfilePage = () => {
             <h2 id="saved-tab-heading" className="sr-only">Saved papers</h2>
             {saved.length === 0 ? (
               <div className="rounded-xl bg-white/[0.03] border border-[#F0DFC4] p-6 text-sm text-gray-300">
-                No saved papers yet.
+                No saved papers yet. 
                 <Link to="/pyq" className="ml-2 text-brand-300 underline underline-offset-2">Find a paper</Link>
                 {' '}and choose Save paper on its page.
               </div>

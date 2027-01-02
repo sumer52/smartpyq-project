@@ -411,3 +411,8 @@
 .ai-desktop-tools,.ai-mobile-quick-tools,.ai-desktop-starters,.ai-mobile-starters{display:flex;flex-wrap:wrap;gap:8px;max-width:100%}
 .ai-desktop-tools button,.ai-mobile-quick-tools button,.ai-desktop-starters button,.ai-mobile-starters button{white-space:normal;max-width:100%}
 @media(max-width:767px){.ai-stage{padding-inline:12px}.ai-composer-box{padding:10px 12px;border-radius:20px}.ai-composer-controls{flex-wrap:wrap}}
+
+/* Duplicate AI controls fix: one set per viewport */
+@media(min-width:768px){.ai-mobile-quick-tools,.ai-mobile-starters{display:none!important}.ai-desktop-tools{display:flex}.ai-desktop-starters{display:flex!important}}
+@media(max-width:767px){.ai-desktop-tools,.ai-desktop-starters{display:none!important}}
+.ai-composer{max-width:100%;min-width:0}.ai-stage{min-width:0;overflow-x:clip}
