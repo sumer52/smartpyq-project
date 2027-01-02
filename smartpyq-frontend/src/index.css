@@ -1,4 +1,4 @@
-/* SmartPYQ — Obsidian Sand. Shared palette from the Stitch design system. */
+/* SmartPYQ — Copper & Brass. Shared palette from the Stitch design system. */
 @import "tailwindcss";
 
 /* Explicit content detection: components build class strings at runtime
@@ -13,17 +13,17 @@
      keeps the mono stack and KaTeX keeps its own maths fonts. */
   --font-sans: 'IBM Plex Sans Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
-  /* Muted sandstone primary ramp. */
+  /* Muted copper primary ramp. */
   --color-brand-50: #F0EEE8;
   --color-brand-100: #E8E6E0;
-  --color-brand-200: #E2DCD0;
-  --color-brand-300: #C7BBA4;
-  --color-brand-400: #B9AA91;
-  --color-brand-500: #B9AA91;
-  --color-brand-600: #776B55;
-  --color-brand-700: #5B5345;
-  --color-brand-800: #3D382E;
-  --color-brand-900: #343434;
+  --color-brand-200: #E5C8B4;
+  --color-brand-300: #D2A486;
+  --color-brand-400: #C18B6B;
+  --color-brand-500: #C18B6B;
+  --color-brand-600: #81563F;
+  --color-brand-700: #654638;
+  --color-brand-800: #49332B;
+  --color-brand-900: #382A25;
 
   --color-accent-50: #FFF0E6;
   --color-accent-100: #FFE0CD;
@@ -44,7 +44,8 @@
   --color-surface-highest: #343434;
   --color-outline: #A7A49D;
   --color-outline-variant: #454545;
-  --color-primary-container: #B9AA91;
+  --color-primary-container: #C18B6B;
+  --color-academic: #C6A35F;
   --color-on-primary-container: #151515;
   --color-on-surface: #E8E6E0;
   --color-on-surface-variant: #C5C2BA;
@@ -106,58 +107,58 @@
 
   --color-violet-50: #F0EEE8;
   --color-violet-100: #E8E6E0;
-  --color-violet-200: #E2DCD0;
-  --color-violet-300: #C7BBA4;
-  --color-violet-400: #B9AA91;
-  --color-violet-500: #B9AA91;
-  --color-violet-600: #776B55;
-  --color-violet-700: #5B5345;
-  --color-violet-800: #3D382E;
-  --color-violet-900: #343434;
+  --color-violet-200: #E5C8B4;
+  --color-violet-300: #D2A486;
+  --color-violet-400: #C18B6B;
+  --color-violet-500: #C18B6B;
+  --color-violet-600: #81563F;
+  --color-violet-700: #654638;
+  --color-violet-800: #49332B;
+  --color-violet-900: #382A25;
 
   --color-purple-50: #F0EEE8;
   --color-purple-100: #E8E6E0;
-  --color-purple-200: #E2DCD0;
-  --color-purple-300: #C7BBA4;
-  --color-purple-400: #B9AA91;
-  --color-purple-500: #B9AA91;
-  --color-purple-600: #776B55;
-  --color-purple-700: #5B5345;
-  --color-purple-800: #3D382E;
-  --color-purple-900: #343434;
+  --color-purple-200: #E5C8B4;
+  --color-purple-300: #D2A486;
+  --color-purple-400: #C18B6B;
+  --color-purple-500: #C18B6B;
+  --color-purple-600: #81563F;
+  --color-purple-700: #654638;
+  --color-purple-800: #49332B;
+  --color-purple-900: #382A25;
 
   --color-indigo-50: #F0EEE8;
   --color-indigo-100: #E8E6E0;
-  --color-indigo-200: #E2DCD0;
-  --color-indigo-300: #C7BBA4;
-  --color-indigo-400: #B9AA91;
-  --color-indigo-500: #B9AA91;
-  --color-indigo-600: #776B55;
-  --color-indigo-700: #5B5345;
-  --color-indigo-800: #3D382E;
-  --color-indigo-900: #343434;
+  --color-indigo-200: #E5C8B4;
+  --color-indigo-300: #D2A486;
+  --color-indigo-400: #C18B6B;
+  --color-indigo-500: #C18B6B;
+  --color-indigo-600: #81563F;
+  --color-indigo-700: #654638;
+  --color-indigo-800: #49332B;
+  --color-indigo-900: #382A25;
 
   --color-fuchsia-50: #F0EEE8;
   --color-fuchsia-100: #E8E6E0;
-  --color-fuchsia-200: #E2DCD0;
-  --color-fuchsia-300: #C7BBA4;
-  --color-fuchsia-400: #B9AA91;
-  --color-fuchsia-500: #B9AA91;
-  --color-fuchsia-600: #776B55;
-  --color-fuchsia-700: #5B5345;
-  --color-fuchsia-800: #3D382E;
-  --color-fuchsia-900: #343434;
+  --color-fuchsia-200: #E5C8B4;
+  --color-fuchsia-300: #D2A486;
+  --color-fuchsia-400: #C18B6B;
+  --color-fuchsia-500: #C18B6B;
+  --color-fuchsia-600: #81563F;
+  --color-fuchsia-700: #654638;
+  --color-fuchsia-800: #49332B;
+  --color-fuchsia-900: #382A25;
 
   --color-pink-50: #F0EEE8;
   --color-pink-100: #E8E6E0;
-  --color-pink-200: #E2DCD0;
-  --color-pink-300: #C7BBA4;
-  --color-pink-400: #B9AA91;
-  --color-pink-500: #B9AA91;
-  --color-pink-600: #776B55;
-  --color-pink-700: #5B5345;
-  --color-pink-800: #3D382E;
-  --color-pink-900: #343434;
+  --color-pink-200: #E5C8B4;
+  --color-pink-300: #D2A486;
+  --color-pink-400: #C18B6B;
+  --color-pink-500: #C18B6B;
+  --color-pink-600: #81563F;
+  --color-pink-700: #654638;
+  --color-pink-800: #49332B;
+  --color-pink-900: #382A25;
 
   --color-blue-50: var(--color-brand-50);
   --color-blue-100: var(--color-brand-100);
@@ -245,8 +246,8 @@
 @tailwind utilities;
 
 :root {
-  --brand-500: #B9AA91;
-  --brand-600: #776B55;
+  --brand-500: #C18B6B;
+  --brand-600: #81563F;
   --accent-500: #A15100;
   --bg-dark: #151515;
   --muted-500: #A7A49D;
@@ -267,7 +268,7 @@
   --text-secondary: #C5C2BA;
   --text-muted: #B5B3AE;
   --text-faint: #A7A49D;
-  --text-accent: #C7BBA4;
+  --text-accent: #D2A486;
   --text-accent-2: #FFB784;
   --text-success: #34D399;
   --text-warning: #FFB784;
@@ -1835,7 +1836,7 @@ display: block;
    AMBIENT BACKGROUND EFFECTS
    ============================================================ */
 
-/* Global Obsidian Sand background — one persistent layer behind every route.
+/* Global Copper & Brass background — one persistent layer behind every route.
    The three gradient textures are static; only compositor-friendly transforms
    animate. They never intercept input or alter page layout. */
 .App > div:has(> .ambient-orb) {
@@ -1989,7 +1990,7 @@ height: 1px;
   }
 }
 
-/* Obsidian Sand: exact status and neutral color utilities. */
+/* Copper & Brass: exact status and neutral color utilities. */
 @theme {
   --color-emerald-300: #A7F3D0;
   --color-emerald-400: #34D399;
@@ -2015,7 +2016,7 @@ height: 1px;
 
 
 
-/* SmartPYQ Study Desk — the original Obsidian Sand palette, organized
+/* SmartPYQ Study Desk — the original Copper & Brass palette, organized
    around the academic workflow. Shared shell stays calm on reading pages. */
 html { color-scheme: dark; }
 .study-home h1, .study-home h2, main h1 { font-family: var(--font-body); font-weight: var(--fw-heading); letter-spacing: -0.02em; text-wrap: balance; }
@@ -2537,11 +2538,14 @@ a:focus-visible svg.opacity-0 { opacity: 1; }
   .btn, button, input, select, textarea { forced-color-adjust: auto; }
 }
 
-/* Obsidian Sand: matte surfaces, readable controls, stable navigation. */
+/* Copper & Brass: matte surfaces, readable controls, stable navigation. */
 :root {
   color-scheme: dark;
-  --action-primary: #B9AA91;
-  --action-hover: #C7BBA4;
+  --action-primary: #C18B6B;
+  --nav-active: #B9AA91;
+  --academic-accent: #C6A35F;
+  --academic-tile: #322B20;
+  --action-hover: #D29E80;
   --action-ink: #151515;
   --action-secondary: #272727;
   --surface-border: #303030;
@@ -2565,16 +2569,16 @@ body { background: var(--color-surface); }
 .btn:not(.btn-icon):not(.btn-xs):not(.btn-sm) { min-height: 44px; }
 .btn svg, .fh__nav-icon, .mtb__icon { stroke-width: 1.75; }
 input:focus-visible, select:focus-visible, textarea:focus-visible { border-color: #B9AA91; box-shadow: none; outline: 2px solid #B9AA91; outline-offset: 2px; }
-.sliding-nav__pill, .mtb .sliding-nav__pill { background: var(--action-primary); border: 0; }
+.sliding-nav__pill, .mtb .sliding-nav__pill { background: var(--nav-active); border: 0; }
 .fh__nav-item--active, .fh__nav-item--active:hover, .mtb__item--active,
 .fh__nav[data-pill-ready="true"] > .fh__nav-item--active,
 .fh__nav[data-pill-ready="true"] > .fh__nav-item--active:hover {
-  color: var(--action-ink); background-color: var(--action-primary); border-color: transparent;
+  color: var(--action-ink); background-color: var(--nav-active); border-color: transparent;
 }
 .fh__nav[data-pill-ready="true"] > .fh__nav-item--active,
 .fh__nav[data-pill-ready="true"] > .fh__nav-item--active:hover,
 .mtb[data-pill-ready="true"] > .mtb__item--active { background-color: transparent; }
-.premium-tabs > [role="tab"][aria-selected="true"] { background: var(--action-primary); color: var(--action-ink); }
+.premium-tabs > [role="tab"][aria-selected="true"] { background: var(--nav-active); color: var(--action-ink); }
 @media (prefers-reduced-motion: reduce) {
   .btn:active { scale: none; }
   .sliding-nav__pill { transition: none !important; }
@@ -2588,3 +2592,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { border-color
   background: var(--action-hover); color: var(--action-ink); border-color: transparent; box-shadow: none;
 }
 .study-course:not(:disabled):hover { border-color: #454545; }
+
+/* Warm accents have distinct roles; secondary controls stay neutral. */
+.study-link, .study-quiet { color: #B5B3AE; }
+.study-link svg, .study-quiet svg { color: var(--academic-accent); }

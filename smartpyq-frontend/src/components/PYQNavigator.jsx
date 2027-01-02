@@ -399,8 +399,8 @@ const PYQNavigator = () => {
               className="card-nav p-8 text-center disabled:cursor-not-allowed disabled:opacity-55"
               onClick={() => setParam({ stream: s.name }, { clearDeeper: true })}
             >
-              <div className="w-16 h-16 bg-[#343434] rounded-full flex items-center justify-center mx-auto mb-4">
-                <StreamIcon className="w-8 h-8 text-white" />
+              <div className="w-16 h-16 bg-academic/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                <StreamIcon className="w-8 h-8 text-academic" />
               </div>
               <h3 className="text-2xl font-bold text-white mb-2">{displayName(s.name)}</h3>
               <p className="text-gray-400 text-sm">
@@ -427,8 +427,8 @@ const PYQNavigator = () => {
           className="card-nav p-8 text-center disabled:cursor-not-allowed disabled:opacity-55"
           onClick={() => setParam({ specialization: spec.name }, { clearDeeper: true })}
         >
-          <div className="w-16 h-16 bg-[#343434] rounded-full flex items-center justify-center mx-auto mb-4">
-            <GraduationCap className="w-8 h-8 text-white" />
+          <div className="w-16 h-16 bg-academic/10 rounded-full flex items-center justify-center mx-auto mb-4">
+            <GraduationCap className="w-8 h-8 text-academic" />
           </div>
           <h3 className="text-xl font-bold text-white mb-2">{specName(spec.name)}</h3>
           <p className="text-gray-400 text-sm">{!catalogLoading && !catalogError && !spec.paper_count ? 'Coming soon — no papers yet' : paperCountLabel(spec)}</p>
@@ -447,8 +447,8 @@ const PYQNavigator = () => {
           className="card-nav p-6 text-center disabled:cursor-not-allowed disabled:opacity-55"
           onClick={() => setParam({ semester: sem.name }, { clearDeeper: true })}
         >
-          <div className="w-14 h-14 bg-linear-to-r from-green-500 to-accent-600 rounded-full flex items-center justify-center mx-auto mb-3">
-            <BookOpen className="w-7 h-7 text-white" />
+          <div className="w-14 h-14 bg-academic/10 rounded-full flex items-center justify-center mx-auto mb-3">
+            <BookOpen className="w-7 h-7 text-academic" />
           </div>
           <h3 className="text-xl font-bold text-white mb-1">{prettySemester(sem.name)}</h3>
           <p className="text-gray-400 text-xs">
@@ -497,8 +497,8 @@ const PYQNavigator = () => {
           className="card-nav p-6 flex items-center gap-4 text-left disabled:cursor-not-allowed disabled:opacity-55"
           onClick={() => setParam({ subject: sub.name }, { clearDeeper: true })}
         >
-          <div className="w-12 h-12 bg-linear-to-r from-accent-500 to-accent-600 rounded-full flex items-center justify-center shrink-0">
-            <FileText className="w-6 h-6 text-white" />
+          <div className="w-12 h-12 bg-academic/10 rounded-full flex items-center justify-center shrink-0">
+            <FileText className="w-6 h-6 text-academic" />
           </div>
           <div>
             <h3 className="text-lg font-bold text-white">{displayName(sub.name)}</h3>
@@ -542,8 +542,8 @@ const PYQNavigator = () => {
                     </span>
                   </label>
                   <button type="button" aria-label={`Browse papers from ${year}`} onClick={() => setParam({year: String(year)})} className="w-full p-2 pt-8 rounded-lg focus-visible:outline-2 focus-visible:outline-brand-300">
-                  <div className="w-12 h-12 bg-linear-to-r from-orange-500 to-red-600 rounded-full flex items-center justify-center mx-auto mb-2">
-                    <Calendar className="w-6 h-6 text-white" />
+                  <div className="w-12 h-12 bg-academic/10 rounded-full flex items-center justify-center mx-auto mb-2">
+                    <Calendar className="w-6 h-6 text-academic" />
                   </div>
                   <h3 className="text-lg font-bold text-white">{year}</h3>
                   <p className="text-gray-400 text-xs mt-1">{paperCountLabel({ paper_count: count?.total ?? count, real_paper_count: count?.real, demo_paper_count: count?.demo })}</p>
@@ -669,7 +669,7 @@ const PYQNavigator = () => {
     <div className="min-h-screen py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-8">
-          <h1 className="text-4xl md:text-5xl font-bold text-brand-300 mb-4">Papers</h1>
+          <h1 className="text-4xl md:text-5xl font-bold text-[var(--text-primary)] mb-4">Papers</h1>
           <p className="text-xl text-gray-400 max-w-3xl mx-auto">
             Search every paper by subject, year, or course — or browse the library below
           </p>

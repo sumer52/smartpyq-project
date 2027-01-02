@@ -2,10 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
-test('matte champagne theme and keyboard focus are present', () => {
+test('matte copper and brass theme and keyboard focus are present', () => {
   const css = read('src/index.css');
   assert.match(css, /--color-surface: #151515/);
-  assert.match(css, /--action-primary: #B9AA91/);
+  assert.match(css, /--action-primary: #C18B6B/);
+  assert.match(css, /--nav-active: #B9AA91/);
+  assert.match(css, /--academic-accent: #C6A35F/);
+  assert.match(css, /sliding-nav__pill, .mtb .sliding-nav__pill \{ background: var\(--nav-active\)/);
+  assert.match(read('src/pages/HomePage.css'), /color: var\(--academic-accent\)/);
   assert.match(css, /--action-ink: #151515/);
   assert.match(css, /prefers-reduced-motion: reduce/);
   assert.match(css, /outline: 2px solid var\(--action-hover\)/);

@@ -22,12 +22,12 @@
   font-size: clamp(37px, 4.05vw, 54px); line-height: 1.06;
   letter-spacing: -.045em; text-wrap: balance; margin-bottom: 17px;
 }
-.study-home .study-hero h1 span { color: #C7BBA4; }
+.study-home .study-hero h1 span { color: #D2A486; }
 .study-home .study-description { max-width: 54ch; margin-bottom: 20px; }
 .study-home .study-main-actions { gap: 14px; margin-bottom: 16px; }
 .study-home .study-link, .study-home .study-quiet { min-height: 44px; }
 .study-home .study-primary {
-  background: #B9AA91; color: #151515; border-color: transparent; border-radius: 11px;
+  background: var(--action-primary); color: var(--action-ink); border-color: transparent; border-radius: 11px;
   transition: background-color var(--study-fast), border-color var(--study-fast), transform var(--study-fast) var(--study-ease);
 }
 .study-home .study-primary:active { transform: scale(.98); }
@@ -87,10 +87,10 @@
 .study-home .study-bottom { padding-block: 24px 10px; }
 @media (hover: hover) and (pointer: fine) {
   .study-home .study-course:hover { border-color: #454545; background: #303030; transform: translateY(-2px); }
-  .study-home .study-desk__row:hover { border-color: #837963; background: #303030; }
+  .study-home .study-desk__row:hover { border-color: #454545; background: #303030; }
   .study-home .study-course:hover .study-course__arrow,
   .study-home .study-desk__row:hover > svg:last-child { transform: translateX(3px); }
-  .study-home .study-primary:hover { background: #C7BBA4; transform: translateY(-1px); }
+  .study-home .study-primary:hover { background: var(--action-hover); transform: translateY(-1px); }
 }
 @media (min-width: 768px) and (max-width: 1023px) {
   .study-home .study-hero__grid { column-gap: 20px; grid-template-columns: minmax(0,1fr) minmax(0,.98fr); }
@@ -168,7 +168,7 @@
   .study-home .study-bottom { content-visibility: auto; contain-intrinsic-size: auto 240px; }
 }
 
-/* Obsidian Sand: quiet academic workspace, stronger hierarchy and readable course cards. */
+/* Copper & Brass: quiet academic workspace, stronger hierarchy and readable course cards. */
 .study-home .study-hero__grid { column-gap: clamp(28px,5vw,74px); row-gap: 26px; }
 .study-home .study-eyebrow { color: var(--text-muted); }
 .study-home .study-hero h1 { letter-spacing: -.035em; font-weight: 650; color: var(--study-ink); }
@@ -182,13 +182,15 @@
 .study-home .study-course__text { min-width: 0; flex: 1; }
 .study-home .study-course__text strong { font-size: 16px; }
 .study-home .study-course__text > span { font-size: 14px; line-height: 1.45; }
-.study-home .study-course__icon { background: #303030; color: var(--action-primary); flex-shrink: 0; }
+.study-home .study-course__icon { background: var(--academic-tile); color: var(--academic-accent); flex-shrink: 0; }
 .study-home .study-course__arrow { top: 50%; transform: translateY(-50%); }
 .study-home .study-desk { background: #1C1C1C; box-shadow: none; border-color: #303030; border-radius: 15px; }
 .study-home .study-desk::before { display: none; }
 .study-home .study-desk__row { background: #222222; border-color: transparent; }
 .study-home .study-desk__row--primary { background: #292929; border-color: #3D3D3D; }
-.study-home .study-desk__row > svg:first-child { background: #303030; }
+.study-home .study-desk__row > svg:first-child { background: var(--academic-tile); color: var(--academic-accent); }
+.study-home .study-desk__row[data-study-tool="doubt"] > svg:first-child { background: #382A25; color: var(--action-hover); }
+.study-home .study-desk__row > svg:last-child { color: #B5B3AE; }
 .study-home .study-search, .academic-fields select { border-color: #363636; }
 .academic-fields select { font-size: 16px; }
 @media (hover: hover) and (pointer: fine) { 
