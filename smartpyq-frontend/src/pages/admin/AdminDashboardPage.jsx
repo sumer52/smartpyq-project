@@ -1,13 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import {
-  ShieldCheckIcon, UsersIcon, DocumentTextIcon, CloudArrowDownIcon,
-  ClockIcon, CheckCircleIcon, XCircleIcon, TrashIcon, ArrowPathIcon,
-  ExclamationTriangleIcon, ArrowUpTrayIcon, EyeIcon, SparklesIcon,
-  GlobeAltIcon, ArchiveBoxIcon, PencilSquareIcon, ClipboardDocumentCheckIcon,
-  ExclamationCircleIcon, PencilIcon
-} from '@heroicons/react/24/outline';
+import { ShieldCheck as ShieldCheckIcon, Users as UsersIcon, FileText as DocumentTextIcon, Download as CloudArrowDownIcon, Clock as ClockIcon, CheckCircle as CheckCircleIcon, XCircle as XCircleIcon, Trash2 as TrashIcon, RefreshCw as ArrowPathIcon, AlertTriangle as ExclamationTriangleIcon, Upload as ArrowUpTrayIcon, Eye as EyeIcon, Sparkles as SparklesIcon, Globe as GlobeAltIcon, Archive as ArchiveBoxIcon, Edit as PencilSquareIcon, ClipboardCheck as ClipboardDocumentCheckIcon, AlertCircle as ExclamationCircleIcon, Pencil as PencilIcon } from 'lucide-react';
 import { api, ApiError } from '../../lib/api';
 import { useAuth } from '../../contexts/AuthContext';
 import { Dialog, DialogContent, DialogTitle } from '../../components/ui/dialog';

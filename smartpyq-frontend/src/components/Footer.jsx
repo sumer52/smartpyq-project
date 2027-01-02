@@ -1,12 +1,6 @@
 import { memo } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  EnvelopeIcon,
-  MapPinIcon,
-  CheckCircleIcon,
-  ArrowTopRightOnSquareIcon,
-  ChatBubbleLeftRightIcon
-} from '@heroicons/react/24/outline';
+import { Mail as EnvelopeIcon, MapPin as MapPinIcon, CheckCircle as CheckCircleIcon, ExternalLink as ArrowTopRightOnSquareIcon, MessagesSquare as ChatBubbleLeftRightIcon } from 'lucide-react';
 // Social media icons - using simple SVG since Heroicons doesn't have branded icons
 const LinkedInIcon = () => (
   <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">

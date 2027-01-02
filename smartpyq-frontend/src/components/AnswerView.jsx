@@ -1,9 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogTitle, DialogClose } from '@/components/ui/dialog';
-import {
-  PhotoIcon, DocumentTextIcon, DocumentIcon, ArrowsPointingOutIcon,
-  MinusIcon, PlusIcon, ArrowTopRightOnSquareIcon, XMarkIcon,
-} from '@heroicons/react/24/outline';
+import { Image as PhotoIcon, FileText as DocumentTextIcon, File as DocumentIcon, Maximize2 as ArrowsPointingOutIcon, Minus as MinusIcon, Plus as PlusIcon, ExternalLink as ArrowTopRightOnSquareIcon, X as XMarkIcon } from 'lucide-react';
 
 /**
  * AnswerView — renders a teacher answer in its ORIGINAL format.

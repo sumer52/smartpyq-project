@@ -1,7 +1,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { CheckCircleIcon, XCircleIcon } from "@heroicons/react/24/outline";
+import { CheckCircle as CheckCircleIcon, XCircle as XCircleIcon } from 'lucide-react';
 
 const permitted=["Upload previous year question papers you have the right to share","Use AI assistance for study preparation","Search and download papers for personal study","Search and organize your study materials","Share SmartPYQ resources with fellow students","Report content issues or suggest improvements"];
 const prohibited=[{t:"Copyright Infringement",d:"Upload content you do not have the right to distribute"},{t:"Malicious Content",d:"Upload files containing malware or harmful code"},{t:"Academic Dishonesty",d:"Use the platform to facilitate cheating"},{t:"Harassment",d:"Use the platform to harass or bully others"},{t:"System Abuse",d:"Exploit or compromise platform security"},{t:"Spam",d:"Use automated tools to scrape or spam features"},{t:"Impersonation",d:"Create accounts under false identities"},{t:"Commercial Exploitation",d:"Use for unauthorized commercial purposes"}];

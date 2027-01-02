@@ -1,7 +1,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { CheckCircleIcon, ExclamationCircleIcon } from "@heroicons/react/24/outline";
+import { CheckCircle as CheckCircleIcon, AlertCircle as ExclamationCircleIcon } from 'lucide-react';
 
 const items=[{t:"Semantic HTML",d:"We use proper HTML5 semantic elements for screen reader navigation."},{t:"Keyboard Navigation",d:"All interactive elements are operable via keyboard."},{t:"Focus Indicators",d:"Visible focus indicators on all interactive elements."},{t:"Color Contrast",d:"Sufficient contrast ratios for readability."},{t:"Alt Text",d:"All meaningful images include descriptive alt text."},{t:"Form Accessibility",d:"All form fields include labels and aria attributes."},{t:"Responsive Design",d:"Works across all device sizes."},{t:"Reduced Motion",d:"Respects prefers-reduced-motion media query."}];
 const lims=["Uploaded PDFs may not meet accessibility standards.","AI responses may not always use accessible formatting.","Some third-party content may not be fully accessible."];

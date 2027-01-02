@@ -300,12 +300,12 @@ function MathGraph({ component, labels }) {
         {series.map((s, i) => (
           <g key={i}>
             {s.points.length > 1 && (
-              <polyline fill="none" stroke="var(--text-accent, #d2bbff)" strokeWidth="2"
+              <polyline fill="none" stroke="var(--text-accent, #D6C4A2)" strokeWidth="2"
                 points={s.points.map((pt) => `${px(pt.x)},${py(pt.y)}`).join(' ')} />
             )}
             {s.points.map((pt, j) => (
               <g key={j}>
-                <circle cx={px(pt.x)} cy={py(pt.y)} r="3.5" fill="var(--text-accent, #d2bbff)" />
+                <circle cx={px(pt.x)} cy={py(pt.y)} r="3.5" fill="var(--text-accent, #D6C4A2)" />
                 <text x={px(pt.x)} y={H - PAD + 16} textAnchor="middle" fontSize="10" fill="currentColor">{pt.label || pt.x}</text>
                 <text x={px(pt.x)} y={py(pt.y) - 8} textAnchor="middle" fontSize="10" fill="currentColor">{pt.y}</text>
               </g>

@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
+test('matte champagne theme and keyboard focus are present', () => {
+  const css = read('src/index.css');
+  assert.match(css, /--color-surface: #171615/);
+  assert.match(css, /--action-primary: #C8B48E/);
+  assert.match(css, /--action-ink: #171615/);
+  assert.match(css, /prefers-reduced-motion: reduce/);
+  assert.match(css, /outline: 2px solid var\(--action-hover\)/);
+  assert.match(css, /study-atmosphere__light, \.study-atmosphere__lines, \.sp-glow__accent \{ display: none/);
+});
+test('Lucide is the sole installed icon library and no Heroicons imports remain', () => {
+  const walk = dir => readdirSync(dir, {withFileTypes: true}).flatMap(e => e.isDirectory() ? walk(new URL(e.name + '/', dir)) : /\.(jsx|js)$/.test(e.name) ? [new URL(e.name, dir)] : []);
+  const packageJson = JSON.parse(read('package.json'));
+  assert.ok(packageJson.dependencies['lucide-react']);
+  assert.ok(!packageJson.dependencies['@heroicons/react']);
+  for (const file of walk(new URL('../src/', import.meta.url))) assert.doesNotMatch(readFileSync(file, 'utf8'), /@heroicons\/react/);
+});

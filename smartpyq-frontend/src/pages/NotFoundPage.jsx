@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { HomeIcon, ArrowLeftIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
+import { Home as HomeIcon, ArrowLeft as ArrowLeftIcon, Search as MagnifyingGlassIcon } from 'lucide-react';
 
 const NotFoundPage = () => {
   return (

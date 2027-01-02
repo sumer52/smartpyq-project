@@ -1,5 +1,5 @@
 import React from 'react';
-import { ExclamationCircleIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import { AlertCircle as ExclamationCircleIcon, X as XMarkIcon } from 'lucide-react';
 import { isBackendConfigured, MISSING_BACKEND_URL_MESSAGE } from '../lib/backendUrl';
 
 /**

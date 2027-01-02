@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Link, useParams, useNavigate } from 'react-router-dom';
-import { HomeIcon, ArrowLeftIcon, ExclamationTriangleIcon, ShieldExclamationIcon, ServerIcon } from '@heroicons/react/24/outline';
+import { Home as HomeIcon, ArrowLeft as ArrowLeftIcon, AlertTriangle as ExclamationTriangleIcon, ShieldAlert as ShieldExclamationIcon, Server as ServerIcon } from 'lucide-react';
 
 const errorConfig = {
   403: {
