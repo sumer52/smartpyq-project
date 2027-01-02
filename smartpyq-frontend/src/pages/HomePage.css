@@ -181,7 +181,7 @@
 }
 .study-home .study-course__text { min-width: 0; flex: 1; }
 .study-home .study-course__text strong { font-size: 16px; }
-.study-home .study-course__text > span { font-size: 12.5px; line-height: 1.45; }
+.study-home .study-course__text > span { font-size: 14px; line-height: 1.45; }
 .study-home .study-course__icon { background: #303030; color: var(--action-primary); flex-shrink: 0; }
 .study-home .study-course__arrow { top: 50%; transform: translateY(-50%); }
 .study-home .study-desk { background: #1C1C1C; box-shadow: none; border-color: #303030; border-radius: 15px; }
