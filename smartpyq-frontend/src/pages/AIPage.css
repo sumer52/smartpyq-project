@@ -313,3 +313,42 @@
 @media (prefers-reduced-motion: reduce) {
   .ai-sidebar { transition: none; }
 }
+
+/* Layout hardening: sidebar/composer/cards at 360/390/768/1280/1440 */
+.ai-layout, .ai-page, .ai-stage, .ai-conversation { min-width: 0; max-width: 100%; }
+.ai-message-bubble table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.ai-message-bubble img, .ai-message-bubble svg { max-width: 100%; height: auto; }
+.ai-context-panel select { min-width: 0; width: 100%; }
+.ai-context-panel label { flex: 1 1 160px; min-width: 0; }
+.ai-context-toggle span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ai-desktop-header { min-width: 0; }
+.ai-desktop-title { min-width: 0; }
+.ai-desktop-actions { flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 1100px) and (min-width: 901px) {
+  .ai-sidebar { width: 224px; flex-basis: 224px; }
+  .ai-stage { padding-inline: 18px; }
+}
+@media (max-width: 900px) {
+  .ai-layout { width: 100%; }
+  .ai-contextbar { gap: 8px; }
+  .ai-context-toggle { flex: 1 1 220px; justify-content: center; }
+}
+@media (max-width: 767px) {
+  .ai-composer-controls { flex-wrap: wrap; }
+  .ai-composer-actions { margin-left: auto; }
+  .ai-mobile-mode { flex: 1 1 120px; }
+  .ai-mobile-mode select { width: 100%; }
+  .ai-message--user .ai-message-content { max-width: 92%; }
+  .ai-edit-box { min-width: 0; width: 100%; }
+  .ai-sidebar { padding-top: calc(14px + env(safe-area-inset-top, 0px)); }
+  .ai-context-panel { max-height: 42dvh; overflow-y: auto; }
+}
+@media (max-width: 390px) {
+  .ai-stage { padding-inline: 12px; }
+  .ai-mobile-quick-tools { grid-template-columns: 1fr 1fr; }
+  .ai-composer .ai-attach { padding-inline: 9px; }
+}
+@media (min-width: 1440px) {
+  .ai-layout { width: min(100%, 1320px); }
+  .ai-stage { width: min(100%, 880px); }
+}

@@ -2489,3 +2489,63 @@ html { color-scheme: dark; }
   /* Belt and braces: the component already skips rendering entirely. */
   .first-intro { display: none; }
 }
+
+/* ============================================================
+   THEME: "Midnight Study Desk" (recommended of 3 options)
+   Principles applied, no external skill code installed:
+   - Frontend Design: identity from subject matter (exam desk at
+     night: ink plum, paper-warm amber, violet ink) not generic
+     neon gradients.
+   - UI/UX Pro Max: one accent job each — violet = primary action,
+     amber = attention/sample, mint = success only.
+   - Taste: quieter surfaces, softer borders, more breathing room.
+   - Impeccable: remove glow/gradient excess, consistent radii.
+   - Vercel Guidelines: 44px touch targets, visible focus,
+     reduced motion, no horizontal overflow, tabular numbers.
+   Dark theme preserved per user decision. One font preserved.
+   ============================================================ */
+:root {
+  --color-surface: #141118;
+  --color-surface-lowest: #0F0C13;
+  --color-surface-low: #1B1722;
+  --color-surface-container: #201B28;
+  --color-surface-high: #2A2433;
+  --color-surface-highest: #352E40;
+  --color-outline-variant: #3E364C;
+  --color-accent-500: #E07B2A;
+  --color-bg-dark: #141118;
+  --color-bg-nebula: #1B1722;
+}
+html, body { overflow-x: clip; }
+body { text-rendering: optimizeLegibility; }
+img, svg, video, canvas { max-width: 100%; }
+.gradient-glow { filter: none !important; opacity: .55; }
+.text-brand-gradient.animate { animation: none !important; }
+.stat-value--gradient { filter: none !important; }
+.card, .structured-block { border-color: rgba(232,223,238,.10); }
+.structured-table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.structured-table tbody, .structured-table thead { display: table; width: 100%; }
+:focus-visible { outline: 2px solid #D2BBFF; outline-offset: 2px; }
+
+/* Floating AI chatbot: never wider/taller than viewport, composer pinned */
+.floating-chat { max-width: calc(100vw - 24px); }
+.floating-chat > div[role="dialog"] {
+  width: min(400px, calc(100vw - 24px)) !important;
+  height: min(600px, calc(100dvh - 112px)) !important;
+  min-height: 0;
+}
+.floating-chat [role="dialog"] > div { min-width: 0; }
+.floating-chat textarea { font-size: 16px; min-width: 0; }
+.floating-chat .chat-msg-body { overflow-wrap: anywhere; min-width: 0; }
+.floating-chat pre, .floating-chat table { max-width: 100%; overflow-x: auto; display: block; }
+@media (max-width: 767px) {
+  .floating-chat { right: 12px; left: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); }
+  .floating-chat > div[role="dialog"] {
+    width: 100% !important;
+    height: min(620px, calc(100dvh - 150px)) !important;
+  }
+  .floating-chat__trigger { margin-left: auto; }
+}
+@media (max-height: 560px) {
+  .floating-chat > div[role="dialog"] { height: calc(100dvh - 96px) !important; }
+}
