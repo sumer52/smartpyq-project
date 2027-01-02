@@ -253,7 +253,7 @@ class PdfPreviewComponent(BaseModel):
 
     The frontend builds the download URL from ``paper_id`` against the
     configured backend origin, so no arbitrary URL can be injected.
-    Sample papers keep ``is_demo`` + the small sample notice.
+    Model papers keep ``is_demo`` + the small sample notice.
     """
 
     type: Literal["pdf_preview"] = "pdf_preview"

@@ -79,7 +79,7 @@
   z-index: 1;
   overflow: hidden;
   color: inherit;
-  font-size: .66rem;
+  font-size: .75rem;
   font-weight: 650;
   letter-spacing: .08em;
   text-overflow: ellipsis;
@@ -93,7 +93,7 @@
   .thumbnail-carousel { width: 100%; }
   .thumbnail-carousel__track { gap: 6px; padding-inline: 18px; margin-inline: -16px; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
   .thumbnail-carousel__item { flex-basis: 102px; min-height: 56px; padding: 8px; grid-template-columns: 18px 1fr; gap: 3px 6px; }
-  .thumbnail-carousel__label { font-size: .62rem; letter-spacing: .05em; }
+  .thumbnail-carousel__label { font-size: .75rem; letter-spacing: .05em; }
   .thumbnail-carousel__number { font-size: .56rem; }
 }
 

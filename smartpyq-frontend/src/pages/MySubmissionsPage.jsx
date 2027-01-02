@@ -43,7 +43,7 @@ const StatusBadge = ({ status }) => {
   const m = STATUS_META[String(status || '').toLowerCase()] ||
     { label: String(status || '?'), icon: ClockIcon, cls: 'bg-[#FFF6E8] text-gray-300 border-[#F0DFC4]' };
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${m.cls}`}>
+    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${m.cls}`}>
       <m.icon className="h-3.5 w-3.5" /> {m.label}
     </span>
   );
@@ -217,23 +217,23 @@ const MySubmissionsPage = () => {
 
                 <dl className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-sm">
                   <div className="min-w-0">
-                    <dt className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Paper</dt>
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-gray-500">Paper</dt>
                     <dd className="mt-0.5 break-words font-medium text-[#1E2A44]">{submission.title}</dd>
                   </div>
                   <div className="min-w-0">
-                    <dt className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Subject</dt>
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-gray-500">Subject</dt>
                     <dd className="mt-0.5 break-words text-gray-200">{submission.subject || '—'}</dd>
                   </div>
                   <div>
-                    <dt className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Submission ID</dt>
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-gray-500">Submission ID</dt>
                     <dd className="mt-0.5 font-mono text-gray-200">#{submission.id}</dd>
                   </div>
                   <div>
-                    <dt className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Submitted</dt>
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-gray-500">Submitted</dt>
                     <dd className="mt-0.5 text-gray-200">{formatSubmittedAt(submission.submitted_at)}</dd>
                   </div>
                   <div className="sm:col-span-2">
-                    <dt className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Status</dt>
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-gray-500">Status</dt>
                     <dd className="mt-1"><StatusBadge status={submission.status} /></dd>
                   </div>
                 </dl>
@@ -305,7 +305,7 @@ const MySubmissionsPage = () => {
                 <div className="flex-1 min-w-0">
                   <p className="text-[#1E2A44] text-sm font-medium truncate">{s.title}</p>
                   <p className="text-gray-500 text-xs mt-0.5">{s.subject} · {s.semester || '—'} · {s.year}{s.file_name ? ` · ${s.file_name}` : ''}</p>
-                  <p className="text-gray-500 text-[11px] mt-0.5">Uploaded {formatSubmittedAt(s.submitted_at)}</p>
+                  <p className="text-gray-500 text-xs mt-0.5">Uploaded {formatSubmittedAt(s.submitted_at)}</p>
                   {s.status === 'rejected' && s.rejection_reason && (
                     <p className="text-red-300/90 text-xs mt-1.5 flex items-start gap-1.5">
                       <XCircleIcon className="h-3.5 w-3.5 mt-0.5 shrink-0" /> Reason: {s.rejection_reason}

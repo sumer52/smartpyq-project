@@ -23,7 +23,7 @@ const STATUS_STYLE = {
 };
 
 const Pill = ({ tone = 'bg-[#FFF6E8] text-gray-300 border-[#F0DFC4]', children }) => (
-  <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] border ${tone}`}>{children}</span>
+  <span className={`inline-block px-2 py-0.5 rounded-full text-xs border ${tone}`}>{children}</span>
 );
 
 const Card = ({ title, subtitle, action, children }) => (
@@ -247,7 +247,7 @@ const QuestionIntelligencePage = () => {
                         </li>
                       ))}
                     </ul>
-                    <p className="text-gray-500 text-[11px] mt-2">
+                    <p className="text-gray-500 text-xs mt-2">
                       {group.coverage_note}
                       {group.pair_evidence?.[0]?.evidence?.length
                         ? ` Match evidence: ${group.pair_evidence[0].evidence.join('; ')}.`
@@ -293,7 +293,7 @@ const QuestionIntelligencePage = () => {
                         <div className="flex items-start justify-between gap-3">
                           <p className="text-gray-200 text-sm">
                             <MathText text={row.text} /> <DemoBadge paper={row} />
-                            <span className="block text-gray-500 text-[11px] mt-1">
+                            <span className="block text-gray-500 text-xs mt-1">
                               {row.source?.year || 'year not recorded'} · {row.source?.paper_title}
                               {row.source?.page ? ` · page ${row.source.page}` : ''}
                               {' · rank score '}{row.score}
@@ -308,7 +308,7 @@ const QuestionIntelligencePage = () => {
                     ))}
                   </ul>
                 )}
-                <p className="text-gray-500 text-[11px] mt-2">Ranking score only; not a probability.</p>
+                <p className="text-gray-500 text-xs mt-2">Ranking score only; not a probability.</p>
               </div>
             )}
 
@@ -321,12 +321,12 @@ const QuestionIntelligencePage = () => {
                     <li key={row.question_id} className="bg-[#FFF6E8] rounded-xl p-3">
                       <div className="flex flex-wrap items-center gap-2 mb-1">
                         <Pill tone={RELATION_STYLE[row.relation]}>{row.relation.replace('_', ' ')}</Pill>
-                        <span className="text-gray-500 text-[11px]">
+                        <span className="text-gray-500 text-xs">
                           {row.paper_title} · {row.year || 'year not recorded'}
                         </span>
                       </div>
                       <p className="text-gray-200 text-sm"><MathText text={row.text} /> <DemoBadge paper={row} /></p>
-                      <p className="text-gray-500 text-[11px] mt-1">
+                      <p className="text-gray-500 text-xs mt-1">
                         {row.match.evidence?.join('; ') || 'No match evidence'}
                         {row.match.conflicts?.length ? ` · Conflict: ${row.match.conflicts.join('; ')}` : ''}
                       </p>
@@ -544,9 +544,9 @@ const QuestionIntelligencePage = () => {
                 </div>
               </div>
             )}
-            <p className="text-gray-500 text-[11px] mt-3">
+            <p className="text-gray-500 text-xs mt-3">
               Benchmarks are reproducible with <code>python -m app.ai.evaluation.run_benchmarks</code>.
-              Benchmarks use a frozen one-paper reviewed set, separate from the live genuine-paper corpus shown above; sample papers are excluded from both.
+              Benchmarks use a frozen one-paper reviewed set, separate from the live genuine-paper corpus shown above; model papers are excluded from both.
             </p>
           </Card>
         </div>

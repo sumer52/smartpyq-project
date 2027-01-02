@@ -5,12 +5,15 @@ update when a rule or landmine changes.
 
 ## Product honesty (non-negotiable)
 
-- Sample papers are labelled with one small "Sample" badge + the notice
-  "Sample paper — not a real Osmania University paper." Never remove the
+- Model papers (renamed from sample papers by the user 2027-01-02) are
+  labelled with one small "Model" badge + the notice
+  "Model paper — not a real Osmania University paper." Every subject has
+  a model paper: built from its syllabus units where collected, else from
+  previous-paper topics, else an honest subject outline. Never remove the
   label, never present sample/predicted content as real, never fabricate
   papers, questions, citations or reviews.
-- Real papers rank before sample papers everywhere; repeated-question and AI
-  evidence excludes sample papers (warning shown when sample evidence is in
+- Real papers rank before model papers everywhere; repeated-question and AI
+  evidence excludes model papers (warning shown when model evidence is in
   view). Predicted paper always carries its not-a-guarantee label, including
   in exports and every language (en/hi/hinglish/te).
 - Structured AI components are a closed registry, validated on both sides.
@@ -29,9 +32,9 @@ update when a rule or landmine changes.
 - Branch + preview first; production merge/deploy only with explicit user
   approval. Record rollback (Vercel deployment id, Render deploy id, main
   SHA, catalog counts) before merging.
-- Catalog today: 2,297 papers = 2 real + 2,295 sample, 66 questions.
+- Catalog today: 2,297 papers = 2 real + 2,295 model, 66 questions.
   `SEED_DEMO_CATALOG=false` and `ENABLE_DEMO_ACCOUNT=false` in production;
-  seeding/updating sample data is a separate approved step, never a side
+  seeding/updating model data is a separate approved step, never a side
   effect of a deploy.
 - No production data deletion, no DB migration, no paid service without
   explicit approval. pgvector/semantic search is pending that approval.

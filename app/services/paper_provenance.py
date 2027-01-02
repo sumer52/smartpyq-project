@@ -9,9 +9,9 @@ real papers.
 """
 
 # One small, honest notice (user asked to drop repeated big "Demo paper"
-# labelling, 2027-01-01; compromise: a small "Sample" tag + this notice).
+# labelling, 2027-01-01; compromise: a small "Model" tag + this notice).
 # API fields stay is_demo/demo_notice so honesty is machine-readable.
-DEMO_NOTICE = "Sample paper — not a real Osmania University paper."
+DEMO_NOTICE = "Model paper — not a real Osmania University paper."
 SAMPLE_NOTICE = DEMO_NOTICE
 DEMO_TAGS = {"demo", "sample", "synthetic", "demo-catalog"}
 DEMO_CATALOG_TAG = "demo-catalog"
@@ -37,7 +37,7 @@ def is_demo_paper(paper) -> bool:
             "demo previous-year question paper"
         )
         or str(getattr(paper, "description", "") or "").casefold().startswith(
-            "sample paper"
+            "model paper"
         )
     )
 

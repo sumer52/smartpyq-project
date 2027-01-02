@@ -30,9 +30,9 @@ const fmtSize = (bytes) => {
 };
 
 const AnswerTypeBadge = ({ type }) => {
-  if (!type) return <span className="rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wide bg-[#FFF6E8] text-gray-500 border-[#F0DFC4]">NO ANSWER</span>;
+  if (!type) return <span className="rounded-full border px-2 py-0.5 text-xs font-semibold tracking-wide bg-[#FFF6E8] text-gray-500 border-[#F0DFC4]">NO ANSWER</span>;
   const b = ANSWER_TYPE_BADGE[type] || { label: type.toUpperCase(), cls: 'bg-[#FFF6E8] text-gray-300 border-[#F0DFC4]' };
-  return <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wide ${b.cls}`}>{b.label}</span>;
+  return <span className={`rounded-full border px-2 py-0.5 text-xs font-semibold tracking-wide ${b.cls}`}>{b.label}</span>;
 };
 
 const AdminAnswersPage = () => {
@@ -255,7 +255,7 @@ const AdminAnswersPage = () => {
                         <p className="text-[#1E2A44] text-sm leading-snug line-clamp-2 flex-1">{q.question_text}</p>
                         <AnswerTypeBadge type={q.answer_type || (q.has_answer ? 'text' : null)} />
                       </div>
-                      <div className="flex items-center gap-2 mt-2 text-[11px] text-gray-500">
+                      <div className="flex items-center gap-2 mt-2 text-xs text-gray-500">
                         {q.topic && <span className="bg-[#FFF6E8] rounded px-1.5 py-0.5">{q.topic}</span>}
                         {q.marks && <span>{q.marks} marks</span>}
                       </div>
@@ -281,7 +281,7 @@ const AdminAnswersPage = () => {
                     <div className="flex items-center gap-2">
                       <AnswerTypeBadge type={detail?.answer_type} />
                       {detail?.answer_type && (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold tracking-wide text-emerald-300">
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold tracking-wide text-emerald-300">
                           <CheckCircleIcon className="h-3.5 w-3.5" /> Published
                         </span>
                       )}
@@ -304,7 +304,7 @@ const AdminAnswersPage = () => {
                   {/* Existing file answer preview */}
                   {hasExisting && detail.answer_type !== 'text' && detail.answer_url && (
                     <div className="p-3 rounded-xl border border-[#F0DFC4] bg-[#FFF6E8]">
-                      <p className="text-[11px] text-gray-400 mb-2">Current {detail.answer_type === 'image' ? 'image' : 'document'}: <span className="text-gray-300">{detail.answer_file_name}</span>{detail.answer_file_size ? ` · ${fmtSize(detail.answer_file_size)}` : ''}</p>
+                      <p className="text-xs text-gray-400 mb-2">Current {detail.answer_type === 'image' ? 'image' : 'document'}: <span className="text-gray-300">{detail.answer_file_name}</span>{detail.answer_file_size ? ` · ${fmtSize(detail.answer_file_size)}` : ''}</p>
                       {detail.answer_type === 'image' ? (
                         <img src={detail.answer_url} alt="Current answer" className="max-h-40 rounded-lg border border-[#F0DFC4]" />
                       ) : (
@@ -314,7 +314,7 @@ const AdminAnswersPage = () => {
                   )}
                   {hasExisting && detail.answer_type === 'text' && (
                     <div className="p-3 rounded-xl border border-[#F0DFC4] bg-[#FFF6E8]">
-                      <p className="text-[11px] text-gray-400 mb-2">Current text answer:</p>
+                      <p className="text-xs text-gray-400 mb-2">Current text answer:</p>
                       <FormattedText text={detail.answer_text} />
                     </div>
                   )}
@@ -343,10 +343,10 @@ const AdminAnswersPage = () => {
                       <textarea id="answer-text" value={textValue} onChange={(e) => setTextValue(e.target.value)}
                         placeholder={'Write the complete answer…\n\nSupports paragraphs, line breaks,\n- bullet points\n1. numbered steps\n> quotes and indents'}
                         className="w-full h-44 bg-[#FFF6E8] border border-[#F0DFC4] rounded-xl p-4 text-[#1E2A44] text-sm placeholder-gray-500 focus:outline-hidden focus:border-brand-500 resize-y" />
-                      <p className="text-[11px] text-gray-500 mt-1.5">Blank line starts a new paragraph. Lines starting with “- ” become bullets, “1.” numbered steps, “&gt;” quotes.</p>
+                      <p className="text-xs text-gray-500 mt-1.5">Blank line starts a new paragraph. Lines starting with “- ” become bullets, “1.” numbered steps, “&gt;” quotes.</p>
                       {textValue.trim() && (
                         <div className="mt-3 p-3 rounded-xl border border-[#F0DFC4] bg-[#FFF6E8]">
-                          <p className="text-[11px] text-gray-400 mb-2">Preview:</p>
+                          <p className="text-xs text-gray-400 mb-2">Preview:</p>
                           <FormattedText text={textValue} />
                         </div>
                       )}
@@ -367,7 +367,7 @@ const AdminAnswersPage = () => {
                       ) : (
                         <div className="space-y-3">
                           <div className="p-3 rounded-xl border border-[#F0DFC4] bg-[#FFF6E8]">
-                            <p className="text-[11px] text-gray-400 mb-2">Preview before saving:</p>
+                            <p className="text-xs text-gray-400 mb-2">Preview before saving:</p>
                             {tab === 'image' ? (
                               <img src={previewUrl} alt="Upload preview" className="max-h-56 rounded-lg border border-[#F0DFC4]" />
                             ) : (
@@ -390,7 +390,7 @@ const AdminAnswersPage = () => {
                     <button onClick={closeEditor} className="btn btn-secondary"><X size={16} aria-hidden="true"/> Close</button>
                   </div>
                   {hasExisting && (
-                    <p className="text-[11px] text-amber-300/80 flex items-center gap-1.5">
+                    <p className="text-xs text-amber-300/80 flex items-center gap-1.5">
                       <ArrowPathIcon className="h-3.5 w-3.5" /> Saving replaces the current answer (the previous file is removed).
                     </p>
                   )}

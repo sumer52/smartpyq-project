@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Seed the three legacy Computer Science demo papers (kept, labelled).
 
-These are demo/sample papers, not real Osmania University papers: title,
+These are demo/model papers, not real Osmania University papers: title,
 description and PDF content all carry the demo label. The all-subjects
 demo catalog lives in seed_demo_catalog.py (opt-in, dry-run by default).
 
-Pattern followed by these sample papers:
+Pattern followed by these model papers:
 
 Pattern (Osmania University, all streams; may vary by subject/regulation):
     PART A — 8 short questions given, answer any 5 × 4 marks = 20 marks
@@ -59,7 +59,7 @@ from app.services.exam_pattern import (
 )
 
 PART_A_COUNT, PART_A_MARKS = PART_A_GIVEN, PART_A_MARKS_EACH
-# Sample questions stored per paper: 8 Part A + 6 Part B; the remaining
+# Model questions stored per paper: 8 Part A + 6 Part B; the remaining
 # 4 Part B slots are labelled unit/type placeholders in the PDF.
 PART_B_SAMPLE_QUESTIONS = 6
 PART_B_COUNT, PART_B_MARKS = PART_B_GIVEN, PART_B_MARKS_EACH
@@ -133,7 +133,7 @@ PART_B_HEADER = f"PART B - Long Answer. Answer {PART_B_ANSWER} of {PART_B_GIVEN}
 
 
 def _demo_title(year: int) -> str:
-    # Normal subject-paper title; small "Sample" tag + demo_notice label it.
+    # Normal subject-paper title; small "Model" tag + demo_notice label it.
     return (
         f"{SUBJECT} (B.Sc {SPECIALIZATION}, Semester V, {YEAR_LABELS[year]})"
     )
@@ -141,8 +141,8 @@ def _demo_title(year: int) -> str:
 
 def _demo_description(year: int) -> str:
     return (
-        "Sample paper — not a real Osmania University paper. "
-        f"Sample {SUBJECT} questions in the Osmania University pattern "
+        "Model paper — not a real Osmania University paper. "
+        f"Model {SUBJECT} questions in the Osmania University pattern "
         f"({YEAR_LABELS[year]} slot): Part A answer any 5 of 8 "
         "(4 marks each, 20 marks), Part B answer 5 of 10 "
         "(12 marks each, 60 marks), total 80 marks. The exact pattern "
@@ -162,7 +162,7 @@ def _write_pdf(path: str, year: int) -> None:
     y += 18
     page.insert_text((60, y), f"Subject: {SUBJECT} ({YEAR_LABELS[year]})   Max. Marks: {MAX_MARKS}", fontsize=12, fontname="helv")
     y += 18
-    page.insert_text((60, y), "Sample paper - not a real Osmania University paper.", fontsize=9.5, fontname="hebo")
+    page.insert_text((60, y), "Model paper - not a real Osmania University paper.", fontsize=9.5, fontname="hebo")
     y += 16
     page.insert_text((60, y), "Note: the exact structure may vary by subject and regulation.", fontsize=10, fontname="helv")
     y += 24
@@ -200,8 +200,8 @@ def _write_pdf(path: str, year: int) -> None:
     page.insert_text((60, y + 8), f"Total: {MAX_MARKS} marks.", fontsize=11, fontname="hebo")
     doc.set_metadata({
         "title": _demo_title(year),
-        "subject": "Sample paper - not a real Osmania University paper.",
-        "keywords": "sample paper, not a real paper, Osmania University pattern",
+        "subject": "Model paper - not a real Osmania University paper.",
+        "keywords": "model paper, not a real paper, Osmania University pattern",
     })
     doc.save(path)
 

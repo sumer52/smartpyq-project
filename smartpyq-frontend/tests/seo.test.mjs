@@ -26,7 +26,7 @@ test('every main route has its own title, description and canonical path', () =>
   assert.equal(titles.size, routes.length, 'titles must be unique per route');
 });
 
-test('library subject/semester landing meta names the scope and labels samples', () => {
+test('library subject/semester landing meta names the scope and labels model papers', () => {
   const meta = routeMetaFor('/pyq', '?stream=bsc&specialization=MSCS&semester=sem3&subject=Computer%20Science');
   assert.match(meta.title, /Computer Science/);
   assert.match(meta.title, /B\.Sc/);
@@ -47,7 +47,7 @@ test('search-result and private routes are noindex with a clean canonical', () =
   assert.equal(routeMetaFor('/paper/12'), null);
 });
 
-test('sitemap lists real papers and real scopes only, never sample papers', () => {
+test('sitemap lists real papers and real scopes only, never model papers', () => {
   const papers = [
     { id: 9, is_demo: false, stream: 'B.Sc', semester: 'sem5', subject: 'Mathematics', created_at: '2026-01-01' },
     { id: 100, is_demo: true, stream: 'B.Com', semester: 'sem1', subject: 'Accounting - I' },
@@ -85,7 +85,7 @@ test('index.html structured data is truthful and twitter meta uses name=', async
   const types = data['@graph'].map((node) => node['@type']);
   assert.deepEqual(types.sort(), ['Organization', 'WebSite']);
   assert.ok(!/aggregateRating|reviewCount|ratingValue/.test(ld[1]), 'no fake ratings/reviews');
-  assert.match(html, /sample papers are labelled separately/i);
+  assert.match(html, /model papers are labelled separately/i);
 });
 
 test('sample paper pages are noindex and carry the contribute CTA', async () => {
@@ -109,6 +109,6 @@ test('home and library show the sample-only contribute CTA', async () => {
   const home = await readFile(new URL('../src/pages/HomePage.jsx', import.meta.url), 'utf8');
   assert.match(home, /Have a real paper\? Upload it/);
   const library = await readFile(new URL('../src/components/PYQNavigator.jsx', import.meta.url), 'utf8');
-  assert.match(library, /Sample only here — no real papers yet/);
+  assert.match(library, /Model only here — no real papers yet/);
   assert.match(library, /Have a real paper\? Upload it/);
 });

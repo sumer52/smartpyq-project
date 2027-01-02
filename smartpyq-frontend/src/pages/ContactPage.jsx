@@ -149,6 +149,7 @@ const ContactPage = () => {
                       type="text"
                       id="name"
                       name="name"
+                      autoComplete="name"
                       value={formData.name}
                       onChange={handleInputChange}
                       required
@@ -164,6 +165,8 @@ const ContactPage = () => {
                       type="email"
                       id="email"
                       name="email"
+                      autoComplete="email"
+                      inputMode="email"
                       value={formData.email}
                       onChange={handleInputChange}
                       required

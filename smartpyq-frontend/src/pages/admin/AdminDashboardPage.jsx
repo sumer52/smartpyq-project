@@ -25,7 +25,7 @@ const STATUS_BADGES = {
 
 const StatusBadge = ({ status }) => {
   const s = STATUS_BADGES[String(status || '').toUpperCase()] || { label: String(status || '?').toUpperCase(), cls: 'bg-[#FFF6E8] text-gray-300 border-[#F0DFC4]' };
-  return <span className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold tracking-wide ${s.cls}`}>{s.label}</span>;
+  return <span className={`rounded-full border px-2 py-0.5 text-xs font-semibold tracking-wide ${s.cls}`}>{s.label}</span>;
 };
 
 const AdminDashboardPage = () => {
@@ -220,7 +220,7 @@ const AdminDashboardPage = () => {
 
   const statCards = useMemo(() => stats ? [
     { label: 'Published real PYQs', value: stats.approved_real_papers ?? stats.approved_papers, icon: GlobeAltIcon, tone: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20' },
-    { label: 'Sample papers (labelled)', value: stats.demo_papers ?? 0, icon: GlobeAltIcon, tone: 'text-amber-400 bg-amber-500/10 border-amber-500/20' },
+    { label: 'Model papers (labelled)', value: stats.demo_papers ?? 0, icon: GlobeAltIcon, tone: 'text-amber-400 bg-amber-500/10 border-amber-500/20' },
     { label: 'Drafts', value: stats.draft_papers, icon: PencilSquareIcon, tone: 'text-amber-400 bg-amber-500/10 border-amber-500/20' },
     { label: 'Unpublished', value: stats.unpublished_papers, icon: ArchiveBoxIcon, tone: 'text-slate-400 bg-slate-500/10 border-slate-500/20' },
     { label: 'Uploaded PDFs', value: stats.total_papers, icon: DocumentTextIcon, tone: 'text-brand-400 bg-brand-500/10 border-brand-500/20' },
@@ -380,7 +380,7 @@ const AdminDashboardPage = () => {
                       <td className="px-3 py-3 text-gray-300 hidden md:table-cell">{p.stream || '—'} · {p.semester || '—'}</td>
                       <td className="px-3 py-3 text-gray-300">{p.subject}</td>
                       <td className="px-3 py-3 text-gray-300 hidden lg:table-cell">{p.year}</td>
-                      <td className="px-3 py-3"><span className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-semibold bg-yellow-500/15 text-yellow-300 border-yellow-500/30">🟠 Pending</span></td>
+                      <td className="px-3 py-3"><span className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-semibold bg-yellow-500/15 text-yellow-300 border-yellow-500/30">🟠 Pending</span></td>
                       <td className="px-5 py-3 text-right">
                         <button onClick={event => openReview(p, event.currentTarget)} disabled={busyId === p.id}
                           className="inline-flex items-center gap-1 rounded-lg bg-brand-500/15 border border-brand-500/30 px-2.5 py-1.5 text-xs text-brand-300 hover:bg-brand-500/25 disabled:opacity-50">

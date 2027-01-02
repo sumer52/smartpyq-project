@@ -513,7 +513,7 @@ Question: ${raw.slice(0, 3400)}`
                           </div>
                           {/* Answer actions */}
                           {message.type === 'bot' && !message.streaming && message.content && (
-                            <div className={`flex items-center gap-3 mt-1 text-[11px] text-gray-300 ${index === lastBotIndex ? '' : 'opacity-80'}`}>
+                            <div className={`flex items-center gap-3 mt-1 text-xs text-gray-300 ${index === lastBotIndex ? '' : 'opacity-80'}`}>
                               {message.isError ? (
                                 <button
                                   type="button"
@@ -657,13 +657,13 @@ Question: ${raw.slice(0, 3400)}`
                         <DocumentTextIcon className="h-3.5 w-3.5" aria-hidden="true" /> PYQ mode {pyqMode ? 'ON' : ''}
                       </button>
                       {pyqMode && (
-                        <span className="text-[11px] text-gray-300">
+                        <span className="text-xs text-gray-300">
                           Paste a question — you&apos;ll get topic, concept, full solution &amp; exam tips
                         </span>
                       )}
 
                     </div>
-                    <p className="mt-2 text-[11px] text-gray-400 text-center">
+                    <p className="mt-2 text-xs text-gray-400 text-center">
                       Answers are AI-generated — verify important information. Enter to send, Shift+Enter for a new line.
                     </p>
                   </div>

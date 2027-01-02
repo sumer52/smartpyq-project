@@ -6,11 +6,11 @@ product's year range (pyqData pyqYears 2019-2027 -> 2023-2027), clearly
 labelled demo.
 
 Honesty rules enforced here:
-- Titles read like normal subject papers; labelling is one small "Sample"
+- Titles read like normal subject papers; labelling is one small "Model"
   tag in the UI plus one small sample notice in the description/PDF
   (user 2027-01-01 asked to drop repeated big "Demo paper" mentions).
   API is_demo/demo_notice and internal demo tags remain, counts stay split
-  real/sample, and sample papers are never presented as authentic PYQs.
+  real/sample, and model papers are never presented as authentic PYQs.
 - Content follows the Osmania University pattern for ALL streams
   (app/services/exam_pattern.py): Part A 8 given / answer any 5 x 4 = 20,
   Part B 10 given / answer 5 x 12 = 60, total answer 10 / 80 marks, with
@@ -73,7 +73,7 @@ class DemoSlot:
 
     @property
     def title(self) -> str:
-        # Normal subject-paper title; the small "Sample" tag in the UI
+        # Normal subject-paper title; the small "Model" tag in the UI
         # (and demo_notice in the API) carries the honesty label.
         return (
             f"{self.subject} ({self.stream} {self.specialization}, "
@@ -156,7 +156,7 @@ def taxonomy_counts(years=DEMO_YEARS) -> dict:
 
 
 def build_demo_pdf_bytes(slot: DemoSlot) -> bytes:
-    """Sample-pattern PDF generated on download (OU pattern, all streams).
+    """Model-pattern PDF generated on download (OU pattern, all streams).
 
     Header + instructions + Part A/B placeholder slots, with one small
     sample notice near the top instead of repeated big demo banners.
@@ -197,7 +197,7 @@ def build_demo_pdf_bytes(slot: DemoSlot) -> bytes:
         {
             "title": slot.title,
             "subject": DEMO_NOTICE,
-            "keywords": "sample paper, not a real paper, Osmania University pattern",
+            "keywords": "model paper, not a real paper, Osmania University pattern",
         }
     )
     return doc.tobytes()

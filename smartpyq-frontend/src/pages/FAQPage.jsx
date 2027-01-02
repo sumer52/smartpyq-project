@@ -85,7 +85,7 @@ const FAQPage = () => {
       id: 13,
       category: 'general',
       question: 'Which universities and courses are supported?',
-      answer: 'SmartPYQ focuses on Osmania University undergraduate papers. Coverage is still growing. Every stream, subject and year slot has a sample paper (small “Sample” tag) so you can browse the library, but a slot marked “Sample only — no real papers yet” has no real paper yet. Sample papers follow the Osmania University pattern for all streams — Part A: answer any 5 of 8 short questions (4 marks each, 20 marks); Part B: answer 5 of 10 long questions (12 marks each, 60 marks); total 80 marks, though the exact structure may vary by subject and regulation. They are not real Osmania University papers, contain placeholder question slots instead of real exam questions, and are never counted as real papers or used as repeated-question evidence.'
+      answer: 'SmartPYQ focuses on Osmania University undergraduate papers. Coverage is still growing. Every stream, subject and year slot has a model paper (small “Model” tag) so you can browse the library, but a slot marked “Model only — no real papers yet” has no real paper yet. Model papers follow the Osmania University pattern for all streams — Part A: answer any 5 of 8 short questions (4 marks each, 20 marks); Part B: answer 5 of 10 long questions (12 marks each, 60 marks); total 80 marks, though the exact structure may vary by subject and regulation. They are not real Osmania University papers, contain placeholder question slots instead of real exam questions, and are never counted as real papers or used as repeated-question evidence.'
     },
     {
       id: 14,

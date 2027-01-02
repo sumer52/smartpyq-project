@@ -44,9 +44,9 @@ test('count labels never count demo as real', () => {
   assert.equal(paperCountLabel({ paper_count: 0, real_paper_count: 0, demo_paper_count: 0 }),
     'Browse subjects');
   assert.equal(paperCountLabel({ paper_count: 5, real_paper_count: 0, demo_paper_count: 5 }),
-    '5 sample papers');
+    '5 model papers');
   assert.equal(paperCountLabel({ paper_count: 7, real_paper_count: 2, demo_paper_count: 5 }),
-    '2 real · 5 sample');
+    '2 real · 5 model');
   assert.equal(paperCountLabel({ paper_count: 1, real_paper_count: 1, demo_paper_count: 0 }),
     '1 real paper');
   // Older backend without the split: plain total, no invented breakdown.
@@ -74,7 +74,7 @@ test('catalog merge carries the real/demo split at every level', () => {
   assert.equal(bca.demo_paper_count, 5);
   const subject = bca.specializations.find((sp) => sp.name === 'General').semesters[0].subjects
     .find((s) => s.name === 'Mathematics');
-  assert.equal(paperCountLabel(subject), '1 real · 5 sample');
+  assert.equal(paperCountLabel(subject), '1 real · 5 model');
   // A stream absent from the live catalog stays honestly empty.
   const bba = tree.find((s) => s.name === 'BBA');
   assert.equal(bba.paper_count, 0);
@@ -93,7 +93,7 @@ test('year counts split real and demo', () => {
 });
 
 test('sample notice is small and pattern is OU 80 marks for all streams', () => {
-  assert.equal(DEMO_NOTICE, 'Sample paper — not a real Osmania University paper.');
+  assert.equal(DEMO_NOTICE, 'Model paper — not a real Osmania University paper.');
   assert.match(SAMPLE_PATTERN, /answer any 5 of 8 \(4 marks each, 20 marks\)/);
   assert.match(SAMPLE_PATTERN, /answer 5 of 10 \(12 marks each, 60 marks\)/);
   assert.match(SAMPLE_PATTERN, /Total 80 marks/);

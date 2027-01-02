@@ -72,7 +72,7 @@ function CodeBlock({ code, lang }) {
   return (
     <div className="my-2 rounded-lg border border-[#F0DFC4] overflow-hidden bg-black/40">
       <div className="flex items-center justify-between px-3 py-1.5 bg-[#FFF6E8] border-b border-[#F0DFC4]">
-        <span className="text-[11px] uppercase tracking-wider text-gray-400">{lang || 'code'}</span>
+        <span className="text-xs uppercase tracking-wider text-gray-400">{lang || 'code'}</span>
         <button
           type="button"
           onClick={onCopy}

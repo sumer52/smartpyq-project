@@ -162,7 +162,7 @@ function structuredMarkdown(structured) {
     if (component.type === 'warning' && component.markdown) lines.push(`> ${component.markdown}`);
     if (component.type === 'predicted_paper') lines.push(predictedPaperMarkdown(component));
     if (component.type === 'pdf_preview') {
-      lines.push(`- Paper: ${component.title}${component.is_demo ? ' (Sample)' : ''}`
+      lines.push(`- Paper: ${component.title}${component.is_demo ? ' (Model)' : ''}`
         + `${component.year ? ` · ${component.year}` : ''} — /paper/${component.paper_id}`);
       if (component.is_demo && component.notice) lines.push(`  ${component.notice}`);
     }
@@ -191,7 +191,7 @@ export function predictedPaperMarkdown(component) {
 
 export function conversationMarkdown(conversation) {
   const title = conversation?.title || 'SmartPYQ AI chat';
-  const lines = [`# ${title}`, '', '_Exported from SmartPYQ AI. Sample papers stay labelled Sample; predicted papers are practice predictions, not real papers._'];
+  const lines = [`# ${title}`, '', '_Exported from SmartPYQ AI. Model papers stay labelled Model; predicted papers are practice predictions, not real papers._'];
   for (const message of conversation?.messages || []) {
     if (message.id === 1) continue;
     lines.push('', message.type === 'user' ? '## You' : '## SmartPYQ AI', '', message.content || '');
