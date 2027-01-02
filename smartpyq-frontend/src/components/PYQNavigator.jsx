@@ -409,7 +409,7 @@ const PYQNavigator = () => {
                 {s.specializations.length} regulation{s.specializations.length === 1 ? '' : 's'}
                 {s.paper_count > 0
                   ? ` · ${paperCountLabel(s)}`
-                  : catalogLoading ? '' : ' · Coming soon — no papers yet'}
+                  : ''}
               </p>
             </motion.button>
           );
@@ -432,7 +432,7 @@ const PYQNavigator = () => {
             <GraduationCap className="w-8 h-8 text-white" />
           </div>
           <h3 className="text-xl font-bold text-white mb-2">{specName(spec.name)}</h3>
-          <p className="text-gray-400 text-sm">{!catalogLoading && !catalogError && !spec.paper_count ? 'Coming soon — no papers yet' : paperCountLabel(spec)}</p>
+          <p className="text-gray-400 text-sm">{!catalogLoading && !catalogError && !spec.paper_count ? `${spec.semesters?.length || 0} semester${spec.semesters?.length === 1 ? '' : 's'}` : paperCountLabel(spec)}</p>
         </motion.button>
       ))}
     </motion.div>
@@ -452,7 +452,7 @@ const PYQNavigator = () => {
           </div>
           <h3 className="text-xl font-bold text-white mb-1">{prettySemester(sem.name)}</h3>
           <p className="text-gray-400 text-xs">
-            {catalogLoading || catalogError ? 'Browse semester' : sem.paper_count ? paperCountLabel(sem, { empty: 'Coming soon' }) : 'Coming soon'}
+            {catalogLoading || catalogError ? 'Browse semester' : sem.paper_count ? paperCountLabel(sem, { empty: 'Browse subjects' }) : 'Browse subjects'}
           </p>
         </motion.button>
       ))}
