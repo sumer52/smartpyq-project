@@ -35,7 +35,7 @@ test('AI paper metadata styling does not reduce the sample badge contrast', () =
   assert.doesNotMatch(read('src/index.css'), /\.ai-available__papers span\s*\{/);
 });
 
-test('graphite notebook uses a stable shared canvas and responsive edge texture', () => {
+test('smoked walnut uses a stable shared canvas and responsive edge texture', () => {
   const css = read('src/index.css');
   const app = read('src/App.jsx');
   assert.match(app, /<div className="study-atmosphere" aria-hidden="true" \/>/);
@@ -43,5 +43,7 @@ test('graphite notebook uses a stable shared canvas and responsive edge texture'
   assert.match(css, /\.study-atmosphere \{[\s\S]*?position: fixed;[\s\S]*?pointer-events: none;[\s\S]*?background-image: linear-gradient/);
   assert.match(css, /\.study-atmosphere::before \{[\s\S]*?background-size: 24px 24px;[\s\S]*?mask-image:/);
   assert.match(css, /@media \(max-width: 767px\), \(prefers-reduced-motion: reduce\) \{[\s\S]*?\.study-atmosphere::before \{ display: none; \}/);
+  assert.match(css, /background-color: #292521;/);
+  assert.match(css, /linear-gradient\(118deg, #3A3029 0%, #302824 30%, #252322 65%, #302923 100%\)/);
   assert.doesNotMatch(css, /study-atmosphere-settle/);
 });
