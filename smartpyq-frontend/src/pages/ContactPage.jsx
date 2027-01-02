@@ -1,12 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import api from '../lib/api';
-import {
-  EnvelopeIcon,
-  ClockIcon,
-  MapPinIcon,
-  ChatBubbleLeftRightIcon,
-} from '@heroicons/react/24/outline';
+import { Mail as EnvelopeIcon, Clock as ClockIcon, MapPin as MapPinIcon, MessagesSquare as ChatBubbleLeftRightIcon } from 'lucide-react';
 const ContactPage = () => {
   const [formData, setFormData] = useState({
     name: '',
@@ -123,7 +118,7 @@ const ContactPage = () => {
                   {...(isLink ? { href: method.action } : {})}
                   className="card-nav p-6"
                 >
-                  <div className="w-12 h-12 bg-linear-to-r from-brand-500 to-accent-500 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
+                  <div className="w-12 h-12 bg-[#343434] rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
                     <IconComponent className="w-6 h-6 text-white" />
                   </div>
                   <h3 className="text-lg font-semibold text-white mb-2">{method.title}</h3>

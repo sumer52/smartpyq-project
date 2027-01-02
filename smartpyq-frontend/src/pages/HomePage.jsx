@@ -151,7 +151,6 @@ export default function HomePage() {
     <section className="study-hero" aria-labelledby="home-title">
       <div className="study-wrap study-hero__grid">
         <div className="study-hero__copy">
-          <p className="study-eyebrow"><BookOpen size={17} aria-hidden="true"/> Osmania University exam preparation</p>
           <h1 id="home-title">Osmania University previous-year papers</h1>
           <p className="study-description">Browse papers, search questions, and see which questions repeat.</p>
           <div className="study-main-actions">
@@ -159,12 +158,9 @@ export default function HomePage() {
             <Link to="/repeated-questions" viewTransition className="study-link"><Layers size={18} aria-hidden="true"/> Repeated questions</Link>
           </div>
           <form onSubmit={search} className="study-search" role="search" aria-label="Search papers and questions">
-            <Search size={21} aria-hidden="true"/><input type="search" name="q" autoComplete="off" value={query} onChange={e => setQuery(e.target.value)} aria-label="Search papers and questions" placeholder="Subject, topic or year" maxLength={200}/>
+            <Search size={21} aria-hidden="true"/><input type="search" name="q" autoComplete="off" value={query} onChange={e => setQuery(e.target.value)} aria-label="Search papers and questions" placeholder="Subject, topic or year…" maxLength={200}/>
             <button type="submit" className="study-primary">Search <ArrowRight size={17} aria-hidden="true"/></button>
           </form>
-          <div className="study-hero__actions">
-            <Link to="/search" viewTransition className="study-link"><Search size={18} aria-hidden="true"/> Search questions <ArrowRight size={15} aria-hidden="true"/></Link>
-          </div>
           <div className="study-status" role="status" aria-live="polite">
             {status === 'loading' && <span>Checking paper availability…</span>}
             {status === 'ready' && <><CheckCircle size={17} className="text-success" aria-hidden="true"/>{realPapers == null
@@ -188,13 +184,13 @@ export default function HomePage() {
           })}</div>
         </section>
         <aside className="study-desk" aria-labelledby="desk-title" ref={startRef}>
-          <div className="study-desk__top"><div className="study-desk__mark"><img src="/smartpyq-mark.svg" width="40" height="40" alt=""/></div><div><h2 id="desk-title">Your study desk</h2><p>Select your academic details once.</p></div></div>
+          <div className="study-desk__top"><div className="study-desk__mark"><img src="/smartpyq-mark.svg" width="40" height="40" alt=""/></div><div><h2 id="desk-title">Your study desk</h2><p>Choose your course, semester and subject.</p></div></div>
           <AcademicPicker streams={streams} resolved={resolved} update={changeAcademic} showCounts={ready}/>
           <div className="study-selection-status" role="status">{label ? <><span>{ready ? selectedCount ? paperCountLabel(selectedNode) + ' for your selection' : 'No papers for this selection yet' : 'Availability not confirmed'}</span><button type="button" onClick={() => { scopeRequest.current?.abort(); clear(); setBusy(''); setNotice(''); }}>Clear selection</button></> : <span>Your selection is remembered in this browser.</span>}</div>
           {notice && <p className="study-guide-notice" role="alert">{notice}</p>}
           {ready && resolved.subject && (selectedNode?.real_paper_count ?? selectedCount) === 1 && <p className="study-evidence">One real paper is enough for review, not enough to establish repetition across years.</p>}
-          <div className="study-desk__paper" aria-busy={Boolean(busy)}>{tools.map(({ Icon, name, desc, mode }) => <button key={mode} type="button" onClick={() => start(mode)} disabled={Boolean(busy)} className={'study-desk__row' + (mode === 'plan' ? ' study-desk__row--primary' : '')}><Icon size={21} aria-hidden="true"/><div><strong>{busy === mode ? 'Finding approved papers…' : name}</strong><span>{desc}</span></div><ArrowRight size={17} aria-hidden="true"/></button>)}</div>
-          <div className="study-desk__footer"><Link to="/repeated-questions" viewTransition><Layers size={16} aria-hidden="true"/> Repeated Questions</Link><Link to="/ai" viewTransition><Bot size={17} aria-hidden="true"/> Open AI assistant</Link></div>
+          <div className="study-desk__paper" aria-busy={Boolean(busy)}>{tools.map(({ Icon, name, desc, mode }) => <button key={mode} data-study-tool={mode} type="button" onClick={() => start(mode)} disabled={Boolean(busy)} className={'study-desk__row' + (mode === 'plan' ? ' study-desk__row--primary' : '')}><Icon size={21} aria-hidden="true"/><div><strong>{busy === mode ? 'Finding approved papers…' : name}</strong><span>{desc}</span></div><ArrowRight size={17} aria-hidden="true"/></button>)}</div>
+          <div className="study-desk__footer"><Link to="/repeated-questions" viewTransition><Layers size={16} aria-hidden="true"/> Repeated questions</Link><Link to="/ai" viewTransition><Bot size={17} aria-hidden="true"/> Open AI assistant</Link></div>
         </aside>
       </div>
     </section>

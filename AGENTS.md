@@ -18,7 +18,7 @@ update when a rule or landmine changes.
 
 ## Design decisions (user-set, do not re-litigate)
 
-- Dark theme `#15121B` stays. One font everywhere: IBM Plex Sans Variable.
+- Copper & Brass matte neutral dark theme `#151515`; copper actions `#C18B6B`, champagne selected navigation `#B9AA91`, brass academic icons `#C6A35F`. Lucide icons, matte surfaces, no decorative glow. Mineral graphite canvas: neutral gray (#2B2B2B) without brown, blue or purple undertones and very faint edge-only dot ruling on desktop; solid quiet reading surfaces, mobile texture disabled. One font everywhere: IBM Plex Sans Variable.
 - Practice section removed (`/practice` redirects to `/pyq`). First-visit
   intro: ~1s, first visit only, reduced-motion skips it.
 

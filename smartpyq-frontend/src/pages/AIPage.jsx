@@ -679,20 +679,20 @@ const AIPage = () => {
               {(subjectsWithPapers.length > 0 || recentPapers.length > 0) && (
                 <div className="ai-available">
                   {subjectsWithPapers.length > 0 && (
-                    <p className="ai-available__subjects">
-                      Papers available for{' '}
-                      {subjectsWithPapers.map((subject, i) => (
-                        <span key={subject}>{i > 0 && ', '}<Link to={`/search?q=${encodeURIComponent(subject)}`}>{subject}</Link></span>
-                      ))}
-                      .
-                    </p>
+                    <div className="ai-subject-discovery">
+                      <p className="ai-available__subjects">Explore subjects with papers</p>
+                      <div className="ai-subject-links">
+                        {subjectsWithPapers.slice(0, 6).map(subject => <Link key={subject} to={`/search?q=${encodeURIComponent(subject)}`}>{subject}</Link>)}
+                      </div>
+                      {subjectsWithPapers.length > 6 && <details className="ai-subject-more"><summary>Show all {subjectsWithPapers.length} subjects</summary><div className="ai-subject-links">{subjectsWithPapers.slice(6).map(subject => <Link key={subject} to={`/search?q=${encodeURIComponent(subject)}`}>{subject}</Link>)}</div></details>}
+                    </div>
                   )}
                   {recentPapers.length > 0 && (
                     <ul className="ai-available__papers">
                       {recentPapers.map((paper) => (
                         <li key={paper.id}>
                           <Link to={`/paper/${paper.id}`}>{paper.title}</Link> <DemoBadge paper={paper} />
-                          <span>{[paper.subject, paper.year].filter(Boolean).join(' · ')}</span>
+                          <span className="ai-paper-meta">{[paper.subject, paper.year].filter(Boolean).join(' · ')}</span>
                         </li>
                       ))}
                     </ul>

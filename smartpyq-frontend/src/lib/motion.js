@@ -14,8 +14,8 @@ export const EASE_OUT = [0.16, 1, 0.3, 1];
  *  Duration tokens (seconds) — use these, never ad-hoc numbers.
  *  ------------------------------------------------------------------ */
 export const D = {
-  fast: 0.2,     // micro-interactions: presses, icon nudges
-  normal: 0.35,  // hovers, dropdowns, small reveals
+  fast: 0.15,     // micro-interactions: presses, icon nudges
+  normal: 0.2,  // hovers, dropdowns, small reveals
   reveal: 0.55,  // section/heading entrances
   hero: 0.9,     // hero headline sequence
 };
@@ -28,7 +28,7 @@ export const stagger = (delay = 0.06) => ({
 
 /** Primary card/list-item entrance: fade + small rise */
 export const cardUp = {
-  hidden: { opacity: 0, y: 16 },
+  hidden: { opacity: 0, y: 6 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: EASE } },
 };
 
@@ -46,9 +46,9 @@ export const spring = { type: 'spring', stiffness: 350, damping: 30 };
 
 /** Page-level enter/exit (matches App.jsx route transitions) */
 export const pageIn = {
-  initial: { opacity: 0, y: 20 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.3, ease: EASE } },
-  exit: { opacity: 0, y: -20, transition: { duration: 0.2, ease: EASE } },
+  initial: { opacity: 0, y: 6 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.2, ease: EASE } },
+  exit: { opacity: 0, y: -6, transition: { duration: 0.2, ease: EASE } },
 };
 
 /** Modal: backdrop fade + panel scale (use with AnimatePresence) */

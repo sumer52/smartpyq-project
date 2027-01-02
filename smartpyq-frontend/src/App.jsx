@@ -203,10 +203,7 @@ function AppLayout() {
         <SkipLink />
         {!isAdminLogin && <ScrollProgress />}
 
-        <div className="study-atmosphere" aria-hidden="true">
-          <div className="study-atmosphere__light" key={pathname} />
-          <div className="study-atmosphere__lines" />
-        </div>
+        <div className="study-atmosphere" aria-hidden="true" />
         {!isAdminLogin && <FuturisticHeader />}
         <ScrollToTop />
         <SessionExpiredBanner />

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ExclamationTriangleIcon, ArrowPathIcon, HomeIcon } from '@heroicons/react/24/outline';
+import { AlertTriangle as ExclamationTriangleIcon, RefreshCw as ArrowPathIcon, Home as HomeIcon } from 'lucide-react';
 
 /**
  * Catches render-time crashes in a single page so the rest of the shell

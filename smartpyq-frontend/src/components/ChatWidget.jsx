@@ -3,18 +3,8 @@ import { contextualPrompt } from '../lib/contextualPrompt';
 import { downloadStudyPdf, isPdfRequest, pdfAnswerPrompt } from '../lib/api';
 import React, { useState, useRef, useEffect, Suspense, lazy } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  XMarkIcon,
-  PaperAirplaneIcon,
-  SparklesIcon,
-  ArrowPathIcon,
-  MinusIcon,
-  StopIcon,
-  ClipboardDocumentIcon,
-  DocumentTextIcon,
-  ExclamationTriangleIcon,
-} from '@heroicons/react/24/outline';
-import { ChatBubbleLeftRightIcon as ChatBubbleLeftRightIconSolid } from '@heroicons/react/24/solid';
+import { X as XMarkIcon, Send as PaperAirplaneIcon, Sparkles as SparklesIcon, RefreshCw as ArrowPathIcon, Minus as MinusIcon, Square as StopIcon, Clipboard as ClipboardDocumentIcon, FileText as DocumentTextIcon, AlertTriangle as ExclamationTriangleIcon } from 'lucide-react';
+import { MessagesSquare as ChatBubbleLeftRightIconSolid } from 'lucide-react';
 import { BACKEND_URL } from '../lib/backendUrl';
 import { useReducedMotionSafe } from '../lib/motion';
 import { getChatOpen, requestChatToggle, setChatOpen, subscribeChatOpen } from '../lib/chatLauncher';
@@ -388,7 +378,7 @@ Question: ${raw.slice(0, 3400)}`
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            className="mb-4 bg-[#221E28] rounded-2xl shadow-2xl border border-white/15 overflow-hidden flex flex-col"
+            className="mb-4 bg-[#272727] rounded-2xl shadow-2xl border border-white/15 overflow-hidden flex flex-col"
             role="dialog"
             aria-label="Ask SmartPYQ assistant"
             initial={reduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.8, y: 20 }}
@@ -403,7 +393,7 @@ Question: ${raw.slice(0, 3400)}`
             }}
           >
             {/* Header */}
-            <div className="bg-linear-to-r from-brand-600 to-brand-700 px-4 py-3 flex items-center justify-between shrink-0">
+            <div className="bg-surface-container px-4 py-3 flex items-center justify-between shrink-0">
               <div className="flex items-center">
                 <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center mr-3">
                   <SparklesIcon className="h-5 w-5 text-white" aria-hidden="true" />
@@ -607,7 +597,7 @@ Question: ${raw.slice(0, 3400)}`
                   </div>
 
                   {/* Composer */}
-                  <div className="shrink-0 p-3 bg-[#221E28] border-t border-white/10">
+                  <div className="shrink-0 p-3 bg-[#272727] border-t border-white/10">
                     <StudyTools mode={studyMode} disabled={isLoading} onChange={(mode) => {
                       setStudyMode(mode);
                       setPyqMode(false);

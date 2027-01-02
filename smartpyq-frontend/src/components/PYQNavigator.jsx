@@ -399,8 +399,8 @@ const PYQNavigator = () => {
               className="card-nav p-8 text-center disabled:cursor-not-allowed disabled:opacity-55"
               onClick={() => setParam({ stream: s.name }, { clearDeeper: true })}
             >
-              <div className="w-16 h-16 bg-linear-to-r from-brand-500 to-accent-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                <StreamIcon className="w-8 h-8 text-white" />
+              <div className="w-16 h-16 bg-academic/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                <StreamIcon className="w-8 h-8 text-academic" />
               </div>
               <h3 className="text-2xl font-bold text-white mb-2">{displayName(s.name)}</h3>
               <p className="text-gray-400 text-sm">
@@ -427,8 +427,8 @@ const PYQNavigator = () => {
           className="card-nav p-8 text-center disabled:cursor-not-allowed disabled:opacity-55"
           onClick={() => setParam({ specialization: spec.name }, { clearDeeper: true })}
         >
-          <div className="w-16 h-16 bg-linear-to-r from-brand-500 to-accent-600 rounded-full flex items-center justify-center mx-auto mb-4">
-            <GraduationCap className="w-8 h-8 text-white" />
+          <div className="w-16 h-16 bg-academic/10 rounded-full flex items-center justify-center mx-auto mb-4">
+            <GraduationCap className="w-8 h-8 text-academic" />
           </div>
           <h3 className="text-xl font-bold text-white mb-2">{specName(spec.name)}</h3>
           <p className="text-gray-400 text-sm">{!catalogLoading && !catalogError && !spec.paper_count ? 'Coming soon — no papers yet' : paperCountLabel(spec)}</p>
@@ -447,8 +447,8 @@ const PYQNavigator = () => {
           className="card-nav p-6 text-center disabled:cursor-not-allowed disabled:opacity-55"
           onClick={() => setParam({ semester: sem.name }, { clearDeeper: true })}
         >
-          <div className="w-14 h-14 bg-linear-to-r from-green-500 to-accent-600 rounded-full flex items-center justify-center mx-auto mb-3">
-            <BookOpen className="w-7 h-7 text-white" />
+          <div className="w-14 h-14 bg-academic/10 rounded-full flex items-center justify-center mx-auto mb-3">
+            <BookOpen className="w-7 h-7 text-academic" />
           </div>
           <h3 className="text-xl font-bold text-white mb-1">{prettySemester(sem.name)}</h3>
           <p className="text-gray-400 text-xs">
@@ -497,8 +497,8 @@ const PYQNavigator = () => {
           className="card-nav p-6 flex items-center gap-4 text-left disabled:cursor-not-allowed disabled:opacity-55"
           onClick={() => setParam({ subject: sub.name }, { clearDeeper: true })}
         >
-          <div className="w-12 h-12 bg-linear-to-r from-accent-500 to-accent-600 rounded-full flex items-center justify-center shrink-0">
-            <FileText className="w-6 h-6 text-white" />
+          <div className="w-12 h-12 bg-academic/10 rounded-full flex items-center justify-center shrink-0">
+            <FileText className="w-6 h-6 text-academic" />
           </div>
           <div>
             <h3 className="text-lg font-bold text-white">{displayName(sub.name)}</h3>
@@ -537,13 +537,13 @@ const PYQNavigator = () => {
                   className={`card-nav p-2 text-center relative transition-colors ${isSelected ? 'ring-2 ring-brand-400 bg-brand-500/10' : ''}`}>
                   <label data-year-checkbox className="absolute top-0 right-0 z-10 cursor-pointer rounded-bl-lg bg-black/40 p-2 hover:bg-black/60 transition-colors">
                     <input type="checkbox" className="sr-only" checked={isSelected} onChange={() => toggleYearSelect(year)} aria-label={`Select ${year} for analysis`} />
-                    <span className={`inline-flex items-center justify-center w-7 h-7 rounded-md border-2 transition-colors ${isSelected ? 'bg-brand-500 border-brand-400 text-white' : 'border-white/40 bg-white/10 text-transparent hover:border-brand-300'}`}>
+                    <span className={`inline-flex items-center justify-center w-7 h-7 rounded-md border-2 transition-colors ${isSelected ? 'bg-brand-500 border-brand-400 text-[#151515]' : 'border-white/40 bg-white/10 text-transparent hover:border-brand-300'}`}>
                       <CheckSquare className="w-5 h-5" strokeWidth={3} />
                     </span>
                   </label>
                   <button type="button" aria-label={`Browse papers from ${year}`} onClick={() => setParam({year: String(year)})} className="w-full p-2 pt-8 rounded-lg focus-visible:outline-2 focus-visible:outline-brand-300">
-                  <div className="w-12 h-12 bg-linear-to-r from-orange-500 to-red-600 rounded-full flex items-center justify-center mx-auto mb-2">
-                    <Calendar className="w-6 h-6 text-white" />
+                  <div className="w-12 h-12 bg-academic/10 rounded-full flex items-center justify-center mx-auto mb-2">
+                    <Calendar className="w-6 h-6 text-academic" />
                   </div>
                   <h3 className="text-lg font-bold text-white">{year}</h3>
                   <p className="text-gray-400 text-xs mt-1">{paperCountLabel({ paper_count: count?.total ?? count, real_paper_count: count?.real, demo_paper_count: count?.demo })}</p>
@@ -586,7 +586,7 @@ const PYQNavigator = () => {
       : [displayName(stream?.name), specName(specialization?.name), prettySemester(semester?.name), yearParam].filter(Boolean).join(' / ');
     return (
       <motion.div className="space-y-6" variants={container} initial={false} animate="visible" exit="exit">
-        <motion.div variants={card} className="bg-linear-to-r from-brand-500 to-accent-600 rounded-2xl p-6 text-white">
+        <motion.div variants={card} className="bg-[#343434] rounded-2xl p-6 text-white">
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0">
               <h3 className="text-2xl font-bold truncate">{heading}</h3>
@@ -622,7 +622,7 @@ const PYQNavigator = () => {
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
             {papers.map((paper) => (
-              <SpotlightCard key={paper.id} className="group bg-white/5 border border-white/10 rounded-xl p-4" spotlightColor="rgba(210,187,255,0.1)">
+              <SpotlightCard key={paper.id} className="group bg-white/5 border border-white/10 rounded-xl p-4" spotlightColor="rgba(199,187,164,0.1)">
                 <motion.div variants={card}>
                   <h4 className="font-semibold mb-2 line-clamp-2">
                     <Link
@@ -669,7 +669,7 @@ const PYQNavigator = () => {
     <div className="min-h-screen py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-8">
-          <h1 className="text-4xl md:text-5xl font-bold text-brand-300 mb-4">Papers</h1>
+          <h1 className="text-4xl md:text-5xl font-bold text-[var(--text-primary)] mb-4">Papers</h1>
           <p className="text-xl text-gray-400 max-w-3xl mx-auto">
             Search every paper by subject, year, or course — or browse the library below
           </p>

@@ -1,9 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion } from 'framer-motion';
-import {
-  CheckCircleIcon, XCircleIcon, ClockIcon,
-  ExclamationTriangleIcon, EyeIcon, ArrowPathIcon, FunnelIcon, ShieldCheckIcon,
-} from '@heroicons/react/24/outline';
+import { CheckCircle as CheckCircleIcon, XCircle as XCircleIcon, Clock as ClockIcon, AlertTriangle as ExclamationTriangleIcon, Eye as EyeIcon, RefreshCw as ArrowPathIcon, Filter as FunnelIcon, ShieldCheck as ShieldCheckIcon } from 'lucide-react';
 import api, { getAnonUploadToken } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 import UploadStepper from '../components/UploadStepper';
