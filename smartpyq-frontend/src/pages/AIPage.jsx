@@ -692,7 +692,7 @@ const AIPage = () => {
                       {recentPapers.map((paper) => (
                         <li key={paper.id}>
                           <Link to={`/paper/${paper.id}`}>{paper.title}</Link> <DemoBadge paper={paper} />
-                          <span>{[paper.subject, paper.year].filter(Boolean).join(' · ')}</span>
+                          <span className="ai-paper-meta">{[paper.subject, paper.year].filter(Boolean).join(' · ')}</span>
                         </li>
                       ))}
                     </ul>

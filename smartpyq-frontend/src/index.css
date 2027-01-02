@@ -2406,7 +2406,7 @@ html { color-scheme: dark; }
 .ai-available__papers li { font-size: 14px; }
 .ai-available__papers a { color: var(--text-primary); font-weight: 600; text-decoration: none; }
 .ai-available__papers a:hover { color: var(--text-accent); text-decoration: underline; }
-.ai-available__papers span { color: var(--text-muted); margin-left: 6px; font-size: 12px; }
+.ai-available__papers .ai-paper-meta { color: var(--text-muted); margin-left: 6px; font-size: 12px; }
 
 /* Structured AI components (existing palette, layout only) */
 .structured-reply { display: grid; gap: 12px; margin-top: 10px; }

@@ -25,3 +25,8 @@ test('AI subject catalogue remains available without overwhelming the welcome sc
   assert.match(jsx, /subjectsWithPapers\.slice\(6\)/);
   assert.match(jsx, /<details className="ai-subject-more">/);
 });
+
+test('AI paper metadata styling does not reduce the sample badge contrast', () => {
+  assert.match(read('src/index.css'), /\.ai-available__papers \.ai-paper-meta/);
+  assert.doesNotMatch(read('src/index.css'), /\.ai-available__papers span\s*\{/);
+});
