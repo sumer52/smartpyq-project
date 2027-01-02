@@ -1,5 +1,5 @@
-// Osmania University UG catalog - real courses, regulations, semesters and subjects.
-// Regulation = admission-batch syllabus version.
+// Osmania University UG catalog - real courses, batch years, semesters and subjects.
+// Batch Year = admission-batch syllabus version.
 export const osmaniaStreams = {
  "b-sc-physical-science": {
   "id": "b-sc-physical-science",
@@ -9,8 +9,8 @@ export const osmaniaStreams = {
   "specializations": {
    "2024": {
     "id": "2024",
-    "name": "Regulation 2024",
-    "displayName": "Regulation 2024",
+    "name": "Batch Year 2024",
+    "displayName": "Batch Year 2024",
     "semesters": {
      "sem1": [
       "Mathematics - Differential and Integral Calculus (OU)",
@@ -131,8 +131,8 @@ export const osmaniaStreams = {
    },
    "from-2025-2026": {
     "id": "from-2025-2026",
-    "name": "Regulation From 2025-2026",
-    "displayName": "Regulation From 2025-2026",
+    "name": "Batch Year From 2025-2026",
+    "displayName": "Batch Year From 2025-2026",
     "semesters": {
      "sem1": [
       "Chemistry-I",
@@ -191,8 +191,8 @@ export const osmaniaStreams = {
   "specializations": {
    "from-2025-2026": {
     "id": "from-2025-2026",
-    "name": "Regulation From 2025-2026",
-    "displayName": "Regulation From 2025-2026",
+    "name": "Batch Year From 2025-2026",
+    "displayName": "Batch Year From 2025-2026",
     "semesters": {
      "sem1": [
       "Chemistry-I",
@@ -248,8 +248,8 @@ export const osmaniaStreams = {
    },
    "2019-2020-to-2024-2025": {
     "id": "2019-2020-to-2024-2025",
-    "name": "Regulation 2019-2020 to 2024-2025",
-    "displayName": "Regulation 2019-2020 to 2024-2025",
+    "name": "Batch Year 2019-2020 to 2024-2025",
+    "displayName": "Batch Year 2019-2020 to 2024-2025",
     "semesters": {
      "sem1": [
       "Applied Nutrition - Basics of Biochemistry",
@@ -351,8 +351,8 @@ export const osmaniaStreams = {
   "specializations": {
    "2026-2027": {
     "id": "2026-2027",
-    "name": "Regulation 2026-2027",
-    "displayName": "Regulation 2026-2027",
+    "name": "Batch Year 2026-2027",
+    "displayName": "Batch Year 2026-2027",
     "semesters": {
      "sem1": [
       "Telugu (Paper-1)",
@@ -366,8 +366,8 @@ export const osmaniaStreams = {
    },
    "from-2025-2026": {
     "id": "from-2025-2026",
-    "name": "Regulation From 2025-2026",
-    "displayName": "Regulation From 2025-2026",
+    "name": "Batch Year From 2025-2026",
+    "displayName": "Batch Year From 2025-2026",
     "semesters": {
      "sem1": [
       "Financial Accounting-I",
@@ -403,8 +403,8 @@ export const osmaniaStreams = {
    },
    "2019-2020-to-2024-2025": {
     "id": "2019-2020-to-2024-2025",
-    "name": "Regulation 2019-2020 to 2024-2025",
-    "displayName": "Regulation 2019-2020 to 2024-2025",
+    "name": "Batch Year 2019-2020 to 2024-2025",
+    "displayName": "Batch Year 2019-2020 to 2024-2025",
     "semesters": {
      "sem1": [
       "Foreign Trade",
@@ -490,8 +490,8 @@ export const osmaniaStreams = {
   "specializations": {
    "2026-2027": {
     "id": "2026-2027",
-    "name": "Regulation 2026-2027",
-    "displayName": "Regulation 2026-2027",
+    "name": "Batch Year 2026-2027",
+    "displayName": "Batch Year 2026-2027",
     "semesters": {
      "sem1": [
       "Telugu (Paper-1)",
@@ -505,8 +505,8 @@ export const osmaniaStreams = {
    },
    "from-2025-2026": {
     "id": "from-2025-2026",
-    "name": "Regulation From 2025-2026",
-    "displayName": "Regulation From 2025-2026",
+    "name": "Batch Year From 2025-2026",
+    "displayName": "Batch Year From 2025-2026",
     "semesters": {
      "sem1": [
       "Financial Accounting-I",
@@ -541,8 +541,8 @@ export const osmaniaStreams = {
    },
    "2019-2020-to-2024-2025": {
     "id": "2019-2020-to-2024-2025",
-    "name": "Regulation 2019-2020 to 2024-2025",
-    "displayName": "Regulation 2019-2020 to 2024-2025",
+    "name": "Batch Year 2019-2020 to 2024-2025",
+    "displayName": "Batch Year 2019-2020 to 2024-2025",
     "semesters": {
      "sem1": [
       "Basic Computer Skills",
@@ -630,8 +630,8 @@ export const osmaniaStreams = {
   "specializations": {
    "2026-2027": {
     "id": "2026-2027",
-    "name": "Regulation 2026-2027",
-    "displayName": "Regulation 2026-2027",
+    "name": "Batch Year 2026-2027",
+    "displayName": "Batch Year 2026-2027",
     "semesters": {
      "sem1": [
       "General English (Paper-1) (2026-27)",
@@ -644,8 +644,8 @@ export const osmaniaStreams = {
    },
    "from-2025-2026": {
     "id": "from-2025-2026",
-    "name": "Regulation From 2025-2026",
-    "displayName": "Regulation From 2025-2026",
+    "name": "Batch Year From 2025-2026",
+    "displayName": "Batch Year From 2025-2026",
     "semesters": {
      "sem1": [
       "Financial Accounting-I",
@@ -673,8 +673,8 @@ export const osmaniaStreams = {
    },
    "2019-2020-to-2024-2025": {
     "id": "2019-2020-to-2024-2025",
-    "name": "Regulation 2019-2020 to 2024-2025",
-    "displayName": "Regulation 2019-2020 to 2024-2025",
+    "name": "Batch Year 2019-2020 to 2024-2025",
+    "displayName": "Batch Year 2019-2020 to 2024-2025",
     "semesters": {
      "sem1": [
       "Foreign Trade",
@@ -752,8 +752,8 @@ export const osmaniaStreams = {
   "specializations": {
    "2026-2027": {
     "id": "2026-2027",
-    "name": "Regulation 2026-2027",
-    "displayName": "Regulation 2026-2027",
+    "name": "Batch Year 2026-2027",
+    "displayName": "Batch Year 2026-2027",
     "semesters": {
      "sem1": [
       "Telugu (Paper-1)",
@@ -767,8 +767,8 @@ export const osmaniaStreams = {
    },
    "from-2025-2026": {
     "id": "from-2025-2026",
-    "name": "Regulation From 2025-2026",
-    "displayName": "Regulation From 2025-2026",
+    "name": "Batch Year From 2025-2026",
+    "displayName": "Batch Year From 2025-2026",
     "semesters": {
      "sem1": [
       "General English (Paper-1) (2025-26)",
@@ -810,8 +810,8 @@ export const osmaniaStreams = {
   "specializations": {
    "from-2025-2026": {
     "id": "from-2025-2026",
-    "name": "Regulation From 2025-2026",
-    "displayName": "Regulation From 2025-2026",
+    "name": "Batch Year From 2025-2026",
+    "displayName": "Batch Year From 2025-2026",
     "semesters": {
      "sem1": [
       "Basic Computer Skills",
@@ -870,8 +870,8 @@ export const osmaniaStreams = {
   "specializations": {
    "2026-2027": {
     "id": "2026-2027",
-    "name": "Regulation 2026-2027",
-    "displayName": "Regulation 2026-2027",
+    "name": "Batch Year 2026-2027",
+    "displayName": "Batch Year 2026-2027",
     "semesters": {
      "sem1": [
       "Telugu (Paper-1)",
@@ -885,8 +885,8 @@ export const osmaniaStreams = {
    },
    "2025-2026": {
     "id": "2025-2026",
-    "name": "Regulation 2025-2026",
-    "displayName": "Regulation 2025-2026",
+    "name": "Batch Year 2025-2026",
+    "displayName": "Batch Year 2025-2026",
     "semesters": {
      "sem1": [
       "Principles and Practices of Management",
@@ -921,8 +921,8 @@ export const osmaniaStreams = {
    },
    "2021-2022-to-2024-2025": {
     "id": "2021-2022-to-2024-2025",
-    "name": "Regulation 2021-2022 to 2024-2025",
-    "displayName": "Regulation 2021-2022 to 2024-2025",
+    "name": "Batch Year 2021-2022 to 2024-2025",
+    "displayName": "Batch Year 2021-2022 to 2024-2025",
     "semesters": {
      "sem1": [
       "Principles of Management",
@@ -1014,8 +1014,8 @@ export const osmaniaStreams = {
   "specializations": {
    "2026-2027": {
     "id": "2026-2027",
-    "name": "Regulation 2026-2027",
-    "displayName": "Regulation 2026-2027",
+    "name": "Batch Year 2026-2027",
+    "displayName": "Batch Year 2026-2027",
     "semesters": {
      "sem1": [
       "Telugu (Paper-1)",
@@ -1029,8 +1029,8 @@ export const osmaniaStreams = {
    },
    "2025-2026": {
     "id": "2025-2026",
-    "name": "Regulation 2025-2026",
-    "displayName": "Regulation 2025-2026",
+    "name": "Batch Year 2025-2026",
+    "displayName": "Batch Year 2025-2026",
     "semesters": {
      "sem1": [
       "Sanskrit (Paper-1) (R2025-26)",
@@ -1073,8 +1073,8 @@ export const osmaniaStreams = {
   "specializations": {
    "2025-2026": {
     "id": "2025-2026",
-    "name": "Regulation 2025-2026",
-    "displayName": "Regulation 2025-2026",
+    "name": "Batch Year 2025-2026",
+    "displayName": "Batch Year 2025-2026",
     "semesters": {
      "sem1": [
       "Web Technologies",
@@ -1104,8 +1104,8 @@ export const osmaniaStreams = {
    },
    "2022-2023-to-2024-2025": {
     "id": "2022-2023-to-2024-2025",
-    "name": "Regulation 2022-2023 to 2024-2025",
-    "displayName": "Regulation 2022-2023 to 2024-2025",
+    "name": "Batch Year 2022-2023 to 2024-2025",
+    "displayName": "Batch Year 2022-2023 to 2024-2025",
     "semesters": {
      "sem1": [
       "Web Technologies",
@@ -1161,8 +1161,8 @@ export const osmaniaStreams = {
   "specializations": {
    "2023-2024": {
     "id": "2023-2024",
-    "name": "Regulation 2023-2024",
-    "displayName": "Regulation 2023-2024",
+    "name": "Batch Year 2023-2024",
+    "displayName": "Batch Year 2023-2024",
     "semesters": {
      "sem1": [
       "Philosophical Foundations of Education",
@@ -1185,8 +1185,8 @@ export const osmaniaStreams = {
   "specializations": {
    "r26": {
     "id": "r26",
-    "name": "Regulation R26",
-    "displayName": "Regulation R26",
+    "name": "Batch Year R26",
+    "displayName": "Batch Year R26",
     "semesters": {
      "sem1": [
       "Basics of Python Programming for Pharmaceutical Sciences",
@@ -1200,8 +1200,8 @@ export const osmaniaStreams = {
    },
    "r17": {
     "id": "r17",
-    "name": "Regulation R17",
-    "displayName": "Regulation R17",
+    "name": "Batch Year R17",
+    "displayName": "Batch Year R17",
     "semesters": {
      "sem1": [
       "Human Anatomy and Physiology-I",
