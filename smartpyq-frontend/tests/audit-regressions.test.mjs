@@ -45,3 +45,12 @@ test('footer LinkedIn and policies use verified contacts', () => {
     assert.doesNotMatch(read(`../src/pages/${f}`), /@(smartpyq\.com)/);
   assert.doesNotMatch(read('../src/pages/CookiePolicyPage.jsx'), /consent to the use of essential cookies/);
 });
+test('pale footer/study text contrast final', () => {
+  const css = read('../src/index.css');
+  assert.doesNotMatch(css, /\.study-contribute p[^}]*color:\s*#D8D2CA/);
+  assert.doesNotMatch(css, /\.study-note\s*\{[^}]*#D8D2CA/);
+  assert.match(css, /\.study-contribute p[^{]*\{color:#43506B!important\}/);
+  assert.match(css, /\.study-note\{color:#55647E!important\}/);
+  assert.match(css, /\.text-red-100[^{]*\{color:#B91C1C!important\}/);
+  assert.doesNotMatch(read('../src/pages/HomePage.css'), /--study-muted:\s*#CFCAC3/);
+});
