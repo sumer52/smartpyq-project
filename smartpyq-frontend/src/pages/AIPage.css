@@ -400,3 +400,14 @@
   .ai-mobile-header{background:rgba(255,253,248,.97);border-color:#F0DFC4;box-shadow:0 6px 20px rgba(180,120,40,.14)}
   .ai-mobile-actions .ai-account{background:#FFEDD5;border-color:#FED7AA;color:#9A3412}
 }
+/* Composer clipping fix: never wider than viewport, text fully visible */
+.App--study-chat,.ai-stage,.ai-main,.ai-composer{max-width:100%;min-width:0;box-sizing:border-box}
+.ai-stage{padding-inline:clamp(12px,4vw,32px);overflow-x:clip}
+.ai-composer{width:100%;margin-inline:auto}
+.ai-composer-box{width:100%;max-width:860px;margin-inline:auto;box-sizing:border-box;padding:14px 16px}
+.ai-composer #ai-page-message{width:100%;box-sizing:border-box;padding:6px 4px;color:#1E2A44!important;caret-color:#EA580C}
+.ai-composer #ai-page-message::placeholder{color:#7A8499!important;opacity:1}
+.ai-composer-controls{flex-wrap:wrap;min-width:0}
+.ai-desktop-tools,.ai-mobile-quick-tools,.ai-desktop-starters,.ai-mobile-starters{display:flex;flex-wrap:wrap;gap:8px;max-width:100%}
+.ai-desktop-tools button,.ai-mobile-quick-tools button,.ai-desktop-starters button,.ai-mobile-starters button{white-space:normal;max-width:100%}
+@media(max-width:767px){.ai-stage{padding-inline:12px}.ai-composer-box{padding:10px 12px;border-radius:20px}.ai-composer-controls{flex-wrap:wrap}}
