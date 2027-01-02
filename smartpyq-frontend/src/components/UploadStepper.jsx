@@ -99,9 +99,13 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
 
   // Stream data
   const streamsData = getStreams();
-  const streams = Object.entries(streamsData).map(([key, stream]) => ({
-    key, name: stream.name, displayName: stream.displayName
-  }));
+  // Combination streams (MSCS/MPC/...) are views over the collected entries;
+  // papers file under the collected entry so every combination sees them.
+  const streams = Object.entries(streamsData)
+    .filter(([, stream]) => !stream.sourceName)
+    .map(([key, stream]) => ({
+      key, name: stream.name, displayName: stream.displayName
+    }));
   // Papers store the display name ("B.Sc") the PYQ Hub browses by, not the
   // catalog key ("bsc"); see the module-level streamDisplayName helper.
 

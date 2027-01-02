@@ -9,7 +9,7 @@ import { getStreamIcon } from '../data/streamIcons';
 import { getSyllabus, patternForSubject } from '../data/syllabusData.js';
 import { getPyqIndex } from '../data/pyqIndexData.js';
 import { useAcademicContext } from '../contexts/AcademicContext';
-import { academicScope, levelKey, listScopedPapers, mergeAcademicCatalog, rememberAcademicCatalog, validateCatalog, yearCountsFor } from '../lib/academicCatalog';
+import { academicScope, groupCourses, levelKey, listScopedPapers, mergeAcademicCatalog, rememberAcademicCatalog, validateCatalog, yearCountsFor } from '../lib/academicCatalog';
 import { apiClient } from '../lib/api';
 import SpotlightCard from './ui/SpotlightCard';
 import MagneticButton from './ui/MagneticButton';
@@ -20,13 +20,14 @@ import { Dialog, DialogContent, DialogTitle } from './ui/dialog';
 // ---------------------------------------------------------------------------
 // URL contract
 //   /pyq?q=dbms                      paper search (finds papers directly)
-//   /pyq?stream=B.Sc&specialization=MSCS&semester=sem3&subject=Mathematics
+//   /pyq?course=B.Sc                       choose a stream (MSCS/MPC/MSDS/...)
+//   /pyq?stream=B.Sc MSCS&specialization=Batch Year 2024&semester=sem3&subject=...
 //   /pyq?...&year=2023               papers for that selection
 // Every level of the tree is a real, shareable URL, and browser Back walks up
 // the tree because the level is derived from these params.
 // ---------------------------------------------------------------------------
 
-const PARAM_KEYS = ['q', 'stream', 'specialization', 'semester', 'subject', 'year'];
+const PARAM_KEYS = ['q', 'course', 'stream', 'specialization', 'semester', 'subject', 'year'];
 
 // Compare catalog values loosely: HomePage still links with catalog ids like
 // "bsc"/"sem3", while the database stores "B.Sc"/"sem3".
@@ -250,6 +251,7 @@ const PYQNavigator = () => {
 
   // --- read the URL -------------------------------------------------------
   const q = searchParams.get('q') || '';
+  const courseParam = searchParams.get('course') || '';
   const streamParam = searchParams.get('stream') || '';
   const specParam = searchParams.get('specialization') || '';
   const semParam = searchParams.get('semester') || '';
@@ -283,9 +285,15 @@ const PYQNavigator = () => {
   // empty name (papers missing a level), and slug('') would match those and
   // silently skip a whole level of the tree.
   const stream = useMemo(
-    () => (streamParam ? catalog.streams.find((s) => slug(s.name) === slug(streamParam)) || null : null),
+    () => (streamParam ? catalog.streams.find((s) => slug(s.name) === slug(streamParam) || slug(s.id) === slug(streamParam)) || null : null),
     [catalog.streams, streamParam],
   );
+  // Course -> Stream: a stream link implies its course, so old links without
+  // ?course= keep working and still show the full breadcrumb.
+  const courseGroups = useMemo(() => groupCourses(catalog.streams), [catalog.streams]);
+  const course = stream?.course
+    || courseGroups.find((g) => courseParam && slug(g.course) === slug(courseParam))?.course
+    || '';
   const specialization = useMemo(() => {
     if (!stream || !specParam) return null;
     return stream.specializations.find((s) => (slug(s.name) === slug(specParam) || slug(s.id) === slug(specParam))) || null;
@@ -311,13 +319,15 @@ const PYQNavigator = () => {
           ? 'semesters'
           : stream
             ? 'specializations'
-            : 'streams';
+            : course
+              ? 'streams'
+              : 'courses';
 
   const setParam = useCallback((patch, { clearDeeper = false } = {}) => {
     const next = new URLSearchParams(searchParams);
     if (clearDeeper) {
       // Changing a parent level invalidates every level below it.
-      const order = ['stream', 'specialization', 'semester', 'subject', 'year'];
+      const order = ['course', 'stream', 'specialization', 'semester', 'subject', 'year'];
       const changedAt = order.findIndex((key) => key in patch);
       if (changedAt >= 0) order.slice(changedAt + 1).forEach((key) => next.delete(key));
     }
@@ -464,18 +474,20 @@ const PYQNavigator = () => {
   const breadcrumb = useMemo(() => {
     const trail = [{ label: 'Papers', onClick: handleReset }];
     if (level === 'search') trail.push({ label: `Search: ${q}`, onClick: null });
-    if (stream) trail.push({ label: displayName(stream.name), onClick: () => setParam({ stream: stream.name }, { clearDeeper: true }) });
+    if (course) trail.push({ label: course, onClick: () => setParam({ course }, { clearDeeper: true }) });
+    if (stream) trail.push({ label: stream.streamLabel || displayName(stream.name), onClick: () => setParam({ course: stream.course, stream: stream.name }, { clearDeeper: true }) });
     if (specialization) trail.push({ label: specName(specialization.name), onClick: () => setParam({ specialization: specialization.name }, { clearDeeper: true }) });
     if (semester) trail.push({ label: prettySemester(semester.name), onClick: () => setParam({ semester: semester.name }, { clearDeeper: true }) });
     if (subject) trail.push({ label: displayName(subject.name), onClick: () => setParam({ subject: subject.name }, { clearDeeper: true }) });
     if (yearParam) trail.push({ label: yearParam, onClick: null });
     return trail;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [level, q, stream, specialization, semester, subject, yearParam]);
+  }, [level, q, course, stream, specialization, semester, subject, yearParam]);
 
   const title = {
     search: `Results for “${q}”`,
-    streams: 'Browse the library',
+    courses: 'Choose Course',
+    streams: 'Choose Stream',
     specializations: 'Choose Batch Year',
     semesters: 'Choose Semester',
     subjects: 'Choose Subject',
@@ -528,25 +540,35 @@ const PYQNavigator = () => {
         </div>
       )}
       <motion.div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" variants={container} initial={false} animate="visible" exit="exit">
-        {catalog.streams.filter((s) => !s.legacyBroad).map((s) => {
-          const StreamIcon = getStreamIcon(s.name);
+        {(level === 'courses'
+          ? courseGroups.map((group) => ({
+              key: group.course,
+              title: group.course,
+              meta: `${group.streams.length} stream${group.streams.length === 1 ? '' : 's'}`,
+              iconName: group.course,
+              onClick: () => setParam({ course: group.course }, { clearDeeper: true }),
+            }))
+          : (courseGroups.find((g) => slug(g.course) === slug(course))?.streams || []).map((s) => ({
+              key: s.name || 'unspecified',
+              title: s.streamLabel || displayName(s.name),
+              meta: `${s.specializations.length} admission batch${s.specializations.length === 1 ? '' : 'es'} (Batch Year)${s.paper_count > 0 ? ` · ${paperCountLabel(s)}` : ''}`,
+              iconName: s.name,
+              onClick: () => setParam({ course: s.course, stream: s.name }, { clearDeeper: true }),
+            }))
+        ).map((item) => {
+          const StreamIcon = getStreamIcon(item.iconName);
           return (
             <motion.button
-              key={s.name || 'unspecified'}
+              key={item.key}
               variants={card}
               className="card-nav p-8 text-center"
-              onClick={() => setParam({ stream: s.name }, { clearDeeper: true })}
+              onClick={item.onClick}
             >
               <div className="w-12 h-12 bg-[#FFEDD5] border border-[#FED7AA] rounded-2xl flex items-center justify-center mx-auto mb-4">
                 <StreamIcon className="w-8 h-8 text-[#1E2A44]" />
               </div>
-              <h3 className="text-2xl font-bold text-[#1E2A44] mb-2">{displayName(s.name)}</h3>
-              <p className="text-gray-400 text-sm">
-                {s.specializations.length} admission batch{s.specializations.length === 1 ? '' : 'es'} (Batch Year)
-                {s.paper_count > 0
-                  ? ` · ${paperCountLabel(s)}`
-                  : ''}
-              </p>
+              <h3 className="text-2xl font-bold text-[#1E2A44] mb-2">{item.title}</h3>
+              <p className="text-gray-400 text-sm">{item.meta}</p>
             </motion.button>
           );
         })}
@@ -624,6 +646,12 @@ const PYQNavigator = () => {
         </button>
       </div>
     ))}
+    {semester.subjects.length === 0 && (
+      <div className="text-center py-10 bg-[#FFF6E8] rounded-xl border border-[#F0DFC4] px-4">
+        <h3 className="text-lg font-semibold text-[#1E2A44] mb-2">No subjects collected for this semester yet</h3>
+        <p className="text-gray-400 text-sm">This stream/semester is in the catalog structure, but its subjects have not been collected yet. Nothing is shown rather than guessing.</p>
+      </div>
+    )}
     <motion.div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" variants={container} initial={false} animate="visible" exit="exit">
       {semester.subjects.map((sub) => (
         <motion.div key={sub.name || 'unspecified'} variants={card} className="card-nav p-6 text-left">
@@ -927,9 +955,9 @@ const PYQNavigator = () => {
         <StudyCallout title={q ? "Ask AI to find matching papers" : "Turn papers into an exam plan"} description={q ? "Search the same topic in chat and use matching papers for analysis." : "Choose your stream and semester, then get section-wise revision suggestions from approved papers."} mode={q ? "search" : "plan"} prompt={q ? "Find " + q : "Plan my exam"} label={q ? "Search in AI chat" : "Plan my exam"} />
         {/* Saved course selection from Home or Profile. It is only offered on
             the root level; once the student browses, the URL is the source. */}
-        {level === 'streams' && hasContext && (() => {
+        {level === 'courses' && hasContext && (() => {
           const savedStream = selection.stream
-            ? catalog.streams.find((s) => slug(s.name) === slug(selection.stream))
+            ? catalog.streams.find((s) => slug(s.name) === slug(selection.stream) || slug(s.id) === slug(selection.stream))
             : null;
           const savedSpec = savedStream && selection.specialization
             ? savedStream.specializations.find((s) => (slug(s.name) === slug(selection.specialization) || slug(s.id) === slug(selection.specialization)))
@@ -972,19 +1000,19 @@ const PYQNavigator = () => {
 
         <div className="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
           <div className="flex items-center gap-3">
-            {level !== 'streams' && (
+            {level !== 'courses' && (
               <button onClick={handleBack} className="btn btn-sm btn-secondary flex items-center gap-2">
                 <ChevronLeft className="w-4 h-4" /> Back
               </button>
             )}
-            {(level !== 'streams' || q) && <button onClick={handleReset} className="btn btn-sm btn-danger"><RotateCcw aria-hidden="true" /> Reset</button>}
+            {(level !== 'courses' || q) && <button onClick={handleReset} className="btn btn-sm btn-danger"><RotateCcw aria-hidden="true" /> Reset</button>}
           </div>
         </div>
 
         {/* The breadcrumb starts with “PYQ Hub”, which is already the page h1 —
             on the root level it would only repeat the title, so it is hidden
             until the visitor has drilled into the tree. */}
-        {level !== 'streams' && (
+        {level !== 'courses' && (
         <div className="flex items-center gap-2 mb-6 text-sm text-gray-400 flex-wrap">
           {breadcrumb.map((crumb, i) => (
             <React.Fragment key={`${crumb.label}-${i}`}>
@@ -1016,7 +1044,7 @@ const PYQNavigator = () => {
 
         <AnimatePresence mode="wait">
           {level === 'search' && renderPapers()}
-          {level === 'streams' && renderStreams()}
+          {(level === 'courses' || level === 'streams') && renderStreams()}
           {level === 'specializations' && renderSpecializations()}
           {level === 'semesters' && renderSemesters()}
           {level === 'subjects' && renderSubjects()}
