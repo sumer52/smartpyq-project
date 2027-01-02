@@ -64,7 +64,7 @@ export default function FirstVisitIntro() {
         draggable="false"
       />
       <p className="first-intro__purpose">Osmania University previous-year papers</p>
-      <p className="first-intro__sub">Find papers. See repeated questions.</p>
+      <p className="first-intro__sub">Find papers. Prepare smarter.</p>
     </div>
   );
 }

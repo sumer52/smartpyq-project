@@ -4,18 +4,18 @@ import { buildNavItems, buildMobileNavItems, isNavItemActive } from '../src/lib/
 import { studyLink, studyNavigation, paperStudyLabel, validPaperIds } from '../src/lib/studyLinks.js';
 import { isDemoPaper } from '../src/lib/demoPaper.js';
 
-test('laptop nav: Home | PYQ Library | Repeated Questions | Search | AI Assistant | Contribute', () => {
+test('laptop nav: Home | PYQ Library | Search | AI Assistant | Contribute', () => {
   assert.deepEqual(buildNavItems(false).map((i) => i.name),
-    ['Home', 'PYQ Library', 'Repeated Questions', 'Search', 'AI Assistant', 'Contribute']);
+    ['Home', 'PYQ Library', 'Search', 'AI Assistant', 'Contribute']);
   const byName = Object.fromEntries(buildNavItems(false).map((i) => [i.name, i.href]));
   assert.equal(byName['Practice'], undefined);
-  assert.equal(byName['Repeated Questions'], '/repeated-questions');
+  assert.equal(byName['Repeated Questions'], undefined);
   assert.equal(byName['Contribute'], '/contribute');
 });
 
-test('phone nav: Home | PYQ | Repeated | Search | AI (5 thumb targets)', () => {
+test('phone nav: Home | PYQ | Search | AI | Contribute (5 thumb targets)', () => {
   assert.deepEqual(buildMobileNavItems().map((i) => i.name),
-    ['Home', 'PYQ', 'Repeated', 'Search', 'AI']);
+    ['Home', 'PYQ', 'Search', 'AI', 'Contribute']);
 });
 
 test('active tab: exactly one section is highlighted per route', () => {
@@ -24,7 +24,7 @@ test('active tab: exactly one section is highlighted per route', () => {
   assert.deepEqual(active('/'), ['Home']);
   assert.deepEqual(active('/contribute'), ['Contribute']);
   assert.deepEqual(active('/paper/12'), ['PYQ Library']);
-  assert.deepEqual(active('/repeated-questions'), ['Repeated Questions']);
+  assert.deepEqual(active('/repeated-questions'), []);
   assert.deepEqual(active('/ai'), ['AI Assistant']);
 });
 

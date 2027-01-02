@@ -9,7 +9,6 @@ The public library and search do not require a student account. Browse real appr
 - [Homepage and study desk](https://smartpyq-project.vercel.app/): choose academic details and see available courses.
 - [PYQ library](https://smartpyq-project.vercel.app/pyq): browse published papers and filter by academic scope.
 - [Search](https://smartpyq-project.vercel.app/search): find published papers and extracted questions with a search term.
-- [Repeated questions](https://smartpyq-project.vercel.app/repeated-questions): inspect question repetition and available source evidence.
 - [Contribute a paper](https://smartpyq-project.vercel.app/contribute): upload a real Osmania University paper (PDF or photos, no account needed); an admin reviews it before it becomes public.
 - [AI study assistant](https://smartpyq-project.vercel.app/ai): ask study questions and request revision suggestions.
 - [Public paper-search agent skill](https://smartpyq-project.vercel.app/agent-skills/smartpyq-paper-search/SKILL.md): read-only retrieval guidance for agents.

@@ -37,7 +37,6 @@ export const STATIC_PAGES = [
   { path: '/', changefreq: 'daily', priority: '1.0' },
   { path: '/pyq', changefreq: 'daily', priority: '0.9' },
   { path: '/contribute', changefreq: 'weekly', priority: '0.8' },
-  { path: '/repeated-questions', changefreq: 'weekly', priority: '0.8' },
   { path: '/search', changefreq: 'weekly', priority: '0.7' },
   { path: '/analyze', changefreq: 'weekly', priority: '0.7' },
   { path: '/intelligence', changefreq: 'weekly', priority: '0.6' },

@@ -145,10 +145,10 @@ const ProfilePage = () => {
                 <span className="block text-sm font-medium text-[#1E2A44]">My contributions</span>
                 <span className="block text-xs text-gray-400">Track uploaded papers and their review status.</span>
               </Link>
-              <Link to="/repeated-questions?tab=history" className="p-4 rounded-xl bg-white/[0.03] border border-[#F0DFC4] hover:border-brand-500/40">
+              <Link to="/analyze" className="p-4 rounded-xl bg-white/[0.03] border border-[#F0DFC4] hover:border-brand-500/40">
                 <Sparkles className="h-5 w-5 text-brand-300 mb-2" aria-hidden="true" />
-                <span className="block text-sm font-medium text-[#1E2A44]">Analysis history</span>
-                <span className="block text-xs text-gray-400">Open earlier paper analyses.</span>
+                <span className="block text-sm font-medium text-[#1E2A44]">Analyze PYQs</span>
+                <span className="block text-xs text-gray-400">Analyze real papers by subject and year.</span>
               </Link>
             </div>
 

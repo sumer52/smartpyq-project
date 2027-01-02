@@ -38,7 +38,6 @@ const FAQPage = lazyMotionPage(() => import('./pages/FAQPage'));
 const PrivacyPage = lazyMotionPage(() => import('./pages/PrivacyPage'));
 const TermsPage = lazyMotionPage(() => import('./pages/TermsPage'));
 const ReportIssuePage = lazyMotionPage(() => import('./pages/ReportIssuePage'));
-const RepeatedQuestionsPage = lazyWithRetry(() => import('./pages/RepeatedQuestionsPage'));
 const AnalysisPage = lazyMotionPage(() => import('./pages/AnalysisPage'));
 const SearchPage = lazyWithRetry(() => import('./pages/SearchPage'));
 const NotFoundPage = lazyMotionPage(() => import('./pages/NotFoundPage'));
@@ -121,11 +120,11 @@ const router = createBrowserRouter([
       { path: '/pyq', element: pageElement(null, PYQPage) },
       // One linkable, indexable page per paper (sitemap.xml points here).
       { path: '/paper/:id', element: pageElement(null, PaperPage) },
-      { path: '/repeated-questions', element: pageElement(null, RepeatedQuestionsPage) },
+      { path: '/repeated-questions', element: <Navigate to="/pyq" replace /> },
       { path: '/analyze', element: pageElement(null, AnalysisPage) },
       { path: '/practice', element: <Navigate to="/pyq" replace /> },
       { path: '/search', element: pageElement(null, SearchPage) },
-      { path: '/analysis-history', element: <Navigate to="/repeated-questions?tab=history" replace /> },
+      { path: '/analysis-history', element: <Navigate to="/analyze" replace /> },
       // Upload: admin-only content management. Non-admins are
       // routed to the admin login ("Upload PDF -> Admin Login").
       { path: '/upload', element: <Navigate to="/contribute" replace /> },
@@ -164,7 +163,7 @@ const LOCATION_LABELS = {
   '/terms': 'Terms of Service', '/cookies': 'Cookie Policy',
   '/accessibility': 'Accessibility', '/acceptable-use': 'Acceptable Use',
   '/report-issue': 'Report an issue', '/profile': 'Profile',
-  '/analyze': 'Analyze PYQs', '/repeated-questions': 'Repeated questions',
+  '/analyze': 'Analyze PYQs',
   '/intelligence': 'Corpus insights',
 };
 

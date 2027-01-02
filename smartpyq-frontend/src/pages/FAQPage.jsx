@@ -25,7 +25,7 @@ const FAQPage = () => {
       id: 2,
       category: 'general',
       question: 'How do I get started with SmartPYQ?',
-      answer: 'No account is needed. Open PYQ Library to browse papers by course, semester and subject, check Repeated Questions, and ask the AI assistant about anything you get stuck on. You can also share a paper — an admin reviews it before it is published.'
+      answer: 'No account is needed. Open PYQ Library to browse papers by course, semester and subject, analyze papers, and ask the AI assistant about anything you get stuck on. You can also share a paper — an admin reviews it before it is published.'
     },
     {
       id: 3,

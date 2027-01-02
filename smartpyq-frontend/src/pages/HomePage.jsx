@@ -156,7 +156,7 @@ export default function HomePage() {
           <p className="study-description">Browse papers, search questions, and see which questions repeat.</p>
           <div className="study-main-actions">
             <Link to="/pyq" viewTransition className="study-primary"><BookOpen size={19} aria-hidden="true"/> Browse papers</Link>
-            <Link to="/repeated-questions" viewTransition className="study-link"><Layers size={18} aria-hidden="true"/> Repeated questions</Link>
+            <Link to="/analyze" viewTransition className="study-link"><Layers size={18} aria-hidden="true"/> Analyze PYQs</Link>
           </div>
           <form onSubmit={search} className="study-search" role="search" aria-label="Search papers and questions">
             <Search size={21} aria-hidden="true"/><input type="search" name="q" autoComplete="off" value={query} onChange={e => setQuery(e.target.value)} aria-label="Search papers and questions" placeholder="Subject, topic or year" maxLength={200}/>

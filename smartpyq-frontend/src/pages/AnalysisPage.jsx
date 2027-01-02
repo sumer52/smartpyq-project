@@ -567,7 +567,7 @@ const AnalysisPage = () => {
                 a.click();
                 URL.revokeObjectURL(a.href);
               }} className="btn btn-secondary"><Download aria-hidden="true" /> Download Report (JSON)</button>
-              <button onClick={() => navigate('/repeated-questions')} className="btn btn-secondary"><Repeat2 aria-hidden="true" /> View Repeated Questions</button>
+              <button onClick={() => navigate('/pyq')} className="btn btn-secondary">Browse PYQ Library</button>
             </div>
           </motion.div>
         )}

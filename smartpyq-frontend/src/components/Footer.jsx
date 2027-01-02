@@ -31,7 +31,6 @@ const Footer = ({ className = "" }) => {
   const quickLinks = [
     { name: 'PYQ Library', to: '/pyq' },
     { name: 'Search papers & questions', to: '/search' },
-    { name: 'Repeated Questions', to: '/repeated-questions' },
     { name: 'Analyze PYQs', to: '/analyze' },
     { name: 'AI Assistant', to: '/ai' },
     { name: 'Contribute', to: '/contribute' }

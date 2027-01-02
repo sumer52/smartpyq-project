@@ -553,7 +553,7 @@ const QuestionIntelligencePage = () => {
 
         <div className="mt-6 flex flex-wrap gap-2">
           <Link to="/analyze" className="btn btn-secondary">Open PYQ Analysis</Link>
-          <Link to="/repeated-questions" className="btn btn-secondary">Repeated Questions</Link>
+          <Link to="/pyq" className="btn btn-secondary">PYQ Library</Link>
           <Link to="/pyq" className="btn btn-secondary">Browse PYQ Hub</Link>
         </div>
       </div>

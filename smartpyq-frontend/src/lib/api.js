@@ -587,16 +587,6 @@ class ApiClient {
     return this.request('/api/v1/analysis/questions/search?' + params.toString());
   }
 
-  async getRepeatedQuestions(subject, minFrequency) {
-    const params = new URLSearchParams();
-    if (subject) params.set('subject', subject);
-    if (minFrequency) params.set('min_frequency', minFrequency);
-    return this.request('/api/v1/analysis/repeated-questions?' + params.toString());
-  }
-
-  async getRepeatedQuestionDetail(groupId) {
-    return this.request('/api/v1/analysis/repeated-questions/' + groupId);
-  }
 
   async getDashboard() {
     return this.request('/api/v1/analysis/dashboard');
