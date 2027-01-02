@@ -71,9 +71,11 @@
 .ai-desktop-actions svg { color: var(--ai-accent); }
 .ai-pdf-status { color: var(--ai-muted); margin: 2px auto; padding-inline: 16px; font-size: 12px; }
 .ai-stage { width: min(100%, 816px); display: flex; flex-direction: column; flex: 1 1 0%; min-height: 0; margin: 0 auto; padding-inline: 24px; }
-.ai-stage--empty { justify-content: center; gap: 24px; }
+.ai-stage--empty { justify-content: flex-start; gap: 16px; }
 .ai-conversation { flex: 1 1 0%; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 20px 0; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #615950 transparent; scroll-padding: 10px; }
-.ai-stage--empty .ai-conversation { flex: 0 1 auto; padding: 0; }
+.ai-stage--empty .ai-conversation { flex: 1 1 0%; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding: 16px 0; }
+.ai-stage--empty .ai-welcome { margin-block: 0; width: 100%; }
+.ai-composer { position: relative; z-index: 2; }
 .ai-welcome { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; margin-inline: auto; }
 .ai-hero-mark { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px; background: var(--ai-selected); color: var(--ai-accent); margin-bottom: 3px; }
 .ai-welcome h2 { font-family: var(--font-body); font-size: clamp(27px, 3vw, 36px); font-weight: 600; line-height: 1.22; letter-spacing: -0.02em; margin: 0; color: var(--ai-text); text-wrap: balance; }
@@ -116,7 +118,7 @@
 .ai-message--ai .ai-message-bubble:not([role=alert]) { background: transparent; padding: 5px 0; color: var(--ai-text); font-size: 16px; line-height: 1.65; }
 .ai-message--user .ai-message-content { max-width: 85%; }
 .ai-message--user .ai-message-bubble { background: #FFEDD5; border: 1px solid #2D4B48; padding: 12px 16px; border-radius: 20px 20px 5px 20px; font-size: 16px; line-height: 1.55; }
-.ai-message-bubble--error { background: #3b232b; color: var(--color-error-500); border: 1px solid #784448; }
+.ai-message-bubble--error { background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; }
 .ai-message-retry { border: 1px solid #784448; background: var(--ai-panel); color: var(--color-error-500); }
 .ai-message-retry:hover:not(:disabled) { background: var(--ai-high); }
 .ai-typing-dots { background: var(--ai-panel); }
@@ -219,7 +221,7 @@
 .ai-file-chip button { display: grid; place-items: center; width: 30px; height: 34px; flex: 0 0 30px; background: transparent; border: 0; border-radius: 7px; color: var(--ai-muted); }
 .ai-file-chip button:hover:not(:disabled) { background: var(--ai-panel); color: var(--ai-text); }
 .ai-file-note { margin: 0 3px; color: var(--ai-muted); font-size: 12px; line-height: 1.4; }
-.ai-file-error { margin: 0; padding: 6px 8px; font-size: 12px; line-height: 1.35; color: #fecaca; background: #412432; border-radius: 8px; }
+.ai-file-error { margin: 0; padding: 6px 8px; font-size: 12px; line-height: 1.35; color: #991B1B; background: #FEF2F2; border: 1px solid #FECACA; border-radius: 8px; }
 .ai-file-mode { display: inline-flex; align-items: center; gap: 5px; color: var(--ai-muted); font-size: 12px; min-width: 0; }
 .ai-sent-files { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
 .ai-sent-files span { display: inline-flex; align-items: center; max-width: 100%; gap: 5px; padding: 4px 7px; border: 1px solid #FDBA74; border-radius: 7px; font-size: 12px; color: var(--ai-accent); overflow-wrap: anywhere; }
@@ -362,9 +364,7 @@
   width: 0; height: 0; display: none;
 }
 .ai-conversation { scroll-behavior: smooth; -webkit-overflow-scrolling: touch; }
-.ai-stage--empty .ai-conversation { overflow: visible; }
-.ai-stage--empty { overflow-y: auto; scrollbar-width: none; }
-.ai-stage--empty::-webkit-scrollbar { width: 0; display: none; }
+/* empty state: conversation is the only scroll area (see final block) */
 .ai-available { max-width: 560px; }
 .ai-available__subjects { font-size: 14px !important; }
 .ai-available__papers { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
@@ -406,7 +406,7 @@
 .ai-composer{width:100%;margin-inline:auto}
 .ai-composer-box{width:100%;max-width:860px;margin-inline:auto;box-sizing:border-box;padding:14px 16px}
 .ai-composer #ai-page-message{width:100%;box-sizing:border-box;padding:6px 4px;color:#1E2A44!important;caret-color:#EA580C}
-.ai-composer #ai-page-message::placeholder{color:#7A8499!important;opacity:1}
+.ai-composer #ai-page-message::placeholder{color:#55647E!important;opacity:1}
 .ai-composer-controls{flex-wrap:wrap;min-width:0}
 .ai-desktop-tools,.ai-mobile-quick-tools,.ai-desktop-starters,.ai-mobile-starters{display:flex;flex-wrap:wrap;gap:8px;max-width:100%}
 .ai-desktop-tools button,.ai-mobile-quick-tools button,.ai-desktop-starters button,.ai-mobile-starters button{white-space:normal;max-width:100%}
@@ -427,10 +427,53 @@
    non-overlapping flex sibling above it in stacking order. */
 .ai-stage--empty{justify-content:flex-start;gap:16px;overflow:hidden}
 .ai-stage--empty .ai-conversation{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;padding:16px 4px 20px;scroll-padding-top:16px}
-.ai-stage--empty .ai-welcome{margin-block:auto;flex:0 0 auto;width:100%}
+.ai-stage--empty .ai-welcome{margin-block:0;flex:0 0 auto;width:100%}
 .ai-stage .ai-composer{position:relative;z-index:2;flex:0 0 auto}
 .ai-available__papers li{line-height:1.45}
 @media(max-width:767px){
   .ai-stage--empty{gap:10px}
   .ai-stage--empty .ai-conversation{padding:12px 2px 16px}
+}
+
+/* No-scroll empty state (user 2027-01-02: "scroll hona hi nahi chahiye"):
+   the whole empty state fits one screen, laptop and mobile, composer
+   pinned. Compact dvh-scaled hero, one-line papers summary (recent-paper
+   rows hidden here — Browse the library keeps them reachable), starters
+   in one row. Active conversations still scroll normally. */
+.ai-stage--empty{gap:10px;overflow:hidden}
+.ai-stage--empty .ai-conversation{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:8px 4px}
+.ai-stage--empty .ai-welcome{gap:6px;margin:0 auto;flex:0 1 auto;min-height:0}
+.ai-stage--empty .ai-hero-mark{width:40px;height:40px;border-radius:13px;margin:0}
+.ai-stage--empty .ai-welcome h2{font-size:clamp(24px,4.2dvh,34px);line-height:1.15}
+.ai-stage--empty .ai-welcome p{font-size:15px;line-height:1.4}
+.ai-stage--empty .ai-available__papers{display:none}
+.ai-stage--empty .ai-available{margin-top:2px}
+.ai-stage--empty .ai-available__subjects{margin:0}
+.ai-stage--empty .ai-composer #ai-page-message{height:40px;min-height:40px}
+.ai-stage--empty .ai-desktop-starters{margin-top:10px;flex-wrap:nowrap;overflow:hidden}
+.ai-page:has(.ai-stage--empty) .ai-footer-note{padding-block:8px}
+@media(max-height:760px){
+  .ai-stage--empty .ai-hero-mark{width:34px;height:34px}
+  .ai-stage--empty .ai-welcome h2{font-size:clamp(22px,3.8dvh,28px)}
+  .ai-stage--empty .ai-welcome p{font-size:14px}
+  .ai-page:has(.ai-stage--empty) .ai-desktop-header{padding-block:5px}
+  .ai-page:has(.ai-stage--empty) .ai-contextbar{padding-bottom:4px}
+}
+@media(max-width:767px){
+  .ai-stage--empty{gap:6px}
+  .ai-stage--empty .ai-conversation{padding:6px 2px;justify-content:center}
+  .ai-stage--empty .ai-welcome{gap:5px;max-width:100%}
+  .ai-stage--empty .ai-hero-mark{width:34px;height:34px}
+  .ai-stage--empty .ai-welcome h2{font-size:clamp(21px,3.6dvh,27px)}
+  .ai-stage--empty .ai-welcome p{font-size:13.5px;line-height:1.35;max-width:330px}
+  .ai-stage--empty .ai-mobile-quick-tools{margin-top:6px;gap:6px}
+  .ai-stage--empty .ai-mobile-quick-tools button{min-height:42px;padding:8px 10px}
+  .ai-stage--empty .ai-mobile-starters{margin-top:2px;flex-wrap:nowrap;overflow:hidden}
+  .ai-stage--empty .ai-mobile-starters button{min-height:36px;white-space:nowrap}
+  .ai-stage--empty .ai-available__subjects{font-size:13px!important}
+  .ai-page:has(.ai-stage--empty) .ai-footer-note{padding-block:5px}
+}
+@media(max-width:767px) and (max-height:700px){
+  .ai-stage--empty .ai-hero-mark{display:none}
+  .ai-stage--empty .ai-mobile-starters{display:none}
 }

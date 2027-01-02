@@ -54,12 +54,12 @@ test('pale footer/study text contrast final', () => {
   assert.match(css, /\.text-red-100[^{]*\{color:#B91C1C!important\}/);
   assert.doesNotMatch(read('../src/pages/HomePage.css'), /--study-muted:\s*#CFCAC3/);
 });
-test('AI empty state: conversation scrolls, composer never overlaps papers list', () => {
+test('AI empty state: no scroll, composer never overlaps papers list', () => {
   const css = read('../src/pages/AIPage.css');
   const fix = css.slice(css.indexOf('Empty-state overlap/clipping fix'));
   assert.match(fix, /\.ai-stage--empty\{justify-content:flex-start;[^}]*overflow:hidden\}/);
-  assert.match(fix, /\.ai-stage--empty \.ai-conversation\{flex:1 1 auto;min-height:0;overflow-y:auto/);
-  assert.match(fix, /\.ai-stage--empty \.ai-welcome\{margin-block:auto/);
+  assert.match(fix, /\.ai-stage--empty \.ai-conversation\{flex:1 1 auto;min-height:0;overflow:hidden/);
+  assert.match(fix, /\.ai-stage--empty \.ai-welcome\{margin-block:0/);
   assert.match(fix, /\.ai-stage \.ai-composer\{position:relative;z-index:2;flex:0 0 auto\}/);
 });
 test('nav logo navy visible, versioned URL busts stale white-logo cache', () => {
@@ -71,4 +71,14 @@ test('nav logo navy visible, versioned URL busts stale white-logo cache', () => 
     assert.match(read(f), /smartpyq-logo\.svg\?v=navy-20270102/);
   assert.match(read('../public/sw.js'), /v8-smartpyq-navy-logo/);
   assert.match(read('../src/index.css'), /\.fh__logo-img,\.ai-mobile-brand img\{display:block;opacity:1!important;visibility:visible!important;filter:none!important/);
+});
+
+test('AI empty state: fits one screen, no scroll, composer pinned', () => {
+  const css = readFileSync(new URL('../src/pages/AIPage.css', import.meta.url), 'utf8');
+  assert.doesNotMatch(css, /\.ai-stage--empty \.ai-conversation \{ overflow: visible/);
+  assert.match(css, /\.ai-stage--empty\{[^}]*overflow:hidden/);
+  assert.match(css, /\.ai-stage--empty \.ai-conversation\{[^}]*overflow:hidden/);
+  assert.match(css, /\.ai-stage--empty \.ai-available__papers\{display:none\}/);
+  assert.match(css, /\.ai-stage--empty \.ai-welcome\{margin-block:0/);
+  assert.doesNotMatch(css, /placeholder\{color:#7A8499/);
 });
