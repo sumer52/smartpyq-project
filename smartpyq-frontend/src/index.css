@@ -3041,3 +3041,7 @@ footer{color:#66738C}
 .fh__nav-item:active,.mtb__item:active{transform:scale(.96)}
 .fh__logo-img{filter:none}
 @media(prefers-reduced-motion:reduce){.fh__nav-item,.mtb__item,.fh__nav-item svg,.mtb__item svg{transition:none!important;transform:none!important}}
+/* Icon tiles light cream */
+.course-icon,.stream-icon,[class*="icon-tile"]{background:linear-gradient(145deg,#FFEDD5,#FED7AA)!important;color:#C2410C!important;border:1px solid #FDBA74;box-shadow:0 4px 12px rgba(249,115,22,.14);transition:transform .22s cubic-bezier(.22,1.36,.36,1),box-shadow .2s ease}
+@media(hover:hover){.course-icon:hover,.stream-icon:hover,[class*="icon-tile"]:hover{transform:translateY(-2px) rotate(-3deg) scale(1.05);box-shadow:0 8px 18px rgba(249,115,22,.2)}}
+@media(prefers-reduced-motion:reduce){.course-icon,.stream-icon,[class*="icon-tile"]{transition:none!important;transform:none!important}}
