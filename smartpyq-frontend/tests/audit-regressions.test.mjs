@@ -59,7 +59,7 @@ test('AI empty state: conversation scrolls, composer never overlaps papers list'
   const fix = css.slice(css.indexOf('Empty-state overlap/clipping fix'));
   assert.match(fix, /\.ai-stage--empty\{justify-content:flex-start;[^}]*overflow:hidden\}/);
   assert.match(fix, /\.ai-stage--empty \.ai-conversation\{flex:1 1 auto;min-height:0;overflow-y:auto/);
-  assert.match(fix, /\.ai-stage--empty \.ai-welcome\{margin-block:auto/);
+  assert.match(fix, /\.ai-stage--empty \.ai-welcome\{margin-block:0/);
   assert.match(fix, /\.ai-stage \.ai-composer\{position:relative;z-index:2;flex:0 0 auto\}/);
 });
 test('nav logo navy visible, versioned URL busts stale white-logo cache', () => {
@@ -71,4 +71,13 @@ test('nav logo navy visible, versioned URL busts stale white-logo cache', () => 
     assert.match(read(f), /smartpyq-logo\.svg\?v=navy-20270102/);
   assert.match(read('../public/sw.js'), /v8-smartpyq-navy-logo/);
   assert.match(read('../src/index.css'), /\.fh__logo-img,\.ai-mobile-brand img\{display:block;opacity:1!important;visibility:visible!important;filter:none!important/);
+});
+
+test('AI empty state: one internal scroll area, composer pinned, no auto-margin clipping', () => {
+  const css = readFileSync(new URL('../src/pages/AIPage.css', import.meta.url), 'utf8');
+  assert.doesNotMatch(css, /\.ai-stage--empty \.ai-conversation \{ overflow: visible/);
+  assert.match(css, /\.ai-stage--empty\{[^}]*overflow:hidden/);
+  assert.match(css, /\.ai-stage--empty \.ai-conversation\{[^}]*overflow-y:auto/);
+  assert.match(css, /\.ai-stage--empty \.ai-welcome\{margin-block:0/);
+  assert.doesNotMatch(css, /placeholder\{color:#7A8499/);
 });
