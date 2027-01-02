@@ -2506,3 +2506,117 @@ img, svg, video, canvas { max-width: 100%; }
 @media (max-height: 560px) {
   .floating-chat > div[role="dialog"] { height: calc(100dvh - 96px) !important; }
 }
+
+/* ============================================================
+   LIVELY STUDY DESK — icons, background, buttons, cards
+   5 design-skill principles, no installer code, no violet,
+   no generic AI gradient: warm charcoal paper, teal ink,
+   amber pencil. Motion is transform/opacity only.
+   ============================================================ */
+body {
+  background-color: #171410;
+  background-image:
+    radial-gradient(720px 420px at 8% -6%, rgba(20,184,166,.16), transparent 62%),
+    radial-gradient(640px 380px at 96% 2%, rgba(224,123,42,.13), transparent 60%),
+    radial-gradient(900px 600px at 50% 115%, rgba(15,118,110,.10), transparent 65%),
+    radial-gradient(rgba(238,233,228,.055) 1px, transparent 1.4px),
+    linear-gradient(180deg, #1B1712 0%, #171410 42%, #14110E 100%);
+  background-size: auto, auto, auto, 26px 26px, auto;
+  background-attachment: fixed, fixed, fixed, fixed, fixed;
+}
+::selection { background: rgba(45,212,191,.32); color: #FFF7ED; }
+
+/* --- Icon system: one stroke weight, lively badge tiles --- */
+svg.lucide { stroke-width: 2; }
+.course-icon, .flash-icon, .study-course__icon, .ai-hero-mark, .ai-message-mark {
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 12px; color: #99F6E4;
+  background: linear-gradient(145deg, rgba(20,184,166,.32), rgba(15,118,110,.14));
+  border: 1px solid rgba(45,212,191,.35);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 6px 16px rgba(0,0,0,.28);
+  transition: transform .35s cubic-bezier(.22,1.36,.36,1), background .3s, color .3s;
+}
+.course-card:nth-child(even) .course-icon,
+.flash-card:nth-child(even) .flash-icon {
+  color: #FFD2B5;
+  background: linear-gradient(145deg, rgba(224,123,42,.34), rgba(161,81,0,.14));
+  border-color: rgba(255,183,132,.38);
+}
+
+/* --- Buttons: lift, shine sweep, spring press, icon nudge --- */
+.btn, .study-primary, button[class*="btn-"] {
+  position: relative; overflow: hidden; isolation: isolate;
+  transition: transform .22s cubic-bezier(.22,1.36,.36,1), box-shadow .25s ease,
+    background-color .2s ease, border-color .2s ease, color .2s ease;
+}
+.btn svg, .study-primary svg { transition: transform .25s cubic-bezier(.22,1.36,.36,1); }
+.btn::after, .study-primary::after {
+  content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.22) 50%, transparent 65%);
+  transform: translateX(-130%); transition: transform .55s ease;
+}
+.btn > *, .study-primary > * { position: relative; z-index: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover, .study-primary:hover { transform: translateY(-2px); }
+  .btn:hover::after, .study-primary:hover::after { transform: translateX(130%); }
+  .btn:hover svg, .study-primary:hover svg { transform: translateX(2px) scale(1.08); }
+  .btn-primary:hover, .study-primary:hover {
+    box-shadow: 0 10px 24px rgba(15,118,110,.42), 0 2px 6px rgba(0,0,0,.35);
+  }
+  .btn-secondary:hover, .btn-ghost:hover {
+    border-color: rgba(255,183,132,.55); color: #FFF7ED;
+    box-shadow: 0 8px 20px rgba(0,0,0,.32);
+  }
+}
+.btn:active, .study-primary:active { transform: translateY(0) scale(.97); }
+.btn-primary, .study-primary {
+  background: linear-gradient(160deg, #14919B 0%, #0F766E 45%, #115E59 100%) !important;
+  border-color: rgba(94,234,212,.55) !important; color: #FFFFFF !important;
+  box-shadow: 0 6px 18px rgba(15,118,110,.34), inset 0 1px 0 rgba(255,255,255,.22);
+}
+.btn-secondary {
+  background: linear-gradient(160deg, rgba(238,233,228,.09), rgba(238,233,228,.04));
+  border-color: rgba(238,233,228,.24);
+}
+
+/* --- Cards: warm paper surface, accent edge, lively hover --- */
+.course-card, .flash-card, .nav-step-card, .card-nav, .ai-card, .glass-card {
+  background: linear-gradient(165deg, rgba(255,247,237,.075), rgba(255,247,237,.028) 55%, rgba(20,184,166,.045));
+  border-color: rgba(238,233,228,.16);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 8px 22px rgba(0,0,0,.26);
+}
+@media (hover: hover) and (pointer: fine) {
+  .course-card:hover, .flash-card:hover, .nav-step-card:hover, .card-nav:hover, .ai-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(45,212,191,.55);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 16px 34px rgba(0,0,0,.38), 0 4px 14px rgba(15,118,110,.22);
+  }
+  .course-card:hover .course-icon, .flash-card:hover .flash-icon {
+    transform: translateY(-3px) scale(1.12) rotate(-4deg);
+  }
+  .nav-step-card:hover .nav-step-icon { transform: translateX(3px) scale(1.08); }
+}
+.course-card:active, .flash-card:active, .nav-step-card:active, .card-nav:active {
+  transform: translateY(-1px) scale(.99);
+}
+
+/* --- Nav + tabs: clear active pill, icon lift --- */
+header a, nav a { transition: color .2s ease, background-color .2s ease, transform .2s ease; }
+@media (hover: hover) and (pointer: fine) {
+  header a:hover svg, nav a:hover svg { transform: translateY(-1px) scale(1.1); }
+}
+header a svg, nav a svg { transition: transform .25s cubic-bezier(.22,1.36,.36,1); }
+
+/* --- Links + chips --- */
+a { text-underline-offset: 3px; }
+.badge-new, .demo-badge { box-shadow: 0 3px 10px rgba(224,123,42,.28); }
+
+@media (max-width: 767px) {
+  body { background-size: auto, auto, auto, 20px 20px, auto; }
+  .btn:active, .study-primary:active { transform: scale(.97); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn, .study-primary, .course-card, .flash-card, .nav-step-card, .card-nav, .ai-card,
+  .course-icon, .flash-icon { transition: none !important; transform: none !important; }
+  .btn::after, .study-primary::after { display: none; }
+}

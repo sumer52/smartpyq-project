@@ -394,8 +394,8 @@ const ReportIssuePage = () => {
                   }`}
                 >
                   {submitStatus === 'success'
-                    ? '✅ Issue report submitted successfully! We\'ll investigate and get back to you.'
-                    : '❌ Failed to submit report. Please try again or contact support directly.'}
+                    ? 'Issue report submitted successfully! We\'ll investigate and get back to you.'
+                    : 'Failed to submit report. Please try again or contact support directly.'}
                 </motion.div>
               )}
               {/* Submit Button */}

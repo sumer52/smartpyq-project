@@ -680,11 +680,8 @@ const AIPage = () => {
                 <div className="ai-available">
                   {subjectsWithPapers.length > 0 && (
                     <p className="ai-available__subjects">
-                      Papers available for{' '}
-                      {subjectsWithPapers.map((subject, i) => (
-                        <span key={subject}>{i > 0 && ', '}<Link to={`/search?q=${encodeURIComponent(subject)}`}>{subject}</Link></span>
-                      ))}
-                      .
+                      Papers available across {subjectsWithPapers.length} subjects.{' '}
+                      <Link to="/pyq">Browse the library</Link>
                     </p>
                   )}
                   {recentPapers.length > 0 && (

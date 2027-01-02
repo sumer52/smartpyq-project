@@ -6,6 +6,7 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { motion } from 'framer-motion';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import api from '../lib/api';
+import { FileText, Sparkles, Repeat2, BookOpen, Star, Flame, Target } from 'lucide-react';
 import { stagger, cardUp, EASE } from '../lib/motion';
 
 const STAGES = [
@@ -27,16 +28,16 @@ const PRIORITY_STYLE = {
   C: 'bg-yellow-500/20 text-yellow-300 border-yellow-400/30',
   D: 'bg-white/10 text-gray-400 border-white/20',
 };
-const PRIORITY_EMOJI = { A: '🔥', B: '🟠', C: '🟡', D: '⚪' };
+const PRIORITY_EMOJI = { A: '●', B: '●', C: '●', D: '○' };
 const TIER_META = {
-  very_high: { icon: '🔥', label: 'Very High Priority', cls: 'text-red-300' },
-  high: { icon: '🟠', label: 'High Priority', cls: 'text-orange-300' },
-  medium: { icon: '🟡', label: 'Medium Priority', cls: 'text-yellow-300' },
+  very_high: { icon: '●', label: 'Very High Priority', cls: 'text-red-300' },
+  high: { icon: '●', label: 'High Priority', cls: 'text-orange-300' },
+  medium: { icon: '●', label: 'Medium Priority', cls: 'text-yellow-300' },
 };
 
 const Stat = ({ icon, label, value }) => (
   <motion.div variants={cardUp} className={card}>
-    <div className="text-2xl mb-1">{icon}</div>
+    <div className="mb-2 inline-flex p-2 rounded-xl text-brand-300 bg-brand-500/15 border border-brand-400/30">{icon}</div>
     <div className="text-2xl font-bold text-white">{value}</div>
     <div className="text-gray-400 text-xs">{label}</div>
   </motion.div>
@@ -291,17 +292,17 @@ const AnalysisPage = () => {
 
             {/* Overview cards (spec section 6) — all real counts */}
             <motion.div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3" variants={stagger(0.06)} initial="hidden" animate="visible">
-              <Stat icon="📄" label="Questions Analyzed" value={insights.total_questions} />
-              <Stat icon="✨" label="Unique Questions" value={insights.unique_questions ?? '—'} />
-              <Stat icon="🔁" label="Repeated Questions" value={insights.repeated_count} />
-              <Stat icon="📚" label="Important Topics" value={(insights.topic_tiers || []).filter(t => t.tier).length} />
-              <Stat icon="⭐" label="High-Priority Questions" value={insights.high_priority_count ?? '—'} />
+              <Stat icon={<FileText size={24} aria-hidden="true" />} label="Questions Analyzed" value={insights.total_questions} />
+              <Stat icon={<Sparkles size={24} aria-hidden="true" />} label="Unique Questions" value={insights.unique_questions ?? '—'} />
+              <Stat icon={<Repeat2 size={24} aria-hidden="true" />} label="Repeated Questions" value={insights.repeated_count} />
+              <Stat icon={<BookOpen size={24} aria-hidden="true" />} label="Important Topics" value={(insights.topic_tiers || []).filter(t => t.tier).length} />
+              <Stat icon={<Star size={24} aria-hidden="true" />} label="High-Priority Questions" value={insights.high_priority_count ?? '—'} />
             </motion.div>
 
             <div className="grid lg:grid-cols-2 gap-6">
               {/* Repeated questions (spec section 7) */}
               <div className={card}>
-                <h2 className="text-lg font-semibold text-white mb-4">🔥 Frequently Repeated</h2>
+                <h2 className="text-lg font-semibold text-white mb-4"><Flame size={18} aria-hidden="true" className="inline -mt-1 mr-1 text-accent-300" />Frequently Repeated</h2>
                 {insights.repeated_questions.length === 0 ? (
                   <p className="text-gray-400 text-sm">
                     {insights.multi_paper ? 'No repeated questions found across these papers.' : insights.single_paper_note}
@@ -476,7 +477,7 @@ const AnalysisPage = () => {
             {/* Exam focus areas (spec section 15) */}
             {insights.multi_paper && (
               <div className={card}>
-                <h2 className="text-lg font-semibold text-white mb-1">🎯 Exam Focus Areas</h2>
+                <h2 className="text-lg font-semibold text-white mb-1"><Target size={18} aria-hidden="true" className="inline -mt-1 mr-1 text-brand-300" />Exam Focus Areas</h2>
                 <p className="text-gray-500 text-xs mb-4">High priority based on historical PYQ recurrence — this is not a guaranteed prediction.</p>
                 {insights.predictions.length ? (
                   <div className="space-y-2">
