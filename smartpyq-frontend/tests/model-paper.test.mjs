@@ -49,3 +49,13 @@ test('look-good checklist: contact form supports autofill', () => {
   assert.match(contact, /autoComplete="name"/);
   assert.match(contact, /autoComplete="email"/);
 });
+
+test('admin: honest stats labels, no green gradient button, queue error is not empty', () => {
+  const admin = read('src/pages/admin/AdminDashboardPage.jsx');
+  assert.doesNotMatch(admin, /from-emerald-500 to-accent/);
+  assert.match(admin, /All paper records/);
+  assert.match(admin, /AI analysis runs/);
+  assert.match(admin, /approved, model excluded/);
+  assert.match(admin, /queue could not be loaded/);
+  assert.match(admin, /Retry loading queue/);
+});

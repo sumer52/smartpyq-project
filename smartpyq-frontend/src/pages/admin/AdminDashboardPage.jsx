@@ -44,6 +44,7 @@ const AdminDashboardPage = () => {
   // ---- Student paper verification (PENDING -> APPROVED/REJECTED) ----
   const [pendingQueue, setPendingQueue] = useState([]);
   const [pendingLoading, setPendingLoading] = useState(true);
+  const [pendingError, setPendingError] = useState('');
   const [reviewItem, setReviewItem] = useState(null);   // queue row under review
   const [reviewUrl, setReviewUrl] = useState(null);     // blob URL of the file
   const [reviewLoadingFile, setReviewLoadingFile] = useState(false);
@@ -57,11 +58,14 @@ const AdminDashboardPage = () => {
 
   const loadPendingQueue = useCallback(async () => {
     setPendingLoading(true);
+    setPendingError('');
     try {
       const res = await api.getPendingReview();
       setPendingQueue(Array.isArray(res?.papers) ? res.papers : []);
     } catch (e) {
+      // A failed load is not an empty queue — say so, with retry.
       setPendingQueue([]);
+      setPendingError('The verification queue could not be loaded. Pending submissions may still be waiting — try again.');
     } finally {
       setPendingLoading(false);
     }
@@ -219,15 +223,15 @@ const AdminDashboardPage = () => {
   };
 
   const statCards = useMemo(() => stats ? [
-    { label: 'Published real PYQs', value: stats.approved_real_papers ?? stats.approved_papers, icon: GlobeAltIcon, tone: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20' },
+    { label: 'Published real PYQs', sub: 'approved, model excluded', value: stats.approved_real_papers ?? stats.approved_papers, icon: GlobeAltIcon, tone: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20' },
     { label: 'Model papers (labelled)', value: stats.demo_papers ?? 0, icon: GlobeAltIcon, tone: 'text-amber-400 bg-amber-500/10 border-amber-500/20' },
     { label: 'Drafts', value: stats.draft_papers, icon: PencilSquareIcon, tone: 'text-amber-400 bg-amber-500/10 border-amber-500/20' },
     { label: 'Unpublished', value: stats.unpublished_papers, icon: ArchiveBoxIcon, tone: 'text-slate-400 bg-slate-500/10 border-slate-500/20' },
-    { label: 'Uploaded PDFs', value: stats.total_papers, icon: DocumentTextIcon, tone: 'text-brand-400 bg-brand-500/10 border-brand-500/20' },
-    { label: 'AI Analyses', value: stats.ai_analyses, icon: SparklesIcon, tone: 'text-brand-400 bg-brand-500/10 border-brand-500/20' },
+    { label: 'All paper records', sub: 'real + model + pending + drafts', value: stats.total_papers, icon: DocumentTextIcon, tone: 'text-brand-400 bg-brand-500/10 border-brand-500/20' },
+    { label: 'AI analysis runs', sub: 'completed + started runs', value: stats.ai_analyses, icon: SparklesIcon, tone: 'text-brand-400 bg-brand-500/10 border-brand-500/20' },
     { label: 'Users', value: stats.total_users, icon: UsersIcon, tone: 'text-accent-400 bg-accent-500/10 border-accent-500/20' },
     { label: 'Downloads', value: stats.total_downloads, icon: CloudArrowDownIcon, tone: 'text-accent-400 bg-accent-500/10 border-accent-500/20' },
-    { label: 'Pending Review', value: stats.pending_papers, icon: ClockIcon, tone: 'text-yellow-400 bg-yellow-500/10 border-yellow-500/20' },
+    { label: 'Pending review', sub: 'student uploads awaiting verification', value: stats.pending_papers, icon: ClockIcon, tone: 'text-yellow-400 bg-yellow-500/10 border-yellow-500/20' },
   ] : [], [stats]);
 
   return (
@@ -236,8 +240,8 @@ const AdminDashboardPage = () => {
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center">
-              <ShieldCheckIcon className="h-6 w-6 text-emerald-400" />
+            <div className="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center">
+              <ShieldCheckIcon className="h-6 w-6 text-amber-600" />
             </div>
             <div>
               <h1 className="text-3xl font-bold text-[#1E2A44]">Admin Dashboard</h1>
@@ -247,7 +251,7 @@ const AdminDashboardPage = () => {
           <div className="flex items-center gap-2">
             <Link
               to="/admin/upload"
-              className="inline-flex items-center gap-2 rounded-lg bg-linear-to-r from-emerald-500 to-accent-600 px-4 py-2 text-sm font-semibold text-[#1E2A44] shadow-sm hover:from-emerald-400 hover:to-accent-500"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#D97706] px-4 py-2 text-sm font-semibold text-[#1E2A44] shadow-sm hover:bg-[#B45309] min-h-[44px]"
             >
               <ArrowUpTrayIcon className="h-4 w-4" /> Upload PDF
             </Link>
@@ -285,6 +289,7 @@ const AdminDashboardPage = () => {
                   : (s.value ?? '—')}
               </p>
               <p className="text-xs text-gray-400">{s.label}</p>
+              {s.sub && <p className="text-xs text-gray-500">{s.sub}</p>}
             </motion.div>
           ) : (
             <div key={i} className="h-28 rounded-xl bg-[#FFF6E8] border border-[#F0DFC4] animate-pulse" />
@@ -341,10 +346,10 @@ const AdminDashboardPage = () => {
           <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-yellow-500/20">
             <h2 ref={queueHeading} tabIndex={-1} className="font-semibold text-[#1E2A44] flex items-center gap-2">
               <ClipboardDocumentCheckIcon className="h-5 w-5 text-yellow-400" /> PYQ Paper Verification
-              <span className="ml-1 rounded-full bg-yellow-500/15 px-2 py-0.5 text-xs text-yellow-300">{pendingQueue.length} pending</span>
+              <span className="ml-1 rounded-full bg-yellow-500/15 px-2 py-0.5 text-xs text-yellow-300">{pendingError ? 'queue not loaded' : `${pendingQueue.length} pending`}</span>
             </h2>
             <div className="flex items-center gap-2">
-              <Link to="/admin/answers" className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs text-emerald-300 hover:bg-emerald-500/20">
+              <Link to="/admin/answers" className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs text-amber-700 hover:bg-amber-500/20 min-h-[44px]">
                 <PencilSquareIcon className="h-4 w-4" /> Manage Answers
               </Link>
               <button onClick={loadPendingQueue} className="p-1.5 rounded-lg text-gray-400 hover:text-[#9A3412]" aria-label="Refresh queue">
@@ -355,6 +360,11 @@ const AdminDashboardPage = () => {
 
           {pendingLoading ? (
             <div className="px-5 py-10 text-center text-gray-400 text-sm">Loading verification queue…</div>
+          ) : pendingError ? (
+            <div className="px-5 py-10 text-center text-sm" role="alert">
+              <p className="text-red-700">{pendingError}</p>
+              <button type="button" onClick={loadPendingQueue} className="btn btn-secondary mt-3 min-h-[44px]">Retry loading queue</button>
+            </div>
           ) : pendingQueue.length === 0 ? (
             <div className="px-5 py-10 text-center text-gray-400 text-sm">No student submissions waiting for verification.</div>
           ) : (

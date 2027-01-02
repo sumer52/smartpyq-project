@@ -33,6 +33,7 @@ from ..core.exceptions import (
 )
 from ..models.user import User, UserRole, UserStatus
 from ..models.paper import Paper, PaperStatus
+from ..models.question import AnalysisResult
 from ..services.paper_provenance import demo_sql_condition
 from ..models.audit_log import AuditLog
 from ..core.auth import AuthManager
@@ -640,10 +641,10 @@ async def get_system_stats(
         unpublished_papers = (await db.execute(
             select(func.count(Paper.id)).where(Paper.status == PaperStatus.ARCHIVED)
         )).scalar() or 0
+        # Real analysis runs only — papers with extracted text are not
+        # analyses and must not be reported as such.
         ai_analyses = (await db.execute(
-            select(func.count(Paper.id)).where(
-                Paper.extracted_text.isnot(None), Paper.extracted_text != ""
-            )
+            select(func.count(AnalysisResult.id))
         )).scalar() or 0
         total_downloads = (await db.execute(
             select(func.coalesce(func.sum(Paper.download_count), 0))
