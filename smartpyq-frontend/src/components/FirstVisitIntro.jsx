@@ -56,7 +56,7 @@ export default function FirstVisitIntro() {
       onPointerDown={() => setPhase('done')}
     >
       <img
-        src="/smartpyq-logo.svg?v=navy-20270102"
+        src="/smartpyq-logo.svg?v=navy-20270102b"
         alt=""
         width="178"
         height="40"

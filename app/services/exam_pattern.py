@@ -108,8 +108,8 @@ def sample_paper_lines(*, subject, stream, specialization, semester_label, year)
         f"long-answer questions ({PART_B_MARKS_EACH} marks each, "
         f"{PART_B_TOTAL} marks), with internal choice in each unit.",
         f"3. Answer {TOTAL_ANSWER} questions in all, for {TOTAL_MARKS} marks.",
-        "Question slots below are placeholders by unit and type, "
-        "not real exam questions.",
+        "Model practice questions by unit and type — practise with your "
+        "syllabus topics for each unit. Not real exam questions.",
         PATTERN_VARY_NOTE,
         "",
         f"PART A — Short Answer ({PART_A_TOTAL} marks)",
@@ -118,8 +118,9 @@ def sample_paper_lines(*, subject, stream, specialization, semester_label, year)
     ]
     for slot in part_a_slots():
         lines.append(
-            f"{slot['number']}. [Unit {slot['unit']} · {slot['type']} "
-            f"placeholder] ({slot['marks']} marks)"
+            f"{slot['number']}. {subject} — Unit {slot['unit']}: write a "
+            f"short {slot['type']} answer on one key topic from this unit. "
+            f"({slot['marks']} marks)"
         )
     lines += [
         "",
@@ -130,9 +131,10 @@ def sample_paper_lines(*, subject, stream, specialization, semester_label, year)
     ]
     for slot in part_b_slots():
         lines.append(
-            f"{slot['number']}. [Unit {slot['unit']} · {slot['type']} "
-            f"placeholder; internal choice with Q{slot['choice_with']}] "
-            f"({slot['marks']} marks)"
+            f"{slot['number']}. {subject} — Unit {slot['unit']}: discuss "
+            f"one main topic from this unit in detail ({slot['type']}), "
+            f"with examples where suitable. OR choice with "
+            f"Q{slot['choice_with']}. ({slot['marks']} marks)"
         )
     lines += ["", f"Total: {TOTAL_MARKS} marks. {PATTERN_VARY_NOTE}"]
     return lines

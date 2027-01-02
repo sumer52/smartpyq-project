@@ -68,8 +68,8 @@ test('nav logo navy visible, versioned URL busts stale white-logo cache', () => 
   assert.match(svg, /fill="#1E2A44"/);
   assert.doesNotMatch(svg, /#FFF8EC|#FFFFFF|fill="white"|stroke="white"/i);
   for (const f of ['../src/components/FuturisticHeader.jsx', '../src/pages/AIPage.jsx', '../src/components/Footer.jsx'])
-    assert.match(read(f), /smartpyq-logo\.svg\?v=navy-20270102/);
-  assert.match(read('../public/sw.js'), /v8-smartpyq-navy-logo/);
+    assert.match(read(f), /smartpyq-logo\.svg\?v=navy-20270102b/);
+  assert.match(read('../public/sw.js'), /v9-smartpyq-logo-pdf-ai/);
   assert.match(read('../src/index.css'), /\.fh__logo-img,\.ai-mobile-brand img\{display:block;opacity:1!important;visibility:visible!important;filter:none!important/);
 });
 

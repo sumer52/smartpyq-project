@@ -162,7 +162,9 @@ const ModelPaperSection = ({ subject, units, pyq }) => {
           {partA.map((topic) => <li key={topic} className="break-words">Write a short note on: {topic}.</li>)}
         </ol>
       ) : (
-        <p className="mt-1.5 text-[15px] leading-7">Eight short questions from the units of {subject}, one or two from each unit.</p>
+        <ol className="mt-1.5 list-decimal space-y-1.5 pl-5 text-[15px] leading-7 marker:font-semibold marker:text-gray-500">
+          {['I','II','III','IV','V','I','II','III'].map((unit, i) => <li key={i} className="break-words">{subject} — Unit {unit}: write a short note on one key topic from this unit.</li>)}
+        </ol>
       )}
       <h4 className="mt-3 font-semibold text-[#1E2A44]">Part B — long questions (answer 5 of 10 · 12 marks each)</h4>
       {longTopics.length ? (
@@ -170,7 +172,9 @@ const ModelPaperSection = ({ subject, units, pyq }) => {
           {longTopics.map((topic) => <li key={topic} className="break-words">Discuss in detail, with examples where suitable: {topic}. <span className="text-gray-400">(OR choice from the same unit)</span></li>)}
         </ol>
       ) : (
-        <p className="mt-1.5 text-[15px] leading-7">Ten long questions from the units of {subject}, with OR choice in each unit.</p>
+        <ol className="mt-1.5 list-decimal space-y-1.5 pl-5 text-[15px] leading-7 marker:font-semibold marker:text-gray-500">
+          {['I','II','III','IV','V'].map((unit) => <li key={unit} className="break-words">{subject} — Unit {unit}: discuss one main topic from this unit in detail, with examples where suitable. <span className="text-gray-400">(OR choice from the same unit)</span></li>)}
+        </ol>
       )}
       <button type="button" className="btn btn-sm mt-3 min-h-[44px]" onClick={() => window.print()}><Printer size={15} aria-hidden="true"/> Print / save syllabus &amp; model paper as PDF</button>
     </section>

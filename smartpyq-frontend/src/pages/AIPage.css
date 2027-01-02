@@ -477,3 +477,18 @@
   .ai-stage--empty .ai-hero-mark{display:none}
   .ai-stage--empty .ai-mobile-starters{display:none}
 }
+
+/* Compact no-scroll empty state (user 2027-01-02): whole welcome fits one
+   screen above the composer, smaller and easy. Active chats still scroll. */
+.ai-stage--empty{gap:8px}
+.ai-stage--empty .ai-conversation{overflow:hidden;padding:6px 0}
+.ai-stage--empty .ai-welcome{gap:5px}
+.ai-stage--empty .ai-hero-mark{width:36px;height:36px;border-radius:12px;margin-bottom:0}
+.ai-stage--empty .ai-welcome h2{font-size:clamp(22px,2.4vw,29px)}
+.ai-stage--empty .ai-welcome p{font-size:14px;line-height:1.4}
+.ai-stage--empty .ai-desktop-starters,.ai-stage--empty .ai-mobile-starters{margin-top:8px}
+.ai-stage--empty .ai-footer-note{padding-block:6px}
+@media(max-height:700px){.ai-stage--empty .ai-hero-mark{display:none}.ai-stage--empty .ai-welcome p{display:none}}
+
+.ai-stage--empty .ai-available__papers{display:none}
+.ai-stage--empty .ai-available{margin-top:2px}

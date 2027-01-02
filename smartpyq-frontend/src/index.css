@@ -3224,3 +3224,13 @@ footer a{color:#33415C}footer a:hover{color:#9A3412}
 .fh__logo,.ai-mobile-brand{opacity:1!important;visibility:visible!important}
 .fh__logo-img,.ai-mobile-brand img{display:block;opacity:1!important;visibility:visible!important;filter:none!important;mix-blend-mode:normal}
 .fh__pill{background:rgba(255,253,248,.97)!important}
+
+/* Print / save-as-PDF: syllabus dialog only (was printing whole page /
+   blank). Dialog becomes static black-on-white document. */
+@media print{
+  body *{visibility:hidden}
+  .syllabus-dialog,.syllabus-dialog *{visibility:visible}
+  .syllabus-dialog{position:absolute!important;inset:0 auto auto 0!important;width:100%!important;max-width:100%!important;max-height:none!important;overflow:visible!important;box-shadow:none!important;border:0!important;background:#fff!important;color:#111!important}
+  .syllabus-dialog button{display:none!important}
+  .syllabus-dialog *{color:#111!important;background:#fff!important;border-color:#ccc!important}
+}
