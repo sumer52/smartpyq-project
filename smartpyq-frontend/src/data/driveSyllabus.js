@@ -1,5 +1,4 @@
-// Syllabus unit summaries extracted from official syllabus PDFs.
-// Single-semester, single-subject entries only.
+// Syllabus unit summaries, single-semester single-subject.
 export const driveSyllabus = {
  "Object Oriented Programming with C++": [
   "Unit I: Principles of Objective Oriented Programming: Object Oriented…; Token Expressions & Control Structures: Tokens, Keywords,…",
@@ -1300,5 +1299,806 @@ export const driveSyllabus = {
   "Unit II: ಪದ್ಯ — ರನ್ನನ ಸಾಹಸಭೀಮ ವಿಜಯಂ ಕಾವ್ಯದ ಸಪ್ತಮಾಶ್ವಾಸ (7ನೆಯ ಆಶ್ವಾಸ)",
   "Unit III: ಪದ್ಯ — ಸೀತಾ ಸ್ವಯಂವರ ವರ್ಣನಂ ಮತ್ತು ಸೀತಾ ಪರಿತ್ಯಾಗ ವರ್ಣನಂ; ನಾಗಚಂದ್ರ ಕವಿಯ ರಾಮಚಂದ್ರಚರಿತ ಪುರಾಣದ 5 ಮತ್ತು 15ನೆಯ ವರ್ಣನಂ ಭಾಗಗಳು",
   "Unit IV: ಪದ್ಯ — ಗಾನಶಾದೆಯರ ಮತ್ತು ಸರ್ವರಾಜ್ಯ ಪರಿತ್ಯಾಗ ಪ್ರಸಂಗಗಳು; ರಾಘವಾಂಕ ಕವಿಯ ಹರಿಶ್ಚಂದ್ರಕಾವ್ಯದ 7 ಮತ್ತು 8ನೆಯ ಸ್ಥಳಗಳು"
+ ],
+ "History of India (From Earliest Times to 700 CE)": [
+  "Unit I: Introduction to History - definitions, nature, scope, links with social sciences, geography of India and historical sources.",
+  "Unit II: Indus Valley Civilization and Vedic Age - town planning, society, economy, trade, religion, script, decline and Vedic institutions.",
+  "Unit III: Second Urbanization and religious change - Mahajanapadas, Magadha, guilds, trade, Jainism, Buddhism, Charvakas and Alexander.",
+  "Unit IV: Mauryan and post-Mauryan age - administration, Ashoka's Dhamma, Indo-Greeks, Sakas, Kushanas, Satavahanas and Sangam culture.",
+  "Unit V: Gupta Age and early India - polity, land grants, society, literature, art, science, medicine, Takshashila, Nalanda, Harshavardhana."
+ ],
+ "History of India (700 CE-1526 CE)": [
+  "Unit I: Early medieval regional kingdoms - Rajputs, Pallavas, Chalukyas, Rashtrakutas, Pandyas, Cholas, administration, literature and architecture.",
+  "Unit II: Arab conquest of Sind and Delhi Sultanate - Turkish invasions, Ilbaris, Khiljis, Tughlaqs, Sayyads, Lodis, administration and culture.",
+  "Unit III: Bhakti-Sufi traditions and composite culture - Bhakti saints, Sufi orders, their teachings and impact on society.",
+  "Unit IV: South Indian kingdoms - Kakatiyas, Yadavas, Hoysalas and Pandyas; polity, society, economy, religion, literature and architecture.",
+  "Unit V: Vijayanagar and Bahmani kingdoms - dynasties, Krishnadeva Raya, administration, culture, Tallikota and Deccani culture."
+ ],
+ "History of India (1526 CE-1857 CE)": [
+  "Unit I: Mughal dynasty - Babur, Humayun, Sher Shah, Akbar, Jahangir, Shah Jahan, Aurangzeb, administration, society, art and literature.",
+  "Unit II: Rise of regional powers - Marathas and Shivaji, Peshwas, Third Panipat, Sikhs under Ranjit Singh and princely states.",
+  "Unit III: European powers and British expansion - Plassey, Buxar, Anglo-Mysore, Anglo-Maratha and Anglo-Sikh wars, subsidiary alliance, lapse.",
+  "Unit IV: British colonialism - mercantilist, industrial and financial phases; land revenue settlements, economic impact and famines.",
+  "Unit V: Anti-British upsurge - tribal and peasant revolts, Wahabi movement and the Revolt of 1857: causes, course and results."
+ ],
+ "History of India (1858 CE-1964 CE)": [
+  "Unit I: Beginning of colonial rule - Queen's Proclamation, western education, transport, press, middle classes, Lytton and Ripon.",
+  "Unit II: Socio-religious reforms - Brahma, Prarthana, Satya Shodhak and Arya Samaj, Aligarh, Deoband, anti-caste and women reformers.",
+  "Unit III: Nationalism - Congress, moderate and extremist phases, Swadeshi, Home Rule, Gandhian movements, Simon Commission and Quit India.",
+  "Unit IV: Revolutionary and subaltern movements - Ghadar Party, Bhagat Singh, Azad, Bose, left, working-class, peasant, Dalit and tribal movements.",
+  "Unit V: Independent India - communal politics, Partition, Constitution and Ambedkar, integration of princely states, Patel and Nehru."
+ ],
+ "Heritage and Conservation": [
+  "Unit I: Heritage - definition, tangible and intangible types, landscaping, mapping Telangana sites, heritage agencies, laws and multimedia promotion.",
+  "Unit II: Conservation - meaning, preservation and restoration, basic principles and procedures, and conservation laws.",
+  "Unit II: Preserving stone and metal objects, paintings, textiles, manuscripts, monuments and buildings."
+ ],
+ "History and Culture of Telangana (From Earliest Times to 1724 CE)": [
+  "Unit I: Early Telangana - geography, sources, Palaeolithic to Megalithic cultures and pre-Satavahana polities.",
+  "Unit II: Age of Satavahanas - sources, polity, administration, economy, society, religion, literature, art and architecture.",
+  "Unit III: Post-Satavahana period - Ikshvakus, Vishnukundins, Badami and Kalyani Chalukyas, Rashtrakutas, Vemulawada and Mudigonda Chalukyas.",
+  "Unit IV: Kakatiyas - origins, political history, governance, society, economy, literature and art; Sammakka-Sarakka and post-Kakatiya rulers.",
+  "Unit V: Qutb Shahis - governance, socio-economic and religious life, literature, art, Mughal interregnum 1687-1724 and Sarvai Papanna."
+ ],
+ "History of Modern World (1453 CE-1815 CE)": [
+  "Unit I: Beginning of modern Europe - geographical discoveries, Renaissance: causes, course, results and influence on society.",
+  "Unit II: Reformation and Counter-Reformation - Luther, Calvin, Zwingli, Ignatius Loyola and results of both movements.",
+  "Unit III: Nation-states and absolute monarchies - Spain, England, Bourbon France, Louis XIV, Peter the Great and Frederick the Great.",
+  "Unit IV: Age of revolutions - Glorious Revolution 1688, Industrial Revolution, socialism and working-class movements in England.",
+  "Unit V: American and French Revolutions - independence 1776, French Revolution 1789, Napoleon, his policies and fall."
+ ],
+ "Indian Heritage and Culture": [
+  "Unit I: Indian heritage and community awareness - meaning, scope, tangible and intangible heritage, unity in diversity and sources.",
+  "Unit I: Indus Valley and Vedic traditions, Jainism, Buddhism, Mauryan and Gupta art, education, literature and local heritage preservation.",
+  "Unit II: Cultural traditions - Bhakti-Sufi harmony, temple and Indo-Islamic art, music, dance, British impact, reforms and cultural renaissance."
+ ],
+ "Indian National Movement (1857 CE-1947 CE)": [
+  "Unit I: Revolt of 1857 and rise of nationalism - English education, communications, newspapers, economic exploitation and reform movements.",
+  "Unit II: Indian National Congress, 1885-1919 - formation, aims, moderate and extremist phases, Swadeshi and Home Rule movements.",
+  "Unit III: Gandhian nationalism - Satyagraha, Non-Cooperation, Civil Disobedience, revolutionaries, left, peasants, tribals and women.",
+  "Unit IV: Final freedom struggle - Quit India, Azad Hind Fauj, Bose, Second World War, Cripps, Cabinet Mission, Partition and independence."
+ ],
+ "Introduction to Archaeology": [
+  "Unit I: Introduction to Archaeology - definition, scope, relevance, links with history and sciences, culture, assemblage, site and industry.",
+  "Unit I: Types of archaeology, archaeology in colonial and independent India, and contributions of institutions and individuals.",
+  "Unit II: Methods and technologies - survey, excavation, recording, documentation, dating, GIS, remote and drone mapping, conservation tools."
+ ],
+ "Tourism and Culture": [
+  "Unit I: Tourism concepts - meaning, nature, scope, tourist, traveller, visitor, excursionist, motivations, industry, forms and types.",
+  "Unit II: History of travel and tourism - early travels, Renaissance, Grand Tours, modern tourism, paid holiday and tourism in India.",
+  "Unit III: Impact of tourism - socio-cultural, ecological, environmental, economic and political impacts, multiplier effect and government policies.",
+  "Unit IV: Tourism careers and services - transport, accommodation, travel agencies, tour operations, guiding, planning and employment.",
+  "Unit V: Telangana tourism resources - spiritual, historical and cultural heritage, museums, Buddhist sites, folk culture, festivals and eco-tourism."
+ ],
+ "Archives and Museums": [
+  "Unit I: Archives - meaning, development, types, national and state archives, preservation, collection, accessioning, indexing and cataloguing.",
+  "Unit I: Digital documentation, de-accessioning, chemical preservation and restoration of archival materials.",
+  "Unit II: Museums - meaning, types, significance, collections, documentation, presentation, exhibition, outreach and career opportunities."
+ ],
+ "Historical and Cultural Tourism in Telangana": [
+  "Unit I: Tourism concepts - meaning, nature, scope, tourist, traveller, visitor, excursionist, motivations, industry and forms of tourism.",
+  "Unit I: Career opportunities in tourism, including travel and tour operators, tourist guides and escorts.",
+  "Unit II: Telangana tourism - monuments, temples, eco-tourism, wildlife, wellness, handicrafts, museums, festivals, cuisine and multimedia promotion."
+ ],
+ "History and Culture of Telangana (1724 CE-2014 CE)": [
+  "Unit I: Asaf Jahi dynasty - Nizam-ul-Mulk to Afzal-ud-Daula, British relations, 1857, Salarjung reforms and Hyderabad modernization.",
+  "Unit II: Awakening in Telangana - library and Dalit movements, Arya Samaj, Andhra Maha Sabha, State Congress, Communists and armed struggle.",
+  "Unit III: Integration of Hyderabad - Razakars, Standstill Agreement, Police Action, military rule, elections, Mulki identity and 1952 incident.",
+  "Unit IV: Early Telangana movement - States Reorganisation, Gentlemen's Agreement, Andhra Pradesh 1956, TPS, 1969 movement to 2000.",
+  "Unit V: Later Telangana movement - associations, parties, students, Sakala Janula Samme, 2014 Reorganisation Bill and state formation."
+ ],
+ "History of Modern World (From 1815 CE to 1964 CE)": [
+  "Unit I: Unification movements - Vienna Congress 1815, French revolutions 1830 and 1848, Paris Commune 1871, Germany and Italy.",
+  "Unit II: Mercantilism and capitalism - exploration, colonization, Meiji Japan, European entry into China, Opium Wars and Boxer Revolt.",
+  "Unit III: Colonial rivalry - First World War, League of Nations, Russian Revolution and Great Economic Depression.",
+  "Unit IV: Dictatorships - Fascism in Italy, Nazism in Germany, militarism in Japan, nationalist and communist movements in China.",
+  "Unit V: Second World War and after - UNO, decolonization, national liberation, Cold War and Non-Aligned Movement."
+ ],
+ "History of Western Asia (570 CE to 1200 CE)": [
+  "Unit I: Scope of Islamic history - Arabia before the Prophet, Mecca and Madina, Prophet Muhammad, Quran, Badr, truce and conquest of Mecca.",
+  "Unit II: Pious Khalifas - Abu Bakr, Umar, Osman and Ali, expansion, Syria-Iraq-Hijaz struggle, administration and fall of Khalifas.",
+  "Unit III: Umayyad Khalifas - Muawiyah, Karbala, Abdul Malik, conquests, society, fine arts, administration and fall of Umayyads.",
+  "Unit IV: Abbasids - Harun al-Rashid, Barmakids, civil war, Seljuks, Crusades, administration, education, art, science and decline.",
+  "Unit V: Umayyads in Spain and Fatimids of Egypt - Abdur Rahman, Hisham I, Franks, Muslim Spain, Fatimid administration and fall in 1171."
+ ],
+ "Indian Knowledge Systems": [
+  "Unit I: Introduction to Indian Knowledge Systems - meaning, nature, scope, significance, evolution and educational traditions.",
+  "Unit I: Classical literature, schools of Indian philosophy, ethical values, modern education and sustainable community knowledge.",
+  "Unit II: Scientific and cultural traditions - health, agriculture, environment, language, governance, arts, crafts, architecture and heritage."
+ ],
+ "General Psychology": [
+  "Unit I: Introduction: history, nature, goals and fields; schools and contemporary approaches; methods; biological and hormonal bases of behaviour.",
+  "Unit II: Sensation, attention and perception: thresholds, perceptual organisation, constancies, depth, illusions and extrasensory perception.",
+  "Unit III: Remembering, thinking and reasoning: memory types and forgetting, reasoning, problem solving and creativity.",
+  "Unit IV: Learning and intelligence: conditioning, insight and observational learning; intelligence theories, IQ, tests and giftedness.",
+  "Unit V: Motivation and emotion: physiological and psycho-social motives, Maslow's theory; emotion development, theories and measurement."
+ ],
+ "Personality Theories and Assessment": [
+  "Unit I: Introduction to personality: nature, definition, characteristics and biological, social, cultural and psychological influences.",
+  "Unit II: Major approaches: Freud's psychoanalytic theory, Erikson's psychosocial theory and Rogers' theory of self.",
+  "Unit III: Other approaches: Bandura's social learning, trait theories, type theories and Eysenck's trait-cum-type theory.",
+  "Unit IV: Personality assessment: observation, checklists, rating scales, inventories, questionnaires, interviews and projective techniques.",
+  "Unit V: Psychological testing: intelligence and personality tests, standardisation, reliability, validity, norms and test classification."
+ ],
+ "Applications of Psychology in Professional Settings": [
+  "Unit I: Nature, definition and scope of psychology; concept and characteristics of behaviour; pure and applied branches.",
+  "Unit II: Psychology in educational settings, public and private organisations, and hospitals.",
+  "Unit III: Psychology in legal, forensic, non-governmental, sports and research settings."
+ ],
+ "Life Skills": [
+  "Unit I: Definition, nature and significance of life skills, including international views on life skills.",
+  "Unit II: Core life skills: self-confidence, time management and communication skills.",
+  "Unit III: Core life skills: managing disruptive emotions such as anger, and interpersonal relations."
+ ],
+ "Social Psychology": [
+  "Unit I: Social perception: scope and methods; attribution theories and errors, impression management, communication, rumours and propaganda.",
+  "Unit II: Attitude and prejudice: attitude formation, change and measurement; origins, causes and reduction of prejudice.",
+  "Unit III: Pro-social behaviour and aggression: altruism, bystander effect, helping factors; aggression determinants and media violence.",
+  "Unit IV: Groups, leadership and socio-cultural psychology: group dynamics, decision making, leadership, culture and acculturation."
+ ],
+ "Abnormal Psychology": [
+  "Unit I: Normality, abnormality and stress: classification, stressors, coping, adjustment, acute stress and post-traumatic stress disorders.",
+  "Unit II: Anxiety and somatic disorders: phobias, panic, generalised anxiety, conversion, dissociative and obsessive-compulsive disorders.",
+  "Unit III: Mood disorders, schizophrenia, personality disorders and suicide: symptoms, risk factors and prevention.",
+  "Unit IV: Neurodevelopmental, neurocognitive and addictive disorders; biological, psychological and socio-cultural treatment approaches."
+ ],
+ "Child Psychology (Elective A)": [
+  "Unit I: Theory and research in child development: scope, developmental tasks, principles, heredity, environment and research methods.",
+  "Unit II: Foundations of development: prenatal development and influences, infancy reflexes, motor and perceptual development, physical growth.",
+  "Unit III: Cognitive and language development: Piagetian and Vygotskian views; language components and stages of language development.",
+  "Unit IV: Emotional, moral, personality and social development: self-concept, moral theories, family, peers, media and schooling."
+ ],
+ "Educational Psychology (Elective B)": [
+  "Unit I: Introduction: nature and scope, teaching profession, student diversity, research methods, motivation and achievement problems.",
+  "Unit II: Classroom management and learning environment: preventing problems, routines, rules, feedback, records, conflict resolution and consequences.",
+  "Unit III: Social constructivist approaches, classroom communication and students with special education needs, including inclusion.",
+  "Unit IV: Facilitating complex thinking and planning instruction: critical thinking, learner-centred strategies and instructional planning."
+ ],
+ "Psychological Competencies": [
+  "Unit I: Introduction to psychological competencies: meaning, importance, self-awareness, self-confidence, goal setting and creativity.",
+  "Unit II: Managing emotions and stress: positive and negative affect, resilience, optimism, hope, stress reactions and management techniques.",
+  "Unit III: Communication skills and interpersonal competencies: listening, barriers, relationship building, conflict management and assertiveness.",
+  "Unit IV: Problem solving and decision-making skills: steps, decision process and techniques for effective decisions."
+ ],
+ "Adolescent Psychology (Elective A)": [
+  "Unit I: Physical development of adolescence: concept, developmental tasks, puberty, brain changes, sleep, health and sexuality.",
+  "Unit II: Cognitive, moral and social development: Piaget, Kohlberg and Gilligan, family, peers, school, leisure and technology.",
+  "Unit III: Emotional and personality development: emotional intelligence, identity, self-concept, self-esteem and sex-role identity.",
+  "Unit IV: Issues and problems: risk behaviours, technology addiction, substance abuse, delinquency, eating disorders and suicide."
+ ],
+ "Health Psychology (Elective B)": [
+  "Unit I: Introduction to health psychology: definition, mind-body relationship, bio-psychosocial model, lifestyles, disease patterns and personality.",
+  "Unit II: Behaviour and health: health behaviour, barriers, theories of health behaviour, pain assessment and pain management.",
+  "Unit III: Chronic illness and management: cardiovascular disease, cancer and AIDS, emotional responses, interventions and rehabilitation.",
+  "Unit IV: Health-compromising and enhancing behaviours, patient-provider communication, treatment adherence and caregiver burnout."
+ ],
+ "Basics of Biochemistry": [
+  "Unit I: Introduction to nutrition and carbohydrates; food groups, classification, digestion, absorption, glycolysis and TCA cycle.",
+  "Unit II: Proteins and nucleic acids; amino acid metabolism, protein deficiency, and structure and functions of DNA and RNA.",
+  "Unit III: Lipids; classification, cholesterol, essential fatty acids, digestion, beta-oxidation, rancidity and ketosis.",
+  "Unit IV: Energy metabolism; RDA, calorimetry, bomb calorimeter, physiological fuel value, respiratory quotient, SDA and BMR."
+ ],
+ "Nutritional Biochemistry": [
+  "Unit I: Vitamins; fat-soluble A, D, E and K and water-soluble B-complex and C, with functions, sources, requirements and deficiency.",
+  "Unit II: Minerals; calcium, phosphorus, iron, fluorine and iodine, and zinc and selenium as antioxidants.",
+  "Unit III: Water and electrolyte balance; regulation, dehydration, sodium and potassium imbalance, RAAS and acid-base balance.",
+  "Unit IV: Enzymes and hormones; enzyme action and inhibition, endocrine glands, insulin, thyroxine, growth and sex hormones."
+ ],
+ "Food Science & Technology": [
+  "Unit I: Basics of food science; cooking methods, cereals and millets, milling, and role of gluten in dough formation.",
+  "Unit II: Pulses and legumes, milk and milk products; anti-nutritional factors, processing, cheese, curd, paneer and khoa.",
+  "Unit III: Fleshy foods, spices, condiments and beverages; meat, fish, eggs, active compounds and processing of tea and wine.",
+  "Unit IV: Vegetables, fruits, sugar, jaggery, fats and oils; pigments, ripening, enzymatic browning, rancidity and refining."
+ ],
+ "Food Service Management": [
+  "Unit I: Management of food service establishments; principles, commercial and non-commercial types, menu planning and service styles.",
+  "Unit II: Setting up a food service; layout and design, planning team, architectural features, process flow and time management.",
+  "Unit II: Financial management; components of cost, cost control and factors affecting losses."
+ ],
+ "Family & Community Nutrition": [
+  "Unit I: Basics of meal planning; balanced diet, RDA, food pyramid, food exchange list and nutrient needs of adults.",
+  "Unit II: Nutrition in pregnancy, lactation and infancy; dietary modification, breastfeeding and supplementary foods.",
+  "Unit III: Nutrition for preschoolers, school children and adolescents; feeding problems, packed lunch, anaemia and eating disorders.",
+  "Unit IV: Geriatric nutrition and nutritional assessment; anthropometric, biochemical and clinical methods and diet surveys."
+ ],
+ "Quantity Food Production": [
+  "Unit I: Quantity food production, planning and control; menu and ingredient control, standardised recipes and quality control.",
+  "Unit I: Safeguarding food production; quality control in preparation and control of microbial quality of food.",
+  "Unit II: Food management; purchasing, storage, cooking equipment, catering records, delivery methods and types of service."
+ ],
+ "Clinical Dietetics": [
+  "Unit I: Therapeutic diets; diet therapy, texture modification, enteral and parenteral feeding, fevers, typhoid and tuberculosis.",
+  "Unit II: Diet in chronic diseases; obesity, underweight, hypertension, atherosclerosis and diabetes mellitus.",
+  "Unit III: Diet in alimentary diseases; peptic ulcer, constipation, diarrhoea and irritable bowel syndrome.",
+  "Unit IV: Diet in hepatic and excretory diseases; renal disorders, dialysis, hepatitis and cirrhosis of the liver."
+ ],
+ "Food Safety & Quality Control": [
+  "Unit I: Introduction to food safety; contaminants, genetically modified foods, quality management systems and their history.",
+  "Unit II: Physical and chemical contaminants; metals, plant and animal matter, agrochemicals, veterinary drugs and packaging residues.",
+  "Unit III: Natural toxic substances and additives; mycotoxins, marine and plant toxins, food additives and radioactivity.",
+  "Unit IV: Microbial food safety and control; foodborne disease, protozoa, fungi, viruses, GMP, HACCP and quality systems."
+ ],
+ "Fundamentals of Food & Nutrition": [
+  "Unit I: Fundamentals of food; nano, convenience, texturised, space, novel and organic foods.",
+  "Unit II: Fundamentals of nutrition; digestion, absorption and assimilation, intestinal microflora, prebiotics and probiotics.",
+  "Unit III: Food safety and quality control; selecting and purchasing food, food labels, storage, adulteration and common adulterants.",
+  "Unit IV: Hygiene and sanitation; personal hygiene of food handlers, hand washing, pest control and garbage disposal."
+ ],
+ "Nutrition Therapy in Critical Conditions": [
+  "Unit I: Advanced care in nutrition; pre- and post-operative care, assessment of critically ill patients, gastritis and burns.",
+  "Unit II: Diet in degenerative diseases; cancer, hyperlipidaemia, congestive heart failure, pneumonia and COPD.",
+  "Unit III: Diet in renal disease; acute and chronic renal failure, dialysis, renal calculi and gout.",
+  "Unit IV: Diet in liver, gall bladder and pancreas diseases; hepatic coma, gallstones, pancreatitis and malabsorption syndromes."
+ ],
+ "Project Work / Advanced Nutrition": [
+  "Unit I: Basics of food technology and spoilage; biotechnology, microbiology, malnutrition and physical, chemical and microbial spoilage.",
+  "Unit II: Food preservation techniques; home and commercial methods, canning, freezing, dehydration, radiation and preservatives.",
+  "Unit III: Food packaging and labelling; packaging materials and requirements, packaging of specific foods and related laws.",
+  "Unit IV: Newer approaches in food technology; functional foods, antioxidants and nutraceuticals from different food sources."
+ ],
+ "Public Health, Food Hygiene & Sanitation": [
+  "Unit I: Public health and medical entomology; epidemiological triad and methods, disease transmission and household pest control.",
+  "Unit II: Foodborne disease; foodborne infections and intoxications, natural, chemical and microbiological toxins and their control.",
+  "Unit III: Health education; primary health care, maternal and child health, health indicators, immunisation and disease control.",
+  "Unit IV: Food adulteration and standards; types of adulterants, food laws and standards, consumer rights and food inspectors."
+ ],
+ "Chemistry of Biomolecules": [
+  "Unit I: Scope of biochemistry; water as biological solvent; weak acids and bases; pH, buffers, biological buffers and Henderson-Hasselbalch equation.",
+  "Unit II: Amino acids and proteins: classification, structure, reactions, titration of glycine, peptide bond, protein structure and denaturation.",
+  "Unit III: Carbohydrates: classification, monosaccharide structures and reactions, mutarotation, glycosides, di-, oligo- and polysaccharides.",
+  "Unit IV: Lipids: classification, fatty acids, neutral fats, waxes, phospholipids, sphingolipids, cholesterol, glycolipids, prostaglandins.",
+  "Unit IV: Biomembranes: amphipathic lipids in water, micelles, bilayers, vesicles, liposomes, membrane composition and fluid mosaic model."
+ ],
+ "Chemistry of Nucleic Acids and Biochemical Techniques": [
+  "Unit I: Nucleic acid composition: purines, pyrimidines, nucleosides, nucleotides, DNA and RNA, phosphodiester linkages and spectral characteristics.",
+  "Unit II: Structure: DNA double helix, circular DNA, supercoiling, denaturation, hyperchromic effect, Tm, reassociation kinetics, RNA types.",
+  "Unit III: Spectrophotometry and centrifugation: colorimetry, Beer-Lambert law, UV-visible spectra, fluorimetry and types of centrifugation.",
+  "Unit IV: Chromatography/electrophoresis: paper, thin-layer, gel-filtration, ion-exchange and affinity; native, SDS-PAGE and agarose gels."
+ ],
+ "Basics in Biochemical Calculations and Biostatistics": [
+  "Unit I: Calculations: units, mole, molarity, normality, percent solutions, density, specific gravity, enzyme activity and purity index.",
+  "Unit I: pH scale, redox potential, buffer preparation, calibration curve and absorption curve.",
+  "Unit II: Biostatistics: population, sampling, variables, mean, median, mode, standard deviation, standard error and graphical depiction of data.",
+  "Unit II: t-test, regression and correlation, precision and accuracy, and ANOVA."
+ ],
+ "Bioenergetics, Biological Oxidations and Enzymology": [
+  "Unit I: Bioenergetics: thermodynamics, free energy, enthalpy, entropy, high-energy compounds, substrate-level phosphorylation, cytochromes.",
+  "Unit II: Oxidations: oxidases, dehydrogenases, oxygenases, redox potential, mitochondria, electron transport chain and oxidative phosphorylation.",
+  "Unit II: Reactive oxygen species and disposal, chloroplast structure and functions, cyclic and non-cyclic photophosphorylation.",
+  "Unit III: Enzymology: biocatalysis, activation energy, enzyme classification, holoenzyme, coenzymes, specificity, active site and purification.",
+  "Unit IV: Enzyme kinetics: factors affecting catalysis, Michaelis-Menten equation, Km and Vmax, inhibition, mechanisms of action and regulation."
+ ],
+ "Applied and Computational Biochemistry": [
+  "Unit I: Enzyme and protein purification: homogenization, centrifugation, ammonium sulfate precipitation, dialysis and column chromatography.",
+  "Unit I: Molecular-weight determination, UV-visible spectrophotometry, native PAGE and SDS-PAGE.",
+  "Unit II: Computational: applications, docking software, molecular modelling and drug designing, drug- and receptor-biomolecule interactions.",
+  "Unit II: Enzyme-kinetics applications (Km and Vmax), metabolic databases, gene identification and protein data bank."
+ ],
+ "Intermediary Metabolism": [
+  "Unit I: Amino-acid metabolism: transamination, decarboxylation, deamination, urea cycle, carbon-skeleton catabolism and selected amino-acid pathways.",
+  "Unit I: Creatine biosynthesis and inborn errors of aromatic and branched-chain amino-acid metabolism.",
+  "Unit II: Carbohydrate metabolism: glycolysis, citric acid cycle, glycogenolysis, glycogenesis, pentose phosphate pathway and gluconeogenesis.",
+  "Unit II: Photosynthesis, Calvin cycle, C4 and CAM pathways; galactosemia and pentosuria.",
+  "Unit III: Lipid metabolism: beta-oxidation, ketogenesis, fatty-acid synthesis and elongation, triacylglycerol, lecithin and cholesterol metabolism.",
+  "Unit IV: Nucleic acids: purine and pyrimidine synthesis and catabolism, deoxyribonucleotide synthesis, gout, Lesch-Nyhan syndrome, heme metabolism."
+ ],
+ "Biochemistry and Physiology": [
+  "Unit I: Biomolecules: water, pH and buffers; carbohydrates, amino acids, proteins, lipids, nucleic acids, enzymes, vitamins and trace elements.",
+  "Unit II: Metabolism: amino acids, glycolysis and TCA cycle, gluconeogenesis, glycogen, lipid beta-oxidation and synthesis, purines, pyrimidines.",
+  "Unit III: Physiology: digestion, vision, muscle, nerve transmission, blood composition and coagulation, heart, cardiac cycle and blood pressure.",
+  "Unit IV: Endocrinology: endocrine organization and hormones of hypothalamus, pituitary, thyroid, pancreas, adrenal gland and gonads."
+ ],
+ "Cell Biology, Genetics and Microbiology": [
+  "Unit I: Cell biology: prokaryote/eukaryote ultrastructure, organelles, cytoskeleton, chromosomes, cell cycle, mitosis, meiosis, cell death.",
+  "Unit II: Genetics: Mendel's laws, non-Mendelian and maternal inheritance, polygenic and sex-linked inheritance, linkage and recombination.",
+  "Unit III: Mutations and mutagens: mutation types, isolation of microbial mutants, mutation rates, reversion, suppression and transposons.",
+  "Unit IV: Microbiology: classification, motility, sporulation, isolation and cultivation of bacteria, staining, growth kinetics and industrial uses.",
+  "Unit IV: Virus structure and life cycles, including T4, lambda phage, TMV and retroviruses."
+ ],
+ "Physiology, Nutrition and Clinical Biochemistry": [
+  "Unit I: Physiology: digestion/absorption, blood and coagulation, haemoglobin and gas transport, heart and blood pressure, vision, muscle and neuron.",
+  "Unit II: Endocrinology: hormones; pituitary, hypothalamus, thyroid, pancreas, parathyroid, gonads, placenta, adrenals, GI hormones.",
+  "Unit III: Nutrition: balanced diet, calorific values, BMR, energy requirements and RDA, protein quality, essential fatty acids and malnutrition.",
+  "Unit III: Vitamins and bulk and trace elements, nutraceuticals, obesity and starvation.",
+  "Unit IV: Clinical biochemistry: liver and renal function tests, urine constituents, acid-base balance, heart-disease tests, EEG and endoscopy."
+ ],
+ "Biochemistry in Health and Disease": [
+  "Unit I: Metabolic disorders: phenylketonuria, alkaptonuria, galactosemia, pentosuria, gout, Lesch-Nyhan syndrome, Gaucher's and Tay-Sachs diseases.",
+  "Unit II: Genetic disorders: Down and Turner syndromes, sickle-cell anaemia, thalassemia, genetic counselling, prenatal diagnosis and gene therapy.",
+  "Unit III: Endocrine disorders: pituitary, thyroid, parathyroid, pancreas, gonads and adrenals; diabetes, thyroidism and polycystic ovaries.",
+  "Unit III: Endometriosis, contraceptives, Addison's and Cushing syndromes.",
+  "Unit IV: Molecular basis of cancer: chemical carcinogens, carcinogenesis, oncogenes, tumour suppressor genes, biomarkers, therapies and epigenetics."
+ ],
+ "Molecular Biology and Immunology": [
+  "Unit I: DNA replication: DNA as genetic material, gene structure, replication models, prokaryotic and eukaryotic replication and inhibitors.",
+  "Unit II: Transcription and translation: RNA polymerases, initiation to termination, RNA modification, genetic code, protein synthesis and lac operon.",
+  "Unit III: Immunology: immune organization, organs, cells, innate and acquired immunity, T and B cells, immunoglobulins and monoclonal antibodies.",
+  "Unit IV: Immunotechnology: antigen-antibody reactions, blood-group antigens, RIA, ELISA, vaccines, hypersensitivity, graft rejection and MHC proteins."
+ ],
+ "r-DNA Technology and Biotechnology": [
+  "Unit I: r-DNA I: cloning strategies, restriction endonucleases, ligases, restriction mapping, PCR, blotting, molecular markers and DNA sequencing.",
+  "Unit II: r-DNA technology II: cDNA libraries, cloning vectors and hosts, production of insulin, growth hormone, Bt cotton and edible vaccines.",
+  "Unit III: Plant and animal biotechnology: tissue and cell culture, transgenic plants and animals, genetically modified crops and molecular pharming.",
+  "Unit IV: Microbial and environmental biotechnology: biocontrol, bioremediation, biodegradation, ore leaching, microbial fuels and waste treatment."
+ ],
+ "Biofertilizers and Organic Farming": [
+  "Unit I: Manures and biofertilizers, fertilizer types, manure composition and role in crop productivity",
+  "Unit I: Fertilizers versus biofertilizers; bacterial and algal biofertilizers, Azolla–Anabaena and rice cultivation",
+  "Unit II: Fungal biofertilizers, mycorrhizal types, phosphorus nutrition, VAM isolation, inoculum and crop yield",
+  "Unit II: Organic farming, green manuring, waste recycling, biocompost, vermicomposting, panchakavya, neem pest control"
+ ],
+ "Plant Anatomy and Embryology": [
+  "Unit I: Meristems, shoot and root apices, tissues and tissue systems, leaf structure, stomata, habitat adaptations",
+  "Unit II: Stem and root anatomy, vascular cambium, anomalous secondary growth, wood structure and local timbers",
+  "Unit III: Embryology importance; anther and microsporogenesis, ovule types, megasporogenesis, female gametophyte",
+  "Unit IV: Pollen, pollination, pollen–pistil interaction, double fertilization, seed, endosperm, embryo, apomixis"
+ ],
+ "Cell Biology, Genetics and Plant Physiology": [
+  "Unit I: Cell wall, plasma membrane, mitochondria, chloroplast, nucleus, DNA/RNA, chromosomes and cell division",
+  "Unit II: Mendelism, alleles, epistasis, polygenic inheritance, linkage, gene mapping, chromosomal variation, mutations",
+  "Unit III: Plant–water relations, mineral nutrition, transpiration, phloem transport and enzymes",
+  "Unit IV: Photosynthesis C3/C4/CAM, respiration, nitrogen fixation, phytohormones and brassinosteroids"
+ ],
+ "Mushroom Culture Technology": [
+  "Unit I: History, medicinal value, poisonous and edible mushrooms; cultivation infrastructure, substrates and pure culture",
+  "Unit I: Spawn preparation and multiplication, mushroom bed preparation, composting and factors affecting production",
+  "Unit II: Short- and long-term storage, nutritional value and food preparation from mushrooms",
+  "Unit II: Research centres, cost–benefit ratio, marketing in India and abroad and export value"
+ ],
+ "Biodiversity & Conservation": [
+  "Unit I: Genetic, species, ecosystem and agrobiodiversity; values, valuation and uses of plants and microbes",
+  "Unit II: Biodiversity loss and projected scenarios; management, organizations, legislation and information management",
+  "Unit III: In situ and ex situ conservation — reserves, sanctuaries, national parks, gene/seed banks, cryopreservation",
+  "Unit IV: Plants and human welfare, forestry, avenue and ornamental plants, beverages, fruits, nuts and wood"
+ ],
+ "Economic Botany": [
+  "Unit I: Origin and domestication of cultivated plants; vegetables, millets, and cereals rice, wheat and maize",
+  "Unit II: Legumes; fruits and nuts; sugarcane and potato; important spices and their economic importance",
+  "Unit III: Tea and coffee; edible oils and fats; essential oils; natural rubber tapping, processing and uses",
+  "Unit IV: Drug-yielding plants, tobacco and health hazards, timber plants, and cotton and jute fibres"
+ ],
+ "Industrial Microbiology": [
+  "Unit I: Microbes in industry and environment; bioreactors, fermenters, solid/liquid and batch/continuous fermentation",
+  "Unit II: Fermenter types, downstream processing, microbial production of enzymes, organic acids, alcohol, antibiotics",
+  "Unit III: Industrial enzymes and immobilization; screening for hydrolytic microbes; microbes in air, soil and water",
+  "Unit IV: Water pollution and sewage treatment, BOD/COD/TDS/TOC, coliform indicators, agriculture and bioremediation"
+ ],
+ "Seed Technology": [
+  "Unit I: Seed structure, development, quality and genetic purity; hybrid seed production, emasculation and pollinators",
+  "Unit II: Seed germination physiology and reserve mobilization; dormancy types, breaking methods and phytochrome",
+  "Unit III: Seed crop practices, harvesting and threshing of rice, cotton, sunflower; seed treatment and testing",
+  "Unit IV: Seed viability and storage, orthodox/recalcitrant seeds, packing, seed banks and seed certification"
+ ],
+ "Analytical Techniques in Plant Sciences": [
+  "Unit I: Light, fluorescence and confocal microscopy, FACS, FISH, electron microscopy and sample preparation",
+  "Unit II: Cell fractionation and centrifugation, radioisotopes and autoradiography, spectrophotometry",
+  "Unit III: Chromatography types, mass spectrometry, X-ray diffraction/crystallography, PAGE and SDS-PAGE",
+  "Unit IV: Biostatistics, data representation, mean/mode/median, dispersion measures and chi-square test"
+ ],
+ "Horticulture": [
+  "Unit I: Horticulture scope, economic importance, divisions and classification of horticultural crops",
+  "Unit II: Crop area and production; natural propagation and artificial propagation by cutting, layering, grafting, budding",
+  "Unit III: Manures and vermicompost, growth regulators in horticulture, and greenhouse technology",
+  "Unit IV: Site selection, training, pruning, cropping systems, implements, crop management, bonsai, landscaping, hydroponics"
+ ],
+ "Plant Molecular Biology": [
+  "Unit I: Nucleic acids as genetic material, DNA structure and types, organelle DNA, RNA structure and types",
+  "Unit II: Nucleosome, chromatin, euchromatin and heterochromatin; DNA replication, central dogma and genetic code",
+  "Unit III: Transcription in prokaryotes and eukaryotes, split genes, mRNA processing, RNA editing and transport",
+  "Unit IV: Translation in prokaryotes and protein synthesis; lac and tryptophan operon regulation in E. coli"
+ ],
+ "Tissue Culture and Biotechnology": [
+  "Unit I: Tissue culture media and sterilization, micropropagation, organ/callus/protoplast culture, organogenesis, embryogenesis",
+  "Unit II: Pathogen-free and stress-resistant plants, synthetic seeds, hairy roots, haploidy, cryopreservation, cybrids",
+  "Unit III: Biotechnology scope; recombinant DNA, gene cloning enzymes, vectors, transformation and applications",
+  "Unit IV: Gene libraries, probes, PCR, gene transfer methods, transgenic selection and transgenic crop applications"
+ ],
+ "Introductory Nutrition": [
+  "Unit I: Introduction to nutrition: food as nutrient source, functions of food, adequate and optimum nutrition, malnutrition, nutrition and health.",
+  "Unit I: Meal management, balanced diet, food guide, basic five food groups and principles and steps in meal planning.",
+  "Unit II: Carbohydrates and lipids: composition, classification, sources, functions, digestion, absorption, transport and metabolism.",
+  "Unit III: Amino acids/proteins/enzymes: classification, deamination, transamination, urea cycle, protein deficiency, enzyme action and inhibitors.",
+  "Unit IV: Water as a nutrient, water balance and deficiency; pituitary, adrenal, thyroid, reproductive and pancreatic hormones and their control."
+ ],
+ "Basic Nutrition": [
+  "Unit I: Energy: units, components of energy requirement, BMR, measurement of energy, factors affecting BMR, reference man and woman.",
+  "Unit II: Vitamins and minerals: water- and fat-soluble vitamins, calcium, iron, iodine, sodium and potassium; sources, functions and deficiency.",
+  "Unit III: Nutrition in pregnancy, infancy and lactation: requirements, pregnancy complications, human milk versus formula and supplementary foods.",
+  "Unit IV: Childhood, school-age, adolescence and geriatric nutrition: requirements, snacks, school lunch, eating habits and food-intake factors."
+ ],
+ "Basic Dietetics": [
+  "Unit I: Basic concepts and routine hospital diets: dietitian's role, diet therapy, therapeutic adaptation, regular, soft and full-liquid diets.",
+  "Unit I: Special feeding methods, enteral and parenteral nutrition, enteral formulas and total parenteral nutrition.",
+  "Unit II: Diet modification in fever, infections and surgical conditions; obesity and low-calorie reducing diet; hepatitis and cirrhosis management.",
+  "Unit III: Diabetes mellitus types, symptoms, detection tests dietary management of type 2 diabetes; peptic ulcer dietary management.",
+  "Unit IV: Cardiovascular disease, hypertension, glomerulonephritis, nephrotic syndrome, nutrition clinics and dietary counselling process."
+ ],
+ "Patient Counseling Skills": [
+  "Unit I: Diet and nutrition history: medical record, patient profile, dietary intake assessment, food-frequency questionnaire and 24-hour recall.",
+  "Unit I: Definition and goals of counselling, people involved and communication process in counselling.",
+  "Unit II: Counselling skills for behaviour change, strategies, communication problems, resources and aids in counselling.",
+  "Unit II: Weight-management counselling: assessment, types and causes of obesity, counselling overweight and obese subjects."
+ ],
+ "Food Science": [
+  "Unit I: Cereals and millets: grain structure, products, processing and nutritional aspects; pulses and legumes composition, processing and use.",
+  "Unit II: Milk and milk products, eggs, fish, poultry and meat: composition, processing or grading, storage, uses and nutritional aspects.",
+  "Unit III: Vegetables and fruits, sugar and sugar products, and fats and oils: selection, composition, classification, sources and uses.",
+  "Unit IV: Spices, condiments, herbs and salt; food additives, colours, essences, flavouring agents, enhancers and convenience foods."
+ ],
+ "Nutrition and Fitness": [
+  "Unit I: Physical fitness, nutrition and health-related fitness, exercise and healthy-eating guidelines, performance nutrition and supplements.",
+  "Unit I: Types of exercise programmes and physical activity frequency, intensity and types.",
+  "Unit II: Weight management: body-weight regulation, causes, assessment dietary management of overweight and obesity.",
+  "Unit II: Physical-activity guidelines and pyramid, and popular diets and practices."
+ ],
+ "Community Nutrition": [
+  "Unit I: Nutritional-status assessment: anthropometric, clinical, biochemical and dietary methods; food balance sheets and vital statistics.",
+  "Unit II: Protein-energy malnutrition and iodine-deficiency disorders: prevalence, causes, prevention, control and treatment measures.",
+  "Unit III: Vitamin A and iron deficiency: prevalence, causes, treatment and prevention; nutrition education and communication in the community.",
+  "Unit IV: National and international public-health agencies and programmes, and food fortification including iodised salt and iron fortification."
+ ],
+ "Maternal and Child Nutrition": [
+  "Unit I: Pregnancy nutrition and disorders including anaemia and pregnancy-induced hypertension; maternal diet, birth outcome and mortality.",
+  "Unit II: Nursing mothers and breastfeeding: needs, birth weight, breastfeeding biology, support and counselling.",
+  "Unit III: Infant and young-child feeding, weaning and complementary feeding; assessment and management of moderate and severe child malnutrition.",
+  "Unit IV: Child morbidity and mortality, links with malnutrition, and maternal and child nutrition policies and programmes."
+ ],
+ "Nutrition and Health": [
+  "Unit I: Nutrition concepts, functions of food, nutritionally adequate and balanced diets, recommended dietary allowances, food groups and food guide.",
+  "Unit II: Meal planning principles and objectives; nutrient classification by chemical composition and by predominant function.",
+  "Unit III: Adolescent nutrition and iron-deficiency anaemia; fitness assessment by BMI, waist circumference, diet history, questionnaire and recall.",
+  "Unit IV: Physical activity benefits, frequency, intensity, types and adult guidelines; healthy weight management through diet and exercise."
+ ],
+ "Diet in Disease": [
+  "Unit I: Peri-operative care; burns classification, fluid and electrolyte replacement dietary management; cancer therapy and nutritional impact.",
+  "Unit II: Small-intestine and colon diseases, coeliac disease and lactose intolerance; gall-bladder and pancreatic diseases dietary management.",
+  "Unit III: Ulcerative colitis, hyperlipidaemia and congestive heart failure: symptoms, diagnosis and medical nutrition therapy.",
+  "Unit IV: Renal failure and dialysis, renal calculi and gout: causes, symptoms, treatment and dietary recommendations."
+ ],
+ "Food Sanitation and Hygiene": [
+  "Unit I: Sanitation procedures: cleaning programmes, agents and equipment, washing and sanitising food-contact surfaces, and waste disposal methods.",
+  "Unit II: Food hazards: micro-organisms, food degradation and foodborne illness, chemicals, antibiotics, hormones and metal contamination.",
+  "Unit III: Food contamination and spoilage: sources, transmission, control, leftover-food safety, rodent and vector control and pesticide use.",
+  "Unit IV: Personal hygiene of food handlers: hygienic handling and serving, habits, clothes and illness, education, sterilisation and disinfection."
+ ],
+ "Transmission Genetics": [
+  "Unit I: Mendelian inheritance and extensions: segregation, independent assortment, epistasis, quantitative, sex-linked and non-Mendelian inheritance.",
+  "Unit II: Linkage, crossing over and gene mapping: recombination, three-point crosses, coincidence, interference and tetrad analysis.",
+  "Unit III: Cell division and chromosome segregation: cell cycle regulation, mitosis, meiosis, synaptonemal complex, apoptosis, senescence and necrosis.",
+  "Unit IV: Chromosome structure, chromatin organisation and variation: nucleosomes, specialised chromosomes, structural and numerical aberrations."
+ ],
+ "Molecular Genetics & Genetic Engineering": [
+  "Unit I: Nucleic acids, DNA replication and repair: DNA as genetic material, DNA forms, replication enzymes, mutations and repair.",
+  "Unit II: Gene expression in prokaryotes and eukaryotes: gene structure, RNA polymerases, genetic code, transcription and translation.",
+  "Unit III: Gene regulation in prokaryotes and eukaryotes: lac and tryptophan operons, RNA processing, splicing and post-translational modifications.",
+  "Unit IV: Microbial genetics and genetic engineering: transformation, transduction, conjugation, cloning enzymes and vectors, libraries and screening."
+ ],
+ "Biostatistics and Bioinformatics": [
+  "Unit I: Descriptive biostatistics and probability: data types, sampling, graphs, central tendency, dispersion and probability distributions.",
+  "Unit II: Applications of biostatistics: hypothesis testing, t-test, Z-test, chi-square, ANOVA and correlation.",
+  "Unit III: Introduction to bioinformatics and biological databases: scope, tools, portals and primary, secondary and composite databases.",
+  "Unit IV: Sequence alignment: pairwise and multiple alignment, dot matrix, scoring matrices, similarity search and phylogenetic trees."
+ ],
+ "Cytogenetic Analysis": [
+  "Unit I: Preparation of chromosomes: cell culture, sample collection, harvesting, slide preparation, staining, banding and karyotyping.",
+  "Unit II: Chromosome analysis: microscopy, human chromosome number, size and shape, ideograms and structural and numerical abnormalities.",
+  "Unit III: Chromosome screening methods: FISH and SKY principles and applications, amniotic fluid, chorionic villi and bone marrow analysis."
+ ],
+ "Biophysical and Molecular Biology Techniques": [
+  "Unit I: Biophysical techniques: spectroscopy, chromatography and centrifugation principles and applications.",
+  "Unit II: Biophysical techniques: electrophoresis, mass spectrometry and phase-contrast and confocal microscopy.",
+  "Unit III: Molecular biology techniques: PCR types, quantitative real-time PCR, DNA sequencing and microarrays.",
+  "Unit IV: Molecular biology techniques: Southern, Northern and Western blotting, fluorescence and chemiluminescence imaging."
+ ],
+ "Population Genetics & Evolution": [
+  "Unit I: Principles of population genetics: gene pool, allele and genotype frequencies, Hardy-Weinberg law and linkage disequilibrium.",
+  "Unit II: Selection, mutation and migration: fitness, balanced polymorphism, genetic load, mutation balance and gene flow.",
+  "Unit III: Inbreeding, genetic drift and quantitative inheritance: pedigrees, inbreeding coefficient, bottleneck, founder effect and variance.",
+  "Unit IV: Genetic variation and molecular evolution: gene duplication, transposable elements, neutral theory, molecular clock and phylogenetic trees."
+ ],
+ "Animal Genetics and Biotechnology (Elective B)": [
+  "Unit I: Livestock genetics: domestication, breeds, mating systems, DNA markers, marker-assisted selection and germplasm conservation.",
+  "Unit II: Laboratory animal genetics: mice, rat and rabbit parameters, pedigree and mating methods, ethics, legislation and monitoring.",
+  "Unit III: Mouse models for human disease: strain nomenclature, inbred lines, knock-in and knock-out, transgenic and neurodegenerative disease models.",
+  "Unit IV: Animal cell culture and biotechnology: cell lines, stem cells, diagnostics, vaccines, cloning and transgenic animals."
+ ],
+ "Basic & Applied Genetics": [
+  "Unit I: Introduction to genetics: genotype and phenotype, Mendelian principles, blood groups, polygenic, sex-linked and non-Mendelian inheritance.",
+  "Unit II: Cellular and molecular basis of inheritance: DNA and RNA, prokaryotic and eukaryotic cells, chromosomes, mitosis and meiosis.",
+  "Unit III: Genomes and genetic engineering: prokaryotic and eukaryotic genomes, human genome project, transgenic plants and animals, bioremediation.",
+  "Unit IV: Human genetics: chromosome anomalies, single-gene and complex diseases, genetic testing, screening and gene therapy."
+ ],
+ "Plant Genetics & Biotechnology (Elective A)": [
+  "Unit I: Basics of plant life cycle and genetics: sporogenesis, fertilisation, embryogenesis, seed development, meristems, hormones and plant genomes.",
+  "Unit II: Plant tissue culture: media, regeneration, callus and suspension cultures, protoplasts, haploids and synthetic seeds.",
+  "Unit III: Plant breeding and hybrid seed production: mating systems, pedigree and bulk breeding, mass and recurrent selection, male sterility systems.",
+  "Unit IV: Transgenic plant production and applications: transformation methods and crops resistant to insects, viruses and diseases, quality traits."
+ ],
+ "Cellular & Molecular Immunology (Elective B)": [
+  "Unit I: Innate and adaptive immunity: barriers, immune cells, lymphoid organs, antigens, epitopes, haptens and adjuvants.",
+  "Unit II: Humoral and MHC immune responses: immunoglobulin structure and classes, monoclonal antibodies, MHC molecules and HLA typing.",
+  "Unit III: Cell-mediated immune responses and vaccines: T-cell receptors, hypersensitivity, autoimmunity, immunodeficiency and vaccine types.",
+  "Unit IV: Immunological techniques: agglutination, immunoprecipitation, ELISA, immunofluorescence, Western blot and flow cytometry."
+ ],
+ "Human Genome & Human Genetics (Elective A)": [
+  "Unit I: The human genome: nuclear and mitochondrial organisation, gene families, non-coding RNA genes, repetitive elements and genome variation.",
+  "Unit II: Human genome project applications: comparative genomics, transcriptomics, epigenomics, proteomics and pharmacogenomics.",
+  "Unit III: Chromosomal and genetic defects in humans: chromosomal disorders, inborn errors, single-gene, complex, cancer and mitochondrial disorders.",
+  "Unit IV: Genetic counselling, testing and therapeutics: risk assessment, prenatal and newborn screening, ethical issues and gene therapy."
+ ],
+ "Introductory Microbiology": [
+  "Unit I: Introduction to microbiology; history, microscopy principles and types, stains and bacterial motility",
+  "Unit II: Classification and structural features of viruses, bacteria and other microorganisms; prokaryotes vs eukaryotes",
+  "Unit III: Microbial diversity, nutrition and growth; culture media, growth phases, factors and measurement methods",
+  "Unit IV: Sterilization and disinfection, biosafety, pure culture isolation and preservation of microbial cultures"
+ ],
+ "Biomolecules": [
+  "Unit I: Biological macromolecules; carbohydrates, amino acids, proteins, enzymes and lipids - structure and functions",
+  "Unit II: Basics of molecular biology; DNA and RNA structure, replication, transcription, translation and lac operon",
+  "Unit III: Biomolecular chemistry; respiration, glycolysis, TCA cycle, electron transport chain and fermentation",
+  "Unit IV: Biochemical techniques; buffers and pH, colorimetry, spectrophotometry, chromatography and electrophoresis"
+ ],
+ "Applied Microbiology": [
+  "Unit I: Food microbiology; fermented foods and dairy products, probiotics, mushroom cultivation, spoilage and food poisoning",
+  "Unit II: Air, water and soil microbiology; water pollution, sewage treatment, carbon and nitrogen cycles, bioremediation",
+  "Unit III: Agricultural microbiology; plant-microbe interactions, nitrogen fixation, biofertilizers, biopesticides, organic farming",
+  "Unit IV: Microbial biotechnology for industrial products; plasmids, vectors, gene cloning and recombinant DNA technology"
+ ],
+ "Immunobiology and Clinical Microbiology": [
+  "Unit I: Introduction to immunology; immune cells and organs, antigens, antibodies, types of immunity and MHC",
+  "Unit II: Immunological disorders and antigen-antibody reactions; hypersensitivity, autoimmunity, complement, ELISA and RIA",
+  "Unit III: Bacterial pathogenesis; normal flora, toxins, virulence, tuberculosis, cholera, typhoid and nosocomial infections",
+  "Unit IV: Infections and diseases; polio, malaria, dengue, rabies, hepatitis B, HIV, influenza and fungal infections"
+ ],
+ "Microbiology and Human Health": [
+  "Unit I: Introduction; history of microbiology, types and morphology of microorganisms, staining and cultivation methods",
+  "Unit II: Microorganisms good and bad; probiotics, fermented foods, human microbiome, bacterial, viral and insect-borne diseases",
+  "Unit III: Immunity and health; immune system, infection terms, types of immunity, vaccination and hypersensitivity",
+  "Unit IV: Waste management and health hazards; industrial and biomedical waste disposal, sewage treatment, circular bioeconomy"
+ ],
+ "Molecular Biology and Microbial Genetics": [
+  "Unit I: Mutations; types, mutagens, molecular basis, reversion and suppression, Ames test, DNA damage and repair",
+  "Unit II: Genetic recombination; transformation, transduction, conjugation and gene mapping in bacteria",
+  "Unit III: Gene expression; fine structure of gene, ribosomes, protein synthesis, genetic code and operon regulation",
+  "Unit IV: Molecular techniques; gene cloning, restriction enzymes, PCR, genomic and cDNA libraries, FISH, DNA fingerprinting"
+ ],
+ "Bioinformatics and In Silico Drug Discovery": [
+  "Unit I: Biological databases; primary databanks, similarity search, phylogenetic trees, genome annotation and gene prediction",
+  "Unit II: Molecular modelling, drug design and discovery; docking, QSAR, receptor mapping and virtual screening",
+  "Unit II (continued): Target identification and validation, lead identification, molecular properties and energy calculations"
+ ],
+ "Microbial Omics": [
+  "Unit I: Introduction to omics; genomics, transcriptomics, proteomics, metabolomics, metagenomics and next-generation sequencing",
+  "Unit II: Proteomics; protein structure and folding, structure prediction, microarrays, clinical proteomics and prions",
+  "Unit III: Genomics; functional genomics, mutagenesis, DNA microarray, RNA interference, genome annotation and CRISPR/Cas9",
+  "Unit IV: Metabolomics; metabolic pathways and metabolites, measurement methods, metabolic regulation, homeostasis and flux"
+ ],
+ "Pharmaceutical Microbiology": [
+  "Unit I: Principles of chemotherapy; history, antibiotics and classification, drug choice, dosage and sensitivity testing",
+  "Unit II: Chemotherapeutics; synthetic drugs, selective toxicity, natural products, pharmacopoeia, GMP and pharmacokinetics",
+  "Unit III: Drugs - mechanism of action; cell wall and membrane inhibitors, antifungal drugs and drug resistance, AMR",
+  "Unit IV: Microbiological assays; growth-promoting substances, drug sensitivity testing, MIC and antibiotic assay methods"
+ ],
+ "Quality Control and Accreditation Process": [
+  "Unit I: Introduction to QC for microbiology lab; GLP, quality assurance, validation, media quality checks and controls",
+  "Unit I (continued): Identification of microorganisms, microbial viability, endotoxin and pyrogen testing",
+  "Unit II: Standards, biosafety and accreditation; SOPs, contamination, food safety standards, biosafety and accreditation protocols"
+ ],
+ "Animal Diversity - Invertebrates & Vertebrates": [
+  "Unit I: Multicellularity, symmetry, body cavities; Protozoa, Porifera, Cnidaria, helminths, locomotion, canal system, corals, parasitism.",
+  "Unit II: Annelida to Hemichordata: classification, metamerism, arthropod vision and metamorphosis, molluscan torsion, echinoderm larvae.",
+  "Unit III: Protochordates, cyclostomes, fishes and amphibians: classification, migration, osmoregulation, parental care and water-to-land transition.",
+  "Unit IV: Reptiles, birds and mammals: classification, snake biting, flight and migration, dentition, amniotic egg, primate evolution, conservation."
+ ],
+ "Comparative Anatomy of Vertebrates and Developmental Biology": [
+  "Unit I: Integument and derivatives, axial and appendicular skeleton, muscles and locomotion adaptations from fishes to mammals.",
+  "Unit II: Comparative digestive, respiratory, circulatory and excretory systems; heart, aortic arches, kidneys, nephrons and osmoregulation.",
+  "Unit III: Reproductive organs and strategies, brain, cranial and spinal nerves, spinal cord and sensory organs from fishes to mammals.",
+  "Unit IV: Gametogenesis, fertilisation, cleavage, gastrulation, implantation, extraembryonic membranes, placenta, organogenesis and Hox genes."
+ ],
+ "Animal Physiology and Animal Behaviour": [
+  "Unit I: Nutrients, digestion and absorption; respiration, gas transport and its regulation; circulation, heart, cardiac cycle and clotting.",
+  "Unit II: Homeostasis and thermoregulation; nitrogenous waste, nephrons, urine formation, hormonal control and osmoregulation in varied waters.",
+  "Unit III: Muscle contraction, neurons and nerve impulses, synaptic transmission, senses, endocrine glands and hormone action.",
+  "Unit IV: Instinctive and acquired behaviour, learning and memory, social behaviour, pheromones, biological rhythms and neuroethology."
+ ],
+ "Cell and Molecular Biology & Genetics": [
+  "Unit I: Prokaryotic and eukaryotic cells, organelles, membranes and transport, cell cycle, mitosis, meiosis, cytoskeleton and signalling.",
+  "Unit II: DNA structure and replication, transcription, RNA processing, genetic code, translation and gene regulation including operons.",
+  "Unit III: Mutations and DNA repair, recombinant DNA, gene therapy, transgenic animals, genome editing, genomics, proteomics and applications.",
+  "Unit IV: Mendelian and non-Mendelian inheritance, linkage and gene mapping, sex determination, sex-linked traits, disorders and pedigrees."
+ ],
+ "Aquarium Fish Keeping": [
+  "Unit I: Aquarium keeping scope and ornamental fish trade; tank fabrication, substrates, decoration and aquarium plants.",
+  "Unit II: Filtration, aeration, lighting and heating; smart systems, water quality, biofiltration, nitrogen cycle and routine maintenance.",
+  "Unit III: Freshwater and marine aquarium species, sexual dimorphism, selective breeding, nutrition, broodstock, colour and growth.",
+  "Unit IV: Aquarium fish diseases, diagnosis, treatment and prevention; small farm setup, costs, marketing, trade and export potential."
+ ],
+ "Biomaterials from Animal Sources": [
+  "Unit I: Biomaterial definition, classification and biocompatibility; host interactions; metallic, ceramic, polymeric and composite biomaterials.",
+  "Unit II: Biomaterials for bone, joints, heart and nerves; drug delivery, wound healing, nanobiomaterials and targeted therapy.",
+  "Unit III: Collagen, silk, chitin and chitosan, hyaluronic acid and elastin biomaterials and their biomedical applications.",
+  "Unit IV: Smart biomaterials, 3D bioprinting, tissue engineering, biodegradable materials, safety, regulation and future innovations."
+ ],
+ "Immunology and Animal Biotechnology": [
+  "Unit I: Immune cells and lymphoid organs, lines of defence, cytokines, innate and acquired immunity, MHC and organ transplantation.",
+  "Unit II: Antibodies, antigens, antigen-antibody reactions, hypersensitivity, autoimmunity and immunodeficiency diseases.",
+  "Unit III: Animal biotechnology scope, recombinant DNA, cloning vectors and methods, transgenesis and recombinant and mRNA vaccines.",
+  "Unit IV: In vitro fertilisation and embryo transfer, hybridoma technology, stem cells, biopesticides and animal bioreactors."
+ ],
+ "Integrated Pest Management": [
+  "Unit I: Pest surveillance and forecasting, pest categories and ecology, economic injury level, equilibrium position and threshold levels.",
+  "Unit II: Integrated pest management principles, components, scope and limits; mechanical, physical, cultural, microbial and chemical strategies.",
+  "Unit III: Biological control with parasites, parasitoids, predators and pathogens; merits, demerits and sterile insect genetic control.",
+  "Unit IV: Insecticide classification and formulations, major chemical groups, pyrethroids, fumigants, pheromones and regulatory control."
+ ],
+ "Preventive Medicine": [
+  "Unit I: Types and history of medicine, curative, preventive and social medicine; health dimensions, determinants, well-being and quality of life.",
+  "Unit II: Epidemiology definitions and measures, observational and experimental methods, disease transmission, reservoirs and epidemiological triad.",
+  "Unit III: Theories of disease causation, disinfection, immunity and immunising agents, nutrition and health, and disease screening.",
+  "Unit IV: Levels of health care, health interventions, disease control, monitoring, surveillance, prevention types and health programmes."
+ ],
+ "Vermiculture": [
+  "Unit I: Vermitechnology scope, vermiculture versus vermicomposting, earthworms in waste management, diversity, life cycle and composting species.",
+  "Unit II: Soil properties, microbiota and decomposition, organic waste types, traditional composting problems and vermicomposting methods.",
+  "Unit III: Vermiculture unit setup and maintenance, bedding materials, harvesting, vermicompost processing, packaging, storage and quality.",
+  "Unit IV: Agricultural and horticultural uses, plant growth and disease suppression, biofertilizers, entrepreneurship and environmental impact."
+ ],
+ "Apiculture": [
+  "Unit I: Apiculture history, status and economic significance; honey bee biology, colony organisation, communication and species selection.",
+  "Unit I: Artificial bee rearing, apiary and beehive types, hive design innovations and organic beekeeping practices.",
+  "Unit II: Honey, beeswax, propolis and royal jelly; honey extraction methods, beekeeping equipment and hive inspection and maintenance.",
+  "Unit II: Bee diseases, pests and predators, preventive and control methods, integrated pest management and organic disease control."
+ ],
+ "Aquaculture": [
+  "Unit I: Aquaculture scope and types, composite fish culture and polyculture, water quality management, nutrition, feeds and probiotics.",
+  "Unit I: Fish seed and broodstock transport, transport systems, water quality, anaesthetics, antibiotics and probiotics in live transport.",
+  "Unit II: Fish diseases and health, natural and induced breeding, post-harvest technology, freshwater prawn culture and pearl culture.",
+  "Unit II: Recirculating systems, mapping and remote sensing for site selection, information technology, precision aquaculture and monitoring."
+ ],
+ "Ecology, Zoogeography and Evolution": [
+  "Unit I: Ecosystem structure and types, biogeochemical cycles, energy flow, food chains and webs, ecological pyramids and animal associations.",
+  "Unit II: Species and population dynamics, community structure, succession, ecological adaptations, pollution and wildlife conservation.",
+  "Unit III: Zoogeographical regions and their fauna, Wallace and Weber lines, discontinuous distribution, continental drift and biodiversity hotspots.",
+  "Unit IV: Evolution theories, modern synthetic theory, mutation, gene flow, drift, selection, evidence, extinction, isolation and speciation."
+ ],
+ "Ecotourism": [
+  "Unit I: Ecotourism concept, principles and history; differences from mass tourism, biodiversity conservation and regional ecotourism sites.",
+  "Unit I: Sustainable tourism principles, minimising environmental impact, cultural sensitivity, community involvement and local economic benefits.",
+  "Unit II: Economic significance, revenue models, careers, community-based ecotourism and environmental benefits including awareness.",
+  "Unit II: Ecotourism challenges such as over-tourism and degradation, sustainable strategies, future trends and eco-certification."
+ ],
+ "Environmental Impact Assessment": [
+  "Unit I: Impact assessment history, objectives and legal framework; screening, scoping, baseline data, prediction, mitigation, monitoring.",
+  "Unit I: Public participation, assessment tools, indicators, checklists, matrices, modelling, mapping and remote sensing; types of impacts.",
+  "Unit II: Assessment in mining, dams, urban and industrial projects, with regional case studies and implementation challenges.",
+  "Unit II: Socio-economic and social impact assessment, cost-benefit analysis, strategic assessment, climate considerations and future technology."
+ ],
+ "Fisheries and Limnology": [
+  "Unit I: Fisheries significance and classification; pond, pen, cage, composite, integrated, recirculating and biofloc aquaculture systems.",
+  "Unit II: Bundh and induced breeding, pond preparation, water quality, hatchery types and management, and natural and supplementary fish nutrition.",
+  "Unit III: Limnology scope, lentic and lotic waters, physical and chemical water properties, major freshwater bodies and aquatic organisms.",
+  "Unit IV: Pond and lake ecology, energy flow, food webs, aquatic productivity, water pollution, eutrophication and freshwater restoration."
+ ],
+ "Laboratory Animals Maintenance and Applications": [
+  "Unit I: Laboratory animal species and modified models, animal experimentation, ethics, alternatives, regulations, 3Rs and facility procedures.",
+  "Unit II: Housing and facility management, nutrition, genetic and microbiological standardisation, biosecurity, welfare, stress, pain and euthanasia.",
+  "Unit III: Species-specific husbandry, enrichment, alternatives to experimentation, biosafety, waste disposal, disinfection and sterility.",
+  "Unit IV: Animal models for major diseases, induced, spontaneous and transgenic models; stem cells, vaccines, behaviour, toxicology and drug testing."
+ ],
+ "Medical Diagnostics": [
+  "Unit I: Medical diagnostics importance and trends; blood analysis, blood counts, coagulation tests, blood grouping, banking and transfusion.",
+  "Unit I: Clinical biochemistry and biomarkers for liver, kidney, lipids and heart; histopathology, immunohistochemistry and flow cytometry.",
+  "Unit II: Urine and body fluid analysis, dialysis, and diagnosis of bacterial, viral, protozoan and helminthic infectious diseases.",
+  "Unit II: Diagnosis of non-communicable diseases and cancer, cellular pathophysiology, medical imaging and technological innovations."
+ ],
+ "Physiological Chemistry and Endocrinology": [
+  "Unit I: Biomolecules and vitamins; protein and carbohydrate metabolism, urea cycle, glycolysis, Krebs cycle, oxidative phosphorylation.",
+  "Unit II: Lipids, fatty acid synthesis and beta-oxidation, cholesterol and steroid metabolism; enzymes, kinetics, inhibition, coenzymes.",
+  "Unit III: Endocrinology scope, hormone classification and mechanisms, feedback control, hormonal regulation of metabolism.",
+  "Unit IV: Hypothalamus, pituitary, thyroid, parathyroid, thymus, adrenal, pancreas and pineal glands; hormones in human reproduction."
+ ],
+ "Poultry and Animal Husbandry": [
+  "Unit I: Poultry industry status, housing and biosecurity, nutrition and feed management, poultry diseases, diagnosis and vaccination programmes.",
+  "Unit I: Poultry health, probiotics and alternatives, heat stress management and welfare considerations in poultry farming.",
+  "Unit II: Dairy farming trends, infrastructure, hygiene, waste and biogas, milk preservation, smart and sustainable dairy practices.",
+  "Unit II: General husbandry, cattle and buffalo management, breeding technologies, and sheep, goat and swine management and diseases."
+ ],
+ "Public Health and Hygiene": [
+  "Unit I: Food classification, macronutrients and micronutrients, dietary fibre, probiotics, malnutrition and nutritional deficiency disorders.",
+  "Unit I: Environment and health assessment, climate change, occupational and urban health, pollution and associated health hazards.",
+  "Unit II: Communicable diseases including vector-borne, bacterial, viral, parasitic and sexually transmitted infections, with prevention.",
+  "Unit II: Non-communicable, waterborne and airborne diseases; health legislation, policies, waste management and global health initiatives."
+ ],
+ "Sericulture": [
+  "Unit I: Sericulture history, scope and economic importance; mulberry and non-mulberry silkworm types, silkworm life cycle and silk gland.",
+  "Unit I: Mulberry cultivation and management, soil and climate needs, pruning, harvesting, and mulberry pests, diseases and control.",
+  "Unit II: Silkworm rearing conditions and practices, feeding, bed cleaning, spacing, moulting, cocoon harvesting, pests and diseases.",
+  "Unit II: Silk reeling process, appliances and methods; sericulture as an industry in global and national perspective."
+ ],
+ "Vector Biology": [
+  "Unit I: Vector classification and disease transmission; mosquito vectors, life cycles, host-seeking, blood feeding and vector competence.",
+  "Unit I: Sandflies, blackflies, houseflies, myiasis flies, fleas, lice, ticks and mites as vectors of public health importance.",
+  "Unit II: Sanitation, hygiene, waste disposal and vector control; human malarial and filarial parasites and host-parasite interactions.",
+  "Unit II: Arboviral diseases and transmission, climate and urbanisation effects, and chemical, biological and genetic vector control."
+ ],
+ "Computer Architecture": [
+  "Unit I: Digital systems, number systems and codes, binary arithmetic, Boolean laws and theorems.",
+  "Unit II: K-maps and simplification; combinational circuits, adders, multiplexers; SR, D, JK and T flip-flops.",
+  "Unit III: Registers, shift registers, binary counters; basic computer organization, instructions, timing and control.",
+  "Unit IV: CPU organization, stack, instruction formats, addressing modes, RISC vs CISC, arithmetic and instruction pipelines.",
+  "Unit V: Input-output organization, interrupts and DMA; memory hierarchy, cache mapping and virtual memory."
+ ],
+ "Effective Communication": [
+  "Unit I: Communication process, barriers, oral and written communication, listening/speaking/reading/writing, verbal and non-verbal types.",
+  "Unit II: Personality and interpersonal communication, Johari window, Knapp's model, time management, EQ, teamwork, persuasion.",
+  "Unit III: Remedial English: tenses, subject-verb and noun-pronoun agreement, modifiers, articles, prepositions, redundancies.",
+  "Unit IV: Vocabulary, homonyms/homophones, idioms and phrasal verbs; paragraph, precis, essay, letters, email, technical reports.",
+  "Unit V: Reading comprehension of unseen passages, including passages on Kalam, Premji, Tendulkar, Nadella and Pitroda."
+ ],
+ "Mathematical Foundations of Computer Science": [
+  "Unit I: Logic connectives, truth tables, equivalence, implication, quantifiers, proofs; sets, integers, division algorithm.",
+  "Unit II: Relations and functions, pigeonhole principle, partial orders, equivalence relations, inclusion-exclusion.",
+  "Unit III: Generating functions, partitions of integers, first- and second-order linear recurrence relations.",
+  "Unit IV: Algebraic structures, semigroups, monoids, homomorphism, groups and residue arithmetic.",
+  "Unit V: Graph theory, planar graphs, Hamiltonian paths and cycles; trees, rooted, spanning and minimum spanning trees."
+ ],
+ "Data Structures": [
+  "Unit I: Data structure classification, complexity, arrays in memory, searching, sorting, matrices and sparse matrices.",
+  "Unit II: Singly, doubly and circular linked lists, polynomial addition; hashing, hash tables and collision resolution.",
+  "Unit III: Stacks, Polish notation and postfix evaluation; recursion; simple, circular, double-ended and priority queues.",
+  "Unit IV: Binary trees and traversal, binary search trees, AVL trees with insertion and deletion.",
+  "Unit V: Graphs, terminology, representation techniques, breadth-first and depth-first traversal."
+ ],
+ "Indian Constitution": [
+  "Unit I: Making of the Indian Constitution, Preamble, basic structure, Fundamental Rights and Duties, Directive Principles.",
+  "Unit II: Union Government: structure of the Union, President, Prime Minister, Council of Ministers, Lok Sabha, Rajya Sabha.",
+  "Unit III: State Government: Governor, Chief Minister, Council of Ministers and State Secretariat.",
+  "Unit IV: Local administration: district administration, Municipal Corporation and Zila Panchayat.",
+  "Unit V: Election Commission, its role and functioning, Chief Election Commissioner, State Election Commission."
+ ],
+ "Object Oriented Programming using Java": [
+  "Unit I: Java features, JDK/JRE, primitive types, operators, conditionals; classes, constructors, overloading, static and final.",
+  "Unit II: Arrays and strings, StringBuffer, wrapper classes; inheritance, abstract classes, interfaces, packages, inner classes.",
+  "Unit III: Exception handling with try/catch/throw/throws, checked vs unchecked; multithreading, synchronization and deadlock.",
+  "Unit IV: GUI design, components, containers, layout managers, Swing, events, listeners and applets.",
+  "Unit V: File handling, stream, reader/writer classes; generics, collections framework, ArrayList, LinkedList, Vector."
+ ],
+ "Operating Systems": [
+  "Unit I: OS definition, structure and services, system calls, processes, threads, interprocess communication, CPU scheduling.",
+  "Unit II: Process synchronization, critical section, semaphores, monitors; deadlock prevention, avoidance, detection, recovery.",
+  "Unit III: Main memory, swapping, segmentation, paging; virtual memory, page replacement, thrashing, disk scheduling, RAID.",
+  "Unit IV: File-system interface and implementation, allocation and free-space management; I/O systems and kernel I/O subsystem.",
+  "Unit V: Protection goals, access matrix and access control; security threats, cryptography and user authentication."
+ ],
+ "Probability and Statistics": [
+  "Unit I: Statistics concepts, population and sample, data collection, classification, tabulation, frequency distributions, graphs.",
+  "Unit II: Central tendency, dispersion, moments, skewness coefficients and kurtosis.",
+  "Unit III: Probability terminology and theorems, conditional probability, independent events and Bayes' theorem.",
+  "Unit IV: Random variables, mass/density functions, expectation; binomial, Poisson and normal distributions.",
+  "Unit V: Correlation and simple linear regression; hypothesis testing with t-test, F-test and chi-square test."
+ ],
+ "Professional Skills": [
+  "Unit I: Resume skills; importance, CV vs resume vs bio-data, essential components and common errors",
+  "Unit II: Interview skills; types, preparation, dress code, STAR approach, simulation and common errors",
+  "Unit III: Group discussion skills and exploring career opportunities; methods, simulation, career sources and self-knowledge",
+  "Unit IV: Presentation skills; types, purpose, audience, opening and closing, presentation tools and handling questions",
+  "Unit V: Trust and collaboration, listening as a team skill; teamwork spirit and active listening strategies",
+  "Unit VI: Brainstorming, social and cultural etiquettes, internal communication channels in teams"
+ ],
+ "Leadership and Management Skills": [
+  "Unit I: Leadership skills; meaning, traits and models, leadership styles, motivation, teamwork, negotiation and networking",
+  "Unit II: Managerial skills; planning, organising teams, recruitment, delegation, conflict management and self-management",
+  "Unit III: Entrepreneurial skills; basics and types of entrepreneurship, creating a business plan, idea validation, pitching",
+  "Unit IV: Innovative leadership and design thinking; emotional intelligence, culture, design thinking elements and human-centric solutions",
+  "Unit V: Ethics and integrity; learning through biographies, ethical decision making and moral codes of conduct"
+ ],
+ "Universal Human Values": [
+  "Unit I: Love and compassion; forms of love, interrelatedness, empathy, sympathy and practising compassion",
+  "Unit II: Truth; truth as value and fact, sincerity, honesty and practising truth in daily life",
+  "Unit III: Non-violence; ahimsa as non-violence and non-killing, prerequisites and practising non-violence",
+  "Unit IV: Righteousness; righteousness, dharma and propriety, practising righteousness in daily life",
+  "Unit V: Peace; meaning, need and relation with harmony and balance, practising peace",
+  "Unit VI: Service and renunciation; forms of service, sacrifice, self-restraint and overcoming greed"
  ]
 };
