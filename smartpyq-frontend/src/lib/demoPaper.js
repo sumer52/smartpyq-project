@@ -36,7 +36,7 @@ export const splitPaperCounts = (papers) => (papers || []).reduce(
 // Honest count label for a catalog node ({paper_count, real_paper_count,
 // demo_paper_count}). When the backend has not sent the split yet (older
 // production backend), fall back to the plain total instead of guessing.
-export const paperCountLabel = (node, { empty = 'Coming soon — no papers yet' } = {}) => {
+export const paperCountLabel = (node, { empty = 'Browse subjects' } = {}) => {
   const total = Number(node?.paper_count) || 0;
   if (!total) return empty;
   const real = node?.real_paper_count;

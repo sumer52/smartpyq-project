@@ -99,7 +99,7 @@ const FAQPage = () => {
       id: 14,
       category: 'papers',
       question: 'How often is new content added?',
-      answer: 'Papers are added as students share them and an admin approves them. If your subject shows “Coming soon”, sharing a paper is the fastest way to fill it.'
+      answer: 'Papers are added as students share them and an admin approves them. If your subject has no paper yet, sharing one is the fastest way to fill it.'
     }
   ];
   const toggleItem = (id) => {

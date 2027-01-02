@@ -179,12 +179,9 @@ export default function HomePage() {
           <div className="study-section__head"><div><h2 id="course-title">Browse by course</h2><p>Find original papers by degree. Sample-only slots are labelled.</p></div><Link to="/pyq" viewTransition className="study-link">All papers <ArrowRight size={17} aria-hidden="true"/></Link></div>
           <div className="study-course-grid">{streams.map(course => {
             const available = ready && course.paper_count > 0;
-            const knownEmpty = ready && !course.paper_count;
             const Icon = getStreamIcon(course.id);
-            const inner = <><span className="study-course__icon"><Icon size={24} aria-hidden="true"/></span><span className="study-course__text"><strong>{course.name}</strong><span>{available ? paperCountLabel(course) : knownEmpty ? 'Coming soon — no papers yet' : 'Browse course'}</span></span>{!knownEmpty && <ArrowRight className="study-course__arrow" size={16} aria-hidden="true"/>}</>;
-            return knownEmpty
-              ? <div key={course.id} className="study-course study-course--empty" aria-disabled="true">{inner}</div>
-              : <Link key={course.id} to={'/pyq?stream=' + encodeURIComponent(course.id)} viewTransition className="study-course" data-available={available ? 'yes' : 'unknown'}>{inner}</Link>;
+            const inner = <><span className="study-course__icon"><Icon size={24} aria-hidden="true"/></span><span className="study-course__text"><strong>{course.name}</strong><span>{available ? paperCountLabel(course) : 'Browse course'}</span></span>{<ArrowRight className="study-course__arrow" size={16} aria-hidden="true"/>}</>;
+            return <Link key={course.id} to={'/pyq?stream=' + encodeURIComponent(course.id)} viewTransition className="study-course" data-available={available ? 'yes' : 'unknown'}>{inner}</Link>;
           })}</div>
         </section>
         <aside className="study-desk" aria-labelledby="desk-title" ref={startRef}>
