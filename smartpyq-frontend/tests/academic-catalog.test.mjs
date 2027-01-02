@@ -7,7 +7,7 @@ const selection = {stream:'bsc',specialization:'mscs',semester:'sem5',subject:'J
 const resolved = resolveAcademic(mergeAcademicCatalog(raw), selection);
 test('live names, extra subjects and new courses are reachable; aliases do not duplicate semesters',()=>{
   const tree = mergeAcademicCatalog(raw);
-  assert.equal(tree.length, 14); // 12 real Osmania courses + live B.Sc + New course
+  assert.equal(tree.length, 20); // 12 collected entries + 6 B.Sc combinations + live B.Sc + New course
   assert.equal(tree[0].specializations[0].semesters.length,6);
   assert.equal(resolved.subject.paper_count,2);
   assert.equal(academicScope(resolved).semester,'Semester 5');

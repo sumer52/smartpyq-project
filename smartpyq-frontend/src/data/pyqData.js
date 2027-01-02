@@ -3,6 +3,7 @@
 // Real Osmania UG catalog (courses/regulations/subjects) is the live tree;
 // the legacy generic tree below is kept only as demo reference data.
 import { osmaniaStreams } from './osmaniaCatalog.js';
+import { buildCombinationStreams, withCourseStreamMeta } from './combinationStreams.js';
 
 export const pyqYears = Array.from({length: new Date().getFullYear()-2018},(_,i)=>2019+i); // never future years
 
@@ -207,7 +208,14 @@ export const legacyDemoData = {
   }
 };
 
-export const pyqData = { streams: osmaniaStreams };
+// Course -> Stream -> Batch Year -> Semester -> Subject. Collected entries
+// keep their names/routes; B.Sc combination streams (MSCS/MPC/MSDS/MPCS/
+// MECS/BZC) are derived from the collected subjects — see
+// combinationStreams.js. Originals come first so name resolution prefers
+// the entry papers are actually filed under.
+export const pyqData = {
+  streams: { ...withCourseStreamMeta(osmaniaStreams), ...buildCombinationStreams(osmaniaStreams) },
+};
 
 // Helper functions
 export const getStreams = () => pyqData.streams;

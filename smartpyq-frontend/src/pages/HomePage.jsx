@@ -5,7 +5,7 @@ import { apiClient } from '../lib/api';
 import { getStreamIcon } from '../data/streamIcons';
 import { useAcademicContext } from '../contexts/AcademicContext';
 import AcademicPicker from '../components/AcademicPicker';
-import { academicLabel, academicLink, academicScope, cachedAcademicCatalog, listScopedPapers, mergeAcademicCatalog, rememberAcademicCatalog, resolveAcademic, scopedStudyPrompt, validateCatalog } from '../lib/academicCatalog';
+import { academicLabel, academicLink, academicScope, cachedAcademicCatalog, groupCourses, listScopedPapers, mergeAcademicCatalog, rememberAcademicCatalog, resolveAcademic, scopedStudyPrompt, validateCatalog } from '../lib/academicCatalog';
 import { listSavedPapers, subscribeSavedPapers } from '../lib/savedPapers';
 import { studyLink, studyNavigation } from '../lib/studyLinks';
 import DemoBadge from '../components/DemoBadge';
@@ -174,11 +174,11 @@ export default function HomePage() {
         </div>
         <section className="study-section study-courses" aria-labelledby="course-title">
           <div className="study-section__head"><div><h2 id="course-title">Browse by course</h2><p>Find papers by degree.</p></div><Link to="/pyq" viewTransition className="study-link">All papers <ArrowRight size={17} aria-hidden="true"/></Link></div>
-          <div className="study-course-grid">{streams.filter(c=>!c.legacyBroad).map(course => {
-            const available = ready && course.paper_count > 0;
-            const Icon = getStreamIcon(course.name || course.id);
-            const inner = <><span className="study-course__icon"><Icon size={24} aria-hidden="true"/></span><span className="study-course__text"><strong>{course.name}</strong><span>{available ? paperCountLabel(course) : 'Browse course'}</span></span>{<ArrowRight className="study-course__arrow" size={16} aria-hidden="true"/>}</>;
-            return <Link key={course.id} to={'/pyq?stream=' + encodeURIComponent(course.id)} viewTransition className="study-course" data-available={available ? 'yes' : 'unknown'}>{inner}</Link>;
+          <div className="study-course-grid">{groupCourses(streams).map(group => {
+            const available = ready && group.streams.some(c => c.paper_count > 0);
+            const Icon = getStreamIcon(group.course);
+            const inner = <><span className="study-course__icon"><Icon size={24} aria-hidden="true"/></span><span className="study-course__text"><strong>{group.course}</strong><span>{group.streams.length} stream{group.streams.length === 1 ? '' : 's'} — choose yours</span></span>{<ArrowRight className="study-course__arrow" size={16} aria-hidden="true"/>}</>;
+            return <Link key={group.course} to={'/pyq?course=' + encodeURIComponent(group.course)} viewTransition className="study-course" data-available={available ? 'yes' : 'unknown'}>{inner}</Link>;
           })}</div>
         </section>
         <aside className="study-desk" aria-labelledby="desk-title" ref={startRef}>
