@@ -7,10 +7,10 @@ import { cn } from "@/lib/utils"
  * shadcn/ui Button — SmartPYQ theme.
  *
  * Variant tokens map onto the existing design system:
- *   default     → brand violet primary (btn-primary equivalent)
+ *   default     → brand teal primary (btn-primary equivalent)
  *   secondary   → glassy surface on the dark bg (btn-secondary equivalent)
  *   ghost       → transparent, hover surface only
- *   outline     → hairline border, violet on hover
+ *   outline     → hairline border, teal on hover
  *   destructive → red-500 surface for destructive confirmations
  */
 const buttonVariants = cva(

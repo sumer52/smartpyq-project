@@ -61,7 +61,7 @@ export function ThumbnailCarousel({
                 />
               )}
               <span className="thumbnail-carousel__number">{String(index + 1).padStart(2, '0')}</span>
-              <span className={`thumbnail-carousel__visual thumbnail-carousel__visual--${item.tone ?? 'violet'}`} aria-hidden="true">
+              <span className={`thumbnail-carousel__visual thumbnail-carousel__visual--${item.tone ?? 'teal'}`} aria-hidden="true">
                 <i /><i /><i />
               </span>
               <span className="thumbnail-carousel__label">{item.label}</span>

@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils"
  * shadcn/ui Badge — SmartPYQ theme.
  *
  * Variant tokens map onto the existing design system:
- *   default     → soft violet surface (topic/subject chips)
+ *   default     → soft teal surface (topic/subject chips)
  *   success     → green surface (approved / published states)
  *   warning     → amber surface (pending review states)
  *   destructive → red surface (rejected / error states)

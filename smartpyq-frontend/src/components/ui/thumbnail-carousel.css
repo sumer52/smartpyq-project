@@ -68,7 +68,8 @@
 .thumbnail-carousel__visual i:nth-child(3) { height: 10px; }
 .thumbnail-carousel__visual--blue i { background: linear-gradient(180deg,#bae6fd,#f18863); }
 .thumbnail-carousel__visual--cyan i { background: linear-gradient(180deg,#a5f3fc,#f6985c); }
-.thumbnail-carousel__visual--pink i { background: linear-gradient(180deg,#feebd0,#ea8a33); }
+.thumbnail-carousel__visual--amber i { background: linear-gradient(180deg,#feebd0,#ea8a33); }
+.thumbnail-carousel__visual--teal i { background: linear-gradient(180deg,#99f6e4,#0f766e); }
 .thumbnail-carousel__visual--brand i { background: linear-gradient(180deg,#fff,#f6985c); }
 .thumbnail-carousel__item.is-active .thumbnail-carousel__visual i { opacity: .95; animation: thumbnailBars 1.8s ease-in-out infinite alternate; }
 .thumbnail-carousel__item.is-active .thumbnail-carousel__visual i:nth-child(2) { animation-delay: -.45s; }
