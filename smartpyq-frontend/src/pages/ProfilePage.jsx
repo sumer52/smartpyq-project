@@ -128,8 +128,8 @@ const ProfilePage = () => {
             <AcademicPicker streams={streams} resolved={resolved} update={update}/>
             {hasContext && (
               <div className="mt-5 flex flex-wrap gap-3">
-                <Link to={academicLink(resolved)} className="btn btn-primary">Show my papers</Link>
-                <button type="button" onClick={clear} className="btn btn-secondary">Clear selection</button>
+                <Link to={academicLink(resolved)} className="btn btn-primary"><FileText aria-hidden="true" /> Show my papers</Link>
+                <button type="button" onClick={clear} className="btn btn-secondary"><X aria-hidden="true" /> Clear selection</button>
               </div>
             )}
           </section>

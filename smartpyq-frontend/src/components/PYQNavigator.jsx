@@ -3,7 +3,7 @@ import DemoBadge from './DemoBadge';
 import { isDemoPaper, paperCountLabel, realFirst, splitPaperCounts } from '../lib/demoPaper.js';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Search, BookOpen, Calendar, GraduationCap, FileText, Download, Eye, Flame, CheckSquare, Loader2, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Search, BookOpen, Calendar, GraduationCap, FileText, Download, Eye, Flame, CheckSquare, Loader2, X, Upload, Printer, RotateCcw, } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { getStreamIcon } from '../data/streamIcons';
 import { getSyllabus, patternForSubject } from '../data/syllabusData.js';
@@ -457,7 +457,7 @@ const PYQNavigator = () => {
           <FileText className="h-14 w-14 text-gray-500 mx-auto mb-4" />
           <h3 className="text-xl font-semibold text-white mb-2">No papers published yet</h3>
           <p className="text-gray-400 mb-4">The library is empty. Upload the first question paper and it will appear here once approved.</p>
-          <MagneticButton className="btn btn-primary" onClick={() => navigate('/contribute')}>Share a paper</MagneticButton>
+          <MagneticButton className="btn btn-primary" onClick={() => navigate('/contribute')}><Upload aria-hidden="true" /> Share a paper</MagneticButton>
         </div>
       );
     }
@@ -586,8 +586,8 @@ const PYQNavigator = () => {
             </div>
           </div>
           <div className="mt-4 flex gap-2">
-            <button type="button" className="btn btn-sm btn-primary flex-1 justify-center min-h-[44px]" onClick={() => setParam({ subject: sub.name }, { clearDeeper: true })}>PYQs</button>
-            <button type="button" className="btn btn-sm flex-1 justify-center min-h-[44px]" onClick={() => setSyllabusSubject(sub.name)}>Syllabus</button>
+            <button type="button" className="btn btn-sm btn-primary flex-1 justify-center min-h-[44px]" onClick={() => setParam({ subject: sub.name }, { clearDeeper: true })}><FileText aria-hidden="true" /> PYQs</button>
+            <button type="button" className="btn btn-sm flex-1 justify-center min-h-[44px]" onClick={() => setSyllabusSubject(sub.name)}><BookOpen aria-hidden="true" /> Syllabus</button>
           </div>
         </motion.div>
       ))}
@@ -658,7 +658,7 @@ const PYQNavigator = () => {
                     <li><strong className="text-white">Part A:</strong> short questions from each unit ({units.map((u) => u.heading).filter(Boolean).join(', ')}).</li>
                     <li><strong className="text-white">Part B:</strong> one long question from each unit, with OR choice.</li>
                   </ul>
-                  <button type="button" className="btn btn-sm mt-3 min-h-[44px]" onClick={() => window.print()}>Print / save syllabus as PDF</button>
+                  <button type="button" className="btn btn-sm mt-3 min-h-[44px]" onClick={() => window.print()}><Printer aria-hidden="true" /> Print / save syllabus as PDF</button>
                 </section>
               )}
 
@@ -694,7 +694,7 @@ const PYQNavigator = () => {
                   : 'No real papers yet, and no sample paper for this slot. Papers appear here as soon as one is approved.'}
               </p>
               <div className="flex flex-wrap justify-center gap-2">
-                <MagneticButton className="btn btn-primary" onClick={() => navigate('/contribute')}>Share a paper</MagneticButton>
+                <MagneticButton className="btn btn-primary" onClick={() => navigate('/contribute')}><Upload aria-hidden="true" /> Share a paper</MagneticButton>
                 {getSyllabus(subject?.name) && (
                   <button type="button" className="btn btn-secondary min-h-[44px]" onClick={() => setSyllabusSubject(subject.name)}>
                     View syllabus &amp; sample paper
@@ -793,8 +793,8 @@ const PYQNavigator = () => {
                 : 'No question papers for this selection yet.'}
             </p>
             {level === 'search'
-              ? <button type="button" className="btn btn-secondary" onClick={handleReset}>Clear search</button>
-              : <MagneticButton className="btn btn-primary" onClick={() => navigate('/contribute')}>Share a paper</MagneticButton>}
+              ? <button type="button" className="btn btn-secondary" onClick={handleReset}><X aria-hidden="true" /> Clear search</button>
+              : <MagneticButton className="btn btn-primary" onClick={() => navigate('/contribute')}><Upload aria-hidden="true" /> Share a paper</MagneticButton>}
           </div>
         ) : null}
         {papers.length === 0 && !paperError && level !== 'search' && getPyqIndex(subject?.name) && (
@@ -879,7 +879,7 @@ const PYQNavigator = () => {
                 </button>
               )}
             </div>
-            <button type="submit" className="btn btn-primary btn-lg w-full sm:w-auto shrink-0">Search</button>
+            <button type="submit" className="btn btn-primary btn-lg w-full sm:w-auto shrink-0"><Search aria-hidden="true" /> Search</button>
           </div>
         </form>
 
@@ -936,7 +936,7 @@ const PYQNavigator = () => {
                 <ChevronLeft className="w-4 h-4" /> Back
               </button>
             )}
-            {(level !== 'streams' || q) && <button onClick={handleReset} className="btn btn-sm btn-danger">Reset</button>}
+            {(level !== 'streams' || q) && <button onClick={handleReset} className="btn btn-sm btn-danger"><RotateCcw aria-hidden="true" /> Reset</button>}
           </div>
         </div>
 
@@ -968,7 +968,7 @@ const PYQNavigator = () => {
           return (
             <div className="max-w-2xl mx-auto mb-8 flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm">
               <p className="flex-1 text-amber-100">Sample only here — no real papers yet for this selection.</p>
-              <Link to="/contribute" className="btn btn-sm btn-primary shrink-0 justify-center">Have a real paper? Upload it</Link>
+              <Link to="/contribute" className="btn btn-sm btn-primary shrink-0 justify-center"><Upload aria-hidden="true" /> Have a real paper? Upload it</Link>
             </div>
           );
         })()}

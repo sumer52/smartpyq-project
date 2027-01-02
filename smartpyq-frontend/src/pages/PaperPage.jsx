@@ -154,7 +154,7 @@ const PaperPage = () => {
             It may have been removed, or it hasn&apos;t been published yet. Every published paper is
             listed in the paper library.
           </p>
-          <Link to="/pyq" className="btn btn-primary">Browse papers</Link>
+          <Link to="/pyq" className="btn btn-primary"><BookOpen aria-hidden="true" /> Browse papers</Link>
         </div>
       </div>
     );

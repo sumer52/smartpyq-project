@@ -245,8 +245,8 @@ const AnalysisPage = () => {
               )}
             </div>
             <div className="flex flex-wrap gap-2">
-              <button onClick={() => navigate('/pyq')} className="btn btn-secondary">Back to PYQs</button>
-              <button onClick={changePapers} className="btn btn-secondary">Change Papers</button>
+              <button onClick={() => navigate('/pyq')} className="btn btn-secondary"><ArrowLeft aria-hidden="true" /> Back to PYQs</button>
+              <button onClick={changePapers} className="btn btn-secondary"><RefreshCw aria-hidden="true" /> Change Papers</button>
             </div>
           </div>
         </motion.div>
@@ -278,7 +278,7 @@ const AnalysisPage = () => {
           <div className="bg-red-500/10 border border-red-400/30 text-red-300 rounded-xl p-4 mb-6 text-sm">
             {error}
             <div className="mt-3 flex gap-2">
-              <button onClick={() => runAnalysis(paperIds)} className="btn btn-sm btn-secondary">Retry</button>
+              <button onClick={() => runAnalysis(paperIds)} className="btn btn-sm btn-secondary"><RefreshCw aria-hidden="true" /> Retry</button>
               <button onClick={changePapers} className="btn btn-sm btn-secondary">Choose different papers</button>
             </div>
           </div>
@@ -566,8 +566,8 @@ const AnalysisPage = () => {
                 a.download = 'pyq-analysis.json';
                 a.click();
                 URL.revokeObjectURL(a.href);
-              }} className="btn btn-secondary">Download Report (JSON)</button>
-              <button onClick={() => navigate('/repeated-questions')} className="btn btn-secondary">View Repeated Questions</button>
+              }} className="btn btn-secondary"><Download aria-hidden="true" /> Download Report (JSON)</button>
+              <button onClick={() => navigate('/repeated-questions')} className="btn btn-secondary"><Repeat2 aria-hidden="true" /> View Repeated Questions</button>
             </div>
           </motion.div>
         )}

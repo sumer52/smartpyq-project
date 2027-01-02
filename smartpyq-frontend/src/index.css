@@ -3023,3 +3023,13 @@ footer{color:#66738C}
 }
 .sliding-nav__pill{background:#FFEDD5;border-color:#FDBA74}
 .mtb .sliding-nav__pill{background:#FFEDD5;border-color:#FDBA74}
+
+/* Final icon-button animation layer (Lucide + shadcn/Radix/Motion patterns, CSS only) */
+.btn,a.btn,button.btn{overflow:hidden;isolation:isolate;transition:transform .18s cubic-bezier(.22,1.36,.36,1),box-shadow .2s ease,background .2s ease,border-color .2s ease,color .2s ease}
+.btn svg{flex:none;width:1.05em;height:1.05em;transition:transform .22s cubic-bezier(.22,1.36,.36,1)}
+.btn::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);transform:translateX(-120%);transition:transform .55s ease;pointer-events:none}
+@media(hover:hover){.btn:hover{transform:translateY(-2px)}.btn:hover svg{transform:translateY(-1px) scale(1.12) rotate(-4deg)}.btn:hover::after{transform:translateX(120%)}}
+.btn:active{transform:translateY(0) scale(.96)}.btn:active svg{transform:scale(.92)}
+.btn:focus-visible{outline:3px solid rgba(249,115,22,.55);outline-offset:2px}
+@media(max-width:767px){.btn{min-height:44px}.btn svg{width:1.1em;height:1.1em}}
+@media(prefers-reduced-motion:reduce){.btn,.btn svg,.btn::after{transition:none!important}.btn:hover,.btn:active,.btn:hover svg{transform:none!important}}

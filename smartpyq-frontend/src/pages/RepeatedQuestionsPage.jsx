@@ -1,4 +1,5 @@
 import StudyCallout from '../components/chat/StudyCallout';
+import { BarChart3 } from 'lucide-react';
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import MathText from '../components/MathText';
@@ -156,7 +157,7 @@ const RepeatedQuestionsPage = () => {
                 ) : error ? <ErrorState message={error} onRetry={() => loadGroups(subjectFilter)} /> : groups.length === 0 ? (
                   <div className="text-center py-12 bg-white/5 rounded-2xl border border-white/10">
                     <p className="text-gray-400">No repeated questions found yet.</p>
-                    <button onClick={() => navigate('/analyze')} className="btn btn-primary mt-3">Run Analysis</button>
+                    <button onClick={() => navigate('/analyze')} className="btn btn-primary mt-3"><BarChart3 aria-hidden="true" /> Run Analysis</button>
                   </div>
                 ) : groups.map(group => (
                   <button type="button" aria-pressed={selectedGroup === group.id} key={group.id}
@@ -214,7 +215,7 @@ const RepeatedQuestionsPage = () => {
             ) : historyError ? <ErrorState message={historyError} onRetry={loadAnalyses} /> : analyses.length === 0 ? (
               <div className="text-center py-16 bg-white/5 rounded-2xl border border-white/10">
                 <p className="text-gray-400 text-lg">No analyses yet</p>
-                <button onClick={() => navigate('/analyze')} className="btn btn-primary mt-4">Start Your First Analysis</button>
+                <button onClick={() => navigate('/analyze')} className="btn btn-primary mt-4"><BarChart3 aria-hidden="true" /> Start Your First Analysis</button>
               </div>
             ) : (
               <div className="space-y-4">
