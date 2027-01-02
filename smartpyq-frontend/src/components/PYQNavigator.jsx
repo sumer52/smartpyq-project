@@ -658,7 +658,7 @@ const PYQNavigator = () => {
                     <li><strong className="text-white">Part A:</strong> short questions from each unit ({units.map((u) => u.heading).filter(Boolean).join(', ')}).</li>
                     <li><strong className="text-white">Part B:</strong> one long question from each unit, with OR choice.</li>
                   </ul>
-                  <button type="button" className="btn btn-sm mt-3 min-h-[44px]" onClick={() => window.print()}><Printer aria-hidden="true" /> Print / save syllabus as PDF</button>
+                  <button type="button" className="btn btn-sm mt-3 min-h-[44px]" onClick={() => window.print()}><Printer aria-hidden="true" /><Printer size={15} aria-hidden="true"/> Print / save syllabus as PDF</button>
                 </section>
               )}
 
@@ -697,7 +697,7 @@ const PYQNavigator = () => {
                 <MagneticButton className="btn btn-primary" onClick={() => navigate('/contribute')}><Upload aria-hidden="true" /> Share a paper</MagneticButton>
                 {getSyllabus(subject?.name) && (
                   <button type="button" className="btn btn-secondary min-h-[44px]" onClick={() => setSyllabusSubject(subject.name)}>
-                    View syllabus &amp; sample paper
+                    <BookOpen size={15} aria-hidden="true"/> View syllabus &amp; sample paper
                   </button>
                 )}
               </div>
@@ -915,7 +915,7 @@ const PYQNavigator = () => {
                     setSearchParams(params);
                   }}
                 >
-                  Open my papers
+                  <BookOpen size={15} aria-hidden="true"/> Open my papers
                 </button>
                 <button
                   type="button"

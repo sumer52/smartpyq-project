@@ -1,3 +1,4 @@
+import { Eye, Upload } from 'lucide-react';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion } from 'framer-motion';
 import {
@@ -252,11 +253,11 @@ const MySubmissionsPage = () => {
                 <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                   <button type="button" onClick={scrollToUploads}
                     className="btn btn-primary min-h-[44px] w-full sm:w-auto">
-                    View My Uploads
+                    <Eye size={15} aria-hidden="true"/> View My Uploads
                   </button>
                   <button type="button" onClick={startAnotherUpload}
                     className="btn btn-secondary min-h-[44px] w-full sm:w-auto">
-                    Upload Another Paper
+                    <Upload size={15} aria-hidden="true"/> Upload Another Paper
                   </button>
                 </div>
               </div>

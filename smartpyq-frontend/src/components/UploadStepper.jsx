@@ -1,3 +1,4 @@
+import { ArrowLeft, Eye, Pencil, SkipForward, Plus, Check } from 'lucide-react';
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -1005,8 +1006,7 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
                           onClick={applyStandardPattern}
                           className="text-xs text-brand-300 hover:text-white px-2.5 py-1 rounded-lg border border-brand-500/30 hover:border-brand-400/50 transition-colors"
                           title="Part A: questions 1-8 default to 4 marks, Part B: questions 9-14 default to 8 marks. Only 4- and 8-mark questions exist — set any exception manually; defaults only fill blanks."
-                        >
-                          Apply standard pattern (8×4 + 6×8)
+                        ><Check size={16} aria-hidden="true"/> Apply standard pattern (8×4 + 6×8)
                         </button>
                         <span className="text-xs text-gray-500">Edit below or remove incorrect entries · total must equal 80</span>
                       </div>
@@ -1057,9 +1057,7 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
                     <button
                       onClick={addQuestion}
                       className="mt-3 w-full py-2 border border-dashed border-white/10 rounded-xl text-gray-400 text-xs hover:border-brand-500/30 hover:text-brand-300 transition-colors"
-                    >
-                      + Add Question
-                    </button>
+                    ><Plus size={16} aria-hidden="true"/> Add Question</button>
                   </div>
                 )}
 
@@ -1073,17 +1071,15 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
                     <button
                       onClick={addQuestion}
                       className="w-full py-2 border border-dashed border-white/10 rounded-xl text-gray-400 text-xs hover:border-brand-500/30 hover:text-brand-300 transition-colors"
-                    >
-                      + Add Question
-                    </button>
+                    ><Plus size={16} aria-hidden="true"/> Add Question</button>
                   </div>
                 )}
               </div>
 
               {/* Navigation */}
               <div className="mt-6 flex justify-between">
-                <button onClick={prevStep} className="btn btn-ghost">Back</button>
-                <button onClick={nextStep} className="btn btn-primary">Review Upload</button>
+                <button onClick={prevStep} className="btn btn-ghost"><ArrowLeft size={16} aria-hidden="true"/> Back</button>
+                <button onClick={nextStep} className="btn btn-primary"><Eye size={16} aria-hidden="true"/> Review Upload</button>
               </div>
             </motion.div>
           )}
@@ -1139,9 +1135,9 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
               </div>
 
               <div className="mt-6 flex justify-between upload-actions">
-                <button onClick={() => { setShowCorrections(false); setCorrections([]); }} className="btn btn-ghost">Back to Edit</button>
+                <button onClick={() => { setShowCorrections(false); setCorrections([]); }} className="btn btn-ghost"><Pencil size={16} aria-hidden="true"/> Back to Edit</button>
                 <div className="flex gap-3 upload-actions__group">
-                  <button onClick={skipCorrections} className="btn btn-ghost text-gray-400">Skip All</button>
+                  <button onClick={skipCorrections} className="btn btn-ghost text-gray-400"><SkipForward size={16} aria-hidden="true"/> Skip All</button>
                   <button onClick={applyAndContinue} className="btn btn-primary">
                     Apply {Object.values(acceptedCorrections).filter(Boolean).length} & Continue
                   </button>
@@ -1283,7 +1279,7 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
 
               {/* Action buttons */}
               <div className="flex justify-between upload-actions">
-                <button onClick={prevStep} disabled={isUploading} className="btn btn-ghost disabled:opacity-50">Back</button>
+                <button onClick={prevStep} disabled={isUploading} className="btn btn-ghost disabled:opacity-50"><ArrowLeft size={16} aria-hidden="true"/> Back</button>
                 <div className="flex gap-3 upload-actions__group">
                   <button onClick={() => { setIsUploading(false); setCurrentStep(1); setUploadData(prev => ({ ...prev, file: null, pages: [] })); setAnalysisResult(null); setDetectedQuestions([]); }}
                     disabled={isUploading}

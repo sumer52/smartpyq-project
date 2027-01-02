@@ -1,3 +1,4 @@
+import { Trash2, X, Upload } from 'lucide-react';
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import {
@@ -294,8 +295,8 @@ const AdminAnswersPage = () => {
                       confirmDelete ? (
                         <div className="flex items-center gap-2">
                           <span className="text-xs text-red-300">Delete this answer?</span>
-                          <button onClick={deleteAnswer} disabled={saving} className="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-medium">Yes, delete</button>
-                          <button onClick={() => setConfirmDelete(false)} className="px-2.5 py-1 rounded-lg bg-white/10 text-gray-300 text-xs">Cancel</button>
+                          <button onClick={deleteAnswer} disabled={saving} className="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-medium"><Trash2 size={13} aria-hidden="true"/> Yes, delete</button>
+                          <button onClick={() => setConfirmDelete(false)} className="px-2.5 py-1 rounded-lg bg-white/10 text-gray-300 text-xs"><X size={13} aria-hidden="true"/> Cancel</button>
                         </div>
                       ) : (
                         <button onClick={() => setConfirmDelete(true)} className="p-1.5 rounded-lg text-red-300 hover:bg-red-500/10" aria-label="Delete answer">
@@ -379,7 +380,7 @@ const AdminAnswersPage = () => {
                             )}
                             <p className="text-xs text-gray-300 mt-2">{file.name} · {fmtSize(file.size)}</p>
                           </div>
-                          <button onClick={clearFile} className="text-xs text-gray-400 hover:text-white underline">Choose a different file</button>
+                          <button onClick={clearFile} className="text-xs text-gray-400 hover:text-white underline"><Upload size={13} aria-hidden="true"/> Choose a different file</button>
                         </div>
                       )}
                     </div>
@@ -391,7 +392,7 @@ const AdminAnswersPage = () => {
                       className="btn btn-primary flex-1 disabled:opacity-50 disabled:cursor-not-allowed">
                       {saving ? 'Saving…' : hasExisting ? 'Replace Answer' : 'Save & Publish Answer'}
                     </button>
-                    <button onClick={closeEditor} className="btn btn-secondary">Close</button>
+                    <button onClick={closeEditor} className="btn btn-secondary"><X size={16} aria-hidden="true"/> Close</button>
                   </div>
                   {hasExisting && (
                     <p className="text-[11px] text-amber-300/80 flex items-center gap-1.5">

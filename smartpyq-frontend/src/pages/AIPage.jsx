@@ -605,7 +605,7 @@ const AIPage = () => {
             {LANGUAGES.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
           </select>
         </label>
-        {canExport && <button type="button" className="ai-context-export" onClick={exportMarkdown}>Export .md</button>}
+        {canExport && <button type="button" className="ai-context-export" onClick={exportMarkdown}><Download size={14} aria-hidden="true"/> Export .md</button>}
       </div>
       {contextOpen && (
         <div className="ai-context-panel">
@@ -736,7 +736,7 @@ const AIPage = () => {
                               <div>
                                 <button type="button" disabled={!editText.trim() || isLoading}
                                   onClick={() => editAndResend(message)}>Save &amp; resend</button>
-                                <button type="button" onClick={() => setEditingId(null)}>Cancel</button>
+                                <button type="button" onClick={() => setEditingId(null)}><X size={14} aria-hidden="true"/> Cancel</button>
                               </div>
                             </div>
                           ) : message.type === 'ai' && !message.isError && message.id !== 1
@@ -861,7 +861,7 @@ const AIPage = () => {
             {hasAttachments && <div className="ai-file-tray">
               <div className="ai-file-tray-heading">
                 <span>{attachments.length} of {CHAT_FILE_LIMIT} attached</span>
-                <button type="button" disabled={isLoading} onClick={() => { setAttachments([]); setAttachmentError(''); setStudyMode('auto'); }}>Remove all</button>
+                <button type="button" disabled={isLoading} onClick={() => { setAttachments([]); setAttachmentError(''); setStudyMode('auto'); }}><Trash2 size={14} aria-hidden="true"/> Remove all</button>
               </div>
               <div className="ai-file-list" aria-label="Selected files">
                 {attachments.map(file => <AttachmentChip key={fileKey(file)} file={file} disabled={isLoading} onRemove={() => removeFile(file)} />)}

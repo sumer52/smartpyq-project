@@ -6,7 +6,7 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { motion } from 'framer-motion';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import api from '../lib/api';
-import { FileText, Sparkles, Repeat2, BookOpen, Star, Flame, Target } from 'lucide-react';
+import { FileText, Sparkles, Repeat2, BookOpen, Star, Flame, Target, RefreshCw } from 'lucide-react';
 import { stagger, cardUp, EASE } from '../lib/motion';
 
 const STAGES = [
@@ -279,7 +279,7 @@ const AnalysisPage = () => {
             {error}
             <div className="mt-3 flex gap-2">
               <button onClick={() => runAnalysis(paperIds)} className="btn btn-sm btn-secondary"><RefreshCw aria-hidden="true" /> Retry</button>
-              <button onClick={changePapers} className="btn btn-sm btn-secondary">Choose different papers</button>
+              <button onClick={changePapers} className="btn btn-sm btn-secondary"><RefreshCw size={15} aria-hidden="true"/> Choose different papers</button>
             </div>
           </div>
         )}

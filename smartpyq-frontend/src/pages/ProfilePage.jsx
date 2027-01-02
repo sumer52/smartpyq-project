@@ -3,7 +3,7 @@ import DemoBadge from '../components/DemoBadge';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Bookmark, User, Settings, Activity, Upload, Sparkles, Trash2,
-  LogOut, ShieldCheck, GraduationCap,
+  LogOut, ShieldCheck, GraduationCap, X,
 } from 'lucide-react';
 import api from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
@@ -184,7 +184,7 @@ const ProfilePage = () => {
                   disabled={!hasContext}
                   className="mt-3 text-sm text-gray-300 disabled:text-gray-600 min-h-[36px]"
                 >
-                  Clear course selection
+                  <X size={15} aria-hidden="true"/> Clear course selection
                 </button>
               </div>
 

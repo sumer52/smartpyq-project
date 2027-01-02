@@ -1,3 +1,4 @@
+import { Sparkles } from 'lucide-react';
 import StudyCallout from '../components/chat/StudyCallout';
 import MathText from '../components/MathText';
 import DemoBadge from '../components/DemoBadge';
@@ -389,7 +390,7 @@ const QuestionIntelligencePage = () => {
                   <option value="">Year B</option>
                   {years.map((y) => <option key={y} value={y}>{y}</option>)}
                 </select>
-                <button onClick={runSummary} className="btn btn-secondary">Build summary</button>
+                <button onClick={runSummary} className="btn btn-secondary"><Sparkles size={16} aria-hidden="true"/> Build summary</button>
               </div>
               {insights.summary?.empty ? (
                 <p className="text-gray-400 text-sm">{insights.summary.summary}</p>

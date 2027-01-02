@@ -3063,3 +3063,70 @@ body{font-family:'IBM Plex Sans Variable',-apple-system,BlinkMacSystemFont,'Sego
 .floating-chat .chat-suggestion,.floating-chat [class*="suggest"],.floating-chat [class*="quick"]{background:#FFF6E8!important;color:#1E2A44!important;border:1px solid #F0DFC4!important}
 .floating-chat [class*="suggest"]:hover,.floating-chat [class*="quick"]:hover{background:#FFEDD5!important;color:#9A3412!important;transform:translateY(-1px)}
 .btn-primary,.study-primary,.floating-chat__trigger,.cmd-bar__signup,.skip-link{color:#FFFFFF!important}
+
+/* === Icons + button background colour everywhere (2027-01-02) ===
+   Every text button gets a coloured background (no plain/transparent
+   text buttons), a visible icon colour, and smooth spring motion.
+   Light cream: primary orange/white, secondary pale amber, ghost
+   warm cream, danger pale red. No violet, no blue, no glow. */
+.btn,a.btn,button.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+  background:linear-gradient(160deg,#FFEDD5,#FED7AA);
+  border:1px solid #FDBA74;color:#9A3412;font-weight:600;
+  box-shadow:0 3px 10px rgba(249,115,22,.16);
+  transition:transform .18s cubic-bezier(.22,1.36,.36,1),background .2s ease,border-color .2s ease,color .2s ease,box-shadow .2s ease;
+}
+.btn svg,a.btn svg{flex:none;color:#C2410C;transition:transform .22s cubic-bezier(.22,1.36,.36,1),color .2s ease}
+.btn-primary,.study-primary,a.btn-primary{
+  background:linear-gradient(160deg,#FB923C,#F97316 55%,#EA580C)!important;
+  border-color:#EA580C!important;color:#FFFFFF!important;
+  box-shadow:0 5px 16px rgba(249,115,22,.32)!important;
+}
+.btn-primary svg,.study-primary svg{color:#FFFFFF}
+.btn-secondary{
+  background:linear-gradient(160deg,#FFEDD5,#FED7AA)!important;
+  border-color:#FDBA74!important;color:#9A3412!important;
+}
+.btn-ghost{
+  background:linear-gradient(160deg,#FFF6E8,#FFEDD5)!important;
+  border-color:#F5D9AE!important;color:#9A3412!important;
+}
+.btn-danger{
+  background:linear-gradient(160deg,#FEF2F2,#FEE2E2)!important;
+  border-color:#FECACA!important;color:#B91C1C!important;
+}
+.btn-danger svg{color:#DC2626}
+@media(hover:hover) and (pointer:fine){
+  .btn:hover,a.btn:hover{transform:translateY(-2px);background:linear-gradient(160deg,#FED7AA,#FDBA74);border-color:#FB923C;color:#7C2D12;box-shadow:0 8px 20px rgba(249,115,22,.24)}
+  .btn:hover svg{transform:translateY(-1px) scale(1.14) rotate(-4deg);color:#9A3412}
+  .btn-primary:hover,.study-primary:hover{background:linear-gradient(160deg,#F97316,#EA580C)!important;color:#FFFFFF!important;box-shadow:0 10px 24px rgba(249,115,22,.38)!important}
+  .btn-primary:hover svg{color:#FFFFFF}
+  .btn-danger:hover{background:linear-gradient(160deg,#FEE2E2,#FECACA)!important;color:#991B1B!important}
+}
+.btn:active,a.btn:active{transform:translateY(0) scale(.96)}
+.btn:active svg{transform:scale(.92)}
+.btn:focus-visible,a.btn:focus-visible{outline:3px solid rgba(249,115,22,.55);outline-offset:2px}
+.btn:disabled,.btn[aria-disabled="true"]{opacity:.5;box-shadow:none;transform:none}
+/* Plain <button> without .btn (chips, suggestions, inline actions):
+   coloured warm background so no button is bare text. Card-like
+   buttons and nav/tab/avatar keep their own surfaces. */
+:where(button:not(.course-card):not(.card-nav):not(.study-course):not(.flash-card):not(.fh__nav-item):not(.mtb__item):not(.fh__avatar-btn):not(.floating-chat__trigger):not([role="tab"])){
+  background:linear-gradient(160deg,#FFF6E8,#FFEDD5);
+  border:1px solid #F5D9AE;color:#9A3412;
+  transition:transform .18s cubic-bezier(.22,1.36,.36,1),background .2s ease,border-color .2s ease,color .2s ease,box-shadow .2s ease;
+}
+:where(button:not(.course-card):not(.card-nav):not(.study-course):not(.flash-card)) svg{
+  flex:none;color:#C2410C;transition:transform .22s cubic-bezier(.22,1.36,.36,1);
+}
+@media(hover:hover) and (pointer:fine){
+  :where(button:not(.course-card):not(.card-nav):not(.study-course):not(.flash-card):not(.fh__nav-item):not(.mtb__item):not(.fh__avatar-btn):not([role="tab"])):hover{
+    background:linear-gradient(160deg,#FFEDD5,#FED7AA);border-color:#FDBA74;color:#7C2D12;
+    transform:translateY(-1px);box-shadow:0 6px 16px rgba(249,115,22,.2);
+  }
+  :where(button:not(.course-card):not(.card-nav):not(.study-course):not(.flash-card)):hover svg{transform:translateY(-1px) scale(1.12)}
+}
+:where(button:not(.course-card):not(.card-nav):not(.study-course):not(.flash-card)):active{transform:scale(.96)}
+@media(prefers-reduced-motion:reduce){
+  .btn,a.btn,button,.btn svg,button svg{transition:none!important}
+  .btn:hover,.btn:active,button:hover,button:active,.btn:hover svg{transform:none!important}
+}

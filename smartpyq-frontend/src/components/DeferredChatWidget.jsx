@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { MessageCircle, Loader2 } from 'lucide-react';
+import { MessageCircle, Loader2, RotateCcw } from 'lucide-react';
 import { requestChatToggle, useChatOpen } from '../lib/chatLauncher';
 
 /** Download the full floating conversation only when requested. Keep it
@@ -22,7 +22,7 @@ export default function DeferredChatWidget() {
   return (
     <div className="floating-chat">
       {open && error && <div className="chat-load-error" role="alert">
-        Couldn't open the assistant. <button type="button" onClick={() => setAttempt(n => n + 1)}>Retry</button>
+        Couldn't open the assistant. <button type="button" onClick={() => setAttempt(n => n + 1)}><RotateCcw size={14} aria-hidden="true"/> Retry</button>
       </div>}
       <button type="button" className="floating-chat__trigger btn btn-icon btn-lg w-14 h-14 btn-primary"
         onClick={requestChatToggle} aria-label={open ? 'Close chat' : 'Ask SmartPYQ'} aria-expanded={open}
