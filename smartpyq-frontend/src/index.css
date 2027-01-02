@@ -3000,3 +3000,26 @@ table td{color:#43506B;border-color:#F0DFC4}
 .demo-badge{color:#9A3412;background:#FFEDD5;border-color:#FED7AA}
 .skip-link{background:#F97316;color:#FFFFFF}
 footer{color:#66738C}
+
+/* Light cream contrast fixes from screenshot review */
+.btn-primary,.study-primary{background:#F97316 !important;border-color:#EA580C !important;color:#FFFFFF !important}
+.btn-primary:hover,.study-primary:hover{background:#EA580C !important}
+.study-link,.study-quiet{color:#C2410C}
+.study-link:hover,.study-quiet:hover{color:#9A3412}
+.study-section__head h2,.study-contribute h2,.study-desk__top h2{color:#1E2A44}
+.study-desk__row strong{color:#1E2A44}
+.study-status,.study-status p{color:#66738C}
+.cmd-bar__login{color:#43506B}.cmd-bar__login:hover{color:#C2410C;background:#FFF3DF;box-shadow:none}
+.cmd-bar__signup{background:#F97316;border-color:#EA580C;color:#FFFFFF}
+.cmd-bar__signup:hover{background:#EA580C;border-color:#EA580C}
+.floating-chat__trigger{background:#F97316 !important;color:#FFFFFF}
+.text-amber-200,.text-amber-300{color:#B45309}
+
+@media(max-width:767px){
+  .mtb{background:rgba(255,253,248,.97);border-top:1px solid #F0DFC4;box-shadow:0 -6px 20px rgba(180,120,40,.14)}
+  .mtb__item{color:#66738C}.mtb__item:active{background:#FFF3DF}
+  .mtb__item--active{color:#C2410C;background:#FFEDD5}
+  .mtb__item:focus-visible{outline-color:#F97316}
+}
+.sliding-nav__pill{background:#FFEDD5;border-color:#FDBA74}
+.mtb .sliding-nav__pill{background:#FFEDD5;border-color:#FDBA74}

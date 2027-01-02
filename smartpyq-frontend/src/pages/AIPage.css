@@ -395,3 +395,8 @@
   .ai-sidebar,.ai-context-panel{background:#FFFFFF !important;color:#1E2A44;box-shadow:0 0 40px rgba(120,80,30,.20)}
 }
 .ai-mobile-actions .ai-account{background:#FFEDD5;border-color:#FED7AA;color:#9A3412}
+
+@media(max-width:900px){
+  .ai-mobile-header{background:rgba(255,253,248,.97);border-color:#F0DFC4;box-shadow:0 6px 20px rgba(180,120,40,.14)}
+  .ai-mobile-actions .ai-account{background:#FFEDD5;border-color:#FED7AA;color:#9A3412}
+}
