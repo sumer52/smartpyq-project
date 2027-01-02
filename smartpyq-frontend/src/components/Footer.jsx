@@ -55,7 +55,7 @@ const Footer = ({ className = "" }) => {
           <div className="lg:col-span-1">
             <div className="mb-6">
               <Link to="/" viewTransition className="flex items-center group">
-                <img src="/smartpyq-logo.svg" alt="SmartPYQ" loading="lazy" decoding="async" width="168" height="40" className="h-9 w-auto" />
+                <img src="/smartpyq-logo.svg?v=navy-20270102" alt="SmartPYQ" loading="lazy" decoding="async" width="168" height="40" className="h-9 w-auto" />
               </Link>
             </div>
             <p className="text-gray-300 mb-6 leading-relaxed">

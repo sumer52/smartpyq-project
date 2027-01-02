@@ -416,3 +416,21 @@
 @media(min-width:768px){.ai-mobile-quick-tools,.ai-mobile-starters{display:none!important}.ai-desktop-tools{display:flex}.ai-desktop-starters{display:flex!important}}
 @media(max-width:767px){.ai-desktop-tools,.ai-desktop-starters{display:none!important}}
 .ai-composer{max-width:100%;min-width:0}.ai-stage{min-width:0;overflow-x:clip}
+
+/* Empty-state overlap/clipping fix (2027-01-02 screenshot): the welcome +
+   available-papers list is taller than short viewports. Previously
+   .ai-stage--empty used justify-content:center (clips the top, incl. chips)
+   and .ai-conversation had flex:0 1 auto + overflow:visible, so the tall
+   list shrank and spilled over the composer (Maths list hidden behind it).
+   Now the conversation is the scroll area, the welcome centres with auto
+   margins (reachable top when scrolling), and the composer is a pinned,
+   non-overlapping flex sibling above it in stacking order. */
+.ai-stage--empty{justify-content:flex-start;gap:16px;overflow:hidden}
+.ai-stage--empty .ai-conversation{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;padding:16px 4px 20px;scroll-padding-top:16px}
+.ai-stage--empty .ai-welcome{margin-block:auto;flex:0 0 auto;width:100%}
+.ai-stage .ai-composer{position:relative;z-index:2;flex:0 0 auto}
+.ai-available__papers li{line-height:1.45}
+@media(max-width:767px){
+  .ai-stage--empty{gap:10px}
+  .ai-stage--empty .ai-conversation{padding:12px 2px 16px}
+}

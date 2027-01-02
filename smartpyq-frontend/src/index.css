@@ -3216,3 +3216,11 @@ footer a{color:#33415C}footer a:hover{color:#9A3412}
 .text-muted-300,.text-muted-400,.text-muted-500{color:#55647E!important}
 ::placeholder{color:#5B6779!important;opacity:1}
 .bg-black .text-red-300,.bg-black\/80 .text-red-300{color:#FECACA!important}
+
+/* Nav logo visible final: navy logo on light pill. The SVG itself is navy
+   (#1E2A44 + orange fold); a stale service-worker/browser cache of the old
+   white logo made it invisible on cream, so the URL is versioned
+   (?v=navy-20270102) and the SW cache version bumped. Never filter/fade it. */
+.fh__logo,.ai-mobile-brand{opacity:1!important;visibility:visible!important}
+.fh__logo-img,.ai-mobile-brand img{display:block;opacity:1!important;visibility:visible!important;filter:none!important;mix-blend-mode:normal}
+.fh__pill{background:rgba(255,253,248,.97)!important}
