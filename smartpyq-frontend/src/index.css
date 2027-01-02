@@ -52,7 +52,7 @@
   --color-bg-light: #EEE9E4;
   --color-bg-nebula: #24211D;
 
-  --color-muted-50: #F6F0FA;
+  --color-muted-50: #F5F0E8;
   --color-muted-100: #EEE9E4;
   --color-muted-200: #E2DCD5;
   --color-muted-300: #D8D2CA;
@@ -82,7 +82,7 @@
   --color-nebula-400: rgba(238,233,228,0.25);
 
   /* Neutral and compatibility ramps used throughout existing pages. */
-  --color-gray-50: #F6F0FA;
+  --color-gray-50: #F5F0E8;
   --color-gray-100: #EEE9E4;
   --color-gray-200: #E2DCD5;
   --color-gray-300: #D8D2CA;
@@ -93,7 +93,7 @@
   --color-gray-800: #33302C;
   --color-gray-900: #282522;
 
-  --color-slate-50: #F6F0FA;
+  --color-slate-50: #F5F0E8;
   --color-slate-100: #EEE9E4;
   --color-slate-200: #E2DCD5;
   --color-slate-300: #D8D2CA;
@@ -2638,6 +2638,57 @@ html { scrollbar-width: thin; scrollbar-color: rgba(161,155,148,.45) transparent
 ::-webkit-scrollbar-thumb:hover { background: rgba(45,212,191,.55); background-clip: padding-box; }
 .floating-chat [role="dialog"] * { scrollbar-width: none; }
 .floating-chat [role="dialog"] *::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+
+/* ============================================================
+   MASTER FRONTEND LAYER (2027-01-02)
+   Plan: Radix Colors 12-step logic + TweakCN-style CSS vars,
+   shadcn/Radix primitives already in tree, Lucide icons,
+   Fontsource IBM Plex Sans, Motion (framer-motion) for JS,
+   Magic UI / React Bits as CSS-only patterns (dot grid, shine).
+   Skipped: Three.js (heavy, no product need), new deps.
+   No violet, no purple-blue gradient, no neon, no dull flat.
+   ============================================================ */
+:root{
+  /* Radix-style steps: 1-2 bg, 3-5 surfaces, 6-8 borders, 9-10 solid, 11-12 text */
+  --teal-1:#0c1716;--teal-2:#10201e;--teal-3:#14302c;--teal-4:#173d38;--teal-5:#1b4a44;
+  --teal-6:#20584f;--teal-7:#27685d;--teal-8:#2f7d6e;--teal-9:#0f766e;--teal-10:#128277;
+  --teal-11:#5eead4;--teal-12:#ccfbf1;
+  --amber-1:#1c140d;--amber-3:#33200f;--amber-6:#6b3d16;--amber-9:#e07b2a;--amber-10:#f08c3c;
+  --amber-11:#ffb784;--amber-12:#ffe0cd;
+  --sand-1:#171310;--sand-2:#1b1815;--sand-3:#24211d;--sand-4:#282522;--sand-5:#33302c;
+  --sand-6:#3e3b37;--sand-7:#55504a;--sand-8:#807b76;--sand-11:#d8d2ca;--sand-12:#f2ece4;
+  --radius-sm:10px;--radius-md:14px;--radius-lg:18px;
+  --shadow-card:0 1px 0 rgba(242,236,228,.05) inset,0 10px 28px rgba(0,0,0,.32);
+  --shadow-lift:0 1px 0 rgba(242,236,228,.07) inset,0 18px 40px rgba(0,0,0,.42);
+  --ease-out:cubic-bezier(.22,1,.36,1);--ease-spring:cubic-bezier(.22,1.36,.36,1);
+}
+::selection{background:rgba(45,212,191,.32);color:#fff}
+img,video,canvas,svg{max-width:100%}
+table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(min-width:768px){table{display:table}}
+input,select,textarea{font-size:16px} /* no iOS zoom */
+@media(min-width:768px){input,select,textarea{font-size:inherit}}
+/* Cards/surfaces: warm paper depth, one job per accent */
+.card,.course-card,.flash-card,.ai-card{box-shadow:var(--shadow-card);border-radius:var(--radius-lg)}
+@media(hover:hover) and (pointer:fine){
+  .card:hover,.course-card:hover,.flash-card:hover{box-shadow:var(--shadow-lift)}
+}
+/* Dialogs (Radix): readable width, safe on small phones */
+[role="dialog"]{max-width:min(94vw,720px)}
+/* Skip link + landmarks a11y */
+.skip-link{position:absolute;left:-9999px;top:0;background:var(--teal-9);color:#fff;padding:10px 16px;border-radius:0 0 12px 0;z-index:100}
+.skip-link:focus{left:0}
+/* Responsive guardrails 320-1920 */
+@media(max-width:430px){
+  h1{font-size:clamp(1.7rem,8vw,2.2rem);line-height:1.15}
+  h2{font-size:clamp(1.3rem,6vw,1.7rem);line-height:1.2}
+  .page-content{padding-left:16px;padding-right:16px}
+}
+@media(min-width:1600px){.page-content{max-width:1440px;margin-inline:auto}}
+@media(prefers-reduced-motion:reduce){
+  .card,.course-card,.flash-card{box-shadow:var(--shadow-card)}
+}
 
 /* Print / save-as-PDF for the syllabus dialog: print only the dialog,
    in plain black on white, instead of the whole dark page behind it. */
