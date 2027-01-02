@@ -7,8 +7,8 @@ import {
 import api, { getAnonUploadToken } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 import UploadStepper from '../components/UploadStepper';
+import { contributions } from '../data/contributions.js';
 import { EmptyState, ErrorState, LoadingState } from '../components/feedback/States';
-import { osmaniaStreams } from '../data/osmaniaCatalog.js';
 
 /**
  * Contribute — /contribute (public; no account needed). Upload a paper
@@ -52,46 +52,6 @@ const StatusBadge = ({ status }) => {
     </span>
   );
 };
-
-// Real catalogue size, computed from the bundled data — never a typed-in
-// number that can drift from what the PYQ page actually shows.
-const CATALOG_COUNTS = (() => {
-  let semesterPages = 0;
-  let listings = 0;
-  for (const course of Object.values(osmaniaStreams)) {
-    for (const batchYear of Object.values(course.specializations || {})) {
-      for (const subjects of Object.values(batchYear.semesters || {})) {
-        semesterPages += 1;
-        listings += subjects.length;
-      }
-    }
-  }
-  return { courses: Object.keys(osmaniaStreams).length, semesterPages, listings };
-})();
-
-const DetailItem = ({ label, value }) => (
-  <div className="min-w-0">
-    <dt className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">{label}</dt>
-    <dd className="mt-0.5 break-words text-gray-200">{value || 'Not recorded'}</dd>
-  </div>
-);
-
-// The contributor details shown for every contribution. Only real fields
-// from the submission record are shown; anything the record does not carry
-// says "Not recorded" instead of being guessed. Public contributor names
-// are never invented — credit is added only from names contributors give.
-const ContributionDetails = ({ record }) => (
-  <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm sm:grid-cols-3">
-    <DetailItem label="Contributor" value={record.contributor_name || record.contributor || 'You (this account/device)'} />
-    <DetailItem label="Course" value={record.stream || record.course} />
-    <DetailItem label="Batch Year" value={record.batch_year || record.regulation} />
-    <DetailItem label="Semester" value={record.semester} />
-    <DetailItem label="Subject" value={record.subject} />
-    <DetailItem label="Contributed" value={record.contribution_type || 'PYQ paper'} />
-    <DetailItem label="Paper year" value={record.year} />
-    <DetailItem label="Submitted" value={formatSubmittedAt(record.submitted_at)} />
-  </dl>
-);
 
 const MySubmissionsPage = () => {
   const { isAuthenticated, isAdmin } = useAuth();
@@ -214,20 +174,6 @@ const MySubmissionsPage = () => {
               </li>
             ))}
           </ol>
-          <section aria-label="Contribution rules" className="mt-5 max-w-3xl rounded-xl border border-white/10 bg-white/[0.03] p-4">
-            <h2 className="text-base font-bold text-white">Contribution rules</h2>
-            <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-gray-300 marker:text-gray-500">
-              <li>Upload only a <strong className="text-white">real Osmania University question paper</strong> — not a sample, model, or predicted paper.</li>
-              <li>Every page must be <strong className="text-white">clear and readable</strong>: straight, well-lit, full page in frame, in page order.</li>
-              <li>Confirm the <strong className="text-white">course, Batch Year, semester, subject and paper year</strong> before submitting, so the paper lands under the right subject.</li>
-              <li>Do not upload pages with personal details (name, hall-ticket number, phone) visible.</li>
-              <li>An admin reviews every upload. Duplicates and unreadable papers are rejected, with the reason shown under My contributions.</li>
-              <li>Your name is <strong className="text-white">not published automatically</strong>. Contributor credit is shown only with a name you provide.</li>
-            </ul>
-            <p className="mt-3 text-xs leading-relaxed text-gray-500">
-              {`Catalogue maintained by Sumer with community contributions: ${CATALOG_COUNTS.courses} courses · ${CATALOG_COUNTS.semesterPages} semester pages · ${CATALOG_COUNTS.listings} subject listings.`}
-            </p>
-          </section>
           {isAdmin && (
             <p className="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 rounded-full px-3 py-1.5">
               <ShieldCheckIcon className="h-4 w-4" /> Admin upload — papers you submit here are published immediately.
@@ -296,8 +242,6 @@ const MySubmissionsPage = () => {
                   </div>
                 </dl>
 
-                <ContributionDetails record={submission} />
-
                 {submission.recovered && (
                   <p className="mt-4 flex items-start gap-2 text-xs text-amber-200/90">
                     <ExclamationTriangleIcon className="mt-0.5 h-4 w-4 shrink-0" />
@@ -326,6 +270,20 @@ const MySubmissionsPage = () => {
             <UploadStepper key={wizardKey} mode={isAdmin ? 'admin' : 'student'} onUploadComplete={handleUploadComplete} />
           </div>
         )}
+
+        {/* Community contributions */}
+        <section className="mb-10">
+          <h2 className="text-xl font-bold text-white mb-4">Community contributions</h2>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {contributions.map((c) => (
+              <div key={c.paperCode} className="rounded-xl border border-white/10 bg-white/5 p-4">
+                <p className="font-semibold text-white">{c.subject}</p>
+                <p className="text-sm text-gray-300">Contributed by {c.contributor} · {c.date}</p>
+                <p className="text-sm text-gray-400">{c.course} · {c.stream} · Year {c.year} · Semester {c.semester} · {c.examYear} · {c.paperCode} · {c.status}</p>
+              </div>
+            ))}
+          </div>
+        </section>
 
         {/* My submissions */}
         <div ref={uploadsRef} className="scroll-mt-24 flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -363,9 +321,9 @@ const MySubmissionsPage = () => {
               <motion.div key={s.id} initial={false} animate={{ opacity: 1, y: 0 }}
                 className="bg-white/5 rounded-xl border border-white/10 p-4 flex flex-col sm:flex-row sm:items-center gap-3">
                 <div className="flex-1 min-w-0">
-                  <p className="text-white text-sm font-medium break-words">{s.title}</p>
-                  {s.file_name && <p className="text-gray-500 text-xs mt-0.5 break-all">{s.file_name}</p>}
-                  <ContributionDetails record={s} />
+                  <p className="text-white text-sm font-medium truncate">{s.title}</p>
+                  <p className="text-gray-500 text-xs mt-0.5">{s.subject} · {s.semester || '—'} · {s.year}{s.file_name ? ` · ${s.file_name}` : ''}</p>
+                  <p className="text-gray-500 text-[11px] mt-0.5">Uploaded {formatSubmittedAt(s.submitted_at)}</p>
                   {s.status === 'rejected' && s.rejection_reason && (
                     <p className="text-red-300/90 text-xs mt-1.5 flex items-start gap-1.5">
                       <XCircleIcon className="h-3.5 w-3.5 mt-0.5 shrink-0" /> Reason: {s.rejection_reason}
