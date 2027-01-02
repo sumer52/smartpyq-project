@@ -2629,3 +2629,29 @@ html { scrollbar-width: thin; scrollbar-color: rgba(161,155,148,.45) transparent
 ::-webkit-scrollbar-thumb:hover { background: rgba(45,212,191,.55); background-clip: padding-box; }
 .floating-chat [role="dialog"] * { scrollbar-width: none; }
 .floating-chat [role="dialog"] *::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+/* Print / save-as-PDF for the syllabus dialog: print only the dialog,
+   in plain black on white, instead of the whole dark page behind it. */
+@media print {
+  body * { visibility: hidden !important; }
+  .syllabus-dialog, .syllabus-dialog * { visibility: visible !important; }
+  .syllabus-dialog {
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
+    transform: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background: #fff !important;
+    color: #111 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  .syllabus-dialog * {
+    color: #111 !important;
+    background: transparent !important;
+    border-color: #ccc !important;
+  }
+  .syllabus-dialog button { display: none !important; }
+}

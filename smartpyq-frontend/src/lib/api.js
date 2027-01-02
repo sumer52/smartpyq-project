@@ -356,7 +356,10 @@ class ApiClient {
     }
     const blob = await response.blob();
     const disposition = response.headers.get('content-disposition') || '';
-    let filename = 'paper_' + id + '.pdf';
+    // Real papers may be page photos (JPEG/PNG), not PDFs: naming them
+    // ".pdf" made downloads open as broken PDFs. Follow the actual type.
+    const extByType = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+    let filename = 'paper_' + id + '.' + (extByType[blob.type] || 'pdf');
     const match = disposition.match(/filename[^;=]*="?([^"]+)/i);
     if (match) filename = match[1].trim();
     const a = document.createElement('a');

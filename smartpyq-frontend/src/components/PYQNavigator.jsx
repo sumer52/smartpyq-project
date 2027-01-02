@@ -45,6 +45,30 @@ const prettySemester = (name) => {
 
 const formatFileSize = (bytes) => (bytes ? `${(bytes / 1048576).toFixed(1)} MB` : '');
 
+// Syllabus / PYQ topic text arrives as one crammed line per unit
+// ("Unit I: Title — topic; topic; topic"). Split it into a heading plus a
+// bullet list so students can actually read it. Formatting only: the words
+// themselves are never changed or invented.
+const splitTopics = (text) => String(text || '')
+  .split(';')
+  .map((topic) => topic.trim().replace(/\.$/, ''))
+  .filter(Boolean);
+
+const parseSyllabusUnit = (line) => {
+  const match = /^(Unit\s+[IVX0-9]+)\s*[:\-–—]\s*(.*)$/i.exec(String(line || '').trim());
+  if (!match) return { heading: '', title: '', topics: splitTopics(line) };
+  const rest = match[2].trim();
+  const dash = rest.split(/\s+[—–-]\s+/);
+  if (dash.length > 1 && dash[0].length <= 90 && !dash[0].includes(';')) {
+    return { heading: match[1], title: dash[0].trim(), topics: splitTopics(dash.slice(1).join(' — ')) };
+  }
+  return { heading: match[1], title: '', topics: splitTopics(rest) };
+};
+
+// Collected paper labels sometimes lost their month prefix ("-2024").
+// Show the year plainly instead of a dangling dash.
+const cleanPaperLabel = (label) => String(label || '').trim().replace(/^-\s*/, '');
+
 // The last catalog the API returned, kept in the browser so the library opens
 // with real paper counts instead of waiting for a (possibly sleeping) backend
 // on every visit. Six hours is short enough that counts stay credible; the
@@ -496,42 +520,104 @@ const PYQNavigator = () => {
               <FileText className="w-6 h-6 text-white" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-white">{displayName(sub.name)}</h3>
+              <h3 className="text-lg font-bold text-white break-words">{displayName(sub.name)}</h3>
               <p className="text-gray-400 text-sm">{catalogLoading || catalogError ? 'Browse subject' : paperCountLabel(sub)}</p>
             </div>
           </div>
           <div className="mt-4 flex gap-2">
-            <button type="button" className="btn btn-sm btn-primary" onClick={() => setParam({ subject: sub.name }, { clearDeeper: true })}>PYQs</button>
-            <button type="button" className="btn btn-sm" onClick={() => setSyllabusSubject(sub.name)}>Syllabus</button>
+            <button type="button" className="btn btn-sm btn-primary flex-1 justify-center min-h-[44px]" onClick={() => setParam({ subject: sub.name }, { clearDeeper: true })}>PYQs</button>
+            <button type="button" className="btn btn-sm flex-1 justify-center min-h-[44px]" onClick={() => setSyllabusSubject(sub.name)}>Syllabus</button>
           </div>
         </motion.div>
       ))}
     </motion.div>
     <Dialog open={!!syllabusSubject} onOpenChange={(open) => { if (!open) setSyllabusSubject(null); }}>
-      <DialogContent>
-        <DialogTitle>{syllabusSubject} - Syllabus</DialogTitle>
-        <div className="space-y-3 text-sm leading-relaxed">
-          {getSyllabus(syllabusSubject)
-            ? getSyllabus(syllabusSubject).map((line) => <p key={line}>{line}</p>)
-            : <p>Syllabus text for this subject is being added. Exam pattern and previous-paper topics below are available now.</p>}
-          <p className="text-gray-400"><strong>Exam pattern:</strong> {patternForSubject(syllabusSubject, stream?.name)}</p>
-          {getSyllabus(syllabusSubject) && (
-            <div className="border-t border-white/10 pt-3 space-y-2">
-              <p><strong>Sample paper (based on this syllabus):</strong> Sample paper - not a real Osmania University paper.</p>
-              <p>Part-A (any 8 x 4): {getSyllabus(syllabusSubject).map((u) => u.split(':')[0]).join(', ')} - short questions from each unit.</p>
-              <p>Part-B (4 x 12): one long question from each unit above, with OR choice.</p>
-              <button type="button" className="btn btn-sm" onClick={() => window.print()}>Download syllabus PDF (print)</button>
+      <DialogContent className="syllabus-dialog !w-[calc(100%-1rem)] !max-w-2xl max-h-[88dvh] overflow-y-auto overscroll-contain">
+        <DialogTitle className="break-words pr-8 leading-snug">{syllabusSubject} — Syllabus</DialogTitle>
+        <p className="text-sm text-gray-400 -mt-2">
+          {[displayName(stream?.name), specName(specialization?.name), prettySemester(semester?.name)].filter(Boolean).join(' · ')}
+        </p>
+        {(() => {
+          const syllabus = getSyllabus(syllabusSubject);
+          const pyq = getPyqIndex(syllabusSubject);
+          const units = (syllabus || []).map(parseSyllabusUnit);
+          return (
+            <div className="space-y-5 text-[15px] leading-7 text-gray-100">
+              {syllabus ? (
+                <section aria-label="Syllabus units" className="space-y-4">
+                  {units.map((unit, i) => (
+                    <div key={`${unit.heading}-${i}`} className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                      <h3 className="text-base font-bold text-white leading-snug break-words">
+                        {unit.heading}{unit.title ? <span className="font-semibold text-gray-200"> — {unit.title}</span> : null}
+                      </h3>
+                      {unit.topics.length > 1 ? (
+                        <ul className="mt-2 list-disc space-y-1.5 pl-5 marker:text-gray-500">
+                          {unit.topics.map((topic) => <li key={topic} className="break-words">{topic}</li>)}
+                        </ul>
+                      ) : (
+                        <p className="mt-1.5 break-words">{unit.topics[0] || ''}</p>
+                      )}
+                    </div>
+                  ))}
+                  <p className="text-xs leading-relaxed text-gray-500">
+                    Collected syllabus for this subject title. Batch Year variants can differ slightly — if your
+                    class follows a different unit list, tell us through Contribute so it can be corrected.
+                  </p>
+                </section>
+              ) : (
+                <p className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                  Syllabus text for this subject is being added. The exam pattern
+                  {pyq ? ' and previous-paper topics' : ''} below {pyq ? 'are' : 'is'} available now.
+                </p>
+              )}
+
+              <section aria-label="Exam pattern" className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                <h3 className="text-base font-bold text-white">Exam pattern</h3>
+                <ul className="mt-2 space-y-1">
+                  {patternForSubject(syllabusSubject, stream?.name).split('. ').map((part) => (
+                    <li key={part} className="break-words">{part.replace(/\.$/, '')}.</li>
+                  ))}
+                </ul>
+              </section>
+
+              {syllabus && (
+                <section aria-label="Sample paper" className="rounded-xl border border-amber-500/25 bg-amber-500/[0.06] p-4">
+                  <h3 className="text-base font-bold text-white">Sample paper <span className="ml-1 rounded bg-amber-500/20 px-1.5 py-0.5 text-[11px] font-semibold text-amber-200">Sample</span></h3>
+                  <p className="mt-1 text-sm text-gray-300">Sample paper — not a real Osmania University paper. Built from the units above so you can practise the pattern.</p>
+                  <ul className="mt-2 list-disc space-y-1.5 pl-5 marker:text-gray-500">
+                    <li><strong className="text-white">Part A:</strong> short questions from each unit ({units.map((u) => u.heading).filter(Boolean).join(', ')}).</li>
+                    <li><strong className="text-white">Part B:</strong> one long question from each unit, with OR choice.</li>
+                  </ul>
+                  <button type="button" className="btn btn-sm mt-3 min-h-[44px]" onClick={() => window.print()}>Print / save syllabus as PDF</button>
+                </section>
+              )}
+
+              {pyq && (
+                <section aria-label="Previous year paper topics" className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                  <h3 className="text-base font-bold text-white">Previous year paper</h3>
+                  <p className="mt-1 break-words"><span className="text-gray-400">Paper:</span> {cleanPaperLabel(pyq.paper)}</p>
+                  {pyq.structure && <p className="break-words text-gray-300"><span className="text-gray-400">Pattern:</span> {pyq.structure}</p>}
+                  {splitTopics(pyq.partA).length > 0 && (
+                    <>
+                      <h4 className="mt-3 font-semibold text-white">Part A topics</h4>
+                      <ul className="mt-1 list-disc space-y-1.5 pl-5 marker:text-gray-500">
+                        {splitTopics(pyq.partA).map((topic) => <li key={topic} className="break-words">{topic}</li>)}
+                      </ul>
+                    </>
+                  )}
+                  {splitTopics(pyq.partB).length > 0 && (
+                    <>
+                      <h4 className="mt-3 font-semibold text-white">Part B topics</h4>
+                      <ul className="mt-1 list-disc space-y-1.5 pl-5 marker:text-gray-500">
+                        {splitTopics(pyq.partB).map((topic) => <li key={topic} className="break-words">{topic}</li>)}
+                      </ul>
+                    </>
+                  )}
+                </section>
+              )}
             </div>
-          )}
-          {getPyqIndex(syllabusSubject) && (
-            <div className="border-t border-white/10 pt-3 space-y-2">
-              <p><strong>Previous year paper:</strong> {getPyqIndex(syllabusSubject).paper}</p>
-              <p className="text-gray-400">{getPyqIndex(syllabusSubject).structure}</p>
-              <p><strong>Part-A topics:</strong> {getPyqIndex(syllabusSubject).partA}</p>
-              {getPyqIndex(syllabusSubject).partB && <p><strong>Part-B topics:</strong> {getPyqIndex(syllabusSubject).partB}</p>}
-            </div>
-          )}
-        </div>
+          );
+        })()}
       </DialogContent>
     </Dialog>
     </>

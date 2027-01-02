@@ -83,13 +83,39 @@ export const syllabusBySubject = {
 };
 
 const norm = (v) => (v || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+// Catalog titles carry decorations the collected syllabus keys do not:
+// "Accounting Standards (OU)", "Computer Science - Database Management
+// Systems", "BCA - Java Programming". Match on whole-title variants only.
+// Suffix matching is deliberately NOT used: it showed the Chemistry syllabus
+// for "Nutritional Biochemistry" (…biochemistry ends with "chemistry").
+export const titleVariants = (title) => {
+  if (!title) return [];
+  const cleaned = String(title).trim()
+    .replace(/\s*\((?:OU|R?\d{4}(?:-\d{2,4})?|20\d\d-\d\d)\)\s*$/i, '');
+  const parts = [cleaned, cleaned.replace(/^BCA\s*-\s*/i, '')];
+  if (cleaned.includes(' - ')) {
+    parts.push(cleaned.split(' - ').slice(1).join(' - '));
+    parts.push(cleaned.split(' - ').pop());
+  }
+  return [...new Set(parts.map(norm).filter((v) => v.length >= 4))];
+};
+
+const syllabusIndex = new Map();
+for (const source of [syllabusBySubject, driveSyllabus, officialSyllabus]) {
+  for (const [key, value] of Object.entries(source)) {
+    for (const variant of titleVariants(key)) {
+      if (!syllabusIndex.has(variant)) syllabusIndex.set(variant, value);
+    }
+  }
+}
+
 export const getSyllabus = (subjectName) => {
   if (!subjectName) return null;
   if (syllabusBySubject[subjectName]) return syllabusBySubject[subjectName];
-  const n = norm(subjectName);
-  for (const [key, value] of [...Object.entries(driveSyllabus), ...Object.entries(officialSyllabus)]) {
-    const k = norm(key.replace(/^BCA - /, ''));
-    if (n === k || n.endsWith(k) || k.endsWith(n)) return value;
+  for (const variant of titleVariants(subjectName)) {
+    const hit = syllabusIndex.get(variant);
+    if (hit) return hit;
   }
   return null;
 };
