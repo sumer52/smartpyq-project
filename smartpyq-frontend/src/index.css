@@ -3033,3 +3033,11 @@ footer{color:#66738C}
 .btn:focus-visible{outline:3px solid rgba(249,115,22,.55);outline-offset:2px}
 @media(max-width:767px){.btn{min-height:44px}.btn svg{width:1.1em;height:1.1em}}
 @media(prefers-reduced-motion:reduce){.btn,.btn svg,.btn::after{transition:none!important}.btn:hover,.btn:active,.btn:hover svg{transform:none!important}}
+/* Navigator/tab/logo light-cream final */
+.fh__pill{background:rgba(255,253,248,.97)!important;border-color:#EAD9BC!important}
+.fh__nav-item,.mtb__item{transition:transform .18s cubic-bezier(.22,1.36,.36,1),color .18s ease,background .18s ease}
+.fh__nav-item svg,.mtb__item svg{transition:transform .22s cubic-bezier(.22,1.36,.36,1)}
+@media(hover:hover){.fh__nav-item:hover svg,.mtb__item:hover svg{transform:translateY(-1px) scale(1.12)}}
+.fh__nav-item:active,.mtb__item:active{transform:scale(.96)}
+.fh__logo-img{filter:none}
+@media(prefers-reduced-motion:reduce){.fh__nav-item,.mtb__item,.fh__nav-item svg,.mtb__item svg{transition:none!important;transform:none!important}}
