@@ -2822,3 +2822,45 @@ body{
   }
   .syllabus-dialog button { display: none !important; }
 }
+
+/* ============================================================
+   CALM PREMIUM — glow reduction (user: too much glow)
+   Warm navy + amber kept; light sources, halos and shadows
+   turned down. Text colours unchanged, so contrast is kept.
+   ============================================================ */
+body{
+  background-image:
+    radial-gradient(720px 420px at 8% -6%, rgba(245,158,11,.05), transparent 62%),
+    radial-gradient(640px 380px at 96% 2%, rgba(224,123,42,.04), transparent 60%),
+    radial-gradient(900px 600px at 50% 115%, rgba(245,158,11,.03), transparent 65%),
+    radial-gradient(rgba(238,233,228,.028) 1px, transparent 1.4px),
+    linear-gradient(180deg,#13233F 0%,#0E1E38 42%,#0B1526 100%);
+}
+.study-atmosphere__light,.study-aurora{opacity:.35}
+.gradient-glow{opacity:.25}
+.cta-glow{opacity:.35}
+.sp-glow__accent{opacity:0}
+@media(hover:hover) and (pointer:fine){
+  .sp-glow:hover .sp-glow__accent,.sp-glow:focus-within .sp-glow__accent{opacity:.35}
+}
+/* Cards: faint corner tint instead of halo, soft shadow */
+.course-card,.card-nav,.study-course,.flash-card{--card-glow:rgba(251,191,36,.06) !important;--card-edge:rgba(251,191,36,.28) !important;
+  box-shadow:inset 0 1px 0 rgba(251,243,228,.07),0 6px 16px rgba(0,0,0,.28) !important}
+.card,.glass-card,.ai-card,.nav-step-card{border-color:rgba(251,191,36,.16);
+  box-shadow:inset 0 1px 0 rgba(251,243,228,.05),0 6px 16px rgba(0,0,0,.26)}
+.course-card .course-icon,.card-nav .course-icon,.study-course__icon,.flash-card .flash-icon{
+  box-shadow:inset 0 1px 0 rgba(251,243,228,.12)}
+@media(hover:hover) and (pointer:fine){
+  .course-card:hover,.card-nav:hover,.study-course:not(:disabled):hover,.flash-card:hover,
+  .nav-step-card:hover,.ai-card:hover{
+    transform:translateY(-2px);filter:brightness(1.03);
+    box-shadow:inset 0 1px 0 rgba(251,243,228,.08),0 10px 22px rgba(0,0,0,.34) !important}
+  .btn:hover,.study-primary:hover{transform:translateY(-1px)}
+  .btn-primary:hover,.study-primary:hover{box-shadow:0 6px 14px rgba(245,158,11,.18),0 2px 6px rgba(0,0,0,.3)}
+  .btn-secondary:hover,.btn-ghost:hover{box-shadow:0 4px 12px rgba(0,0,0,.24)}
+}
+.btn-primary,.study-primary{box-shadow:0 3px 10px rgba(245,158,11,.16),inset 0 1px 0 rgba(255,255,255,.14)}
+.btn::after,.study-primary::after{background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.10) 50%,transparent 65%)}
+/* Nav / command bar amber halos off */
+.cmd-bar__item:hover,.cmd-bar__item--active,.cmd-bar__avatar:hover .cmd-bar__avatar-inner,
+.cmd-bar__login:hover,.cmd-bar__hamburger:hover,.cmd-bar__mobile-item:hover{box-shadow:none}

@@ -236,3 +236,16 @@
 .study-home .study-search{background:rgba(26,42,71,.92);border-color:rgba(245,165,36,.45)}
 .academic-fields select{background:#0E1E38;border-color:rgba(251,191,36,.40);color:#FBF3E4}
 .academic-fields option{background:#0E1E38;color:#FBF3E4}
+
+/* CALM PREMIUM — glow reduction on home cards/desk */
+.study-home .study-course{--card-glow:rgba(251,191,36,.06) !important;--card-edge:rgba(251,191,36,.28) !important;
+  box-shadow:inset 0 1px 0 rgba(251,243,228,.07),0 6px 16px rgba(0,0,0,.28)}
+.study-home .study-course:nth-child(n){--card-glow:rgba(251,191,36,.06);--card-edge:rgba(251,191,36,.28)}
+@media(hover:hover) and (pointer:fine){
+  .study-home .study-course:hover{filter:brightness(1.03);
+    box-shadow:inset 0 1px 0 rgba(251,243,228,.08),0 10px 22px rgba(0,0,0,.34)}
+}
+.study-home .study-desk{border-color:rgba(251,191,36,.20);
+  box-shadow:inset 0 1px 0 rgba(251,243,228,.06),0 10px 24px rgba(0,0,0,.30)}
+.study-home .study-desk__row--primary{background:rgba(251,191,36,.07);border-color:rgba(251,191,36,.28)}
+.study-home .study-search{border-color:rgba(245,165,36,.28)}
