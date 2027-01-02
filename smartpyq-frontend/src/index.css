@@ -2020,7 +2020,7 @@ height: 1px;
    around the academic workflow. Shared shell stays calm on reading pages. */
 html { color-scheme: dark; }
 .study-home h1, .study-home h2, main h1 { font-family: var(--font-body); font-weight: var(--fw-heading); letter-spacing: -0.02em; text-wrap: balance; }
-/* Smoked walnut: one shared, softly coloured canvas for every study route.
+/* Mineral graphite: one shared, neutral canvas for every study route.
    The paper-like dot ruling falls away before the central reading area.
    No animation, external images, GPU filters or canvas runtime needed. */
 .study-atmosphere {
@@ -2030,20 +2030,20 @@ html { color-scheme: dark; }
   pointer-events: none;
   overflow: hidden;
   contain: strict;
-  background-color: #292521;
-  background-image: linear-gradient(118deg, #3A3029 0%, #302824 30%, #252322 65%, #302923 100%);
+  background-color: #2B2B2B;
+  background-image: linear-gradient(118deg, #383838 0%, #303030 30%, #252525 65%, #2C2C2C 100%);
 }
 .study-atmosphere::before {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(circle, rgba(185,170,145,.12) .75px, transparent .95px);
+  background-image: radial-gradient(circle, rgba(205,205,205,.12) .75px, transparent .95px);
   background-size: 24px 24px;
   -webkit-mask-image: linear-gradient(90deg, #000 0%, transparent 24%, transparent 76%, #000 100%);
   mask-image: linear-gradient(90deg, #000 0%, transparent 24%, transparent 76%, #000 100%);
 }
 @media (max-width: 767px), (prefers-reduced-motion: reduce) {
-  .study-atmosphere { background-image: linear-gradient(145deg, #302824, #252322 72%); }
+  .study-atmosphere { background-image: linear-gradient(145deg, #303030, #252525 72%); }
   .study-atmosphere::before { display: none; }
 }
 @media (forced-colors: active) {
