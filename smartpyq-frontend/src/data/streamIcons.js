@@ -1,22 +1,42 @@
-import { FlaskConical, Banknote, Code2, Briefcase, GraduationCap } from 'lucide-react';
+import {
+  Atom, Dna, Calculator, MonitorSmartphone, Landmark, BarChart3,
+  BookOpen, Briefcase, PieChart, Code2, PencilRuler, Pill,
+  FlaskConical, Banknote, GraduationCap,
+} from 'lucide-react';
 
 /**
- * Best-fit icon per course stream, kept in one place so the PYQ wizard and the
+ * Distinct icon per course, kept in one place so the PYQ wizard and the
  * home "Browse by Course" grid always show the same symbol.
- *   B.Sc  -> lab flask (science)
- *   B.Com -> banknote (commerce)
- *   BCA   -> code brackets (computer applications)
- *   BBA   -> briefcase (business administration)
+ * Keys are normalized course names (lowercase, alphanumeric only).
  */
 export const STREAM_ICONS = {
+  bscphysicalscience: Atom,
+  bsclifescience: Dna,
+  bcomgeneral: Calculator,
+  bcomcomputerapplications: MonitorSmartphone,
+  bcomhonours: Landmark,
+  bcombusinessanalytics: BarChart3,
+  ba: BookOpen,
+  bba: Briefcase,
+  bbabusinessanalytics: PieChart,
+  bca: Code2,
+  bed: PencilRuler,
+  bpharmacy: Pill,
+  // Legacy stream ids/names
   bsc: FlaskConical,
   bcom: Banknote,
-  bca: Code2,
-  bba: Briefcase,
 };
 
-// Accepts either a catalog id ('bsc') or the stored stream name ('B.Sc'), so
-// the same map serves the home grid and the backend-driven PYQ tree.
+// Accepts a catalog id ('bsc'), a stored stream name ('B.Sc'), or a full
+// course name ('B.Sc Physical Science'). Exact match first, then the
+// longest known prefix, so course names never fall back to the cap.
 const normalizeKey = (key) => String(key || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
-export const getStreamIcon = (key) => STREAM_ICONS[normalizeKey(key)] || GraduationCap;
+export const getStreamIcon = (key) => {
+  const normalized = normalizeKey(key);
+  if (STREAM_ICONS[normalized]) return STREAM_ICONS[normalized];
+  const prefix = Object.keys(STREAM_ICONS)
+    .filter((known) => normalized.startsWith(known))
+    .sort((a, b) => b.length - a.length)[0];
+  return prefix ? STREAM_ICONS[prefix] : GraduationCap;
+};

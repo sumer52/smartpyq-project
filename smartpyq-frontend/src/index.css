@@ -257,7 +257,16 @@ body {
   font-family: var(--font-body);
   font-weight: var(--fw-body);
   -webkit-font-smoothing: antialiased;
-  background: var(--color-surface);
+  /* Lively premium backdrop: deep teal-charcoal base, warm amber wash
+     top-right, teal wash top-left, fine dot grid. No violet, no flat dull. */
+  background:
+    radial-gradient(1100px 520px at 12% -8%, rgba(45,212,191,0.16), transparent 62%),
+    radial-gradient(900px 480px at 92% -6%, rgba(255,183,132,0.13), transparent 60%),
+    radial-gradient(760px 620px at 50% 115%, rgba(15,118,110,0.12), transparent 65%),
+    radial-gradient(rgba(238,233,228,0.045) 1px, transparent 1.4px),
+    linear-gradient(180deg, #14201E 0%, #1B1815 34%, #171310 100%);
+  background-size: auto, auto, auto, 26px 26px, auto;
+  background-attachment: fixed, fixed, fixed, fixed, fixed;
   color: var(--color-on-surface);
   line-height: 1.6;
   overflow-x: clip;

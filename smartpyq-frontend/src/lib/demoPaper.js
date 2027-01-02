@@ -44,7 +44,7 @@ export const paperCountLabel = (node, { empty = 'Browse subjects' } = {}) => {
   if (!Number.isFinite(Number(real)) || !Number.isFinite(Number(demo)) || real == null || demo == null) {
     return `${total} paper${total === 1 ? '' : 's'}`;
   }
-  if (!Number(real) && Number(demo)) return `Sample only — no real papers yet · ${demo} sample`;
+  if (!Number(real) && Number(demo)) return `${demo} sample paper${Number(demo) === 1 ? '' : 's'}`;
   if (Number(real) && Number(demo)) return `${real} real · ${demo} sample`;
   return `${real} real paper${Number(real) === 1 ? '' : 's'}`;
 };
