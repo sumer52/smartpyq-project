@@ -141,7 +141,7 @@ async def start_analysis(
         for pid in paper_ids:
             pr = await db.execute(select(Paper).filter(Paper.id == pid))
             paper = pr.scalar_one_or_none()
-            if not paper or is_demo_catalog_paper(paper):
+            if not paper or is_demo_paper(paper):
                 # Demo-catalog placeholders: no real questions to extract.
                 continue
             # Idempotent: papers already extracted keep their questions, so
@@ -631,10 +631,21 @@ async def get_repeated_questions(subject: Optional[str] = None, min_frequency: i
     cached = app_cache.get(cache_key)
     if cached is not None:
         return cached
-    q = select(QuestionGroup).filter(QuestionGroup.frequency >= min_frequency)
+    # Sample/demo papers never count as historical repeated evidence:
+    # frequency is recomputed from genuine papers only.
+    from sqlalchemy.orm import selectinload
+    q = select(QuestionGroup).options(
+        selectinload(QuestionGroup.members).selectinload(QuestionGroupMember.question).selectinload(Question.paper)
+    )
     if subject: q = q.filter(QuestionGroup.subject == subject)
-    r = await db.execute(q.order_by(desc(QuestionGroup.frequency)))
-    result = [{"id": g.id, "representative_text": g.representative_text, "subject": g.subject, "frequency": g.frequency, "similarity_method": g.similarity_method.value if g.similarity_method else None} for g in r.scalars().all()]
+    r = await db.execute(q)
+    result = []
+    for g in r.scalars().unique().all():
+        real_papers = {m.question.paper_id for m in g.members
+                       if m.question and m.question.paper and not is_demo_paper(m.question.paper)}
+        if len(real_papers) >= min_frequency:
+            result.append({"id": g.id, "representative_text": g.representative_text, "subject": g.subject, "frequency": len(real_papers), "similarity_method": g.similarity_method.value if g.similarity_method else None})
+    result.sort(key=lambda x: -x["frequency"])
     app_cache.set(cache_key, result, ttl=120)
     return result
 
@@ -654,10 +665,10 @@ async def get_repeated_question_detail(gid: int, db: AsyncSession = Depends(get_
     for m in g.members:
         q = m.question
         p = q.paper if q else None
-        if q:
-            evidence.append({"question_id": q.id, "question_text": q.question_text, "paper_year": p.year if p else None, "paper_title": p.title if p else None, "is_demo": is_demo_paper(p) if p else False, "similarity_score": m.similarity_score, "is_exact_match": m.is_exact_match})
+        if q and p and not is_demo_paper(p):
+            evidence.append({"question_id": q.id, "question_text": q.question_text, "paper_year": p.year, "paper_title": p.title, "is_demo": False, "similarity_score": m.similarity_score, "is_exact_match": m.is_exact_match})
     evidence.sort(key=lambda x: x.get("paper_year") or 0)
-    return {"id": g.id, "representative_text": g.representative_text, "subject": g.subject, "frequency": g.frequency, "evidence": evidence, "is_demo": bool(evidence) and all(e["is_demo"] for e in evidence), "years": [e["paper_year"] for e in evidence if e.get("paper_year")]}
+    return {"id": g.id, "representative_text": g.representative_text, "subject": g.subject, "frequency": len({e["paper_title"] for e in evidence}), "evidence": evidence, "is_demo": False, "years": [e["paper_year"] for e in evidence if e.get("paper_year")]}
 
 @router.post("/bookmarks")
 async def create_bookmark(question_id: Optional[int] = None, paper_id: Optional[int] = None, group_id: Optional[int] = None, bookmark_type: str = "question", db: AsyncSession = Depends(get_db), cu: User = Depends(get_current_active_user)):

@@ -18,7 +18,9 @@ update when a rule or landmine changes.
 
 ## Design decisions (user-set, do not re-litigate)
 
-- Dark theme `#15121B` stays. One font everywhere: IBM Plex Sans Variable.
+- Light cream theme (user chose Theme 1 reference 2027-01-02): warm ivory
+  `#FFF8EC`, white cards, amber/orange accent, navy ink, no glow, no violet.
+  One font everywhere: IBM Plex Sans Variable.
 - Practice section removed (`/practice` redirects to `/pyq`). First-visit
   intro: ~1s, first visit only, reduced-motion skips it.
 

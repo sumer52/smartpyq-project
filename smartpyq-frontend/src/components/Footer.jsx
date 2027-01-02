@@ -1,12 +1,6 @@
 import { memo } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  EnvelopeIcon,
-  MapPinIcon,
-  CheckCircleIcon,
-  ArrowTopRightOnSquareIcon,
-  ChatBubbleLeftRightIcon
-} from '@heroicons/react/24/outline';
+import { Mail as EnvelopeIcon, MapPin as MapPinIcon, CheckCircle2 as CheckCircleIcon, ExternalLink as ArrowTopRightOnSquareIcon, MessageSquare as ChatBubbleLeftRightIcon } from 'lucide-react';
 // Social media icons - using simple SVG since Heroicons doesn't have branded icons
 const LinkedInIcon = () => (
   <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -24,20 +18,19 @@ const Footer = ({ className = "" }) => {
     {
       name: 'LinkedIn',
       icon: LinkedInIcon,
-      url: 'https://www.linkedin.com/in/sumer2201',
+      url: 'https://www.linkedin.com/in/1sumer/',
       color: 'hover:text-accent-300'
     },
     {
       name: 'GitHub',
       icon: GitHubIcon,
       url: 'https://github.com/sumer52/smartpyq-project',
-      color: 'hover:text-white'
+      color: 'hover:text-[#9A3412]'
     }
   ];
   const quickLinks = [
     { name: 'PYQ Library', to: '/pyq' },
     { name: 'Search papers & questions', to: '/search' },
-    { name: 'Repeated Questions', to: '/repeated-questions' },
     { name: 'Analyze PYQs', to: '/analyze' },
     { name: 'AI Assistant', to: '/ai' },
     { name: 'Contribute', to: '/contribute' }
@@ -52,7 +45,7 @@ const Footer = ({ className = "" }) => {
     { name: 'Cookie Policy', to: '/cookies' }
   ];
   return (
-    <footer className={`site-footer bg-surface-lowest border-t border-white/10 text-white ${className}`}>
+    <footer className={`site-footer bg-surface-lowest border-t border-[#F0DFC4] text-[#1E2A44] ${className}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Main footer content */}
         <div
@@ -62,7 +55,7 @@ const Footer = ({ className = "" }) => {
           <div className="lg:col-span-1">
             <div className="mb-6">
               <Link to="/" viewTransition className="flex items-center group">
-                <img src="/smartpyq-logo.svg" alt="SmartPYQ" loading="lazy" decoding="async" width="168" height="40" className="h-9 w-auto" />
+                <img src="/smartpyq-logo.svg?v=navy-20270102" alt="SmartPYQ" loading="lazy" decoding="async" width="168" height="40" className="h-9 w-auto" />
               </Link>
             </div>
             <p className="text-gray-300 mb-6 leading-relaxed">
@@ -78,7 +71,7 @@ const Footer = ({ className = "" }) => {
                     href={social.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`text-gray-300 ${social.color} transition-colors p-2 rounded-lg hover:bg-white/5 focus:outline-hidden focus:ring-2 focus:ring-brand-500/30`}
+                    className={`text-gray-300 ${social.color} transition-colors p-2 rounded-lg hover:bg-[#FFF6E8] focus:outline-hidden focus:ring-2 focus:ring-brand-500/30`}
                     aria-label={`Follow us on ${social.name}`}
                   >
                     <IconComponent className="h-5 w-5" />
@@ -90,7 +83,7 @@ const Footer = ({ className = "" }) => {
             <div className="mt-6 space-y-2 text-sm text-gray-300">
               <div className="flex items-center">
                 <EnvelopeIcon className="h-4 w-4 mr-2" />
-                <a href="mailto:smartpyq@gmail.com" className="relative inline-block hover:text-white transition-colors after:content-[''] after:absolute after:inset-x-0 after:-inset-y-3">
+                <a href="mailto:smartpyq@gmail.com" className="relative inline-block hover:text-[#9A3412] transition-colors after:content-[''] after:absolute after:inset-x-0 after:-inset-y-3">
                   smartpyq@gmail.com
                 </a>
               </div>
@@ -103,14 +96,14 @@ const Footer = ({ className = "" }) => {
           </div>
           {/* Quick Links */}
           <div>
-            <h2 className="text-lg font-semibold mb-6 text-white/90">Quick Links</h2>
+            <h2 className="text-lg font-semibold mb-6 text-[#1E2A44]">Quick Links</h2>
             <ul className="space-y-3">
               {footerQuickLinks.map((link) => link.action ? (
                 <li key={link.name}>
                   <button
                     type="button"
                     onClick={link.action}
-                    className="text-gray-400 hover:text-white transition-colors flex items-center group relative after:content-[''] after:absolute after:inset-x-0 after:-inset-y-2.5 text-left"
+                    className="text-gray-400 hover:text-[#9A3412] transition-colors flex items-center group relative after:content-[''] after:absolute after:inset-x-0 after:-inset-y-2.5 text-left"
                   >
                     <span className="group-hover:translate-x-1 transition-transform">
                       {link.name}
@@ -122,7 +115,7 @@ const Footer = ({ className = "" }) => {
                   <Link
                     viewTransition
                     to={link.to}
-                    className="text-gray-400 hover:text-white transition-colors flex items-center group relative after:content-[''] after:absolute after:inset-x-0 after:-inset-y-2.5"
+                    className="text-gray-400 hover:text-[#9A3412] transition-colors flex items-center group relative after:content-[''] after:absolute after:inset-x-0 after:-inset-y-2.5"
                   >
                     <span className="group-hover:translate-x-1 transition-transform">
                       {link.name}
@@ -135,7 +128,7 @@ const Footer = ({ className = "" }) => {
           </div>
           {/* Course landing pages — internal links to the library scopes */}
           <div>
-            <h2 className="text-lg font-semibold mb-6 text-white/90">Papers by Course</h2>
+            <h2 className="text-lg font-semibold mb-6 text-[#1E2A44]">Papers by Course</h2>
             <ul className="space-y-3">
               {[
                 { name: 'B.Sc papers', to: '/pyq?stream=bsc' },
@@ -148,7 +141,7 @@ const Footer = ({ className = "" }) => {
                   <Link
                     viewTransition
                     to={link.to}
-                    className="text-gray-400 hover:text-white transition-colors flex items-center group relative after:content-[''] after:absolute after:inset-x-0 after:-inset-y-2.5"
+                    className="text-gray-400 hover:text-[#9A3412] transition-colors flex items-center group relative after:content-[''] after:absolute after:inset-x-0 after:-inset-y-2.5"
                   >
                     <span className="group-hover:translate-x-1 transition-transform">
                       {link.name}
@@ -164,14 +157,14 @@ const Footer = ({ className = "" }) => {
           </div>
           {/* Support */}
           <div>
-            <h2 className="text-lg font-semibold mb-6 text-white/90">Support</h2>
+            <h2 className="text-lg font-semibold mb-6 text-[#1E2A44]">Support</h2>
             <ul className="space-y-3">
               {supportLinks.map((link) => (
                 <li key={link.name}>
                   <Link
                     viewTransition
                     to={link.to}
-                    className="text-gray-300 hover:text-white transition-colors flex items-center group relative after:content-[''] after:absolute after:inset-x-0 after:-inset-y-2.5"
+                    className="text-gray-300 hover:text-[#9A3412] transition-colors flex items-center group relative after:content-[''] after:absolute after:inset-x-0 after:-inset-y-2.5"
                   >
                     <span className="group-hover:translate-x-1 transition-transform">
                       {link.name}
@@ -182,8 +175,8 @@ const Footer = ({ className = "" }) => {
               ))}
             </ul>
             {/* Additional Support Info */}
-            <div className="mt-6 p-4 bg-white/5 rounded-lg border border-white/10">
-              <h3 className="font-medium text-white mb-2">Need Help?</h3>
+            <div className="mt-6 p-4 bg-[#FFF6E8] rounded-lg border border-[#F0DFC4]">
+              <h3 className="font-medium text-[#1E2A44] mb-2">Need Help?</h3>
               <p className="text-sm text-gray-300 mb-3">
                 Our team is here to help with any questions about SmartPYQ.
               </p>                <Link
@@ -198,7 +191,7 @@ const Footer = ({ className = "" }) => {
           </div>
           {/* Contact Info */}
           <div>
-            <h2 className="text-lg font-semibold mb-6 text-white/90">Get in Touch</h2>
+            <h2 className="text-lg font-semibold mb-6 text-[#1E2A44]">Get in Touch</h2>
             <p className="text-gray-300 mb-4">
               Questions or feedback? We are here to support your exam preparation journey.
             </p>
@@ -235,20 +228,20 @@ const Footer = ({ className = "" }) => {
                 © {currentYear} SmartPYQ. All rights reserved.
               </p>
               <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-4 gap-y-1">
-                <Link to="/privacy" viewTransition className="hover:text-white transition-colors">
+                <Link to="/privacy" viewTransition className="hover:text-[#9A3412] transition-colors">
                 
                   Privacy
                 </Link>
                 <span>•</span>
-                <Link to="/terms" viewTransition className="hover:text-white transition-colors">
+                <Link to="/terms" viewTransition className="hover:text-[#9A3412] transition-colors">
                   Terms
                 </Link>
                 <span>•</span>
-                <Link to="/cookies" viewTransition className="hover:text-white transition-colors">
+                <Link to="/cookies" viewTransition className="hover:text-[#9A3412] transition-colors">
                   Cookies
                 </Link>
                 <span>•</span>
-                <Link to="/admin/login" viewTransition className="hover:text-white transition-colors">
+                <Link to="/admin/login" viewTransition className="hover:text-[#9A3412] transition-colors">
                   Admin
                 </Link>
               </div>

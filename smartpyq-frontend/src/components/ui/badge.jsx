@@ -7,14 +7,14 @@ import { cn } from "@/lib/utils"
  * shadcn/ui Badge — SmartPYQ theme.
  *
  * Variant tokens map onto the existing design system:
- *   default     → soft violet surface (topic/subject chips)
+ *   default     → soft teal surface (topic/subject chips)
  *   success     → green surface (approved / published states)
  *   warning     → amber surface (pending review states)
  *   destructive → red surface (rejected / error states)
  *   outline     → hairline border, neutral
  */
 const badgeVariants = cva(
-  "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#15121B]",
+  "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFF8EC]",
   {
     variants: {
       variant: {
@@ -27,7 +27,7 @@ const badgeVariants = cva(
         destructive:
           "border-red-500/30 bg-red-500/15 text-red-300",
         outline:
-          "border-white/15 bg-white/5 text-gray-300",
+          "border-[#F0DFC4] bg-[#FFF6E8] text-gray-300",
       },
     },
     defaultVariants: {

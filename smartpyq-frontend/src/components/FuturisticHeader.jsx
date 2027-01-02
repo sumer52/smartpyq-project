@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, memo } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { CloudArrowUpIcon, UserIcon, ArrowRightOnRectangleIcon, Cog6ToothIcon, ShieldCheckIcon, BookmarkIcon } from '@heroicons/react/24/outline';
+import { UploadCloud as CloudArrowUpIcon, User as UserIcon, LogOut as ArrowRightOnRectangleIcon, Settings as Cog6ToothIcon, ShieldCheck as ShieldCheckIcon, Bookmark as BookmarkIcon } from 'lucide-react';
 import { buildNavItems, isNavItemActive } from '../lib/navItems';
 import { useSlidingNavPill } from '../lib/useSlidingNavPill';
 import { useAuth } from '../contexts/AuthContext';
@@ -77,7 +77,7 @@ const FuturisticHeader = memo(() => {
       style={{ viewTransitionName: 'site-header' }}>
       <div className='fh__pill'>
         <Link to='/' className='fh__logo' viewTransition aria-label='SmartPYQ Home'>
-          <img src='/smartpyq-logo.svg' alt='SmartPYQ' className='fh__logo-img' width='178' height='40' />
+          <img src='/smartpyq-logo.svg?v=navy-20270102' alt='SmartPYQ' className='fh__logo-img' width='178' height='40' />
         </Link>
 
         <nav ref={navRef} className='fh__nav sliding-nav' role='navigation' aria-label='Main navigation'>
@@ -129,7 +129,7 @@ const FuturisticHeader = memo(() => {
                     </div>
                     <Link to='/admin' viewTransition className='fh__dd-item text-emerald-400' onClick={() => setShowUserMenu(false)}><ShieldCheckIcon className='h-4 w-4' /> Admin Dashboard</Link>
                     <Link to='/admin/upload' viewTransition className='fh__dd-item' onClick={() => setShowUserMenu(false)}><CloudArrowUpIcon className='h-4 w-4' /> Upload PDF</Link>
-                    <hr className='border-white/[0.06] my-1' />
+                    <hr className='border-[#F0DFC4]/[0.06] my-1' />
                     <button onClick={handleLogout} className='fh__dd-item text-red-400 hover:bg-red-500/10'><ArrowRightOnRectangleIcon className='h-4 w-4' /> Logout</button>
                   </div>
                 )}
@@ -150,7 +150,7 @@ const FuturisticHeader = memo(() => {
                     <Link to='/profile' viewTransition className='fh__dd-item' onClick={() => setShowUserMenu(false)}><UserIcon className='h-4 w-4' /> Profile</Link>
                     <Link to='/profile?tab=saved' viewTransition className='fh__dd-item' onClick={() => setShowUserMenu(false)}><BookmarkIcon className='h-4 w-4' /> Saved papers</Link>
                     <Link to='/profile?tab=settings' viewTransition className='fh__dd-item' onClick={() => setShowUserMenu(false)}><Cog6ToothIcon className='h-4 w-4' /> Settings</Link>
-                    <hr className='border-white/[0.06] my-1' />
+                    <hr className='border-[#F0DFC4]/[0.06] my-1' />
                     <button onClick={handleLogout} className='fh__dd-item text-red-400 hover:bg-red-500/10'><ArrowRightOnRectangleIcon className='h-4 w-4' /> Logout</button>
                   </div>
                 )}

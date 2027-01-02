@@ -356,7 +356,10 @@ class ApiClient {
     }
     const blob = await response.blob();
     const disposition = response.headers.get('content-disposition') || '';
-    let filename = 'paper_' + id + '.pdf';
+    // Real papers may be page photos (JPEG/PNG), not PDFs: naming them
+    // ".pdf" made downloads open as broken PDFs. Follow the actual type.
+    const extByType = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+    let filename = 'paper_' + id + '.' + (extByType[blob.type] || 'pdf');
     const match = disposition.match(/filename[^;=]*="?([^"]+)/i);
     if (match) filename = match[1].trim();
     const a = document.createElement('a');
@@ -584,16 +587,6 @@ class ApiClient {
     return this.request('/api/v1/analysis/questions/search?' + params.toString());
   }
 
-  async getRepeatedQuestions(subject, minFrequency) {
-    const params = new URLSearchParams();
-    if (subject) params.set('subject', subject);
-    if (minFrequency) params.set('min_frequency', minFrequency);
-    return this.request('/api/v1/analysis/repeated-questions?' + params.toString());
-  }
-
-  async getRepeatedQuestionDetail(groupId) {
-    return this.request('/api/v1/analysis/repeated-questions/' + groupId);
-  }
 
   async getDashboard() {
     return this.request('/api/v1/analysis/dashboard');

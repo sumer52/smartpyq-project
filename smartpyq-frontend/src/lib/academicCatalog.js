@@ -50,9 +50,18 @@ function mergeLevel(staticRows, liveRows, depth = 0) {
   liveRows.forEach(row => { if (!matching(rows, clean(row.name))) rows.push(merge(null, row)); });
   return rows;
 }
+const BROAD_LEGACY = new Set(['bsc', 'bcom']);
 export function mergeAcademicCatalog(raw) {
-  return mergeLevel(staticStreams(), Array.isArray(raw?.streams) ? raw.streams : []);
+  const rows = mergeLevel(staticStreams(), Array.isArray(raw?.streams) ? raw.streams : []);
+  const hasDetailed = (prefix) => rows.some(r => levelKey(r.name).startsWith(prefix) && !BROAD_LEGACY.has(levelKey(r.name)));
+  // Broad B.Sc/B.Com rows hold papers filed without a detailed course.
+  // Keep them resolvable by direct URL / cross-link, but never as duplicate
+  // course cards beside the detailed catalog groups, and never merge their
+  // counts into a detailed course (equivalence is not verified).
+  return rows.map(r => BROAD_LEGACY.has(levelKey(r.name)) && hasDetailed(levelKey(r.name))
+    ? { ...r, legacyBroad: true, displayName: `${r.name} — course not recorded` } : r);
 }
+export const visibleCourseStreams = (streams) => (streams || []).filter(s => !s.legacyBroad);
 export function validateCatalog(raw) {
   if (!raw || raw.error || !Array.isArray(raw.streams)) throw new Error('Paper catalogue unavailable');
   return raw;

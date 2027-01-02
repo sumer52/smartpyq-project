@@ -1,7 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import { buildMobileNavItems, isNavItemActive } from '../lib/navItems';
 
-// Phone bottom nav: Home | PYQ | Repeated | Search | AI (5 thumb targets).
+// Phone bottom nav: Home | PYQ | Search | AI | Contribute (5 thumb targets).
 export default function MobileTabBar() {
   const { pathname } = useLocation();
   const items = buildMobileNavItems();

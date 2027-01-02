@@ -1,13 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import {
-  DocumentTextIcon,
-  UserIcon,
-  ShieldExclamationIcon,
-  ExclamationTriangleIcon,
-  ScaleIcon,
-  CogIcon,
-} from '@heroicons/react/24/outline';
+import { FileText as DocumentTextIcon, User as UserIcon, ShieldAlert as ShieldExclamationIcon, AlertTriangle as ExclamationTriangleIcon, Scale as ScaleIcon, Settings as CogIcon } from 'lucide-react';
 const TermsPage = () => {
   const sections = [
     {
@@ -129,9 +122,9 @@ const TermsPage = () => {
             className="text-center mb-16"
           >
             <div className="w-16 h-16 bg-linear-to-r from-brand-500 to-accent-500 rounded-full flex items-center justify-center mx-auto mb-6">
-              <DocumentTextIcon className="w-8 h-8 text-white" />
+              <DocumentTextIcon className="w-8 h-8 text-[#1E2A44]" />
             </div>
-            <h1 className="text-4xl md:text-6xl font-bold text-white mb-6">
+            <h1 className="text-4xl md:text-6xl font-bold text-[#1E2A44] mb-6">
               Terms of <span className="text-brand-300 ">Service</span>
             </h1>
             <p className="text-xl text-gray-300 max-w-3xl mx-auto mb-4">
@@ -148,7 +141,7 @@ const TermsPage = () => {
             transition={{ duration: 0.6, delay: 0.2 }}
             className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-2xl p-8 mb-12"
           >
-            <h2 className="text-2xl font-bold text-white mb-4">Welcome to SmartPYQ</h2>
+            <h2 className="text-2xl font-bold text-[#1E2A44] mb-4">Welcome to SmartPYQ</h2>
             <p className="text-gray-300 leading-relaxed mb-4">
               These Terms of Service ("Terms") govern your use of the SmartPYQ platform and services operated by SmartPYQ ("we," "us," or "our"). These Terms apply to all visitors, users, and others who access or use our service.
             </p>
@@ -170,9 +163,9 @@ const TermsPage = () => {
                 >
                   <div className="flex items-center space-x-4 mb-6">
                     <div className="w-12 h-12 bg-linear-to-r from-brand-500 to-accent-500 rounded-lg flex items-center justify-center">
-                      <IconComponent className="w-6 h-6 text-white" />
+                      <IconComponent className="w-6 h-6 text-[#1E2A44]" />
                     </div>
-                    <h2 className="text-2xl font-bold text-white">{section.title}</h2>
+                    <h2 className="text-2xl font-bold text-[#1E2A44]">{section.title}</h2>
                   </div>
                   <div className="space-y-6">
                     {section.content.map((item, itemIndex) => (
@@ -199,7 +192,7 @@ const TermsPage = () => {
             transition={{ duration: 0.6, delay: 0.8 }}
             className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-2xl p-8 mt-8"
           >
-            <h2 className="text-2xl font-bold text-white mb-4">Payment Terms</h2>
+            <h2 className="text-2xl font-bold text-[#1E2A44] mb-4">Payment Terms</h2>
             <p className="text-gray-300 leading-relaxed mb-4">
               SmartPYQ is a free educational platform. There are no subscription fees, paywalls, or premium tiers for accessing previous year question papers or using the AI study assistant.
             </p>
@@ -214,7 +207,7 @@ const TermsPage = () => {
             transition={{ duration: 0.6, delay: 0.9 }}
             className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-2xl p-8 mt-8"
           >
-            <h2 className="text-2xl font-bold text-white mb-4">Privacy and Data Protection</h2>
+            <h2 className="text-2xl font-bold text-[#1E2A44] mb-4">Privacy and Data Protection</h2>
             <p className="text-gray-300 leading-relaxed mb-4">
               Your privacy is important to us. Our collection and use of personal information is governed by our Privacy Policy, which is incorporated into these Terms by reference.
             </p>
@@ -229,7 +222,7 @@ const TermsPage = () => {
             transition={{ duration: 0.6, delay: 1.0 }}
             className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-2xl p-8 mt-8"
           >
-            <h2 className="text-2xl font-bold text-white mb-4">Limitation of Liability</h2>
+            <h2 className="text-2xl font-bold text-[#1E2A44] mb-4">Limitation of Liability</h2>
             <p className="text-gray-300 leading-relaxed mb-4">
               In no event shall SmartPYQ, its directors, employees, partners, agents, suppliers, or affiliates be liable for any indirect, incidental, special, consequential, or punitive damages, including without limitation, loss of profits, data, use, goodwill, or other intangible losses, resulting from your use of the service.
             </p>
@@ -244,7 +237,7 @@ const TermsPage = () => {
             transition={{ duration: 0.6, delay: 1.1 }}
             className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-2xl p-8 mt-8"
           >
-            <h2 className="text-2xl font-bold text-white mb-4">Governing Law and Jurisdiction</h2>
+            <h2 className="text-2xl font-bold text-[#1E2A44] mb-4">Governing Law and Jurisdiction</h2>
             <p className="text-gray-300 leading-relaxed mb-4">
               These Terms are governed by and construed in accordance with the laws of India.
             </p>
@@ -268,7 +261,7 @@ const TermsPage = () => {
             transition={{ duration: 0.6, delay: 1.2 }}
             className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-2xl p-8 mt-8"
           >
-            <h2 className="text-2xl font-bold text-white mb-4">Changes to Terms</h2>
+            <h2 className="text-2xl font-bold text-[#1E2A44] mb-4">Changes to Terms</h2>
             <p className="text-gray-300 leading-relaxed mb-4">
               We may modify or replace these Terms at any time. Material changes are published on this page with a new "Last updated" date; where a change is significant we will also try to give advance notice, but we cannot promise a fixed notice period.
             </p>
@@ -283,7 +276,7 @@ const TermsPage = () => {
             transition={{ duration: 0.6, delay: 1.3 }}
             className="bg-linear-to-r from-brand-500/10 to-accent-500/10 border border-brand-500/20 rounded-2xl p-8 mt-8 text-center"
           >
-            <h2 className="text-2xl font-bold text-white mb-4">Questions About These Terms?</h2>
+            <h2 className="text-2xl font-bold text-[#1E2A44] mb-4">Questions About These Terms?</h2>
             <p className="text-gray-300 leading-relaxed mb-6">
               If you have any questions about these Terms of Service, please contact us. We're here to help clarify any concerns you may have.
             </p>
@@ -295,10 +288,10 @@ const TermsPage = () => {
                 Contact Support
               </motion.button>
               <motion.a
-                href="mailto:legal@smartpyq.com"
+                href="mailto:smartpyq@gmail.com"
                 className="btn btn-secondary btn-lg font-semibold"
               >
-                legal@smartpyq.com
+                smartpyq@gmail.com
               </motion.a>
             </div>
           </motion.div>

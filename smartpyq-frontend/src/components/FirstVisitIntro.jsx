@@ -56,7 +56,7 @@ export default function FirstVisitIntro() {
       onPointerDown={() => setPhase('done')}
     >
       <img
-        src="/smartpyq-logo.svg"
+        src="/smartpyq-logo.svg?v=navy-20270102"
         alt=""
         width="178"
         height="40"
@@ -64,7 +64,7 @@ export default function FirstVisitIntro() {
         draggable="false"
       />
       <p className="first-intro__purpose">Osmania University previous-year papers</p>
-      <p className="first-intro__sub">Find papers. See repeated questions.</p>
+      <p className="first-intro__sub">Find papers. Prepare smarter.</p>
     </div>
   );
 }

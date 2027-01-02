@@ -1,12 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import api from '../lib/api';
-import {
-  EnvelopeIcon,
-  ClockIcon,
-  MapPinIcon,
-  ChatBubbleLeftRightIcon,
-} from '@heroicons/react/24/outline';
+import { Mail as EnvelopeIcon, Clock as ClockIcon, MapPin as MapPinIcon, MessageSquare as ChatBubbleLeftRightIcon } from 'lucide-react';
 const ContactPage = () => {
   const [formData, setFormData] = useState({
     name: '',
@@ -97,7 +92,7 @@ const ContactPage = () => {
             transition={{ duration: 0.6 }}
             className="text-center mb-16"
           >
-            <h1 className="text-4xl md:text-6xl font-bold text-white mb-6">
+            <h1 className="text-4xl md:text-6xl font-bold text-[#1E2A44] mb-6">
               Contact <span className="text-brand-300 ">Support</span>
             </h1>
             <p className="text-xl text-gray-300 max-w-3xl mx-auto">
@@ -124,9 +119,9 @@ const ContactPage = () => {
                   className="card-nav p-6"
                 >
                   <div className="w-12 h-12 bg-linear-to-r from-brand-500 to-accent-500 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
-                    <IconComponent className="w-6 h-6 text-white" />
+                    <IconComponent className="w-6 h-6 text-[#1E2A44]" />
                   </div>
-                  <h3 className="text-lg font-semibold text-white mb-2">{method.title}</h3>
+                  <h3 className="text-lg font-semibold text-[#1E2A44] mb-2">{method.title}</h3>
                   <p className="text-gray-400 text-sm mb-3">{method.description}</p>
                   <p className="text-brand-400 font-medium">{method.contact}</p>
                 </Card>
@@ -141,7 +136,7 @@ const ContactPage = () => {
             className="max-w-4xl mx-auto"
           >
             <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-2xl p-8">
-              <h2 className="text-2xl font-bold text-white mb-6 text-center">
+              <h2 className="text-2xl font-bold text-[#1E2A44] mb-6 text-center">
                 Send us a Message
               </h2>
               <form onSubmit={handleSubmit} className="space-y-6" aria-busy={isSubmitting}>
@@ -157,7 +152,7 @@ const ContactPage = () => {
                       value={formData.name}
                       onChange={handleInputChange}
                       required
-                      className="w-full px-4 py-3 bg-slate-700/50 border border-slate-600 rounded-lg text-white placeholder-gray-400 focus:outline-hidden focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all duration-200"
+                      className="w-full px-4 py-3 bg-slate-700/50 border border-slate-600 rounded-lg text-[#1E2A44] placeholder-gray-400 focus:outline-hidden focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all duration-200"
                       placeholder="Your full name"
                     />
                   </div>
@@ -172,7 +167,7 @@ const ContactPage = () => {
                       value={formData.email}
                       onChange={handleInputChange}
                       required
-                      className="w-full px-4 py-3 bg-slate-700/50 border border-slate-600 rounded-lg text-white placeholder-gray-400 focus:outline-hidden focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all duration-200"
+                      className="w-full px-4 py-3 bg-slate-700/50 border border-slate-600 rounded-lg text-[#1E2A44] placeholder-gray-400 focus:outline-hidden focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all duration-200"
                       placeholder="your@email.com"
                     />
                   </div>
@@ -188,7 +183,7 @@ const ContactPage = () => {
                       value={formData.category}
                       onChange={handleInputChange}
                       required
-                      className="w-full px-4 py-3 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:outline-hidden focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all duration-200"
+                      className="w-full px-4 py-3 bg-slate-700/50 border border-slate-600 rounded-lg text-[#1E2A44] focus:outline-hidden focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all duration-200"
                     >
                       {categories.map((category) => (
                         <option key={category.value} value={category.value}>
@@ -208,7 +203,7 @@ const ContactPage = () => {
                       value={formData.subject}
                       onChange={handleInputChange}
                       required
-                      className="w-full px-4 py-3 bg-slate-700/50 border border-slate-600 rounded-lg text-white placeholder-gray-400 focus:outline-hidden focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all duration-200"
+                      className="w-full px-4 py-3 bg-slate-700/50 border border-slate-600 rounded-lg text-[#1E2A44] placeholder-gray-400 focus:outline-hidden focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all duration-200"
                       placeholder="What is this about?"
                     />
                   </div>
@@ -224,7 +219,7 @@ const ContactPage = () => {
                     onChange={handleInputChange}
                     required
                     rows={6}
-                    className="w-full px-4 py-3 bg-slate-700/50 border border-slate-600 rounded-lg text-white placeholder-gray-400 focus:outline-hidden focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all duration-200 resize-vertical"
+                    className="w-full px-4 py-3 bg-slate-700/50 border border-slate-600 rounded-lg text-[#1E2A44] placeholder-gray-400 focus:outline-hidden focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all duration-200 resize-vertical"
                     placeholder="Tell us what happened, what you expected, and any details that might help..."
                   />
                 </div>
@@ -252,7 +247,7 @@ const ContactPage = () => {
                 >
                   {isSubmitting ? (
                     <div className="flex items-center justify-center space-x-2">
-                      <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      <div className="w-5 h-5 border-2 border-[#F0DFC4] border-t-white rounded-full animate-spin" />
                       <span>Sending...</span>
                     </div>
                   ) : (

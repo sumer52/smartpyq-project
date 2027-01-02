@@ -1,13 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import {
-  ShieldCheckIcon,
-  EyeIcon,
-  LockClosedIcon,
-  UserGroupIcon,
-  DocumentTextIcon,
-  ExclamationTriangleIcon,
-} from '@heroicons/react/24/outline';
+import { ShieldCheck as ShieldCheckIcon, Eye as EyeIcon, Lock as LockClosedIcon, Users as UserGroupIcon, FileText as DocumentTextIcon, AlertTriangle as ExclamationTriangleIcon } from 'lucide-react';
 const PrivacyPage = () => {
   const sections = [
     {
@@ -138,9 +131,9 @@ const PrivacyPage = () => {
             className="text-center mb-16"
           >
             <div className="w-16 h-16 bg-linear-to-r from-brand-500 to-accent-500 rounded-full flex items-center justify-center mx-auto mb-6">
-              <ShieldCheckIcon className="w-8 h-8 text-white" />
+              <ShieldCheckIcon className="w-8 h-8 text-[#1E2A44]" />
             </div>
-            <h1 className="text-4xl md:text-6xl font-bold text-white mb-6">
+            <h1 className="text-4xl md:text-6xl font-bold text-[#1E2A44] mb-6">
               Privacy <span className="text-brand-300 ">Policy</span>
             </h1>
             <p className="text-xl text-gray-300 max-w-3xl mx-auto mb-4">
@@ -157,7 +150,7 @@ const PrivacyPage = () => {
             transition={{ duration: 0.6, delay: 0.2 }}
             className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-2xl p-8 mb-12"
           >
-            <h2 className="text-2xl font-bold text-white mb-4">Introduction</h2>
+            <h2 className="text-2xl font-bold text-[#1E2A44] mb-4">Introduction</h2>
             <p className="text-gray-300 leading-relaxed mb-4">
               SmartPYQ ("we," "our," or "us") is committed to protecting your privacy and ensuring the security of your personal information. This Privacy Policy describes how we collect, use, disclose, and safeguard your information when you use our platform.
             </p>
@@ -179,9 +172,9 @@ const PrivacyPage = () => {
                 >
                   <div className="flex items-center space-x-4 mb-6">
                     <div className="w-12 h-12 bg-linear-to-r from-brand-500 to-accent-500 rounded-lg flex items-center justify-center">
-                      <IconComponent className="w-6 h-6 text-white" />
+                      <IconComponent className="w-6 h-6 text-[#1E2A44]" />
                     </div>
-                    <h2 className="text-2xl font-bold text-white">{section.title}</h2>
+                    <h2 className="text-2xl font-bold text-[#1E2A44]">{section.title}</h2>
                   </div>
                   <div className="space-y-6">
                     {section.content.map((item, itemIndex) => (
@@ -206,7 +199,7 @@ const PrivacyPage = () => {
             transition={{ duration: 0.6, delay: 0.8 }}
             className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-2xl p-8 mt-8"
           >
-            <h2 className="text-2xl font-bold text-white mb-4">Data Retention</h2>
+            <h2 className="text-2xl font-bold text-[#1E2A44] mb-4">Data Retention</h2>
             <p className="text-gray-300 leading-relaxed mb-4">
               We keep account data for as long as the account exists. When you ask us to delete an account we remove or anonymise its personal data, except where a record must be retained for legal reasons or to investigate abuse. There is no automatic expiry, so a request to support is what triggers deletion.
             </p>
@@ -221,7 +214,7 @@ const PrivacyPage = () => {
             transition={{ duration: 0.6, delay: 0.9 }}
             className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-2xl p-8 mt-8"
           >
-            <h2 className="text-2xl font-bold text-white mb-4">International Data Transfers</h2>
+            <h2 className="text-2xl font-bold text-[#1E2A44] mb-4">International Data Transfers</h2>
             <p className="text-gray-300 leading-relaxed">
               Our hosting, database, storage and AI providers may process data outside your country, including outside India. We have not completed a formal adequacy or transfer-safeguard assessment for those flows, so this policy does not claim one.
             </p>
@@ -233,7 +226,7 @@ const PrivacyPage = () => {
             transition={{ duration: 0.6, delay: 1.0 }}
             className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-2xl p-8 mt-8"
           >
-            <h2 className="text-2xl font-bold text-white mb-4">Children's Privacy</h2>
+            <h2 className="text-2xl font-bold text-[#1E2A44] mb-4">Children's Privacy</h2>
             <p className="text-gray-300 leading-relaxed">
               SmartPYQ is not intended for children under 13 years of age. We do not knowingly collect personal information from children under 13. If you are a parent or guardian and believe your child has provided us with personal information, please contact us so we can delete such information.
             </p>
@@ -245,7 +238,7 @@ const PrivacyPage = () => {
             transition={{ duration: 0.6, delay: 1.1 }}
             className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-2xl p-8 mt-8"
           >
-            <h2 className="text-2xl font-bold text-white mb-4">Changes to This Privacy Policy</h2>
+            <h2 className="text-2xl font-bold text-[#1E2A44] mb-4">Changes to This Privacy Policy</h2>
             <p className="text-gray-300 leading-relaxed mb-4">
               We may update this Privacy Policy from time to time to reflect changes in our practices or for other operational, legal, or regulatory reasons. We will notify you of any material changes by posting the new Privacy Policy on this page and updating the "Last updated" date.
             </p>
@@ -260,7 +253,7 @@ const PrivacyPage = () => {
             transition={{ duration: 0.6, delay: 1.2 }}
             className="bg-linear-to-r from-brand-500/10 to-accent-500/10 border border-brand-500/20 rounded-2xl p-8 mt-8 text-center"
           >
-            <h2 className="text-2xl font-bold text-white mb-4">Questions About This Policy?</h2>
+            <h2 className="text-2xl font-bold text-[#1E2A44] mb-4">Questions About This Policy?</h2>
             <p className="text-gray-300 leading-relaxed mb-6">
               If you have any questions about this Privacy Policy or our data practices, please don't hesitate to contact us.
             </p>
@@ -272,10 +265,10 @@ const PrivacyPage = () => {
                 Contact Support
               </motion.button>
               <motion.a
-                href="mailto:privacy@smartpyq.com"
+                href="mailto:smartpyq@gmail.com"
                 className="btn btn-secondary btn-lg font-semibold"
               >
-                privacy@smartpyq.com
+                smartpyq@gmail.com
               </motion.a>
             </div>
           </motion.div>

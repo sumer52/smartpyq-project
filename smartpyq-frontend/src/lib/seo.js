@@ -152,11 +152,6 @@ const STATIC_ROUTES = {
     'Browse Osmania University previous-year papers by course, specialization, semester and subject. Sample-only slots are labelled Sample; real papers come first.',
     '/pyq',
   ),
-  '/repeated-questions': page(
-    'Repeated Questions',
-    'See which Osmania University exam questions repeat across years, with the source papers as evidence. Sample papers are excluded from the evidence.',
-    '/repeated-questions',
-  ),
   '/search': page(
     'Search Papers & Questions',
     'Search Osmania University previous-year papers and extracted questions by subject, topic or year on SmartPYQ.',

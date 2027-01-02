@@ -10,7 +10,7 @@ Use this read-only guide to help a student identify available published exam pap
 1. Ask for a subject or topic and, if relevant, course, specialization, semester and year. Do not invent missing academic details.
 2. Open the [public library](https://smartpyq-project.vercel.app/pyq) for scoped browsing, or use the [public search](https://smartpyq-project.vercel.app/search) with a URL-encoded `q` parameter. For example: `https://smartpyq-project.vercel.app/search?q=Computer%20Science`.
 3. Inspect actual paper and question results. Follow the supplied paper link to distinguish original approved material from demo or model papers. Respect the site's file-access controls.
-4. When discussing recurrence, use [Repeated questions](https://smartpyq-project.vercel.app/repeated-questions) and cite distinct source years/papers where shown. If evidence is incomplete, explicitly say so.
+4. When discussing recurrence, cite distinct source years/papers from the actual paper records. If evidence is incomplete, explicitly say so.
 5. Report the matching subject, year and paper title with its public link. If there are no matches, say so; try a simpler topic or year or return to the library. Distinguish availability from technical failure.
 
 ## Optional machine-readable public catalogue
