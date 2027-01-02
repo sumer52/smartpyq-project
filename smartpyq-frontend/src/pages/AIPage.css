@@ -81,7 +81,7 @@
 .ai-composer { flex: 0 0 auto; min-width: 0; width: 100%; }
 .ai-composer-box { border: 1px solid var(--ai-rule); background: var(--ai-panel); border-radius: 24px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
 .ai-composer-box:focus-within { border-color: #777167; box-shadow: none; }
-.ai-composer-box:has(#ai-page-message:focus-visible) { outline: 2px solid var(--ai-accent); outline-offset: 3px; }
+.ai-composer-box:has(#ai-page-message:focus-visible) { outline: 2px solid var(--ai-accent); outline-offset: -1px; }
 .ai-composer #ai-page-message { display: block; width: 100%; height: 48px; min-height: 48px; max-height: 144px; padding: 4px 5px; resize: none; border: 0; border-radius: 0; background: transparent; box-shadow: none; outline: none; color: var(--ai-text); font: inherit; font-size: 16px; line-height: 24px; overflow-y: auto; }
 .ai-composer #ai-page-message::placeholder { color: #B9AA91; opacity: 1; }
 .ai-composer #ai-page-message:focus { outline: none; box-shadow: none; }
