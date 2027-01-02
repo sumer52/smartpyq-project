@@ -1,7 +1,7 @@
 # FastAPI and ASGI server
-fastapi==0.104.1
+fastapi==0.115.14
 uvicorn[standard]==0.24.0
-gunicorn==21.2.0
+gunicorn==23.0.0
 
 # Database and ORM
 sqlalchemy==2.0.23
@@ -12,10 +12,11 @@ aiosqlite==0.19.0
 
 # Authentication and Security
 passlib[argon2]==1.7.4
-python-jose[cryptography]==3.3.0
-PyJWT==2.8.0
-python-multipart==0.0.6
-cryptography==41.0.7
+# python-jose removed: nothing imports it (app/core/auth.py uses PyJWT);
+# it also pulled in the unmaintained ecdsa package.
+PyJWT==2.10.1
+python-multipart==0.0.20
+cryptography==44.0.3
 argon2-cffi==23.1.0
 
 # Redis and Caching
@@ -25,15 +26,16 @@ redis==5.0.1
 celery==5.3.4
 
 # HTTP Client and API Integration
-# httpx window: >=0.26 required by gotrue (proxy= kwarg), <0.28 required by
-# starlette 0.27's TestClient (app= kwarg removed in httpx 0.28).
+# httpx window: >=0.26 required by gotrue (proxy= kwarg), <0.28 kept for the
+# pinned supabase/gotrue stack; starlette is capped <0.47 by fastapi 0.115.x.
 httpx>=0.26,<0.28
 # websockets>=13 required by realtime (supabase dep): its websockets.asyncio
 # package only exists in websockets 13+ (12.x lacks it).
 websockets>=13.1,<14
 # aiohttp: nothing in app/ imports it directly; realtime 2.4.x (supabase 2.15.3
-# dep) needs >=3.11.12, so bump the pin accordingly.
-aiohttp==3.11.14
+# dep) needs >=3.11.12. 3.11.14 was yanked upstream; 3.11.18 is the last
+# patch of the same series (a 3.12+ jump needs a supabase/realtime upgrade).
+aiohttp==3.11.18
 
 # AI/ML Libraries (app/utils/ai.py imports google.generativeai + openai)
 google-generativeai==0.3.2
@@ -60,7 +62,7 @@ ziamath==0.13
 ziafont==0.11
 latex2mathml==3.81.1
 pdfplumber==0.10.3
-Pillow==10.4.0
+Pillow==11.3.0
 # Page geometry + lighting correction for photographed papers
 # (app/services/image_pipeline.py). Headless: no GUI libs on a server.
 opencv-python-headless==4.10.0.84
@@ -70,8 +72,8 @@ python-magic==0.4.27
 
 # Email
 aiosmtplib==3.0.1
-email-validator==2.1.0
-jinja2==3.1.2
+email-validator==2.2.0
+jinja2==3.1.6
 
 # Data Validation and Serialization
 pydantic==2.5.0
@@ -79,7 +81,7 @@ pydantic-settings==2.1.0
 
 # Rate Limiting and Middleware
 slowapi==0.1.9
-starlette>=0.27.0
+starlette>=0.40.0,<0.47.0
 
 # Monitoring and Logging
 # sentry-sdk[fastapi]>=2.0.0
@@ -98,7 +100,7 @@ pytest-mock==3.12.0
 # mypy==1.7.1
 
 # Utilities
-python-dotenv==1.0.0
+python-dotenv==1.1.0
 python-json-logger==2.0.7
 
 # SSE support for streaming chat
