@@ -1,15 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  ChevronDownIcon,
-  MagnifyingGlassIcon,
-  QuestionMarkCircleIcon,
-  BookOpenIcon,
-  UserIcon,
-  ShieldCheckIcon,
-  ChatBubbleLeftRightIcon,
-} from '@heroicons/react/24/outline';
+import { ChevronDown as ChevronDownIcon, Search as MagnifyingGlassIcon, HelpCircle as QuestionMarkCircleIcon, BookOpen as BookOpenIcon, User as UserIcon, ShieldCheck as ShieldCheckIcon, MessageSquare as ChatBubbleLeftRightIcon } from 'lucide-react';
 const FAQPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -129,7 +121,7 @@ const FAQPage = () => {
             transition={{ duration: 0.6 }}
             className="text-center mb-16"
           >
-            <h1 className="text-4xl md:text-6xl font-bold text-white mb-6">
+            <h1 className="text-4xl md:text-6xl font-bold text-[#1E2A44] mb-6">
               Frequently Asked <span className="text-brand-300 ">Questions</span>
             </h1>
             <p className="text-xl text-gray-300 max-w-3xl mx-auto mb-8">
@@ -146,7 +138,7 @@ const FAQPage = () => {
                   placeholder="Search questions..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-12 pr-4 py-4 bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-xl text-white placeholder-gray-300 focus:outline-hidden focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all duration-200"
+                  className="w-full pl-12 pr-4 py-4 bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-xl text-[#1E2A44] placeholder-gray-300 focus:outline-hidden focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all duration-200"
                 />
               </div>
             </div>
@@ -212,7 +204,7 @@ const FAQPage = () => {
                         aria-controls={`faq-panel-${faq.id}`}
                         className="w-full px-6 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-700/30 transition-colors duration-200"
                       >
-                        <span className="text-lg font-semibold text-white pr-4">
+                        <span className="text-lg font-semibold text-[#1E2A44] pr-4">
                           {faq.question}
                         </span>
                         <motion.span
@@ -257,7 +249,7 @@ const FAQPage = () => {
             className="text-center mt-16"
           >
             <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-2xl p-8 max-w-2xl mx-auto">
-              <h3 className="text-2xl font-bold text-white mb-4">
+              <h3 className="text-2xl font-bold text-[#1E2A44] mb-4">
                 Have another question?
               </h3>
               <p className="text-gray-300 mb-6">

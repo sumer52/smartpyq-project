@@ -33,7 +33,7 @@ export const LoadingState = ({
   className = '',
 }) => (
   <div
-    className={`w-full rounded-2xl border border-white/10 bg-white/[0.03] p-6 ${className}`}
+    className={`w-full rounded-2xl border border-[#F0DFC4] bg-[#FFF6E8] p-6 ${className}`}
     role="status"
     aria-live="polite"
     aria-busy="true"
@@ -72,7 +72,7 @@ export const ErrorState = ({
     <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-red-400/30 bg-red-500/10">
       <AlertTriangle className="h-6 w-6 text-red-300" aria-hidden="true" />
     </div>
-    <h2 className="text-lg font-semibold text-white">{title}</h2>
+    <h2 className="text-lg font-semibold text-[#1E2A44]">{title}</h2>
     <p className="mx-auto mt-2 max-w-prose text-sm text-gray-300">{message}</p>
     {onRetry && (
       <div className="mt-5 flex justify-center">
@@ -90,11 +90,11 @@ export const EmptyState = ({
   action = null,
   className = '',
 }) => (
-  <div className={`rounded-2xl border border-white/10 bg-white/[0.03] p-8 text-center ${className}`}>
-    <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/5">
+  <div className={`rounded-2xl border border-[#F0DFC4] bg-[#FFF6E8] p-8 text-center ${className}`}>
+    <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-[#F0DFC4] bg-[#FFF6E8]">
       <Icon className="h-7 w-7 text-gray-300" aria-hidden="true" />
     </div>
-    <h2 className="text-lg font-semibold text-white">{title}</h2>
+    <h2 className="text-lg font-semibold text-[#1E2A44]">{title}</h2>
     {message && <p className="mx-auto mt-2 max-w-prose text-sm text-gray-300">{message}</p>}
     {action && <div className="mt-5 flex justify-center">{action}</div>}
   </div>

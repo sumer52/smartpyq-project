@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { HomeIcon, ArrowLeftIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
+import { Home as HomeIcon, ArrowLeft as ArrowLeftIcon, Search as MagnifyingGlassIcon } from 'lucide-react';
 
 const NotFoundPage = () => {
   return (
@@ -36,7 +36,7 @@ const NotFoundPage = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
         >
-          <h2 className="text-2xl font-bold text-white mb-3">Page Not Found</h2>
+          <h2 className="text-2xl font-bold text-[#1E2A44] mb-3">Page Not Found</h2>
           <p className="text-gray-300 mb-8 leading-relaxed">
             The page you're looking for doesn't exist, has been moved, or is temporarily unavailable. 
             Let's get you back on track.
@@ -69,7 +69,7 @@ const NotFoundPage = () => {
 
         {/* Helpful links */}
         <motion.div
-          className="mt-12 bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6"
+          className="mt-12 bg-[#FFF6E8] backdrop-blur-sm border border-[#F0DFC4] rounded-2xl p-6"
           initial={false}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.6 }}
@@ -87,7 +87,7 @@ const NotFoundPage = () => {
               <Link
                 key={link.to}
                 to={link.to}
-                className="text-sm text-gray-400 hover:text-white transition-colors py-2 px-3 rounded-lg hover:bg-white/5"
+                className="text-sm text-gray-400 hover:text-[#9A3412] transition-colors py-2 px-3 rounded-lg hover:bg-[#FFF6E8]"
               >
                 {link.label}
               </Link>

@@ -7,14 +7,14 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import api from '../lib/api';
 
-const card = 'bg-white/5 rounded-2xl border border-white/10 p-5';
+const card = 'bg-[#FFF6E8] rounded-2xl border border-[#F0DFC4] p-5';
 const label = 'text-gray-500 text-xs uppercase tracking-wide mb-1';
-const input = 'bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-gray-200 placeholder-gray-500 focus:outline-none focus:border-brand-400';
+const input = 'bg-[#FFF6E8] border border-[#F0DFC4] rounded-lg px-3 py-2 text-sm text-gray-200 placeholder-gray-500 focus:outline-none focus:border-brand-400';
 const RELATION_STYLE = {
   EXACT: 'bg-green-500/20 text-green-300 border-green-400/30',
   NEAR_DUPLICATE: 'bg-brand-500/20 text-brand-200 border-brand-400/30',
   SAME_TOPIC: 'bg-yellow-500/20 text-yellow-200 border-yellow-400/30',
-  UNRELATED: 'bg-white/10 text-gray-400 border-white/20',
+  UNRELATED: 'bg-[#FFF6E8] text-gray-400 border-[#F0DFC4]',
 };
 const STATUS_STYLE = {
   supported: 'bg-green-500/20 text-green-300 border-green-400/30',
@@ -22,7 +22,7 @@ const STATUS_STYLE = {
   insufficient_evidence: 'bg-red-500/20 text-red-300 border-red-400/30',
 };
 
-const Pill = ({ tone = 'bg-white/10 text-gray-300 border-white/20', children }) => (
+const Pill = ({ tone = 'bg-[#FFF6E8] text-gray-300 border-[#F0DFC4]', children }) => (
   <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] border ${tone}`}>{children}</span>
 );
 
@@ -31,7 +31,7 @@ const Card = ({ title, subtitle, action, children }) => (
     className={card}>
     <div className="flex flex-wrap items-start justify-between gap-2 mb-4">
       <div>
-        <h2 className="text-lg font-semibold text-white">{title}</h2>
+        <h2 className="text-lg font-semibold text-[#1E2A44]">{title}</h2>
         {subtitle && <p className="text-gray-400 text-sm mt-1">{subtitle}</p>}
       </div>
       {action}
@@ -167,7 +167,7 @@ const QuestionIntelligencePage = () => {
     <div className="min-h-screen">
       <div className="max-w-7xl mx-auto px-4 py-8">
         <motion.header initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
-          <h1 className="text-2xl sm:text-3xl font-bold text-white mb-2">Corpus insights</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#1E2A44] mb-2">Corpus insights</h1>
           <p className="text-gray-400 max-w-3xl">
             Repeat labels, historical evidence and search are computed from the reviewed question
             corpus. Every claim links back to a source paper. Ranking scores are not probabilities,
@@ -226,7 +226,7 @@ const QuestionIntelligencePage = () => {
             ) : (
               <div className="space-y-3">
                 {insights.repeats.groups.map((group) => (
-                  <div key={group.group_id} className="bg-white/5 rounded-xl p-4">
+                  <div key={group.group_id} className="bg-[#FFF6E8] rounded-xl p-4">
                     <div className="flex flex-wrap items-center gap-2 mb-2">
                       <Pill tone={RELATION_STYLE[group.relation]}>
                         {group.relation === 'EXACT' ? 'Exact repeat' : 'Rephrased repeat'}
@@ -236,7 +236,7 @@ const QuestionIntelligencePage = () => {
                       <Pill>{group.occurrence_count} observations</Pill>
                       {group.observed_years.length > 0 && <Pill>{group.observed_years.join(', ')}</Pill>}
                     </div>
-                    <p className="text-white text-sm font-medium mb-2"><MathText text={group.canonical_question} /> <DemoBadge paper={group} /></p>
+                    <p className="text-[#1E2A44] text-sm font-medium mb-2"><MathText text={group.canonical_question} /> <DemoBadge paper={group} /></p>
                     <ul className="space-y-1">
                       {group.members.map((member) => (
                         <li key={member.question_id} className="text-gray-400 text-xs">
@@ -289,7 +289,7 @@ const QuestionIntelligencePage = () => {
                 ) : (
                   <ul className="space-y-2">
                     {search.results.map((row) => (
-                      <li key={row.question_id} className="bg-white/5 rounded-xl p-3">
+                      <li key={row.question_id} className="bg-[#FFF6E8] rounded-xl p-3">
                         <div className="flex items-start justify-between gap-3">
                           <p className="text-gray-200 text-sm">
                             <MathText text={row.text} /> <DemoBadge paper={row} />
@@ -314,11 +314,11 @@ const QuestionIntelligencePage = () => {
 
             {similarError && <ErrorNote message={similarError} />}
             {similar && (
-              <div className="mt-5 border-t border-white/10 pt-4">
+              <div className="mt-5 border-t border-[#F0DFC4] pt-4">
                 <p className="text-gray-300 text-sm font-medium mb-3">Related to: <MathText text={similar.question.text} /></p>
                 <ul className="space-y-2">
                   {similar.results.map((row) => (
-                    <li key={row.question_id} className="bg-white/5 rounded-xl p-3">
+                    <li key={row.question_id} className="bg-[#FFF6E8] rounded-xl p-3">
                       <div className="flex flex-wrap items-center gap-2 mb-1">
                         <Pill tone={RELATION_STYLE[row.relation]}>{row.relation.replace('_', ' ')}</Pill>
                         <span className="text-gray-500 text-[11px]">
@@ -361,7 +361,7 @@ const QuestionIntelligencePage = () => {
                             {topic.count} · {topic.papers_count} papers
                           </span>
                         </div>
-                        <div className="h-2 bg-white/10 rounded-full overflow-hidden">
+                        <div className="h-2 bg-[#FFF6E8] rounded-full overflow-hidden">
                           <div className="h-full rounded-full bg-linear-to-r from-brand-500 to-accent-500"
                             style={{ width: `${Math.max(4, topic.share)}%` }} />
                         </div>
@@ -407,8 +407,8 @@ const QuestionIntelligencePage = () => {
                     {(insights.summary.observed_years || []).map((y) => <Pill key={y}>{y}</Pill>)}
                   </div>
                   {insights.summary.year_comparison && (
-                    <div className="bg-white/5 rounded-xl p-3 text-sm text-gray-300">
-                      <p className="text-white font-medium mb-1">
+                    <div className="bg-[#FFF6E8] rounded-xl p-3 text-sm text-gray-300">
+                      <p className="text-[#1E2A44] font-medium mb-1">
                         {insights.summary.year_comparison.year_a} vs {insights.summary.year_comparison.year_b}
                       </p>
                       <p>Recurring groups: {insights.summary.year_comparison.recurring_groups.length}</p>
@@ -483,12 +483,12 @@ const QuestionIntelligencePage = () => {
                   <Pill>generated {evaluationScore.generated_at}</Pill>
                 </div>
                 <div className="grid sm:grid-cols-2 gap-3">
-                  <div className="bg-white/5 rounded-xl p-3">
+                  <div className="bg-[#FFF6E8] rounded-xl p-3">
                     <p className={label}>Extraction</p>
                     <p className="text-gray-200">CER {evaluationScore.extraction.CER} · WER {evaluationScore.extraction.WER}</p>
                     <p className="text-gray-400 text-xs">Question recall {evaluationScore.extraction.recall} on {evaluationScore.extraction.gold_questions} reviewed questions</p>
                   </div>
-                  <div className="bg-white/5 rounded-xl p-3">
+                  <div className="bg-[#FFF6E8] rounded-xl p-3">
                     <p className={label}>Repeat engine (held out)</p>
                     <p className="text-gray-200">
                       Precision {evaluationScore.repetition?.test?.repeat?.precision} · Recall {evaluationScore.repetition?.test?.repeat?.recall}
@@ -503,7 +503,7 @@ const QuestionIntelligencePage = () => {
                   <div className="overflow-x-auto">
                     <table className="w-full text-xs">
                       <thead>
-                        <tr className="text-left text-gray-400 border-b border-white/10">
+                        <tr className="text-left text-gray-400 border-b border-[#F0DFC4]">
                           <th className="py-1 pr-3">System</th>
                           <th className="py-1 pr-3">Recall@5</th>
                           <th className="py-1 pr-3">MRR@10</th>
@@ -513,7 +513,7 @@ const QuestionIntelligencePage = () => {
                       </thead>
                       <tbody>
                         {Object.entries(evaluationScore.retrieval?.systems || {}).map(([name, system]) => (
-                          <tr key={name} className="border-b border-white/5 text-gray-300">
+                          <tr key={name} className="border-b border-[#F0DFC4] text-gray-300">
                             <td className="py-1 pr-3">{name}</td>
                             <td className="py-1 pr-3">{system.recall_at_5}</td>
                             <td className="py-1 pr-3">{system.mrr_at_10}</td>
@@ -525,7 +525,7 @@ const QuestionIntelligencePage = () => {
                     </table>
                   </div>
                 </div>
-                <div className="bg-white/5 rounded-xl p-3">
+                <div className="bg-[#FFF6E8] rounded-xl p-3">
                   <p className={label}>Grounded answers</p>
                   <p className="text-gray-200">
                     Status accuracy {evaluationScore.rag?.status_accuracy} · citation validity {evaluationScore.rag?.citation_validity}

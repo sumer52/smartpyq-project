@@ -1,13 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import {
-  ShieldCheckIcon,
-  CogIcon,
-  ChartBarIcon,
-  ExclamationTriangleIcon,
-  InformationCircleIcon,
-} from '@heroicons/react/24/outline';
+import { ShieldCheck as ShieldCheckIcon, Settings as CogIcon, BarChart3 as ChartBarIcon, AlertTriangle as ExclamationTriangleIcon, Info as InformationCircleIcon } from 'lucide-react';
 
 const CookiePolicyPage = () => {
   const sections = [
@@ -120,9 +114,9 @@ const CookiePolicyPage = () => {
             className="text-center mb-16"
           >
             <div className="w-16 h-16 bg-linear-to-r from-brand-500 to-accent-500 rounded-full flex items-center justify-center mx-auto mb-6">
-              <CogIcon className="w-8 h-8 text-white" />
+              <CogIcon className="w-8 h-8 text-[#1E2A44]" />
             </div>
-            <h1 className="text-4xl md:text-6xl font-bold text-white mb-6">
+            <h1 className="text-4xl md:text-6xl font-bold text-[#1E2A44] mb-6">
               Cookie <span className="text-brand-300 ">Policy</span>
             </h1>
             <p className="text-xl text-gray-300 max-w-3xl mx-auto mb-4">
@@ -140,9 +134,9 @@ const CookiePolicyPage = () => {
             transition={{ duration: 0.6, delay: 0.2 }}
             className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-2xl p-8 mb-12"
           >
-            <h2 className="text-2xl font-bold text-white mb-4">Our Cookie Commitment</h2>
+            <h2 className="text-2xl font-bold text-[#1E2A44] mb-4">Our Cookie Commitment</h2>
             <p className="text-gray-300 leading-relaxed mb-4">
-              SmartPYQ does not set cookies. Sign-in state and preferences are kept in your browser's own localStorage, which is described in detail below. We do <strong className="text-white">not</strong> use advertising or third-party tracking cookies, and the only usage data we record is anonymous and cookieless.
+              SmartPYQ does not set cookies. Sign-in state and preferences are kept in your browser's own localStorage, which is described in detail below. We do <strong className="text-[#1E2A44]">not</strong> use advertising or third-party tracking cookies, and the only usage data we record is anonymous and cookieless.
             </p>
             <p className="text-gray-300 leading-relaxed">
               Because we only use essential cookies, we do not display a cookie consent banner. By using SmartPYQ, you consent to the use of essential cookies described in this policy.
@@ -163,9 +157,9 @@ const CookiePolicyPage = () => {
                 >
                   <div className="flex items-center space-x-4 mb-6">
                     <div className="w-12 h-12 bg-linear-to-r from-brand-500 to-accent-500 rounded-lg flex items-center justify-center">
-                      <IconComponent className="w-6 h-6 text-white" />
+                      <IconComponent className="w-6 h-6 text-[#1E2A44]" />
                     </div>
-                    <h2 className="text-2xl font-bold text-white">{section.title}</h2>
+                    <h2 className="text-2xl font-bold text-[#1E2A44]">{section.title}</h2>
                   </div>
                   <div className="space-y-6">
                     {section.content.map((item, itemIndex) => (
@@ -193,7 +187,7 @@ const CookiePolicyPage = () => {
             transition={{ duration: 0.6, delay: 1.0 }}
             className="bg-linear-to-r from-brand-500/10 to-accent-500/10 border border-brand-500/20 rounded-2xl p-8 mt-8 text-center"
           >
-            <h2 className="text-2xl font-bold text-white mb-4">Questions About Cookies?</h2>
+            <h2 className="text-2xl font-bold text-[#1E2A44] mb-4">Questions About Cookies?</h2>
             <p className="text-gray-300 leading-relaxed mb-6">
               If you have any questions about our use of cookies, please contact us.
             </p>

@@ -1,20 +1,9 @@
 import { withMotionPreference } from './MotionPreference';
+import { X as XMarkIcon, Send as PaperAirplaneIcon, Sparkles as SparklesIcon, RefreshCw as ArrowPathIcon, Minus as MinusIcon, Square as StopIcon, Clipboard as ClipboardDocumentIcon, FileText as DocumentTextIcon, AlertTriangle as ExclamationTriangleIcon, MessageSquare as ChatBubbleLeftRightIconSolid } from 'lucide-react';
 import { contextualPrompt } from '../lib/contextualPrompt';
 import { downloadStudyPdf, isPdfRequest, pdfAnswerPrompt } from '../lib/api';
 import React, { useState, useRef, useEffect, Suspense, lazy } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  XMarkIcon,
-  PaperAirplaneIcon,
-  SparklesIcon,
-  ArrowPathIcon,
-  MinusIcon,
-  StopIcon,
-  ClipboardDocumentIcon,
-  DocumentTextIcon,
-  ExclamationTriangleIcon,
-} from '@heroicons/react/24/outline';
-import { ChatBubbleLeftRightIcon as ChatBubbleLeftRightIconSolid } from '@heroicons/react/24/solid';
 import { BACKEND_URL } from '../lib/backendUrl';
 import { useReducedMotionSafe } from '../lib/motion';
 import { getChatOpen, requestChatToggle, setChatOpen, subscribeChatOpen } from '../lib/chatLauncher';
@@ -373,7 +362,7 @@ Question: ${raw.slice(0, 3400)}`
         {[0, 1, 2].map((i) => (
           <motion.div
             key={i}
-            className="w-2 h-2 bg-white/40 rounded-full"
+            className="w-2 h-2 bg-[#FFEDD5] rounded-full"
             animate={reduceMotion ? {} : { scale: [1, 1.2, 1], opacity: [0.5, 1, 0.5] }}
             transition={reduceMotion ? { duration: 0 } : { duration: 1.2, repeat: Infinity, delay: i * 0.2 }}
           />
@@ -388,7 +377,7 @@ Question: ${raw.slice(0, 3400)}`
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            className="mb-4 bg-[#282522] rounded-2xl shadow-2xl border border-white/15 overflow-hidden flex flex-col"
+            className="mb-4 bg-[#282522] rounded-2xl shadow-2xl border border-[#F0DFC4] overflow-hidden flex flex-col"
             role="dialog"
             aria-label="Ask SmartPYQ assistant"
             initial={reduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.8, y: 20 }}
@@ -405,12 +394,12 @@ Question: ${raw.slice(0, 3400)}`
             {/* Header */}
             <div className="bg-linear-to-r from-brand-600 to-brand-700 px-4 py-3 flex items-center justify-between shrink-0">
               <div className="flex items-center">
-                <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center mr-3">
-                  <SparklesIcon className="h-5 w-5 text-white" aria-hidden="true" />
+                <div className="w-8 h-8 bg-[#FFEDD5] rounded-full flex items-center justify-center mr-3">
+                  <SparklesIcon className="h-5 w-5 text-[#1E2A44]" aria-hidden="true" />
                 </div>
                 <div>
-                  <h2 className="font-semibold text-white text-sm">Ask SmartPYQ</h2>
-                  <p className="text-xs text-white/85">Your question-paper and exam preparation assistant</p>
+                  <h2 className="font-semibold text-[#1E2A44] text-sm">Ask SmartPYQ</h2>
+                  <p className="text-xs text-[#1E2A44]">Your question-paper and exam preparation assistant</p>
                 </div>
               </div>
               <div className="flex items-center space-x-1">
@@ -456,7 +445,7 @@ Question: ${raw.slice(0, 3400)}`
                 >
                   {/* Messages — scrolls; the composer below stays visible */}
                   <div
-                    className="min-h-0 flex-1 overflow-y-auto p-4 space-y-4 bg-white/5"
+                    className="min-h-0 flex-1 overflow-y-auto p-4 space-y-4 bg-[#FFF6E8]"
                     style={{ scrollbarWidth: 'thin' }}
                     aria-live="polite"
                     aria-label="Conversation"
@@ -466,7 +455,7 @@ Question: ${raw.slice(0, 3400)}`
                         <div className="mb-2 hidden h-10 w-10 items-center justify-center rounded-2xl border border-brand-500/30 bg-brand-500/15 sm:flex">
                           <SparklesIcon className="h-5 w-5 text-brand-300" aria-hidden="true" />
                         </div>
-                        <p className="text-sm font-semibold text-white">Ask SmartPYQ</p>
+                        <p className="text-sm font-semibold text-[#1E2A44]">Ask SmartPYQ</p>
                         <p className="mt-1 max-w-[18rem] text-xs text-gray-300">
                           Hi! I can guide you by stream and semester, build a source-backed exam plan, find repeated questions, search papers, or answer any doubt in Hindi or English.
                         </p>
@@ -476,7 +465,7 @@ Question: ${raw.slice(0, 3400)}`
                               key={action.id}
                               type="button"
                               onClick={() => runQuickAction(action.id)}
-                              className="w-full rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-left text-xs font-medium text-gray-100 hover:border-brand-500/50 hover:bg-brand-500/10"
+                              className="w-full rounded-lg border border-[#F0DFC4] bg-[#FFF6E8] px-3 py-1.5 text-left text-xs font-medium text-gray-100 hover:border-brand-500/50 hover:bg-brand-500/10"
                             >
                               {action.label}
                             </button>
@@ -496,10 +485,10 @@ Question: ${raw.slice(0, 3400)}`
                         <div className={`max-w-[85%] ${message.type === 'user' ? 'order-2' : 'order-1'}`}>
                           <div
                             className={`px-4 py-2.5 rounded-2xl ${message.type === 'user'
-                              ? 'bg-brand-600 text-white rounded-br-md'
+                              ? 'bg-brand-600 text-[#1E2A44] rounded-br-md'
                               : message.isError
                                 ? 'bg-red-500/15 text-red-100 border border-red-400/40 rounded-bl-md'
-                                : 'bg-white/10 text-white rounded-bl-md shadow-xs border border-white/10'
+                                : 'bg-[#FFF6E8] text-[#1E2A44] rounded-bl-md shadow-xs border border-[#F0DFC4]'
                             }`}
                           >
                             {message.type === 'user' ? (
@@ -530,7 +519,7 @@ Question: ${raw.slice(0, 3400)}`
                                   type="button"
                                   onClick={handleRegenerate}
                                   disabled={isLoading}
-                                  className="inline-flex items-center gap-1 font-medium text-red-200 hover:text-white transition-colors disabled:opacity-50"
+                                  className="inline-flex items-center gap-1 font-medium text-red-200 hover:text-[#9A3412] transition-colors disabled:opacity-50"
                                   aria-label="Retry the request"
                                 >
                                   <ArrowPathIcon className="h-3 w-3" aria-hidden="true" /> Try again
@@ -539,7 +528,7 @@ Question: ${raw.slice(0, 3400)}`
                                 <button
                                   type="button"
                                   onClick={() => copyAnswer(message.content)}
-                                  className="inline-flex items-center gap-1 hover:text-white transition-colors"
+                                  className="inline-flex items-center gap-1 hover:text-[#9A3412] transition-colors"
                                   aria-label="Copy answer"
                                 >
                                   <ClipboardDocumentIcon className="h-3 w-3" aria-hidden="true" /> Copy
@@ -548,7 +537,7 @@ Question: ${raw.slice(0, 3400)}`
                               {!message.isError && (
                                 <button type="button" disabled={pdfBusy}
                                   onClick={() => exportPdf([messages[index - 1], message].filter(Boolean))}
-                                  className="inline-flex items-center gap-1 hover:text-white">
+                                  className="inline-flex items-center gap-1 hover:text-[#9A3412]">
                                   <DocumentTextIcon className="h-3 w-3" aria-hidden="true" /> PDF
                                 </button>
                               )}
@@ -557,7 +546,7 @@ Question: ${raw.slice(0, 3400)}`
                                   type="button"
                                   onClick={handleRegenerate}
                                   disabled={isLoading}
-                                  className="inline-flex items-center gap-1 hover:text-white transition-colors disabled:opacity-50"
+                                  className="inline-flex items-center gap-1 hover:text-[#9A3412] transition-colors disabled:opacity-50"
                                   aria-label="Regenerate response"
                                 >
                                   <ArrowPathIcon className="h-3 w-3" aria-hidden="true" /> Regenerate
@@ -585,7 +574,7 @@ Question: ${raw.slice(0, 3400)}`
                           <div className="w-8 h-8 bg-brand-500/20 border border-brand-500/30 rounded-full flex items-center justify-center mr-2 shrink-0">
                             <SparklesIcon className="h-4 w-4 text-brand-300" aria-hidden="true" />
                           </div>
-                          <div className="bg-white/10 rounded-2xl rounded-bl-md shadow-xs border border-white/10">
+                          <div className="bg-[#FFF6E8] rounded-2xl rounded-bl-md shadow-xs border border-[#F0DFC4]">
                             <TypingIndicator />
                           </div>
                         </div>
@@ -607,7 +596,7 @@ Question: ${raw.slice(0, 3400)}`
                   </div>
 
                   {/* Composer */}
-                  <div className="shrink-0 p-3 bg-[#282522] border-t border-white/10">
+                  <div className="shrink-0 p-3 bg-[#282522] border-t border-[#F0DFC4]">
                     <StudyTools mode={studyMode} disabled={isLoading} onChange={(mode) => {
                       setStudyMode(mode);
                       setPyqMode(false);
@@ -626,7 +615,7 @@ Question: ${raw.slice(0, 3400)}`
                           placeholder={pyqMode
                             ? 'Paste a PYQ / exam question here…'
                             : studyPlaceholder(studyMode)}
-                          className="w-full px-3 py-2 bg-white/5 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 resize-none transition-colors"
+                          className="w-full px-3 py-2 bg-[#FFF6E8] border border-[#F0DFC4] rounded-lg text-[#1E2A44] placeholder-gray-400 focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 resize-none transition-colors"
                           rows={pyqMode ? 3 : 1}
                           style={{ minHeight: pyqMode ? '72px' : '44px', maxHeight: '160px' }}
                         />
@@ -704,7 +693,7 @@ Question: ${raw.slice(0, 3400)}`
               transition={{ duration: reduceMotion ? 0 : 0.2 }}
               className="inline-flex"
             >
-              <XMarkIcon className="h-6 w-6 text-white" aria-hidden="true" />
+              <XMarkIcon className="h-6 w-6 text-[#1E2A44]" aria-hidden="true" />
             </motion.span>
           ) : (
             <motion.span
@@ -715,10 +704,10 @@ Question: ${raw.slice(0, 3400)}`
               transition={{ duration: reduceMotion ? 0 : 0.2 }}
               className="relative inline-flex"
             >
-              <ChatBubbleLeftRightIconSolid className="h-6 w-6 text-white" aria-hidden="true" />
+              <ChatBubbleLeftRightIconSolid className="h-6 w-6 text-[#1E2A44]" aria-hidden="true" />
               {unreadCount.count > 0 && (
                 <motion.span
-                  className="absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-bold"
+                  className="absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-[#1E2A44] text-xs rounded-full flex items-center justify-center font-bold"
                   initial={reduceMotion ? false : { scale: 0 }}
                   animate={{ scale: 1 }}
                   transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 15 }}

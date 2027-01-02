@@ -21,7 +21,7 @@ const Highlight = ({ text, terms }) => {
   const lowered = new Set(list.map((t) => t.toLowerCase()));
   return text.split(pattern).map((part, i) =>
     lowered.has(part.toLowerCase())
-      ? <mark key={i} className="bg-brand-500/30 text-white rounded px-0.5">{part}</mark>
+      ? <mark key={i} className="bg-brand-500/30 text-[#1E2A44] rounded px-0.5">{part}</mark>
       : <React.Fragment key={i}>{part}</React.Fragment>,
   );
 };
@@ -101,7 +101,7 @@ const SearchPage = () => {
             <div className="w-10 h-10 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center">
               <Search className="h-5 w-5 text-brand-400" />
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-white">Search papers &amp; questions</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#1E2A44]">Search papers &amp; questions</h1>
           </div>
           <p className="text-gray-400 sm:ml-13">
             Find question papers and the questions inside them — by subject, course, topic, or year.
@@ -119,14 +119,14 @@ const SearchPage = () => {
                   onChange={(e) => setDraft(e.target.value)}
                   placeholder="Try “DBMS” or a topic"
                   aria-label="Search papers and questions"
-                  className="w-full bg-white/5 border border-white/10 rounded-xl pl-12 pr-11 py-3.5 sm:py-3 text-white placeholder-gray-500 focus:outline-hidden focus:border-brand-500/50 min-h-[48px] transition-colors"
+                  className="w-full bg-[#FFF6E8] border border-[#F0DFC4] rounded-xl pl-12 pr-11 py-3.5 sm:py-3 text-[#1E2A44] placeholder-gray-500 focus:outline-hidden focus:border-brand-500/50 min-h-[48px] transition-colors"
                 />
                 {(draft || q) && (
                   <button
                     type="button"
                     onClick={clear}
                     aria-label="Clear search"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white p-2 rounded-md"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#9A3412] p-2 rounded-md"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -159,8 +159,8 @@ const SearchPage = () => {
             <div className="flex items-center justify-between text-sm text-gray-400" role="status">
               <p>
                 {totalShown > 0
-                  ? <><span className="text-white font-medium">{totalShown}</span> result{totalShown === 1 ? '' : 's'} for <span className="text-white">“{results.query}”</span></>
-                  : <>No results for <span className="text-white">“{results.query}”</span></>}
+                  ? <><span className="text-[#1E2A44] font-medium">{totalShown}</span> result{totalShown === 1 ? '' : 's'} for <span className="text-[#1E2A44]">“{results.query}”</span></>
+                  : <>No results for <span className="text-[#1E2A44]">“{results.query}”</span></>}
               </p>
               {typeof results.took_ms === 'number' && totalShown > 0 && (
                 <span className="hidden sm:inline text-xs text-gray-500">{results.took_ms} ms</span>
@@ -191,9 +191,9 @@ const SearchPage = () => {
                         key={paper.id}
 
 
-                        className="search-result bg-white/5 sm:backdrop-blur-sm rounded-xl border border-white/10 p-4 hover:border-brand-500/30 transition-colors"
+                        className="search-result bg-[#FFF6E8] sm:backdrop-blur-sm rounded-xl border border-[#F0DFC4] p-4 hover:border-brand-500/30 transition-colors"
                       >
-                        <h3 className="text-white font-semibold leading-snug mb-1">
+                        <h3 className="text-[#1E2A44] font-semibold leading-snug mb-1">
                           <Highlight text={paper.title} terms={terms} /> <DemoBadge paper={paper} />
                         </h3>
                         {paper.snippet && paper.snippet !== paper.title && (
@@ -203,7 +203,7 @@ const SearchPage = () => {
                         )}
                         <div className="flex flex-wrap items-center gap-2 mb-2">
                           {meta.map((item) => (
-                            <span key={item} className="bg-white/10 text-gray-300 text-xs px-2 py-1 rounded-full">{item}</span>
+                            <span key={item} className="bg-[#FFF6E8] text-gray-300 text-xs px-2 py-1 rounded-full">{item}</span>
                           ))}
                         </div>
                         <div className="flex flex-wrap gap-2">
@@ -235,17 +235,17 @@ const SearchPage = () => {
                       key={item.id}
 
 
-                      className="search-result bg-white/5 sm:backdrop-blur-sm rounded-xl border border-white/10 p-4"
+                      className="search-result bg-[#FFF6E8] sm:backdrop-blur-sm rounded-xl border border-[#F0DFC4] p-4"
                     >
-                      <p className="text-white text-sm leading-relaxed mb-2">
+                      <p className="text-[#1E2A44] text-sm leading-relaxed mb-2">
                         <MathText text={item.snippet} highlightTerms={terms} /> <DemoBadge paper={item} />
                       </p>
                       <div className="flex flex-wrap items-center gap-2 mb-3">
                         {item.subject && <span className="bg-brand-500/20 text-brand-400 text-xs px-2 py-1 rounded-full">{item.subject}</span>}
-                        {item.marks && <span className="bg-white/10 text-gray-400 text-xs px-2 py-1 rounded-full">{item.marks} marks</span>}
+                        {item.marks && <span className="bg-[#FFF6E8] text-gray-400 text-xs px-2 py-1 rounded-full">{item.marks} marks</span>}
                         {item.frequency > 1 && <span className="bg-orange-500/15 text-orange-300 text-xs px-2 py-1 rounded-full">asked {item.frequency}×</span>}
                         {item.has_answer && <span className="bg-emerald-500/15 text-emerald-300 text-xs px-2 py-1 rounded-full">answer available</span>}
-                        {item.paper_year && <span className="bg-white/10 text-gray-400 text-xs px-2 py-1 rounded-full">{item.paper_year}</span>}
+                        {item.paper_year && <span className="bg-[#FFF6E8] text-gray-400 text-xs px-2 py-1 rounded-full">{item.paper_year}</span>}
                       </div>
                       {item.paper_title && (
                         <p className="text-xs text-gray-500 mb-3">
@@ -286,7 +286,7 @@ const SearchPage = () => {
                   key={example}
                   type="button"
                   onClick={() => setSearchParams({ q: example })}
-                  className="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-sm text-gray-300 hover:text-white hover:border-brand-500/40 transition-colors"
+                  className="px-3 py-1.5 rounded-full bg-[#FFF6E8] border border-[#F0DFC4] text-sm text-gray-300 hover:text-[#9A3412] hover:border-brand-500/40 transition-colors"
                 >
                   {example}
                 </button>

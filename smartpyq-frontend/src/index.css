@@ -3130,3 +3130,25 @@ body{font-family:'IBM Plex Sans Variable',-apple-system,BlinkMacSystemFont,'Sego
   .btn,a.btn,button,.btn svg,button svg{transition:none!important}
   .btn:hover,.btn:active,button:hover,button:active,.btn:hover svg{transform:none!important}
 }
+
+/* === Frontend audit fix loop (2027-01-02, user approved) ===
+   Root cause: white text / white-alpha surfaces from old dark theme
+   on light cream. Source classes fixed; this layer is a safety net. */
+.bg-white\/5{background-color:#FFF6E8}
+.bg-white\/10,.bg-white\/20{background-color:#FFEDD5}
+.divide-white\/5>:not([hidden])~:not([hidden]){border-color:#F0DFC4}
+html,body{overflow-x:clip;max-width:100%}
+*,*::before,*::after{box-sizing:border-box}
+img,svg,video,canvas{max-width:100%}
+.ai-stage,.ai-composer,.ai-composer-box{min-width:0;max-width:100%}
+.ai-composer-box{box-shadow:0 4px 18px rgba(180,120,40,.10)}
+.ai-composer #ai-page-message{color:#1E2A44}
+.ai-composer #ai-page-message::placeholder{color:#7A8499;opacity:1}
+.floating-chat [class*="panel"],.floating-chat [class*="body"],.floating-chat [class*="footer"]{background:#FFFFFF;color:#1E2A44}
+.floating-chat input,.floating-chat textarea{background:#FFFFFF;color:#1E2A44;border-color:#EAD9BC}
+.floating-chat input::placeholder,.floating-chat textarea::placeholder{color:#7A8499;opacity:1}
+@media(max-width:767px){
+  .ai-stage{padding-inline:12px}
+  .ai-composer-box{padding:10px;border-radius:18px}
+  .floating-chat>div[role="dialog"]{max-width:calc(100vw - 16px);max-height:calc(100dvh - 96px)}
+}

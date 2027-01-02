@@ -1,10 +1,6 @@
-import { Eye, Upload } from 'lucide-react';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { Eye, Upload, CheckCircle2 as CheckCircleIcon, XCircle as XCircleIcon, Clock as ClockIcon, AlertTriangle as ExclamationTriangleIcon, Eye as EyeIcon, RefreshCw as ArrowPathIcon, Filter as FunnelIcon, ShieldCheck as ShieldCheckIcon } from 'lucide-react';
 import { motion } from 'framer-motion';
-import {
-  CheckCircleIcon, XCircleIcon, ClockIcon,
-  ExclamationTriangleIcon, EyeIcon, ArrowPathIcon, FunnelIcon, ShieldCheckIcon,
-} from '@heroicons/react/24/outline';
 import api, { getAnonUploadToken } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 import UploadStepper from '../components/UploadStepper';
@@ -46,7 +42,7 @@ const formatSubmittedAt = (value) => {
 
 const StatusBadge = ({ status }) => {
   const m = STATUS_META[String(status || '').toLowerCase()] ||
-    { label: String(status || '?'), icon: ClockIcon, cls: 'bg-white/10 text-gray-300 border-white/20' };
+    { label: String(status || '?'), icon: ClockIcon, cls: 'bg-[#FFF6E8] text-gray-300 border-[#F0DFC4]' };
   return (
     <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${m.cls}`}>
       <m.icon className="h-3.5 w-3.5" /> {m.label}
@@ -158,7 +154,7 @@ const MySubmissionsPage = () => {
     <div className="min-h-screen">
       <div className="max-w-5xl mx-auto px-4 py-8">
         <motion.div initial={false} animate={{ opacity: 1, y: 0 }} className="mb-8">
-          <h1 className="text-3xl font-bold text-white mb-2">Contribute a paper</h1>
+          <h1 className="text-3xl font-bold text-[#1E2A44] mb-2">Contribute a paper</h1>
           <p className="text-gray-400 max-w-3xl">
             Upload a previous-year question paper — no account needed. An admin reviews it before it
             becomes visible to other students. Your contributions and their status are listed below.
@@ -169,8 +165,8 @@ const MySubmissionsPage = () => {
               ['2. Check details', 'Confirm the course, semester, subject and year so students can find it.'],
               ['3. Admin review', 'Your paper stays private until an admin approves it, then it appears in the PYQ Library.'],
             ].map(([step, text]) => (
-              <li key={step} className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5">
-                <span className="block font-semibold text-white">{step}</span>
+              <li key={step} className="rounded-xl border border-[#F0DFC4] bg-white/[0.03] p-3.5">
+                <span className="block font-semibold text-[#1E2A44]">{step}</span>
                 <span className="mt-1 block text-gray-400 leading-relaxed">{text}</span>
               </li>
             ))}
@@ -211,7 +207,7 @@ const MySubmissionsPage = () => {
                 <CheckCircleIcon className="h-7 w-7 text-emerald-300" />
               </div>
               <div className="min-w-0 flex-1">
-                <h2 className="text-xl sm:text-2xl font-bold text-white">
+                <h2 className="text-xl sm:text-2xl font-bold text-[#1E2A44]">
                   Question Paper Submitted Successfully!
                 </h2>
                 <p className="mt-1.5 text-sm leading-relaxed text-gray-300">
@@ -223,7 +219,7 @@ const MySubmissionsPage = () => {
                 <dl className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-sm">
                   <div className="min-w-0">
                     <dt className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Paper</dt>
-                    <dd className="mt-0.5 break-words font-medium text-white">{submission.title}</dd>
+                    <dd className="mt-0.5 break-words font-medium text-[#1E2A44]">{submission.title}</dd>
                   </div>
                   <div className="min-w-0">
                     <dt className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Subject</dt>
@@ -274,11 +270,11 @@ const MySubmissionsPage = () => {
 
         {/* Community contributions */}
         <section className="mb-10">
-          <h2 className="text-xl font-bold text-white mb-4">Community contributions</h2>
+          <h2 className="text-xl font-bold text-[#1E2A44] mb-4">Community contributions</h2>
           <div className="grid gap-3 sm:grid-cols-2">
             {contributions.map((c) => (
-              <div key={c.paperCode} className="rounded-xl border border-white/10 bg-white/5 p-4">
-                <p className="font-semibold text-white">{c.subject}</p>
+              <div key={c.paperCode} className="rounded-xl border border-[#F0DFC4] bg-[#FFF6E8] p-4">
+                <p className="font-semibold text-[#1E2A44]">{c.subject}</p>
                 <p className="text-sm text-gray-300">Contributed by {c.contributor} · {c.date}</p>
                 <p className="text-sm text-gray-400">{c.course} · {c.stream} · Year {c.year} · Semester {c.semester} · {c.examYear} · {c.paperCode} · {c.status}</p>
               </div>
@@ -288,16 +284,16 @@ const MySubmissionsPage = () => {
 
         {/* My submissions */}
         <div ref={uploadsRef} className="scroll-mt-24 flex flex-wrap items-center justify-between gap-3 mb-4">
-          <h2 className="text-xl font-bold text-white">My contributions</h2>
+          <h2 className="text-xl font-bold text-[#1E2A44]">My contributions</h2>
           {yearsPresent.length > 0 && (
             <div className="flex items-center gap-2 text-xs">
               <FunnelIcon className="h-4 w-4 text-gray-500" />
               <select value={yearFilter} onChange={(e) => setYearFilter(e.target.value)}
-                className="bg-white/5 border border-white/10 rounded-lg px-2.5 py-1.5 text-gray-300 focus:outline-hidden focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30">
-                <option value="all" className="bg-gray-900">All years</option>
-                {yearsPresent.map(y => <option key={y} value={y} className="bg-gray-900">{y}</option>)}
+                className="bg-[#FFF6E8] border border-[#F0DFC4] rounded-lg px-2.5 py-1.5 text-gray-300 focus:outline-hidden focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30">
+                <option value="all" className="bg-white">All years</option>
+                {yearsPresent.map(y => <option key={y} value={y} className="bg-white">{y}</option>)}
               </select>
-              <button onClick={loadSubmissions} className="p-1.5 rounded-lg text-gray-400 hover:text-white" aria-label="Refresh"><ArrowPathIcon className="h-4 w-4" /></button>
+              <button onClick={loadSubmissions} className="p-1.5 rounded-lg text-gray-400 hover:text-[#9A3412]" aria-label="Refresh"><ArrowPathIcon className="h-4 w-4" /></button>
             </div>
           )}
         </div>
@@ -320,9 +316,9 @@ const MySubmissionsPage = () => {
           <div className="space-y-3">
             {visibleSubs.map(s => (
               <motion.div key={s.id} initial={false} animate={{ opacity: 1, y: 0 }}
-                className="bg-white/5 rounded-xl border border-white/10 p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+                className="bg-[#FFF6E8] rounded-xl border border-[#F0DFC4] p-4 flex flex-col sm:flex-row sm:items-center gap-3">
                 <div className="flex-1 min-w-0">
-                  <p className="text-white text-sm font-medium truncate">{s.title}</p>
+                  <p className="text-[#1E2A44] text-sm font-medium truncate">{s.title}</p>
                   <p className="text-gray-500 text-xs mt-0.5">{s.subject} · {s.semester || '—'} · {s.year}{s.file_name ? ` · ${s.file_name}` : ''}</p>
                   <p className="text-gray-500 text-[11px] mt-0.5">Uploaded {formatSubmittedAt(s.submitted_at)}</p>
                   {s.status === 'rejected' && s.rejection_reason && (

@@ -119,7 +119,7 @@ const RepeatedQuestionsPage = () => {
     <div className="min-h-screen">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-6">
-          <h1 className="text-3xl font-bold text-white mb-2">Repeated Questions</h1>
+          <h1 className="text-3xl font-bold text-[#1E2A44] mb-2">Repeated Questions</h1>
           <p className="text-gray-400">Repeated questions across exams and your analysis history.</p>
         </div>
 
@@ -136,13 +136,13 @@ const RepeatedQuestionsPage = () => {
             {subjects.length > 0 && (
               <div className="flex flex-wrap gap-2 mb-6">
                 <button type="button" aria-pressed={!subjectFilter} onClick={() => handleSubjectFilter('')}
-                  className={`text-xs px-3 py-1.5 rounded-full border transition-all ${!subjectFilter ? 'bg-brand-600 text-white border-brand-500' : 'bg-white/5 text-gray-400 border-white/10 hover:bg-white/10'}`}>
+                  className={`text-xs px-3 py-1.5 rounded-full border transition-all ${!subjectFilter ? 'bg-brand-600 text-[#1E2A44] border-brand-500' : 'bg-[#FFF6E8] text-gray-400 border-[#F0DFC4] hover:bg-[#FFF6E8]'}`}>
                   All subjects
                 </button>
                 {subjects.map(s => {
                   return (
                     <button key={s} type="button" aria-pressed={subjectFilter === s} onClick={() => handleSubjectFilter(s)}
-                      className={`text-xs px-3 py-1.5 rounded-full border transition-all ${subjectFilter === s ? 'bg-brand-600 text-white border-brand-500' : 'bg-white/5 text-gray-400 border-white/10 hover:bg-white/10'}`}>
+                      className={`text-xs px-3 py-1.5 rounded-full border transition-all ${subjectFilter === s ? 'bg-brand-600 text-[#1E2A44] border-brand-500' : 'bg-[#FFF6E8] text-gray-400 border-[#F0DFC4] hover:bg-[#FFF6E8]'}`}>
                       {s}
                     </button>
                   );
@@ -155,19 +155,19 @@ const RepeatedQuestionsPage = () => {
                 {loading ? (
                   <LoadingState label="Loading repeated questions…" rows={3} />
                 ) : error ? <ErrorState message={error} onRetry={() => loadGroups(subjectFilter)} /> : groups.length === 0 ? (
-                  <div className="text-center py-12 bg-white/5 rounded-2xl border border-white/10">
+                  <div className="text-center py-12 bg-[#FFF6E8] rounded-2xl border border-[#F0DFC4]">
                     <p className="text-gray-400">No repeated questions found yet.</p>
                     <button onClick={() => navigate('/analyze')} className="btn btn-primary mt-3"><BarChart3 aria-hidden="true" /> Run Analysis</button>
                   </div>
                 ) : groups.map(group => (
                   <button type="button" aria-pressed={selectedGroup === group.id} key={group.id}
                     onClick={() => loadDetail(group.id)}
-                    className={"w-full text-left cursor-pointer p-4 rounded-xl border transition-colors " + (selectedGroup === group.id ? "bg-brand-600/20 border-brand-500/50 shadow-lg" : "bg-white/5 border-white/10 hover:bg-white/10")}>
+                    className={"w-full text-left cursor-pointer p-4 rounded-xl border transition-colors " + (selectedGroup === group.id ? "bg-brand-600/20 border-brand-500/50 shadow-lg" : "bg-[#FFF6E8] border-[#F0DFC4] hover:bg-[#FFF6E8]")}>
                     <div className="flex items-center gap-2 mb-2">
                       <span className="bg-orange-500/20 text-orange-400 text-xs font-bold px-2 py-1 rounded-full">{group.frequency}x</span>
                       <span className="text-gray-500 text-xs">{group.subject}</span>
                     </div>
-                    <p className="text-white text-sm font-medium line-clamp-2"><MathText text={group.representative_text} /> <DemoBadge paper={group} /></p>
+                    <p className="text-[#1E2A44] text-sm font-medium line-clamp-2"><MathText text={group.representative_text} /> <DemoBadge paper={group} /></p>
                   </button>
                 ))}
               </div>
@@ -175,32 +175,32 @@ const RepeatedQuestionsPage = () => {
                 {detailLoading ? (
                   <LoadingState label="Loading question evidence…" rows={2} />
                 ) : detailError ? <ErrorState message={detailError} onRetry={() => loadDetail(selectedGroup)} /> : detail ? (
-                  <div className="bg-white/5 backdrop-blur-xl rounded-2xl border border-white/10 p-6">
+                  <div className="bg-[#FFF6E8] backdrop-blur-xl rounded-2xl border border-[#F0DFC4] p-6">
                     <div className="flex items-center gap-3 mb-4">
-                      <span className="bg-orange-500 text-white text-sm font-bold px-3 py-1 rounded-full">Asked {detail.frequency}x</span>
+                      <span className="bg-orange-500 text-[#1E2A44] text-sm font-bold px-3 py-1 rounded-full">Asked {detail.frequency}x</span>
                       <span className="bg-brand-500/20 text-brand-400 text-sm px-3 py-1 rounded-full">{detail.subject}</span>
                     </div>
-                    <h2 className="text-xl font-bold text-white mb-6"><MathText text={detail.representative_text} /> <DemoBadge paper={detail} /></h2>
-                    <h3 className="text-lg font-semibold text-white mb-4">Evidence Across Years</h3>
+                    <h2 className="text-xl font-bold text-[#1E2A44] mb-6"><MathText text={detail.representative_text} /> <DemoBadge paper={detail} /></h2>
+                    <h3 className="text-lg font-semibold text-[#1E2A44] mb-4">Evidence Across Years</h3>
                     <div className="space-y-4">
                       {detail.evidence?.map((ev, idx) => (
-                        <div key={idx} className="bg-white/5 rounded-xl p-4 border border-white/5">
+                        <div key={idx} className="bg-[#FFF6E8] rounded-xl p-4 border border-[#F0DFC4]">
                           <div className="flex items-center justify-between mb-2">
                             <div className="flex items-center gap-2">
                               <span className="bg-accent-500/20 text-accent-400 text-sm font-bold px-2 py-1 rounded">{ev.paper_year || 'N/A'}</span>
-                              <span className="text-white text-sm">{ev.paper_title || 'Untitled'}</span>
+                              <span className="text-[#1E2A44] text-sm">{ev.paper_title || 'Untitled'}</span>
                             </div>
                           </div>
                           <p className="text-gray-300 text-sm"><MathText text={ev.question_text} /> <DemoBadge paper={ev} /></p>
                         </div>
                       ))}
                     </div>
-                    <div className="mt-6 pt-4 border-t border-white/10">
+                    <div className="mt-6 pt-4 border-t border-[#F0DFC4]">
                       <p className="text-gray-400 text-sm">Appeared in: {[...new Set(detail.years || [])].join(', ')}</p>
                     </div>
                   </div>
                 ) : (
-                  <div className="text-center py-16 bg-white/5 rounded-2xl border border-white/10">
+                  <div className="text-center py-16 bg-[#FFF6E8] rounded-2xl border border-[#F0DFC4]">
                     <p className="text-gray-400">Select a question from the list to see year-wise evidence and exam history.</p>
                   </div>
                 )}
@@ -213,7 +213,7 @@ const RepeatedQuestionsPage = () => {
             {historyLoading ? (
               <LoadingState label="Loading analysis history…" rows={2} />
             ) : historyError ? <ErrorState message={historyError} onRetry={loadAnalyses} /> : analyses.length === 0 ? (
-              <div className="text-center py-16 bg-white/5 rounded-2xl border border-white/10">
+              <div className="text-center py-16 bg-[#FFF6E8] rounded-2xl border border-[#F0DFC4]">
                 <p className="text-gray-400 text-lg">No analyses yet</p>
                 <button onClick={() => navigate('/analyze')} className="btn btn-primary mt-4"><BarChart3 aria-hidden="true" /> Start Your First Analysis</button>
               </div>
@@ -221,11 +221,11 @@ const RepeatedQuestionsPage = () => {
               <div className="space-y-4">
                 {analyses.map(a => (
                   <div key={a.id}
-                    className="bg-white/5 backdrop-blur-sm rounded-xl border border-white/10 p-5 hover:bg-white/10 transition-colors">
+                    className="bg-[#FFF6E8] backdrop-blur-sm rounded-xl border border-[#F0DFC4] p-5 hover:bg-[#FFF6E8] transition-colors">
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
                         <div className="flex items-center gap-3 mb-2">
-                          <h3 className="text-white font-semibold">{a.subject || 'Analysis #' + a.id}</h3>
+                          <h3 className="text-[#1E2A44] font-semibold">{a.subject || 'Analysis #' + a.id}</h3>
                           <span className={"text-xs px-2 py-1 rounded " + (statusColors[a.status] || 'bg-gray-500/20 text-gray-400')}>
                             {a.status}
                           </span>

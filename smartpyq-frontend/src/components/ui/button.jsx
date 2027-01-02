@@ -19,14 +19,14 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-linear-to-b from-brand-500 to-brand-600 text-white shadow-[0_6px_18px_rgba(15,118,110,0.38)] hover:from-brand-400 hover:to-brand-500 hover:shadow-[0_10px_24px_rgba(15,118,110,0.45)]",
+          "bg-linear-to-b from-brand-500 to-brand-600 text-[#1E2A44] shadow-[0_6px_18px_rgba(15,118,110,0.38)] hover:from-brand-400 hover:to-brand-500 hover:shadow-[0_10px_24px_rgba(15,118,110,0.45)]",
         secondary:
-          "bg-white/5 border border-white/10 text-white hover:bg-white/10 hover:border-accent-300/60 hover:shadow-[0_8px_20px_rgba(0,0,0,0.32)]",
-        ghost: "text-gray-300 hover:bg-white/5 hover:text-white",
+          "bg-[#FFF6E8] border border-[#F0DFC4] text-[#1E2A44] hover:bg-[#FFF6E8] hover:border-accent-300/60 hover:shadow-[0_8px_20px_rgba(0,0,0,0.32)]",
+        ghost: "text-gray-300 hover:bg-[#FFF6E8] hover:text-[#9A3412]",
         outline:
           "border border-brand-500/40 text-brand-300 hover:bg-brand-500/10 hover:text-brand-200",
         destructive:
-          "bg-red-500/90 text-white hover:bg-red-500",
+          "bg-red-500/90 text-[#1E2A44] hover:bg-red-500",
         link: "text-brand-300 underline-offset-4 hover:underline",
       },
       size: {

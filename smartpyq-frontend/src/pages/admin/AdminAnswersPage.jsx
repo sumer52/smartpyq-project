@@ -1,11 +1,6 @@
-import { Trash2, X, Upload } from 'lucide-react';
 import React, { useState, useEffect, useCallback } from 'react';
+import { Trash2, X, Upload, FileText as DocumentTextIcon, Image as PhotoIcon, File as DocumentIcon, CheckCircle2 as CheckCircleIcon, Trash2 as TrashIcon, RefreshCw as ArrowPathIcon, Search as MagnifyingGlassIcon, AlertTriangle as ExclamationTriangleIcon, UploadCloud as CloudArrowUpIcon } from 'lucide-react';
 import { motion } from 'framer-motion';
-import {
-  DocumentTextIcon, PhotoIcon, DocumentIcon, CheckCircleIcon,
-  TrashIcon, ArrowPathIcon, MagnifyingGlassIcon, ExclamationTriangleIcon,
-  CloudArrowUpIcon,
-} from '@heroicons/react/24/outline';
 import api, { ApiError } from '../../lib/api';
 import { FormattedText } from '../../components/AnswerView';
 
@@ -35,8 +30,8 @@ const fmtSize = (bytes) => {
 };
 
 const AnswerTypeBadge = ({ type }) => {
-  if (!type) return <span className="rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wide bg-white/5 text-gray-500 border-white/10">NO ANSWER</span>;
-  const b = ANSWER_TYPE_BADGE[type] || { label: type.toUpperCase(), cls: 'bg-white/10 text-gray-300 border-white/20' };
+  if (!type) return <span className="rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wide bg-[#FFF6E8] text-gray-500 border-[#F0DFC4]">NO ANSWER</span>;
+  const b = ANSWER_TYPE_BADGE[type] || { label: type.toUpperCase(), cls: 'bg-[#FFF6E8] text-gray-300 border-[#F0DFC4]' };
   return <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wide ${b.cls}`}>{b.label}</span>;
 };
 
@@ -204,7 +199,7 @@ const AdminAnswersPage = () => {
     <div className="min-h-screen">
       <div className="max-w-6xl mx-auto px-4 py-8">
         <motion.div initial={false} animate={{ opacity: 1, y: 0 }} className="mb-8">
-          <h1 className="text-3xl font-bold text-white mb-2">Answer Management</h1>
+          <h1 className="text-3xl font-bold text-[#1E2A44] mb-2">Answer Management</h1>
           <p className="text-gray-400 max-w-3xl">
             Attach teacher answers to practice questions. Text answers render as formatted text;
             images and PDF documents are shown to students exactly as uploaded — never converted.
@@ -223,12 +218,12 @@ const AdminAnswersPage = () => {
         )}
 
         {/* Subject picker */}
-        <div className="bg-white/5 rounded-2xl border border-white/10 p-5 mb-6">
+        <div className="bg-[#FFF6E8] rounded-2xl border border-[#F0DFC4] p-5 mb-6">
           <label htmlFor="subject-select" className="block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">1 · Choose subject</label>
           <select id="subject-select" value={subject} onChange={(e) => { setSubject(e.target.value); setSelected(null); setDetail(null); }}
-            className="w-full sm:w-auto min-w-[260px] bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-hidden focus:border-brand-500">
-            <option value="" className="bg-gray-900">— Select a subject —</option>
-            {subjects.map(s => <option key={s} value={s} className="bg-gray-900">{s}</option>)}
+            className="w-full sm:w-auto min-w-[260px] bg-[#FFF6E8] border border-[#F0DFC4] rounded-xl px-4 py-2.5 text-[#1E2A44] focus:outline-hidden focus:border-brand-500">
+            <option value="" className="bg-white">— Select a subject —</option>
+            {subjects.map(s => <option key={s} value={s} className="bg-white">{s}</option>)}
           </select>
           {subject && (
             <p className="text-gray-500 text-xs mt-2">{questions.length} question{questions.length !== 1 ? 's' : ''} · {answeredCount} with a published answer</p>
@@ -238,13 +233,13 @@ const AdminAnswersPage = () => {
         {subject && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Question list */}
-            <div className="bg-white/5 rounded-2xl border border-white/10 p-5">
+            <div className="bg-[#FFF6E8] rounded-2xl border border-[#F0DFC4] p-5">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-sm font-semibold text-gray-300 uppercase tracking-wide">2 · Pick a question</h2>
                 <div className="relative">
                   <MagnifyingGlassIcon className="h-4 w-4 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search questions…"
-                    className="w-44 sm:w-56 bg-white/5 border border-white/10 rounded-lg pl-9 pr-3 py-1.5 text-sm text-white placeholder-gray-500 focus:outline-hidden focus:border-brand-500" />
+                    className="w-44 sm:w-56 bg-[#FFF6E8] border border-[#F0DFC4] rounded-lg pl-9 pr-3 py-1.5 text-sm text-[#1E2A44] placeholder-gray-500 focus:outline-hidden focus:border-brand-500" />
                 </div>
               </div>
               {loading ? (
@@ -255,13 +250,13 @@ const AdminAnswersPage = () => {
                 <div className="space-y-2 max-h-[480px] overflow-y-auto pr-1">
                   {filtered.map(q => (
                     <button key={q.id} onClick={() => openEditor(q)}
-                      className={`w-full text-left p-3 rounded-xl border transition-all ${selected?.id === q.id ? 'bg-brand-500/15 border-brand-500/40' : 'bg-white/5 border-white/10 hover:bg-white/10'}`}>
+                      className={`w-full text-left p-3 rounded-xl border transition-all ${selected?.id === q.id ? 'bg-brand-500/15 border-brand-500/40' : 'bg-[#FFF6E8] border-[#F0DFC4] hover:bg-[#FFF6E8]'}`}>
                       <div className="flex items-start justify-between gap-3">
-                        <p className="text-white text-sm leading-snug line-clamp-2 flex-1">{q.question_text}</p>
+                        <p className="text-[#1E2A44] text-sm leading-snug line-clamp-2 flex-1">{q.question_text}</p>
                         <AnswerTypeBadge type={q.answer_type || (q.has_answer ? 'text' : null)} />
                       </div>
                       <div className="flex items-center gap-2 mt-2 text-[11px] text-gray-500">
-                        {q.topic && <span className="bg-white/5 rounded px-1.5 py-0.5">{q.topic}</span>}
+                        {q.topic && <span className="bg-[#FFF6E8] rounded px-1.5 py-0.5">{q.topic}</span>}
                         {q.marks && <span>{q.marks} marks</span>}
                       </div>
                     </button>
@@ -271,18 +266,18 @@ const AdminAnswersPage = () => {
             </div>
 
             {/* Editor */}
-            <div className="bg-white/5 rounded-2xl border border-white/10 p-5">
+            <div className="bg-[#FFF6E8] rounded-2xl border border-[#F0DFC4] p-5">
               <h2 className="text-sm font-semibold text-gray-300 uppercase tracking-wide mb-4">3 · Manage the answer</h2>
               {!selected ? (
                 <p className="text-gray-500 text-sm py-10 text-center">Select a question to view or edit its answer.</p>
               ) : (
                 <div className="space-y-5">
-                  <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-                    <p className="text-white text-sm">{selected.question_text}</p>
+                  <div className="p-3 rounded-xl bg-[#FFF6E8] border border-[#F0DFC4]">
+                    <p className="text-[#1E2A44] text-sm">{selected.question_text}</p>
                   </div>
 
                   {/* Current answer status */}
-                  <div className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10">
+                  <div className="flex items-center justify-between p-3 rounded-xl bg-[#FFF6E8] border border-[#F0DFC4]">
                     <div className="flex items-center gap-2">
                       <AnswerTypeBadge type={detail?.answer_type} />
                       {detail?.answer_type && (
@@ -295,8 +290,8 @@ const AdminAnswersPage = () => {
                       confirmDelete ? (
                         <div className="flex items-center gap-2">
                           <span className="text-xs text-red-300">Delete this answer?</span>
-                          <button onClick={deleteAnswer} disabled={saving} className="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-medium"><Trash2 size={13} aria-hidden="true"/> Yes, delete</button>
-                          <button onClick={() => setConfirmDelete(false)} className="px-2.5 py-1 rounded-lg bg-white/10 text-gray-300 text-xs"><X size={13} aria-hidden="true"/> Cancel</button>
+                          <button onClick={deleteAnswer} disabled={saving} className="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-[#1E2A44] text-xs font-medium"><Trash2 size={13} aria-hidden="true"/> Yes, delete</button>
+                          <button onClick={() => setConfirmDelete(false)} className="px-2.5 py-1 rounded-lg bg-[#FFF6E8] text-gray-300 text-xs"><X size={13} aria-hidden="true"/> Cancel</button>
                         </div>
                       ) : (
                         <button onClick={() => setConfirmDelete(true)} className="p-1.5 rounded-lg text-red-300 hover:bg-red-500/10" aria-label="Delete answer">
@@ -308,17 +303,17 @@ const AdminAnswersPage = () => {
 
                   {/* Existing file answer preview */}
                   {hasExisting && detail.answer_type !== 'text' && detail.answer_url && (
-                    <div className="p-3 rounded-xl border border-white/10 bg-white/5">
+                    <div className="p-3 rounded-xl border border-[#F0DFC4] bg-[#FFF6E8]">
                       <p className="text-[11px] text-gray-400 mb-2">Current {detail.answer_type === 'image' ? 'image' : 'document'}: <span className="text-gray-300">{detail.answer_file_name}</span>{detail.answer_file_size ? ` · ${fmtSize(detail.answer_file_size)}` : ''}</p>
                       {detail.answer_type === 'image' ? (
-                        <img src={detail.answer_url} alt="Current answer" className="max-h-40 rounded-lg border border-white/10" />
+                        <img src={detail.answer_url} alt="Current answer" className="max-h-40 rounded-lg border border-[#F0DFC4]" />
                       ) : (
                         <a href={detail.answer_url} target="_blank" rel="noreferrer" className="text-brand-300 text-sm underline hover:text-brand-200">Open current PDF</a>
                       )}
                     </div>
                   )}
                   {hasExisting && detail.answer_type === 'text' && (
-                    <div className="p-3 rounded-xl border border-white/10 bg-white/5">
+                    <div className="p-3 rounded-xl border border-[#F0DFC4] bg-[#FFF6E8]">
                       <p className="text-[11px] text-gray-400 mb-2">Current text answer:</p>
                       <FormattedText text={detail.answer_text} />
                     </div>
@@ -334,7 +329,7 @@ const AdminAnswersPage = () => {
                         { id: 'pdf', label: 'Upload Document', icon: DocumentIcon },
                       ].map(t => (
                         <button key={t.id} onClick={() => { setTab(t.id); clearFile(); }}
-                          className={`flex flex-col items-center gap-1.5 p-3 rounded-xl border text-xs font-medium transition-all ${tab === t.id ? 'bg-brand-500/20 border-brand-500/50 text-white' : 'bg-white/5 border-white/10 text-gray-400 hover:bg-white/10'}`}>
+                          className={`flex flex-col items-center gap-1.5 p-3 rounded-xl border text-xs font-medium transition-all ${tab === t.id ? 'bg-brand-500/20 border-brand-500/50 text-[#1E2A44]' : 'bg-[#FFF6E8] border-[#F0DFC4] text-gray-400 hover:bg-[#FFF6E8]'}`}>
                           <t.icon className="h-5 w-5" /> {t.label}
                         </button>
                       ))}
@@ -347,10 +342,10 @@ const AdminAnswersPage = () => {
                       <label htmlFor="answer-text" className="block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">Write the answer</label>
                       <textarea id="answer-text" value={textValue} onChange={(e) => setTextValue(e.target.value)}
                         placeholder={'Write the complete answer…\n\nSupports paragraphs, line breaks,\n- bullet points\n1. numbered steps\n> quotes and indents'}
-                        className="w-full h-44 bg-white/5 border border-white/10 rounded-xl p-4 text-white text-sm placeholder-gray-500 focus:outline-hidden focus:border-brand-500 resize-y" />
+                        className="w-full h-44 bg-[#FFF6E8] border border-[#F0DFC4] rounded-xl p-4 text-[#1E2A44] text-sm placeholder-gray-500 focus:outline-hidden focus:border-brand-500 resize-y" />
                       <p className="text-[11px] text-gray-500 mt-1.5">Blank line starts a new paragraph. Lines starting with “- ” become bullets, “1.” numbered steps, “&gt;” quotes.</p>
                       {textValue.trim() && (
-                        <div className="mt-3 p-3 rounded-xl border border-white/10 bg-white/5">
+                        <div className="mt-3 p-3 rounded-xl border border-[#F0DFC4] bg-[#FFF6E8]">
                           <p className="text-[11px] text-gray-400 mb-2">Preview:</p>
                           <FormattedText text={textValue} />
                         </div>
@@ -364,23 +359,23 @@ const AdminAnswersPage = () => {
                         {tab === 'image' ? `Upload image (JPG, JPEG, PNG, WEBP · max ${MAX_IMAGE / (1024 * 1024)} MB)` : `Upload document (PDF · max ${MAX_PDF / (1024 * 1024)} MB)`}
                       </label>
                       {!file ? (
-                        <label className="flex flex-col items-center justify-center gap-2 p-8 rounded-xl border-2 border-dashed border-white/15 hover:border-brand-500/50 hover:bg-white/5 cursor-pointer transition-colors">
+                        <label className="flex flex-col items-center justify-center gap-2 p-8 rounded-xl border-2 border-dashed border-[#F0DFC4] hover:border-brand-500/50 hover:bg-[#FFF6E8] cursor-pointer transition-colors">
                           <CloudArrowUpIcon className="h-8 w-8 text-gray-500" />
                           <span className="text-gray-400 text-sm">Click to choose a {tab === 'image' ? 'image' : 'PDF'} file</span>
                           <input type="file" accept={tab === 'image' ? 'image/jpeg,image/png,image/webp' : 'application/pdf'} onChange={onPickFile} className="hidden" />
                         </label>
                       ) : (
                         <div className="space-y-3">
-                          <div className="p-3 rounded-xl border border-white/10 bg-white/5">
+                          <div className="p-3 rounded-xl border border-[#F0DFC4] bg-[#FFF6E8]">
                             <p className="text-[11px] text-gray-400 mb-2">Preview before saving:</p>
                             {tab === 'image' ? (
-                              <img src={previewUrl} alt="Upload preview" className="max-h-56 rounded-lg border border-white/10" />
+                              <img src={previewUrl} alt="Upload preview" className="max-h-56 rounded-lg border border-[#F0DFC4]" />
                             ) : (
-                              <iframe src={previewUrl} title="Upload preview" className="w-full h-48 rounded-lg border border-white/10 bg-white" />
+                              <iframe src={previewUrl} title="Upload preview" className="w-full h-48 rounded-lg border border-[#F0DFC4] bg-white" />
                             )}
                             <p className="text-xs text-gray-300 mt-2">{file.name} · {fmtSize(file.size)}</p>
                           </div>
-                          <button onClick={clearFile} className="text-xs text-gray-400 hover:text-white underline"><Upload size={13} aria-hidden="true"/> Choose a different file</button>
+                          <button onClick={clearFile} className="text-xs text-gray-400 hover:text-[#9A3412] underline"><Upload size={13} aria-hidden="true"/> Choose a different file</button>
                         </div>
                       )}
                     </div>

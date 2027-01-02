@@ -30,7 +30,7 @@ const examLabel = (value) => {
 };
 
 const SkeletonBlock = ({ className = '' }) => (
-  <div className={`animate-pulse bg-white/10 rounded ${className}`} aria-hidden="true" />
+  <div className={`animate-pulse bg-[#FFF6E8] rounded ${className}`} aria-hidden="true" />
 );
 
 const PaperPage = () => {
@@ -146,10 +146,10 @@ const PaperPage = () => {
     return (
       <div className="min-h-screen">
         <div className="max-w-3xl mx-auto px-4 py-20 text-center">
-          <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-5">
+          <div className="w-16 h-16 rounded-2xl bg-[#FFF6E8] border border-[#F0DFC4] flex items-center justify-center mx-auto mb-5">
             <FileText className="h-8 w-8 text-gray-500" aria-hidden="true" />
           </div>
-          <h1 className="text-2xl font-bold text-white mb-2">That paper isn&apos;t available</h1>
+          <h1 className="text-2xl font-bold text-[#1E2A44] mb-2">That paper isn&apos;t available</h1>
           <p className="text-gray-400 mb-6">
             It may have been removed, or it hasn&apos;t been published yet. Every published paper is
             listed in the paper library.
@@ -164,7 +164,7 @@ const PaperPage = () => {
     return (
       <div className="min-h-screen">
         <div className="max-w-3xl mx-auto px-4 py-20 text-center">
-          <h1 className="text-2xl font-bold text-white mb-2">Couldn&apos;t load this paper</h1>
+          <h1 className="text-2xl font-bold text-[#1E2A44] mb-2">Couldn&apos;t load this paper</h1>
           <p className="text-gray-400 mb-6">The library isn&apos;t responding right now. Please try again.</p>
           <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>
             Retry
@@ -201,13 +201,13 @@ const PaperPage = () => {
       <div className="max-w-4xl mx-auto px-4 py-8">
         {/* Breadcrumb: the browsable path this paper sits on */}
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-gray-400 mb-5 flex-wrap">
-          <Link to="/pyq" className="hover:text-white transition-colors">Papers</Link>
+          <Link to="/pyq" className="hover:text-[#9A3412] transition-colors">Papers</Link>
           {paper.stream && (
             <>
               <ChevronRight className="h-3 w-3 shrink-0" aria-hidden="true" />
               <Link
                 to={`/pyq?stream=${encodeURIComponent(paper.stream)}`}
-                className="hover:text-white transition-colors"
+                className="hover:text-[#9A3412] transition-colors"
               >
                 {paper.stream}
               </Link>
@@ -216,11 +216,11 @@ const PaperPage = () => {
           {paper.subject && (
             <>
               <ChevronRight className="h-3 w-3 shrink-0" aria-hidden="true" />
-              <Link to={subjectSearchUrl} className="hover:text-white transition-colors">{paper.subject}</Link>
+              <Link to={subjectSearchUrl} className="hover:text-[#9A3412] transition-colors">{paper.subject}</Link>
             </>
           )}
           <ChevronRight className="h-3 w-3 shrink-0" aria-hidden="true" />
-          <span className="text-white font-medium truncate max-w-[16rem]">{paper.title}</span>
+          <span className="text-[#1E2A44] font-medium truncate max-w-[16rem]">{paper.title}</span>
         </nav>
 
         <motion.header
@@ -228,12 +228,12 @@ const PaperPage = () => {
           animate={{ opacity: 1, y: 0 }}
           className="mb-8"
         >
-          <h1 className="text-2xl sm:text-3xl font-bold text-white leading-tight mb-3">{paper.title} <DemoBadge paper={paper} /></h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#1E2A44] leading-tight mb-3">{paper.title} <DemoBadge paper={paper} /></h1>
           {demo && <p role="note" className="text-xs text-amber-200/90 mb-4"><span className="font-semibold">{paper.demo_notice || DEMO_NOTICE}</span> {SAMPLE_PATTERN}</p>}
 
           <div className="flex flex-wrap items-center gap-2 mb-4">
             {paperMeta.map((item) => (
-              <span key={item} className="bg-white/10 text-gray-300 text-xs px-2.5 py-1 rounded-full">{item}</span>
+              <span key={item} className="bg-[#FFF6E8] text-gray-300 text-xs px-2.5 py-1 rounded-full">{item}</span>
             ))}
           </div>
 
@@ -247,7 +247,7 @@ const PaperPage = () => {
 
         {!demo && <StudyCallout title="Study this paper with AI" description="Analyze this exact paper, then ask for explanations." mode="analysis" paperIds={[paper.id]} prompt={paperStudyLabel("Analyze", paper)} label="Analyze in AI chat" />}
         <div className="mb-8">
-          <div className="bg-white/5 border border-white/10 rounded-2xl p-4 flex flex-col sm:flex-row gap-3 sm:items-center">
+          <div className="bg-[#FFF6E8] border border-[#F0DFC4] rounded-2xl p-4 flex flex-col sm:flex-row gap-3 sm:items-center">
             <div className="flex-1 text-sm text-gray-400">
               {paper.description || 'The full question paper is available as a PDF — free, no sign-in required.'}
             </div>
@@ -283,33 +283,33 @@ const PaperPage = () => {
         {/* Actions that turn this paper into study material */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-10">
           {demo ? (
-            <Link to="/contribute" className="bg-white/5 border border-amber-500/30 rounded-xl p-4 hover:border-amber-400/60 transition-colors flex items-start gap-3">
+            <Link to="/contribute" className="bg-[#FFF6E8] border border-amber-500/30 rounded-xl p-4 hover:border-amber-400/60 transition-colors flex items-start gap-3">
               <Flame className="h-5 w-5 text-amber-400 mt-0.5 shrink-0" aria-hidden="true" />
               <span>
-                <span className="block text-white font-medium">Sample only — have a real paper? Upload it</span>
+                <span className="block text-[#1E2A44] font-medium">Sample only — have a real paper? Upload it</span>
                 <span className="block text-xs text-gray-400">Analysis and repeated questions use real papers only. Upload the real paper for this slot — an admin reviews it before it goes public.</span>
               </span>
             </Link>
           ) : (
-          <Link to="/analyze" state={{ paperIds: [paper.id] }} className="bg-white/5 border border-white/10 rounded-xl p-4 hover:border-brand-500/40 transition-colors flex items-start gap-3">
+          <Link to="/analyze" state={{ paperIds: [paper.id] }} className="bg-[#FFF6E8] border border-[#F0DFC4] rounded-xl p-4 hover:border-brand-500/40 transition-colors flex items-start gap-3">
             <Flame className="h-5 w-5 text-orange-400 mt-0.5 shrink-0" aria-hidden="true" />
             <span>
-              <span className="block text-white font-medium">Analyze this paper</span>
+              <span className="block text-[#1E2A44] font-medium">Analyze this paper</span>
               <span className="block text-xs text-gray-400">Topics, difficulty and repeated questions.</span>
             </span>
           </Link>
           )}
-          <Link to={subjectSearchUrl} className="bg-white/5 border border-white/10 rounded-xl p-4 hover:border-brand-500/40 transition-colors flex items-start gap-3">
+          <Link to={subjectSearchUrl} className="bg-[#FFF6E8] border border-[#F0DFC4] rounded-xl p-4 hover:border-brand-500/40 transition-colors flex items-start gap-3">
             <Search className="h-5 w-5 text-brand-400 mt-0.5 shrink-0" aria-hidden="true" />
             <span>
-              <span className="block text-white font-medium">More {paper.subject} papers</span>
+              <span className="block text-[#1E2A44] font-medium">More {paper.subject} papers</span>
               <span className="block text-xs text-gray-400">Search this subject across every year.</span>
             </span>
           </Link>
         </div>
 
         <div className="mb-8 -mt-6">
-          <Link to={`/report-issue?paper=${paper.id}`} className="inline-flex items-center gap-2 text-sm text-gray-400 hover:text-white min-h-[40px]">
+          <Link to={`/report-issue?paper=${paper.id}`} className="inline-flex items-center gap-2 text-sm text-gray-400 hover:text-[#9A3412] min-h-[40px]">
             <Flag className="h-4 w-4" aria-hidden="true" /> Report a problem with this paper
           </Link>
         </div>
@@ -324,7 +324,7 @@ const PaperPage = () => {
           </div>
 
           {questions.length === 0 ? (
-            <div className="bg-white/5 border border-white/10 rounded-xl p-5 text-sm text-gray-400">
+            <div className="bg-[#FFF6E8] border border-[#F0DFC4] rounded-xl p-5 text-sm text-gray-400">
               {demo ? (
                 <>{SAMPLE_PATTERN} The download shows placeholder question slots by unit and type (definition, formula, derivation, program, numerical). Real questions will appear here when a genuine paper for this slot is contributed and approved.</>
               ) : (
@@ -337,7 +337,7 @@ const PaperPage = () => {
           ) : (
             <ol className="space-y-3">
               {questions.map((question) => (
-                <li key={question.id} className="bg-white/5 border border-white/10 rounded-xl p-4">
+                <li key={question.id} className="bg-[#FFF6E8] border border-[#F0DFC4] rounded-xl p-4">
                   <div className="flex gap-3">
                     <span className="text-xs font-mono text-gray-500 pt-1 shrink-0">
                       {question.question_number || '•'}
@@ -348,13 +348,13 @@ const PaperPage = () => {
                       </p>
                       <div className="flex flex-wrap items-center gap-2 mt-2">
                         {question.section && (
-                          <span className="bg-white/10 text-gray-400 text-xs px-2 py-0.5 rounded-full">{question.section}</span>
+                          <span className="bg-[#FFF6E8] text-gray-400 text-xs px-2 py-0.5 rounded-full">{question.section}</span>
                         )}
                         {question.topic && (
                           <span className="bg-brand-500/15 text-brand-300 text-xs px-2 py-0.5 rounded-full">{question.topic}</span>
                         )}
                         {question.marks ? (
-                          <span className="bg-white/10 text-gray-400 text-xs px-2 py-0.5 rounded-full">{question.marks} marks</span>
+                          <span className="bg-[#FFF6E8] text-gray-400 text-xs px-2 py-0.5 rounded-full">{question.marks} marks</span>
                         ) : null}
                         {question.has_answer && (
                           <span className="inline-flex items-center gap-1 bg-emerald-500/15 text-emerald-300 text-xs px-2 py-0.5 rounded-full">
@@ -384,9 +384,9 @@ const PaperPage = () => {
                 <Link
                   key={item.id}
                   to={`/paper/${item.id}`}
-                  className="group bg-white/5 border border-white/10 rounded-xl p-4 hover:border-brand-500/40 transition-colors"
+                  className="group bg-[#FFF6E8] border border-[#F0DFC4] rounded-xl p-4 hover:border-brand-500/40 transition-colors"
                 >
-                  <p className="text-white text-sm font-medium leading-snug line-clamp-2 group-hover:text-brand-300 transition-colors mb-2">
+                  <p className="text-[#1E2A44] text-sm font-medium leading-snug line-clamp-2 group-hover:text-brand-300 transition-colors mb-2">
                     {item.title} <DemoBadge paper={item} />
                   </p>
                   <div className="flex flex-wrap items-center gap-2 text-xs text-gray-400">
@@ -404,8 +404,8 @@ const PaperPage = () => {
           </section>
         )}
 
-        <div className="pt-4 border-t border-white/10">
-          <Link to="/pyq" className="inline-flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-colors">
+        <div className="pt-4 border-t border-[#F0DFC4]">
+          <Link to="/pyq" className="inline-flex items-center gap-2 text-sm text-gray-400 hover:text-[#9A3412] transition-colors">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to papers
           </Link>
         </div>

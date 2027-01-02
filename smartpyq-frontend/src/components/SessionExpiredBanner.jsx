@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ExclamationCircleIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import { AlertCircle as ExclamationCircleIcon, X as XMarkIcon } from 'lucide-react';
 
 /**
  * Displays a banner when the user's session has expired.
@@ -56,7 +56,7 @@ const SessionExpiredBanner = () => {
                 </Link>
                 <button
                   onClick={() => setVisible(false)}
-                  className="text-xs text-gray-400 hover:text-white transition-colors"
+                  className="text-xs text-gray-400 hover:text-[#9A3412] transition-colors"
                 >
                   Dismiss
                 </button>
@@ -64,7 +64,7 @@ const SessionExpiredBanner = () => {
             </div>
             <button
               onClick={() => setVisible(false)}
-              className="text-gray-400 hover:text-white transition-colors shrink-0"
+              className="text-gray-400 hover:text-[#9A3412] transition-colors shrink-0"
               aria-label="Dismiss"
             >
               <XMarkIcon className="h-4 w-4" />

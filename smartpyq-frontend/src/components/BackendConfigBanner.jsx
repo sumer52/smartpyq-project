@@ -1,5 +1,5 @@
 import React from 'react';
-import { ExclamationCircleIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import { AlertCircle as ExclamationCircleIcon, X as XMarkIcon } from 'lucide-react';
 import { isBackendConfigured, MISSING_BACKEND_URL_MESSAGE } from '../lib/backendUrl';
 
 /**
@@ -38,7 +38,7 @@ const BackendConfigBanner = () => {
             </div>
             <button
               onClick={() => setVisible(false)}
-              className="text-gray-400 hover:text-white transition-colors shrink-0"
+              className="text-gray-400 hover:text-[#9A3412] transition-colors shrink-0"
               aria-label="Dismiss"
             >
               <XMarkIcon className="h-4 w-4" />

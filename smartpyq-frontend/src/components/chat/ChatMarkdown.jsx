@@ -36,7 +36,7 @@ function InlineText({ text }) {
       if (match.index > lastIndex) parts.push(text.slice(lastIndex, match.index));
       const token = match[0];
       if (token.startsWith('`')) {
-        parts.push(<code key={key++} className="px-1.5 py-0.5 rounded bg-white/10 text-brand-200 text-[0.85em] font-mono">{token.slice(1, -1)}</code>);
+        parts.push(<code key={key++} className="px-1.5 py-0.5 rounded bg-[#FFF6E8] text-brand-200 text-[0.85em] font-mono">{token.slice(1, -1)}</code>);
       } else if (token.startsWith('$$') || token.startsWith('\\[')) {
         parts.push(<MathFormula key={key++} source={token.slice(2, -2)} display raw={token} />);
       } else if (token.startsWith('\\(')) {
@@ -44,7 +44,7 @@ function InlineText({ text }) {
       } else if (token.startsWith('$')) {
         parts.push(<MathFormula key={key++} source={token.slice(1, -1)} raw={token} />);
       } else if (token.startsWith('**')) {
-        parts.push(<strong key={key++} className="font-semibold text-white"><InlineText text={token.slice(2, -2)} /></strong>);
+        parts.push(<strong key={key++} className="font-semibold text-[#1E2A44]"><InlineText text={token.slice(2, -2)} /></strong>);
       } else if (token.startsWith('*')) {
         parts.push(<em key={key++} className="italic"><InlineText text={token.slice(1, -1)} /></em>);
       } else {
@@ -70,13 +70,13 @@ function CodeBlock({ code, lang }) {
     } catch { /* clipboard unavailable */ }
   };
   return (
-    <div className="my-2 rounded-lg border border-white/10 overflow-hidden bg-black/40">
-      <div className="flex items-center justify-between px-3 py-1.5 bg-white/5 border-b border-white/10">
+    <div className="my-2 rounded-lg border border-[#F0DFC4] overflow-hidden bg-black/40">
+      <div className="flex items-center justify-between px-3 py-1.5 bg-[#FFF6E8] border-b border-[#F0DFC4]">
         <span className="text-[11px] uppercase tracking-wider text-gray-400">{lang || 'code'}</span>
         <button
           type="button"
           onClick={onCopy}
-          className="text-[11px] text-gray-300 hover:text-white transition-colors focus:outline-hidden"
+          className="text-[11px] text-gray-300 hover:text-[#9A3412] transition-colors focus:outline-hidden"
           aria-label="Copy code"
         >
           {copied ? 'Copied!' : 'Copy'}
@@ -144,11 +144,11 @@ export default function ChatMarkdown({ content }) {
           <div key={key++} className="my-2 overflow-x-auto">
             <table className="w-full text-xs border-collapse">
               <thead>
-                <tr>{headers.map((h, hi) => <th key={hi} className="border border-white/10 bg-white/5 px-2 py-1.5 text-left font-semibold text-white">{h}</th>)}</tr>
+                <tr>{headers.map((h, hi) => <th key={hi} className="border border-[#F0DFC4] bg-[#FFF6E8] px-2 py-1.5 text-left font-semibold text-[#1E2A44]">{h}</th>)}</tr>
               </thead>
               <tbody>
                 {rows.map((r, ri) => (
-                  <tr key={ri}>{r.map((c, ci) => <td key={ci} className="border border-white/10 px-2 py-1.5 text-gray-200"><InlineText text={c} /></td>)}</tr>
+                  <tr key={ri}>{r.map((c, ci) => <td key={ci} className="border border-[#F0DFC4] px-2 py-1.5 text-gray-200"><InlineText text={c} /></td>)}</tr>
                 ))}
               </tbody>
             </table>
@@ -160,7 +160,7 @@ export default function ChatMarkdown({ content }) {
       const heading = line.match(/^(#{1,4})\s+(.*)$/);
       if (heading) {
         const level = heading[1].length;
-        const cls = level <= 2 ? 'text-base font-bold text-white' : 'text-sm font-semibold text-white';
+        const cls = level <= 2 ? 'text-base font-bold text-[#1E2A44]' : 'text-sm font-semibold text-[#1E2A44]';
         out.push(<p key={key++} className={`${cls} mt-3 mb-1 first:mt-0`}><InlineText text={heading[2]} /></p>);
         i += 1;
         continue;

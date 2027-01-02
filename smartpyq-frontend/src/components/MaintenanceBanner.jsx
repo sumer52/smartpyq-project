@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { WrenchIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { Wrench as WrenchIcon, X as XMarkIcon } from 'lucide-react';
 
 const MAINTENANCE_KEY = "smartpyq_maintenance_dismissed";
 
@@ -30,7 +30,7 @@ const MaintenanceBanner = () => {
               <WrenchIcon className="h-5 w-5 text-amber-400 shrink-0" />
               <p className="text-sm text-amber-200">{message}</p>
             </div>
-            <button onClick={dismiss} className="text-amber-400 hover:text-amber-300 p-2 rounded-lg hover:bg-white/5 transition-colors" aria-label="Dismiss maintenance notice">
+            <button onClick={dismiss} className="text-amber-400 hover:text-amber-300 p-2 rounded-lg hover:bg-[#FFF6E8] transition-colors" aria-label="Dismiss maintenance notice">
               <XMarkIcon className="h-5 w-5" />
             </button>
           </div>

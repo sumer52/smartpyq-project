@@ -2,10 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../contexts/AuthContext';
 import UploadStepper from '../components/UploadStepper';
-import {
-  ArrowUpTrayIcon, SparklesIcon, ShieldCheckIcon, StarIcon,
-  QuestionMarkCircleIcon, ChevronDownIcon, ChevronUpIcon
-} from '@heroicons/react/24/outline';
+import { Upload as ArrowUpTrayIcon, Sparkles as SparklesIcon, ShieldCheck as ShieldCheckIcon, Star as StarIcon, HelpCircle as QuestionMarkCircleIcon, ChevronDown as ChevronDownIcon, ChevronUp as ChevronUpIcon } from 'lucide-react';
 
 const fadeUp = {
   hidden: { opacity: 0, y: 30 },
@@ -42,7 +39,7 @@ const UploadPage = () => {
             <ArrowUpTrayIcon className="h-4 w-4" />
             Admin Upload
           </motion.div>
-          <h1 className="text-4xl sm:text-5xl font-bold text-white mb-4 tracking-tight">Add a <span className="text-brand-gradient">Question Paper</span></h1>
+          <h1 className="text-4xl sm:text-5xl font-bold text-[#1E2A44] mb-4 tracking-tight">Add a <span className="text-brand-gradient">Question Paper</span></h1>
           <p className="text-lg text-gray-400 max-w-2xl mx-auto leading-relaxed">Administrative content management — upload new previous year papers, review the AI analysis, and publish them to the PYQ Hub when ready.</p>
 
         </div>
@@ -63,11 +60,11 @@ const UploadPage = () => {
             {isAdmin ? (
               <UploadStepper onUploadComplete={handleUploadComplete} />
             ) : (
-              <div className="bg-white/[0.03] rounded-2xl border border-white/10 p-10 text-center">
+              <div className="bg-white/[0.03] rounded-2xl border border-[#F0DFC4] p-10 text-center">
                 <div className="w-16 h-16 rounded-2xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center mx-auto mb-6">
                   <ShieldCheckIcon className="h-8 w-8 text-brand-400" />
                 </div>
-                <h3 className="text-xl font-semibold text-white mb-2">Admin access required</h3>
+                <h3 className="text-xl font-semibold text-[#1E2A44] mb-2">Admin access required</h3>
                 <p className="text-gray-400 mb-8 max-w-md mx-auto">Uploading is restricted to SmartPYQ administrators. Students can browse, search and download every published paper — no account needed.</p>
                 <div className="flex items-center justify-center gap-3">
                   <a href="/admin/login" className="btn btn-primary btn-lg">Admin Login</a>
@@ -77,8 +74,8 @@ const UploadPage = () => {
             )}
           </motion.div>
           <motion.div className="space-y-6" variants={fadeUp}>
-            <div className="bg-white/[0.03] rounded-2xl border border-white/10 p-6">
-              <h3 className="text-base font-semibold text-white mb-5 flex items-center gap-2">
+            <div className="bg-white/[0.03] rounded-2xl border border-[#F0DFC4] p-6">
+              <h3 className="text-base font-semibold text-[#1E2A44] mb-5 flex items-center gap-2">
                 <SparklesIcon className="h-5 w-5 text-brand-400" /> How It Works
               </h3>
               <div className="space-y-4">
@@ -89,13 +86,13 @@ const UploadPage = () => {
                 ].map((item) => (
                   <div key={item.step} className="flex gap-3">
                     <div className="shrink-0 w-7 h-7 rounded-lg bg-brand-500/15 border border-brand-500/25 flex items-center justify-center text-brand-300 text-xs font-bold">{item.step}</div>
-                    <div><p className="text-white text-sm font-medium">{item.title}</p><p className="text-gray-500 text-xs mt-0.5">{item.desc}</p></div>
+                    <div><p className="text-[#1E2A44] text-sm font-medium">{item.title}</p><p className="text-gray-500 text-xs mt-0.5">{item.desc}</p></div>
                   </div>
                 ))}
               </div>
             </div>
-            <div className="bg-white/[0.03] rounded-2xl border border-white/10 p-6">
-              <h3 className="text-base font-semibold text-white mb-5 flex items-center gap-2">
+            <div className="bg-white/[0.03] rounded-2xl border border-[#F0DFC4] p-6">
+              <h3 className="text-base font-semibold text-[#1E2A44] mb-5 flex items-center gap-2">
                 <ShieldCheckIcon className="h-5 w-5 text-green-400" /> Upload Guidelines
               </h3>
               <div className="space-y-3">
@@ -115,7 +112,7 @@ const UploadPage = () => {
               </div>
             </div>
             <div className="bg-linear-to-br from-brand-900/20 to-accent-900/20 rounded-2xl border border-brand-500/15 p-6">
-              <h3 className="text-base font-semibold text-white mb-3 flex items-center gap-2">
+              <h3 className="text-base font-semibold text-[#1E2A44] mb-3 flex items-center gap-2">
                 <StarIcon className="h-5 w-5 text-yellow-400" /> Why Contribute?
               </h3>
               <div className="space-y-3">
@@ -137,7 +134,7 @@ const UploadPage = () => {
 
         <motion.section className="mt-16 max-w-3xl mx-auto" variants={fadeUp}>
           <div className="text-center mb-10">
-            <h2 className="text-2xl font-bold text-white mb-2 flex items-center justify-center gap-2">
+            <h2 className="text-2xl font-bold text-[#1E2A44] mb-2 flex items-center justify-center gap-2">
               <QuestionMarkCircleIcon className="h-6 w-6 text-brand-400" />
               Frequently Asked Questions
             </h2>
@@ -145,17 +142,17 @@ const UploadPage = () => {
           </div>
           <div className="space-y-3">
             {faqs.map((faq, index) => (
-              <motion.div key={index} className="bg-white/[0.03] rounded-xl border border-white/10 overflow-hidden"
+              <motion.div key={index} className="bg-white/[0.03] rounded-xl border border-[#F0DFC4] overflow-hidden"
                 initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.05, duration: 0.4 }}>
                 <button className="w-full px-6 py-4 flex items-center justify-between text-left hover:bg-white/[0.02] transition-colors"
                   onClick={() => setExpandedFaq(expandedFaq === index ? null : index)}>
-                  <span className="text-white font-medium text-sm pr-4">{faq.q}</span>
+                  <span className="text-[#1E2A44] font-medium text-sm pr-4">{faq.q}</span>
                   {expandedFaq === index ? <ChevronUpIcon className="h-5 w-5 text-gray-400 shrink-0" /> : <ChevronDownIcon className="h-5 w-5 text-gray-400 shrink-0" />}
                 </button>
                 <AnimatePresence>
                   {expandedFaq === index && (
                     <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.25 }}>
-                      <div className="px-6 pb-4 text-gray-400 text-sm leading-relaxed border-t border-white/5 pt-3">{faq.a}</div>
+                      <div className="px-6 pb-4 text-gray-400 text-sm leading-relaxed border-t border-[#F0DFC4] pt-3">{faq.a}</div>
                     </motion.div>
                   )}
                 </AnimatePresence>
