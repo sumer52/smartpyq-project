@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" role="img" aria-label="SmartPYQ">
-  <path d="M10 3h14l8 8v26H10z" fill="none" stroke="#F7F6FC" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M24 3l8 8h-6a2 2 0 0 1-2-2z" fill="#C9A45C"/>
-  <path d="M15 19h12M15 24.5h12M15 30h12" stroke="#F7F6FC" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M10 3h14l8 8v26H10z" fill="none" stroke="#1E2A44" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M24 3l8 8h-6a2 2 0 0 1-2-2z" fill="#F97316"/>
+  <path d="M15 19h12M15 24.5h12M15 30h12" stroke="#1E2A44" stroke-width="2.6" stroke-linecap="round"/>
 </svg>

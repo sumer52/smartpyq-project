@@ -596,7 +596,7 @@ Question: ${raw.slice(0, 3400)}`
                   </div>
 
                   {/* Composer */}
-                  <div className="shrink-0 p-3 bg-[#282522] border-t border-[#F0DFC4]">
+                  <div className="shrink-0 p-3 bg-white border-t border-[#F0DFC4]">
                     <StudyTools mode={studyMode} disabled={isLoading} onChange={(mode) => {
                       setStudyMode(mode);
                       setPyqMode(false);
@@ -663,7 +663,7 @@ Question: ${raw.slice(0, 3400)}`
                       )}
 
                     </div>
-                    <p className="mt-2 text-xs text-gray-400 text-center">
+                    <p className="mt-2 text-xs text-[#55647E] text-center">
                       Answers are AI-generated — verify important information. Enter to send, Shift+Enter for a new line.
                     </p>
                   </div>

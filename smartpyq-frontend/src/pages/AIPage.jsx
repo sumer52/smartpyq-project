@@ -573,7 +573,7 @@ const AIPage = () => {
     <div ref={pageRef} className="ai-page">
       <header className="ai-mobile-header">
         <Link className="ai-mobile-brand" to="/" aria-label="SmartPYQ Home">
-          <img src="/smartpyq-logo.svg?v=navy-20270102" width="178" height="40" alt="SmartPYQ" />
+          <img src="/smartpyq-logo.svg?v=navy-20270102b" width="178" height="40" alt="SmartPYQ" />
         </Link>
         <div className="ai-mobile-actions">
           <button type="button" aria-label="Chat history" title="Chat history" onClick={() => setSidebarOpen(true)}><History size={19} aria-hidden="true" /></button>

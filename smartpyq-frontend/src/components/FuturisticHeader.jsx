@@ -77,7 +77,7 @@ const FuturisticHeader = memo(() => {
       style={{ viewTransitionName: 'site-header' }}>
       <div className='fh__pill'>
         <Link to='/' className='fh__logo' viewTransition aria-label='SmartPYQ Home'>
-          <img src='/smartpyq-logo.svg?v=navy-20270102' alt='SmartPYQ' className='fh__logo-img' width='178' height='40' />
+          <img src='/smartpyq-logo.svg?v=navy-20270102b' alt='SmartPYQ' className='fh__logo-img' width='178' height='40' />
         </Link>
 
         <nav ref={navRef} className='fh__nav sliding-nav' role='navigation' aria-label='Main navigation'>
