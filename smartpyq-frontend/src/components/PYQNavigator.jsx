@@ -515,6 +515,14 @@ const PYQNavigator = () => {
             ? getSyllabus(syllabusSubject).map((line) => <p key={line}>{line}</p>)
             : <p>Syllabus text for this subject is being added. Exam pattern and previous-paper topics below are available now.</p>}
           <p className="text-gray-400"><strong>Exam pattern:</strong> {patternForSubject(syllabusSubject, stream?.name)}</p>
+          {getSyllabus(syllabusSubject) && (
+            <div className="border-t border-white/10 pt-3 space-y-2">
+              <p><strong>Sample paper (based on this syllabus):</strong> Sample paper - not a real Osmania University paper.</p>
+              <p>Part-A (any 8 x 4): {getSyllabus(syllabusSubject).map((u) => u.split(':')[0]).join(', ')} - short questions from each unit.</p>
+              <p>Part-B (4 x 12): one long question from each unit above, with OR choice.</p>
+              <button type="button" className="btn btn-sm" onClick={() => window.print()}>Download syllabus PDF (print)</button>
+            </div>
+          )}
           {getPyqIndex(syllabusSubject) && (
             <div className="border-t border-white/10 pt-3 space-y-2">
               <p><strong>Previous year paper:</strong> {getPyqIndex(syllabusSubject).paper}</p>

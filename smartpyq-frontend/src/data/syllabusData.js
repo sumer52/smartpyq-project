@@ -1,4 +1,5 @@
 import { officialSyllabus } from './officialSyllabus.js';
+import { driveSyllabus } from './driveSyllabus.js';
 // Collected syllabus text, keyed by exact subject title.
 // Subjects not listed here show an honest "syllabus not collected yet" state
 // with the exam pattern - syllabus is never invented.
@@ -86,7 +87,7 @@ export const getSyllabus = (subjectName) => {
   if (!subjectName) return null;
   if (syllabusBySubject[subjectName]) return syllabusBySubject[subjectName];
   const n = norm(subjectName);
-  for (const [key, value] of Object.entries(officialSyllabus)) {
+  for (const [key, value] of [...Object.entries(driveSyllabus), ...Object.entries(officialSyllabus)]) {
     const k = norm(key.replace(/^BCA - /, ''));
     if (n === k || n.endsWith(k) || k.endsWith(n)) return value;
   }
