@@ -1,4 +1,5 @@
 // PYQ index: subject, course/stream, semester, year, structure, topics.
+import { buildTitleIndex, lookupTitle } from './subjectMatching.js';
 export const pyqIndexBySubject = {
  "Mathematics - Linear Algebra": {
   "paper": "-2024",
@@ -1325,33 +1326,8 @@ export const pyqIndexBySubject = {
   "semester": "I"
  }
 };
-// Whole-title variant matching only (see syllabusData.js): catalog titles
-// may carry "(OU)" or a subject-area prefix, but suffix matching attached
-// the wrong subject's paper topics to similarly-ending titles.
-const normTitle = (v) => (v || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-const pyqTitleVariants = (title) => {
-  if (!title) return [];
-  const cleaned = String(title).trim()
-    .replace(/\s*\((?:OU|R?\d{4}(?:-\d{2,4})?|20\d\d-\d\d)\)\s*$/i, '');
-  const parts = [cleaned, cleaned.replace(/^BCA\s*-\s*/i, '')];
-  if (cleaned.includes(' - ')) {
-    parts.push(cleaned.split(' - ').slice(1).join(' - '));
-    parts.push(cleaned.split(' - ').pop());
-  }
-  return [...new Set(parts.map(normTitle).filter((v) => v.length >= 4))];
-};
-const pyqIndexLookup = new Map();
-for (const [key, value] of Object.entries(pyqIndexBySubject)) {
-  for (const variant of pyqTitleVariants(key)) {
-    if (!pyqIndexLookup.has(variant)) pyqIndexLookup.set(variant, value);
-  }
-}
-export const getPyqIndex = (name) => {
-  if (!name) return null;
-  if (pyqIndexBySubject[name]) return pyqIndexBySubject[name];
-  for (const variant of pyqTitleVariants(name)) {
-    const hit = pyqIndexLookup.get(variant);
-    if (hit) return hit;
-  }
-  return null;
-};
+// Whole-title matching only (see subjectMatching.js): catalog titles may
+// carry "(OU)" or a subject-area prefix, but suffix matching attached the
+// wrong subject's paper topics to similarly-ending titles.
+const pyqIndexLookup = buildTitleIndex(Object.entries(pyqIndexBySubject));
+export const getPyqIndex = (name) => lookupTitle(pyqIndexLookup, name);

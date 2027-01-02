@@ -225,8 +225,7 @@ const MySubmissionsPage = () => {
               <li>Your name is <strong className="text-white">not published automatically</strong>. Contributor credit is shown only with a name you provide.</li>
             </ul>
             <p className="mt-3 text-xs leading-relaxed text-gray-500">
-              Catalogue maintained by Sumer with community contributions: {CATALOG_COUNTS.courses} courses ·{' '}
-              {CATALOG_COUNTS.semesterPages} semester pages · {CATALOG_COUNTS.listings} subject listings.
+              {`Catalogue maintained by Sumer with community contributions: ${CATALOG_COUNTS.courses} courses · ${CATALOG_COUNTS.semesterPages} semester pages · ${CATALOG_COUNTS.listings} subject listings.`}
             </p>
           </section>
           {isAdmin && (

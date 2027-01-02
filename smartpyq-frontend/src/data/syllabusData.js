@@ -1,5 +1,8 @@
 import { officialSyllabus } from './officialSyllabus.js';
 import { driveSyllabus } from './driveSyllabus.js';
+import { buildTitleIndex, lookupTitle } from './subjectMatching.js';
+
+export { titleVariants } from './subjectMatching.js';
 // Collected syllabus text, keyed by exact subject title.
 // Subjects not listed here show an honest "syllabus not collected yet" state
 // with the exam pattern - syllabus is never invented.
@@ -82,43 +85,16 @@ export const syllabusBySubject = {
   ],
 };
 
-const norm = (v) => (v || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+// Whole-title matching only (see subjectMatching.js for the normalization
+// and alias rules). Suffix matching is deliberately NOT used: it showed the
+// Chemistry syllabus for "Nutritional Biochemistry".
+const syllabusIndex = buildTitleIndex([
+  ...Object.entries(syllabusBySubject),
+  ...Object.entries(driveSyllabus),
+  ...Object.entries(officialSyllabus),
+]);
 
-// Catalog titles carry decorations the collected syllabus keys do not:
-// "Accounting Standards (OU)", "Computer Science - Database Management
-// Systems", "BCA - Java Programming". Match on whole-title variants only.
-// Suffix matching is deliberately NOT used: it showed the Chemistry syllabus
-// for "Nutritional Biochemistry" (…biochemistry ends with "chemistry").
-export const titleVariants = (title) => {
-  if (!title) return [];
-  const cleaned = String(title).trim()
-    .replace(/\s*\((?:OU|R?\d{4}(?:-\d{2,4})?|20\d\d-\d\d)\)\s*$/i, '');
-  const parts = [cleaned, cleaned.replace(/^BCA\s*-\s*/i, '')];
-  if (cleaned.includes(' - ')) {
-    parts.push(cleaned.split(' - ').slice(1).join(' - '));
-    parts.push(cleaned.split(' - ').pop());
-  }
-  return [...new Set(parts.map(norm).filter((v) => v.length >= 4))];
-};
-
-const syllabusIndex = new Map();
-for (const source of [syllabusBySubject, driveSyllabus, officialSyllabus]) {
-  for (const [key, value] of Object.entries(source)) {
-    for (const variant of titleVariants(key)) {
-      if (!syllabusIndex.has(variant)) syllabusIndex.set(variant, value);
-    }
-  }
-}
-
-export const getSyllabus = (subjectName) => {
-  if (!subjectName) return null;
-  if (syllabusBySubject[subjectName]) return syllabusBySubject[subjectName];
-  for (const variant of titleVariants(subjectName)) {
-    const hit = syllabusIndex.get(variant);
-    if (hit) return hit;
-  }
-  return null;
-};
+export const getSyllabus = (subjectName) => lookupTitle(syllabusIndex, subjectName);
 
 export const patternForSubject = (subjectName, streamName) => {
   if (/pharmacy|pharmaceutics|pharmacology|pharmacognosy/i.test(subjectName || '') || streamName === 'B.Pharmacy') return examPatterns.pharmacy;

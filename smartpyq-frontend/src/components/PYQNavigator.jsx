@@ -69,6 +69,67 @@ const parseSyllabusUnit = (line) => {
 // Show the year plainly instead of a dangling dash.
 const cleanPaperLabel = (label) => String(label || '').trim().replace(/^-\s*/, '');
 
+// Some collected labels carry internal collection notes instead of a real
+// exam header. Show the honest fact (month/year not stated) without the
+// internal wording, and never invent a date.
+const paperLabelForDisplay = (label) => {
+  const text = cleanPaperLabel(label);
+  if (/archive label|verify printed header/i.test(text)) {
+    return 'Exam month/year not stated on the collected paper';
+  }
+  return text;
+};
+
+const isModelPaperLabel = (label) => /\b(model|sample)\b/i.test(label || '');
+
+// The collected previous-paper index for a subject: paper details and, when
+// collected, Part A/B topics. This is NOT a downloadable paper file — the
+// library (PYQs button) holds files. Both surfaces render this same section
+// so the syllabus dialog and the PYQ page can never contradict each other.
+const PyqIndexSection = ({ pyq, libraryCount = 0 }) => {
+  if (!pyq) return null;
+  const partA = splitTopics(pyq.partA);
+  const partB = splitTopics(pyq.partB);
+  const model = isModelPaperLabel(pyq.paper);
+  return (
+    <section aria-label="Previous year paper index" className="rounded-xl border border-white/10 bg-white/[0.03] p-4 text-left">
+      <h3 className="text-base font-bold text-white">
+        Previous year paper — collected index
+        {model && <span className="ml-2 rounded bg-amber-500/20 px-1.5 py-0.5 text-[11px] font-semibold text-amber-200">Sample</span>}
+      </h3>
+      {model && (
+        <p className="mt-1 text-sm text-gray-300">Sample paper — not a real Osmania University paper.</p>
+      )}
+      <p className="mt-1 break-words"><span className="text-gray-400">Paper:</span> {paperLabelForDisplay(pyq.paper)}</p>
+      {pyq.structure && <p className="break-words text-gray-300"><span className="text-gray-400">Pattern:</span> {pyq.structure}</p>}
+      {partA.length > 0 && (
+        <>
+          <h4 className="mt-3 font-semibold text-white">Part A topics</h4>
+          <ul className="mt-1 list-disc space-y-1.5 pl-5 marker:text-gray-500">
+            {partA.map((topic) => <li key={topic} className="break-words">{topic}</li>)}
+          </ul>
+        </>
+      )}
+      {partB.length > 0 && (
+        <>
+          <h4 className="mt-3 font-semibold text-white">Part B topics</h4>
+          <ul className="mt-1 list-disc space-y-1.5 pl-5 marker:text-gray-500">
+            {partB.map((topic) => <li key={topic} className="break-words">{topic}</li>)}
+          </ul>
+        </>
+      )}
+      <p className="mt-3 text-xs leading-relaxed text-gray-500">
+        {partA.length === 0 && partB.length === 0
+          ? 'Only the paper details above have been collected so far — the topic list is not added yet. '
+          : ''}
+        {libraryCount > 0
+          ? 'Paper files for this subject are in the PYQ library — open them with the PYQs button.'
+          : 'The full paper file is not in the PYQ library yet; this index is what has been collected so far.'}
+      </p>
+    </section>
+  );
+};
+
 // The last catalog the API returned, kept in the browser so the library opens
 // with real paper counts instead of waiting for a (possibly sleeping) backend
 // on every visit. Six hours is short enough that counts stay credible; the
@@ -521,7 +582,7 @@ const PYQNavigator = () => {
             </div>
             <div>
               <h3 className="text-lg font-bold text-white break-words">{displayName(sub.name)}</h3>
-              <p className="text-gray-400 text-sm">{catalogLoading || catalogError ? 'Browse subject' : paperCountLabel(sub)}</p>
+              <p className="text-gray-400 text-sm">{catalogLoading || catalogError ? 'Browse subject' : sub.paper_count ? paperCountLabel(sub) : getPyqIndex(sub.name) ? 'Paper index collected · no paper file yet' : paperCountLabel(sub)}</p>
             </div>
           </div>
           <div className="mt-4 flex gap-2">
@@ -531,12 +592,21 @@ const PYQNavigator = () => {
         </motion.div>
       ))}
     </motion.div>
+    </>
+  );
+
+  const renderSyllabusDialog = () => (
     <Dialog open={!!syllabusSubject} onOpenChange={(open) => { if (!open) setSyllabusSubject(null); }}>
       <DialogContent className="syllabus-dialog !w-[calc(100%-1rem)] !max-w-2xl max-h-[88dvh] overflow-y-auto overscroll-contain">
         <DialogTitle className="break-words pr-8 leading-snug">{syllabusSubject} — Syllabus</DialogTitle>
-        <p className="text-sm text-gray-400 -mt-2">
-          {[displayName(stream?.name), specName(specialization?.name), prettySemester(semester?.name)].filter(Boolean).join(' · ')}
-        </p>
+        <div className="-mt-2 flex flex-wrap items-center gap-2">
+          {[displayName(stream?.name), specName(specialization?.name), prettySemester(semester?.name)].filter(Boolean).map((chip) => (
+            <span key={chip} className="rounded-full border border-white/15 bg-white/[0.04] px-2.5 py-1 text-xs font-medium text-gray-300">{chip}</span>
+          ))}
+          <button type="button" className="btn btn-sm ml-auto min-h-[44px]" onClick={() => window.print()}>
+            Print / save syllabus as PDF
+          </button>
+        </div>
         {(() => {
           const syllabus = getSyllabus(syllabusSubject);
           const pyq = getPyqIndex(syllabusSubject);
@@ -592,35 +662,15 @@ const PYQNavigator = () => {
                 </section>
               )}
 
-              {pyq && (
-                <section aria-label="Previous year paper topics" className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
-                  <h3 className="text-base font-bold text-white">Previous year paper</h3>
-                  <p className="mt-1 break-words"><span className="text-gray-400">Paper:</span> {cleanPaperLabel(pyq.paper)}</p>
-                  {pyq.structure && <p className="break-words text-gray-300"><span className="text-gray-400">Pattern:</span> {pyq.structure}</p>}
-                  {splitTopics(pyq.partA).length > 0 && (
-                    <>
-                      <h4 className="mt-3 font-semibold text-white">Part A topics</h4>
-                      <ul className="mt-1 list-disc space-y-1.5 pl-5 marker:text-gray-500">
-                        {splitTopics(pyq.partA).map((topic) => <li key={topic} className="break-words">{topic}</li>)}
-                      </ul>
-                    </>
-                  )}
-                  {splitTopics(pyq.partB).length > 0 && (
-                    <>
-                      <h4 className="mt-3 font-semibold text-white">Part B topics</h4>
-                      <ul className="mt-1 list-disc space-y-1.5 pl-5 marker:text-gray-500">
-                        {splitTopics(pyq.partB).map((topic) => <li key={topic} className="break-words">{topic}</li>)}
-                      </ul>
-                    </>
-                  )}
-                </section>
-              )}
+              <PyqIndexSection
+                pyq={pyq}
+                libraryCount={semester?.subjects.find((sub) => sub.name === syllabusSubject)?.paper_count || 0}
+              />
             </div>
           );
         })()}
       </DialogContent>
     </Dialog>
-    </>
   );
 
   const renderYears = () => {
@@ -634,11 +684,25 @@ const PYQNavigator = () => {
         ) : yearsError ? (
           <ErrorState title="Unable to confirm paper availability" message={yearsError} onRetry={() => setYearsReload(n => n + 1)} />
         ) : years.length === 0 ? (
-          <div className="text-center py-12 bg-white/5 rounded-xl border border-white/10">
-            <FileText className="h-14 w-14 text-gray-500 mx-auto mb-4" />
-            <h3 className="text-xl font-semibold text-white mb-2">No papers for this subject yet</h3>
-            <p className="text-gray-400 mb-4">No real papers yet, and no sample paper for this slot. Papers appear here as soon as one is approved.</p>
-            <MagneticButton className="btn btn-primary" onClick={() => navigate('/contribute')}>Share a paper</MagneticButton>
+          <div className="mx-auto max-w-2xl space-y-4">
+            <div className="text-center py-10 bg-white/5 rounded-xl border border-white/10 px-4">
+              <FileText className="h-14 w-14 text-gray-500 mx-auto mb-4" />
+              <h3 className="text-xl font-semibold text-white mb-2">No paper files for this subject yet</h3>
+              <p className="text-gray-400 mb-4">
+                {getPyqIndex(subject?.name)
+                  ? 'No downloadable paper file is in the library yet. What has been collected for this subject is shown below — the same index as in the Syllabus dialog.'
+                  : 'No real papers yet, and no sample paper for this slot. Papers appear here as soon as one is approved.'}
+              </p>
+              <div className="flex flex-wrap justify-center gap-2">
+                <MagneticButton className="btn btn-primary" onClick={() => navigate('/contribute')}>Share a paper</MagneticButton>
+                {getSyllabus(subject?.name) && (
+                  <button type="button" className="btn btn-secondary min-h-[44px]" onClick={() => setSyllabusSubject(subject.name)}>
+                    View syllabus &amp; sample paper
+                  </button>
+                )}
+              </div>
+            </div>
+            <PyqIndexSection pyq={getPyqIndex(subject?.name)} libraryCount={0} />
           </div>
         ) : (
           <motion.div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-3" variants={container} initial={false} animate="visible" exit="exit">
@@ -732,7 +796,13 @@ const PYQNavigator = () => {
               ? <button type="button" className="btn btn-secondary" onClick={handleReset}>Clear search</button>
               : <MagneticButton className="btn btn-primary" onClick={() => navigate('/contribute')}>Share a paper</MagneticButton>}
           </div>
-        ) : (
+        ) : null}
+        {papers.length === 0 && !paperError && level !== 'search' && getPyqIndex(subject?.name) && (
+          <div className="mx-auto max-w-2xl">
+            <PyqIndexSection pyq={getPyqIndex(subject?.name)} libraryCount={0} />
+          </div>
+        )}
+        {papers.length > 0 && (
           <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
             {papers.map((paper) => (
               <SpotlightCard key={paper.id} className="group bg-white/5 border border-white/10 rounded-xl p-4" spotlightColor="rgba(94,234,212,0.1)">
@@ -913,6 +983,8 @@ const PYQNavigator = () => {
           {level === 'papers' && renderPapers()}
         </AnimatePresence>
       </div>
+
+      {renderSyllabusDialog()}
 
       <Dialog open={Boolean(previewPaper)} onOpenChange={open => { if (!open) setPreviewPaper(null); }}>
         {previewPaper && (
