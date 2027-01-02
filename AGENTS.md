@@ -18,7 +18,7 @@ update when a rule or landmine changes.
 
 ## Design decisions (user-set, do not re-litigate)
 
-- Champagne Charcoal dark theme `#171615`; primary `#C8B48E`. Lucide icons, matte surfaces, no decorative glow. One font everywhere: IBM Plex Sans Variable.
+- Obsidian Sand matte neutral dark theme `#151515`; primary `#B9AA91`. Lucide icons, matte surfaces, no decorative glow. One font everywhere: IBM Plex Sans Variable.
 - Practice section removed (`/practice` redirects to `/pyq`). First-visit
   intro: ~1s, first visit only, reduced-motion skips it.
 

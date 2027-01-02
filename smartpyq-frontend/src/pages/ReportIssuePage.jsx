@@ -119,7 +119,7 @@ const ReportIssuePage = () => {
             transition={{ duration: 0.6 }}
             className="text-center mb-16"
           >
-            <div className="w-16 h-16 bg-[#3B3429] rounded-full flex items-center justify-center mx-auto mb-6">
+            <div className="w-16 h-16 bg-[#343434] rounded-full flex items-center justify-center mx-auto mb-6">
               <ExclamationTriangleIcon className="w-8 h-8 text-white" />
             </div>
             <h1 className="text-4xl md:text-6xl font-bold text-white mb-6">
@@ -160,7 +160,7 @@ const ReportIssuePage = () => {
                     <div className="flex items-start space-x-3">
                       <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
                         formData.category === category.value
-                          ? 'bg-[#3B3429]'
+                          ? 'bg-[#343434]'
                           : 'bg-slate-700'
                       }`}>
                         <IconComponent className="w-5 h-5 text-white" />

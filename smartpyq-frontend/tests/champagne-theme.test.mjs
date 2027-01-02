@@ -4,9 +4,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 test('matte champagne theme and keyboard focus are present', () => {
   const css = read('src/index.css');
-  assert.match(css, /--color-surface: #171615/);
-  assert.match(css, /--action-primary: #C8B48E/);
-  assert.match(css, /--action-ink: #171615/);
+  assert.match(css, /--color-surface: #151515/);
+  assert.match(css, /--action-primary: #B9AA91/);
+  assert.match(css, /--action-ink: #151515/);
   assert.match(css, /prefers-reduced-motion: reduce/);
   assert.match(css, /outline: 2px solid var\(--action-hover\)/);
   assert.match(css, /study-atmosphere__light, \.study-atmosphere__lines, \.sp-glow__accent \{ display: none/);
@@ -17,4 +17,11 @@ test('Lucide is the sole installed icon library and no Heroicons imports remain'
   assert.ok(packageJson.dependencies['lucide-react']);
   assert.ok(!packageJson.dependencies['@heroicons/react']);
   for (const file of walk(new URL('../src/', import.meta.url))) assert.doesNotMatch(readFileSync(file, 'utf8'), /@heroicons\/react/);
+});
+
+test('AI subject catalogue remains available without overwhelming the welcome screen', () => {
+  const jsx = read('src/pages/AIPage.jsx');
+  assert.match(jsx, /subjectsWithPapers\.slice\(0, 6\)/);
+  assert.match(jsx, /subjectsWithPapers\.slice\(6\)/);
+  assert.match(jsx, /<details className="ai-subject-more">/);
 });

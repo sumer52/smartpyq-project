@@ -361,7 +361,7 @@ const QuestionIntelligencePage = () => {
                           </span>
                         </div>
                         <div className="h-2 bg-white/10 rounded-full overflow-hidden">
-                          <div className="h-full rounded-full bg-[#3B3429]"
+                          <div className="h-full rounded-full bg-[#343434]"
                             style={{ width: `${Math.max(4, topic.share)}%` }} />
                         </div>
                       </div>

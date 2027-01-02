@@ -399,7 +399,7 @@ const PYQNavigator = () => {
               className="card-nav p-8 text-center disabled:cursor-not-allowed disabled:opacity-55"
               onClick={() => setParam({ stream: s.name }, { clearDeeper: true })}
             >
-              <div className="w-16 h-16 bg-[#3B3429] rounded-full flex items-center justify-center mx-auto mb-4">
+              <div className="w-16 h-16 bg-[#343434] rounded-full flex items-center justify-center mx-auto mb-4">
                 <StreamIcon className="w-8 h-8 text-white" />
               </div>
               <h3 className="text-2xl font-bold text-white mb-2">{displayName(s.name)}</h3>
@@ -427,7 +427,7 @@ const PYQNavigator = () => {
           className="card-nav p-8 text-center disabled:cursor-not-allowed disabled:opacity-55"
           onClick={() => setParam({ specialization: spec.name }, { clearDeeper: true })}
         >
-          <div className="w-16 h-16 bg-[#3B3429] rounded-full flex items-center justify-center mx-auto mb-4">
+          <div className="w-16 h-16 bg-[#343434] rounded-full flex items-center justify-center mx-auto mb-4">
             <GraduationCap className="w-8 h-8 text-white" />
           </div>
           <h3 className="text-xl font-bold text-white mb-2">{specName(spec.name)}</h3>
@@ -537,7 +537,7 @@ const PYQNavigator = () => {
                   className={`card-nav p-2 text-center relative transition-colors ${isSelected ? 'ring-2 ring-brand-400 bg-brand-500/10' : ''}`}>
                   <label data-year-checkbox className="absolute top-0 right-0 z-10 cursor-pointer rounded-bl-lg bg-black/40 p-2 hover:bg-black/60 transition-colors">
                     <input type="checkbox" className="sr-only" checked={isSelected} onChange={() => toggleYearSelect(year)} aria-label={`Select ${year} for analysis`} />
-                    <span className={`inline-flex items-center justify-center w-7 h-7 rounded-md border-2 transition-colors ${isSelected ? 'bg-brand-500 border-brand-400 text-[#171615]' : 'border-white/40 bg-white/10 text-transparent hover:border-brand-300'}`}>
+                    <span className={`inline-flex items-center justify-center w-7 h-7 rounded-md border-2 transition-colors ${isSelected ? 'bg-brand-500 border-brand-400 text-[#151515]' : 'border-white/40 bg-white/10 text-transparent hover:border-brand-300'}`}>
                       <CheckSquare className="w-5 h-5" strokeWidth={3} />
                     </span>
                   </label>
@@ -586,7 +586,7 @@ const PYQNavigator = () => {
       : [displayName(stream?.name), specName(specialization?.name), prettySemester(semester?.name), yearParam].filter(Boolean).join(' / ');
     return (
       <motion.div className="space-y-6" variants={container} initial={false} animate="visible" exit="exit">
-        <motion.div variants={card} className="bg-[#3B3429] rounded-2xl p-6 text-white">
+        <motion.div variants={card} className="bg-[#343434] rounded-2xl p-6 text-white">
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0">
               <h3 className="text-2xl font-bold truncate">{heading}</h3>
@@ -622,7 +622,7 @@ const PYQNavigator = () => {
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
             {papers.map((paper) => (
-              <SpotlightCard key={paper.id} className="group bg-white/5 border border-white/10 rounded-xl p-4" spotlightColor="rgba(214,196,162,0.1)">
+              <SpotlightCard key={paper.id} className="group bg-white/5 border border-white/10 rounded-xl p-4" spotlightColor="rgba(199,187,164,0.1)">
                 <motion.div variants={card}>
                   <h4 className="font-semibold mb-2 line-clamp-2">
                     <Link

@@ -113,7 +113,7 @@ const CookiePolicyPage = () => {
             transition={{ duration: 0.6 }}
             className="text-center mb-16"
           >
-            <div className="w-16 h-16 bg-[#3B3429] rounded-full flex items-center justify-center mx-auto mb-6">
+            <div className="w-16 h-16 bg-[#343434] rounded-full flex items-center justify-center mx-auto mb-6">
               <CogIcon className="w-8 h-8 text-white" />
             </div>
             <h1 className="text-4xl md:text-6xl font-bold text-white mb-6">
@@ -156,7 +156,7 @@ const CookiePolicyPage = () => {
                   className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-2xl p-8"
                 >
                   <div className="flex items-center space-x-4 mb-6">
-                    <div className="w-12 h-12 bg-[#3B3429] rounded-lg flex items-center justify-center">
+                    <div className="w-12 h-12 bg-[#343434] rounded-lg flex items-center justify-center">
                       <IconComponent className="w-6 h-6 text-white" />
                     </div>
                     <h2 className="text-2xl font-bold text-white">{section.title}</h2>

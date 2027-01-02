@@ -64,7 +64,7 @@ const TopicBars = ({ topics }) => {
           </div>
           <div className="h-2 bg-white/10 rounded-full overflow-hidden">
             <motion.div
-              className="h-full w-full origin-left rounded-full bg-[#3B3429]"
+              className="h-full w-full origin-left rounded-full bg-[#343434]"
               initial={{ scaleX: 0 }}
               whileInView={{ scaleX: Math.max(0.04, t.count / max) }}
               viewport={{ once: true, amount: 0.8 }}
@@ -430,7 +430,7 @@ const AnalysisPage = () => {
                           <span className="text-gray-400">{t.count} ({Math.round(100 * t.count / Math.max(1, insights.total_questions))}%)</span>
                         </div>
                         <div className="h-2 bg-white/10 rounded-full overflow-hidden">
-                          <div className="h-full rounded-full bg-[#3B3429]"
+                          <div className="h-full rounded-full bg-[#343434]"
                             style={{ width: Math.round(100 * t.count / Math.max(1, insights.total_questions)) + '%' }} />
                         </div>
                       </div>
