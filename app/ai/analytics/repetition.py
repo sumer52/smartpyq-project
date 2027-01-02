@@ -85,6 +85,14 @@ class Corpus:
         return not self.questions
 
 
+def clean_question_text(text: str) -> str:
+    """Strip exam-section instructions accidentally extracted with a question."""
+    import re as _re
+    t = (text or "").strip()
+    t = _re.sub(r"^(?:PART\s*[AB]\b[^:.\n]*(?:answer[^:.\n]*)?[:.\-–—]\s*)", "", t, flags=_re.I)
+    t = _re.sub(r"^(?:answer\s+(?:any\s+)?(?:five|5|all)[^:.\n]*[:.\-–—]\s*)", "", t, flags=_re.I)
+    return t.strip()
+
 async def load_corpus(
     db: AsyncSession,
     subject: Optional[str] = None,
@@ -136,7 +144,11 @@ async def _load_corpus_uncached(db, subject=None, semester=None, years=None, pap
 
     questions: List[CorpusQuestion] = []
     for question, paper in rows:
-        text = (question.original_question_text or question.question_text or "").strip()
+        # Sample/demo papers are format examples, never historical evidence:
+        # exclude them from repeated-question and topic statistics.
+        if is_demo_paper(paper):
+            continue
+        text = clean_question_text(question.original_question_text or question.question_text or "")
         if not text:
             continue
         questions.append(

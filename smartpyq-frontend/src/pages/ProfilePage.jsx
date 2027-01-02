@@ -3,7 +3,7 @@ import DemoBadge from '../components/DemoBadge';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Bookmark, User, Settings, Activity, Upload, Sparkles, Trash2,
-  LogOut, ShieldCheck, GraduationCap,
+  LogOut, ShieldCheck, GraduationCap, X, FileText,
 } from 'lucide-react';
 import api from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
@@ -65,7 +65,7 @@ const ProfilePage = () => {
               <User className="h-5 w-5 text-brand-300" aria-hidden="true" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-white">Profile</h1>
+              <h1 className="text-2xl font-bold text-[#1E2A44]">Profile</h1>
               <p className="text-sm text-gray-400">
                 {isAuthenticated && user?.name
                   ? `${user.name} · saved papers and course selection`
@@ -83,18 +83,18 @@ const ProfilePage = () => {
           <section role="tabpanel" id="profile-panel-saved" aria-labelledby="profile-tab-saved" tabIndex={0} className="premium-tab-panel">
             <h2 id="saved-tab-heading" className="sr-only">Saved papers</h2>
             {saved.length === 0 ? (
-              <div className="rounded-xl bg-white/[0.03] border border-white/10 p-6 text-sm text-gray-300">
-                No saved papers yet.
+              <div className="rounded-xl bg-white/[0.03] border border-[#F0DFC4] p-6 text-sm text-gray-300">
+                No saved papers yet. 
                 <Link to="/pyq" className="ml-2 text-brand-300 underline underline-offset-2">Find a paper</Link>
                 {' '}and choose Save paper on its page.
               </div>
             ) : (
               <ul className="space-y-3">
                 {saved.map((paper) => (
-                  <li key={paper.id} className="flex items-start gap-3 p-4 rounded-xl bg-white/[0.03] border border-white/10">
+                  <li key={paper.id} className="flex items-start gap-3 p-4 rounded-xl bg-white/[0.03] border border-[#F0DFC4]">
                     <Bookmark className="h-4 w-4 text-accent-300 mt-1 shrink-0" aria-hidden="true" />
                     <div className="min-w-0 flex-1">
-                      <Link to={`/paper/${paper.id}`} className="text-sm font-medium text-white hover:text-brand-200">
+                      <Link to={`/paper/${paper.id}`} className="text-sm font-medium text-[#1E2A44] hover:text-brand-200">
                         {paper.title}
                       </Link> <DemoBadge paper={paper} />
                       <p className="mt-1 text-xs text-gray-400">
@@ -119,7 +119,7 @@ const ProfilePage = () => {
 
         {tab === 'academic' && (
           <section role="tabpanel" id="profile-panel-academic" aria-labelledby="profile-tab-academic" tabIndex={0} className="premium-tab-panel">
-            <h2 id="academic-tab-heading" className="text-base font-semibold text-white mb-1">Academic information</h2>
+            <h2 id="academic-tab-heading" className="text-base font-semibold text-[#1E2A44] mb-1">Academic information</h2>
             <p className="text-sm text-gray-400 mb-5">
               This selection is stored in this browser and used across Home, Papers,
               AI analysis. Change it at any time.
@@ -128,8 +128,8 @@ const ProfilePage = () => {
             <AcademicPicker streams={streams} resolved={resolved} update={update}/>
             {hasContext && (
               <div className="mt-5 flex flex-wrap gap-3">
-                <Link to={academicLink(resolved)} className="btn btn-primary">Show my papers</Link>
-                <button type="button" onClick={clear} className="btn btn-secondary">Clear selection</button>
+                <Link to={academicLink(resolved)} className="btn btn-primary"><FileText aria-hidden="true" /> Show my papers</Link>
+                <button type="button" onClick={clear} className="btn btn-secondary"><X aria-hidden="true" /> Clear selection</button>
               </div>
             )}
           </section>
@@ -140,15 +140,15 @@ const ProfilePage = () => {
             <h2 id="activity-tab-heading" className="sr-only">My activity</h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
-              <Link to="/contribute" className="p-4 rounded-xl bg-white/[0.03] border border-white/10 hover:border-brand-500/40">
+              <Link to="/contribute" className="p-4 rounded-xl bg-white/[0.03] border border-[#F0DFC4] hover:border-brand-500/40">
                 <Upload className="h-5 w-5 text-brand-300 mb-2" aria-hidden="true" />
-                <span className="block text-sm font-medium text-white">My contributions</span>
+                <span className="block text-sm font-medium text-[#1E2A44]">My contributions</span>
                 <span className="block text-xs text-gray-400">Track uploaded papers and their review status.</span>
               </Link>
-              <Link to="/repeated-questions?tab=history" className="p-4 rounded-xl bg-white/[0.03] border border-white/10 hover:border-brand-500/40">
+              <Link to="/analyze" className="p-4 rounded-xl bg-white/[0.03] border border-[#F0DFC4] hover:border-brand-500/40">
                 <Sparkles className="h-5 w-5 text-brand-300 mb-2" aria-hidden="true" />
-                <span className="block text-sm font-medium text-white">Analysis history</span>
-                <span className="block text-xs text-gray-400">Open earlier paper analyses.</span>
+                <span className="block text-sm font-medium text-[#1E2A44]">Analyze PYQs</span>
+                <span className="block text-xs text-gray-400">Analyze real papers by subject and year.</span>
               </Link>
             </div>
 
@@ -157,11 +157,11 @@ const ProfilePage = () => {
 
         {tab === 'settings' && (
           <section role="tabpanel" id="profile-panel-settings" aria-labelledby="profile-tab-settings" tabIndex={0} className="premium-tab-panel">
-            <h2 id="settings-tab-heading" className="text-base font-semibold text-white mb-4">Settings</h2>
+            <h2 id="settings-tab-heading" className="text-base font-semibold text-[#1E2A44] mb-4">Settings</h2>
 
             <div className="space-y-3">
-              <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10">
-                <p className="text-sm text-white font-medium">Saved papers on this device</p>
+              <div className="p-4 rounded-xl bg-white/[0.03] border border-[#F0DFC4]">
+                <p className="text-sm text-[#1E2A44] font-medium">Saved papers on this device</p>
                 <p className="text-xs text-gray-400 mt-1">{saved.length} saved</p>
                 <button
                   type="button"
@@ -173,8 +173,8 @@ const ProfilePage = () => {
                 </button>
               </div>
 
-              <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10">
-                <p className="text-sm text-white font-medium">Course selection</p>
+              <div className="p-4 rounded-xl bg-white/[0.03] border border-[#F0DFC4]">
+                <p className="text-sm text-[#1E2A44] font-medium">Course selection</p>
                 <p className="text-xs text-gray-400 mt-1">
                   {hasContext ? 'A course is selected in this browser.' : 'No course selected.'}
                 </p>
@@ -184,20 +184,20 @@ const ProfilePage = () => {
                   disabled={!hasContext}
                   className="mt-3 text-sm text-gray-300 disabled:text-gray-600 min-h-[36px]"
                 >
-                  Clear course selection
+                  <X size={15} aria-hidden="true"/> Clear course selection
                 </button>
               </div>
 
               {isAdmin ? (
-                <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10">
-                  <p className="text-sm text-white font-medium">Administrator</p>
+                <div className="p-4 rounded-xl bg-white/[0.03] border border-[#F0DFC4]">
+                  <p className="text-sm text-[#1E2A44] font-medium">Administrator</p>
                   <Link to="/admin" className="mt-2 inline-flex items-center gap-2 text-sm text-emerald-300 min-h-[36px]">
                     <ShieldCheck className="h-4 w-4" aria-hidden="true" /> Open admin dashboard
                   </Link>
                 </div>
               ) : (
-                <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10">
-                  <p className="text-sm text-white font-medium">Administrator access</p>
+                <div className="p-4 rounded-xl bg-white/[0.03] border border-[#F0DFC4]">
+                  <p className="text-sm text-[#1E2A44] font-medium">Administrator access</p>
                   <p className="text-xs text-gray-400 mt-1">Review uploads and manage papers.</p>
                   <Link to="/admin/login" className="mt-2 inline-flex items-center gap-2 text-sm text-brand-300 min-h-[36px]">
                     <ShieldCheck className="h-4 w-4" aria-hidden="true" /> Admin login

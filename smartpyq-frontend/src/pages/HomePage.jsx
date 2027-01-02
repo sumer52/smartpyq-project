@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, BookOpen, Layers, GraduationCap, Bot, Upload, ArrowRight, CheckCircle, Bookmark, MessageCircle, FileText, History } from 'lucide-react';
+import { Search, BookOpen, Layers, GraduationCap, Bot, Upload, ArrowRight, CheckCircle, Bookmark, MessageCircle, FileText, History, RotateCcw, X } from 'lucide-react';
 import { apiClient } from '../lib/api';
 import { getStreamIcon } from '../data/streamIcons';
 import { useAcademicContext } from '../contexts/AcademicContext';
@@ -156,45 +156,39 @@ export default function HomePage() {
           <p className="study-description">Browse papers, search questions, and see which questions repeat.</p>
           <div className="study-main-actions">
             <Link to="/pyq" viewTransition className="study-primary"><BookOpen size={19} aria-hidden="true"/> Browse papers</Link>
-            <Link to="/repeated-questions" viewTransition className="study-link"><Layers size={18} aria-hidden="true"/> Repeated questions</Link>
+            <Link to="/analyze" viewTransition className="study-link"><Layers size={18} aria-hidden="true"/> Analyze PYQs</Link>
           </div>
           <form onSubmit={search} className="study-search" role="search" aria-label="Search papers and questions">
             <Search size={21} aria-hidden="true"/><input type="search" name="q" autoComplete="off" value={query} onChange={e => setQuery(e.target.value)} aria-label="Search papers and questions" placeholder="Subject, topic or year" maxLength={200}/>
             <button type="submit" className="study-primary">Search <ArrowRight size={17} aria-hidden="true"/></button>
           </form>
-          <div className="study-hero__actions">
-            <Link to="/search" viewTransition className="study-link"><Search size={18} aria-hidden="true"/> Search questions <ArrowRight size={15} aria-hidden="true"/></Link>
-          </div>
           <div className="study-status" role="status" aria-live="polite">
             {status === 'loading' && <span>Checking paper availability…</span>}
             {status === 'ready' && <><CheckCircle size={17} className="text-success" aria-hidden="true"/>{realPapers == null
               ? <span><strong>{number(papers)}</strong> approved {papers === 1 ? 'paper' : 'papers'}</span>
-              : <span><strong>{number(realPapers)}</strong> real approved {realPapers === 1 ? 'paper' : 'papers'}{demoPapers ? <> · <strong>{number(demoPapers)}</strong> sample {demoPapers === 1 ? 'paper' : 'papers'}</> : null}</span>}<span className="study-status__separator"/><span><strong>{number(totalSubjects)}</strong> {totalSubjects === 1 ? 'subject' : 'subjects'} with real papers</span>{demoPapers ? <><span className="study-status__separator"/><Link to="/contribute" viewTransition>Have a real paper? Upload it</Link></> : null}</>}
+              : <span><strong>{number(realPapers)}</strong> real approved {realPapers === 1 ? 'paper' : 'papers'}{demoPapers ? <> · <strong>{number(demoPapers)}</strong> sample {demoPapers === 1 ? 'paper' : 'papers'}</> : null}</span>}<span className="study-status__separator"/><span><strong>{number(totalSubjects)}</strong> {totalSubjects === 1 ? 'subject' : 'subjects'} with real papers</span></>}
             {status === 'empty' && <span>No papers yet — no real papers and no sample papers. <Link to="/contribute">Contribute a paper</Link>.</span>}
-            {status === 'error' && <span>Couldn't load library availability. <button type="button" onClick={() => setReload(n => n + 1)}>Retry</button></span>}
+            {status === 'error' && <span>Couldn't load library availability. <button type="button" onClick={() => setReload(n => n + 1)}><RotateCcw size={14} aria-hidden="true"/> Retry</button></span>}
           </div>
           {label && <div className="study-resume"><History size={20} aria-hidden="true"/><div><h2>Continue studying</h2><p>{label}</p></div><Link to={academicLink(resolved)} className="study-link">Open my papers <ArrowRight size={15} aria-hidden="true"/></Link></div>}
         </div>
         <section className="study-section study-courses" aria-labelledby="course-title">
-          <div className="study-section__head"><div><h2 id="course-title">Browse by course</h2><p>Find original papers by degree. Sample-only slots are labelled.</p></div><Link to="/pyq" viewTransition className="study-link">All papers <ArrowRight size={17} aria-hidden="true"/></Link></div>
-          <div className="study-course-grid">{streams.map(course => {
+          <div className="study-section__head"><div><h2 id="course-title">Browse by course</h2><p>Find papers by degree.</p></div><Link to="/pyq" viewTransition className="study-link">All papers <ArrowRight size={17} aria-hidden="true"/></Link></div>
+          <div className="study-course-grid">{streams.filter(c=>!c.legacyBroad).map(course => {
             const available = ready && course.paper_count > 0;
-            const knownEmpty = ready && !course.paper_count;
-            const Icon = getStreamIcon(course.id);
-            const inner = <><span className="study-course__icon"><Icon size={24} aria-hidden="true"/></span><span className="study-course__text"><strong>{course.name}</strong><span>{available ? paperCountLabel(course) : knownEmpty ? 'Coming soon — no papers yet' : 'Browse course'}</span></span>{!knownEmpty && <ArrowRight className="study-course__arrow" size={16} aria-hidden="true"/>}</>;
-            return knownEmpty
-              ? <div key={course.id} className="study-course study-course--empty" aria-disabled="true">{inner}</div>
-              : <Link key={course.id} to={'/pyq?stream=' + encodeURIComponent(course.id)} viewTransition className="study-course" data-available={available ? 'yes' : 'unknown'}>{inner}</Link>;
+            const Icon = getStreamIcon(course.name || course.id);
+            const inner = <><span className="study-course__icon"><Icon size={24} aria-hidden="true"/></span><span className="study-course__text"><strong>{course.name}</strong><span>{available ? paperCountLabel(course) : 'Browse course'}</span></span>{<ArrowRight className="study-course__arrow" size={16} aria-hidden="true"/>}</>;
+            return <Link key={course.id} to={'/pyq?stream=' + encodeURIComponent(course.id)} viewTransition className="study-course" data-available={available ? 'yes' : 'unknown'}>{inner}</Link>;
           })}</div>
         </section>
         <aside className="study-desk" aria-labelledby="desk-title" ref={startRef}>
           <div className="study-desk__top"><div className="study-desk__mark"><img src="/smartpyq-mark.svg" width="40" height="40" alt=""/></div><div><h2 id="desk-title">Your study desk</h2><p>Select your academic details once.</p></div></div>
           <AcademicPicker streams={streams} resolved={resolved} update={changeAcademic} showCounts={ready}/>
-          <div className="study-selection-status" role="status">{label ? <><span>{ready ? selectedCount ? paperCountLabel(selectedNode) + ' for your selection' : 'No papers for this selection yet' : 'Availability not confirmed'}</span><button type="button" onClick={() => { scopeRequest.current?.abort(); clear(); setBusy(''); setNotice(''); }}>Clear selection</button></> : <span>Your selection is remembered in this browser.</span>}</div>
+          <div className="study-selection-status" role="status">{label ? <><span>{ready ? selectedCount ? paperCountLabel(selectedNode) + ' for your selection' : 'No papers for this selection yet' : 'Availability not confirmed'}</span><button type="button" onClick={() => { scopeRequest.current?.abort(); clear(); setBusy(''); setNotice(''); }}><X size={14} aria-hidden="true"/> Clear selection</button></> : <span>Your selection is remembered in this browser.</span>}</div>
           {notice && <p className="study-guide-notice" role="alert">{notice}</p>}
           {ready && resolved.subject && (selectedNode?.real_paper_count ?? selectedCount) === 1 && <p className="study-evidence">One real paper is enough for review, not enough to establish repetition across years.</p>}
           <div className="study-desk__paper" aria-busy={Boolean(busy)}>{tools.map(({ Icon, name, desc, mode }) => <button key={mode} type="button" onClick={() => start(mode)} disabled={Boolean(busy)} className={'study-desk__row' + (mode === 'plan' ? ' study-desk__row--primary' : '')}><Icon size={21} aria-hidden="true"/><div><strong>{busy === mode ? 'Finding approved papers…' : name}</strong><span>{desc}</span></div><ArrowRight size={17} aria-hidden="true"/></button>)}</div>
-          <div className="study-desk__footer"><Link to="/repeated-questions" viewTransition><Layers size={16} aria-hidden="true"/> Repeated Questions</Link><Link to="/ai" viewTransition><Bot size={17} aria-hidden="true"/> Open AI assistant</Link></div>
+          <div className="study-desk__footer"><Link to="/ai" viewTransition><Bot size={17} aria-hidden="true"/> Open AI assistant</Link></div>
         </aside>
       </div>
     </section>

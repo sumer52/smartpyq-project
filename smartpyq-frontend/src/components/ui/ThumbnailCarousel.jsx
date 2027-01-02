@@ -103,7 +103,7 @@ const ThumbnailCarousel = ({
               type="button"
               onClick={() => paginate(-1)}
               aria-label="Previous slide"
-              className="absolute left-3 top-1/2 -translate-y-1/2 hidden sm:flex items-center justify-center w-9 h-9 rounded-full bg-black/40 backdrop-blur border border-white/15 text-white cursor-pointer transition hover:bg-black/60 hover:scale-105 focus-visible:ring-2 focus-visible:ring-brand-400"
+              className="absolute left-3 top-1/2 -translate-y-1/2 hidden sm:flex items-center justify-center w-9 h-9 rounded-full bg-black/40 backdrop-blur border border-[#F0DFC4] text-[#1E2A44] cursor-pointer transition hover:bg-black/60 hover:scale-105 focus-visible:ring-2 focus-visible:ring-brand-400"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
@@ -111,7 +111,7 @@ const ThumbnailCarousel = ({
               type="button"
               onClick={() => paginate(1)}
               aria-label="Next slide"
-              className="absolute right-3 top-1/2 -translate-y-1/2 hidden sm:flex items-center justify-center w-9 h-9 rounded-full bg-black/40 backdrop-blur border border-white/15 text-white cursor-pointer transition hover:bg-black/60 hover:scale-105 focus-visible:ring-2 focus-visible:ring-brand-400"
+              className="absolute right-3 top-1/2 -translate-y-1/2 hidden sm:flex items-center justify-center w-9 h-9 rounded-full bg-black/40 backdrop-blur border border-[#F0DFC4] text-[#1E2A44] cursor-pointer transition hover:bg-black/60 hover:scale-105 focus-visible:ring-2 focus-visible:ring-brand-400"
             >
               <ChevronRight className="w-5 h-5" />
             </button>
@@ -133,12 +133,12 @@ const ThumbnailCarousel = ({
               className="cursor-pointer rounded-xl focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:outline-hidden"
             >
               <motion.div
-                className={`relative h-12 w-20 sm:h-14 sm:w-24 rounded-xl overflow-hidden border transition-colors duration-300 ${item.thumbClass || 'bg-white/5'} ${i === index ? 'border-brand-400/80' : 'border-white/10 hover:border-white/25'}`}
+                className={`relative h-12 w-20 sm:h-14 sm:w-24 rounded-xl overflow-hidden border transition-colors duration-300 ${item.thumbClass || 'bg-[#FFF6E8]'} ${i === index ? 'border-brand-400/80' : 'border-[#F0DFC4] hover:border-[#F0DFC4]'}`}
                 animate={{ scale: i === index ? 1.04 : 1, opacity: i === index ? 1 : 0.6 }}
                 transition={{ type: 'spring', stiffness: 320, damping: 26 }}
               >
                 {item.thumb || (
-                  <span className="absolute inset-0 flex items-center justify-center text-xs font-semibold text-white/90 text-center px-1 leading-tight">
+                  <span className="absolute inset-0 flex items-center justify-center text-xs font-semibold text-[#1E2A44] text-center px-1 leading-tight">
                     {item.label}
                   </span>
                 )}

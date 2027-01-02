@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ExclamationTriangleIcon, ArrowPathIcon, HomeIcon } from '@heroicons/react/24/outline';
+import { AlertTriangle as ExclamationTriangleIcon, RefreshCw as ArrowPathIcon, Home as HomeIcon } from 'lucide-react';
 
 /**
  * Catches render-time crashes in a single page so the rest of the shell
@@ -67,7 +67,7 @@ class ErrorBoundary extends React.Component {
       <div className="min-h-[70vh] flex items-center justify-center px-4 py-16">
         <div
           role="alert"
-          className="w-full max-w-lg text-center bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-8"
+          className="w-full max-w-lg text-center bg-[#FFF6E8] backdrop-blur-sm border border-[#F0DFC4] rounded-2xl p-8"
         >
           <ExclamationTriangleIcon
             className="h-14 w-14 text-amber-400 mx-auto mb-6"
@@ -76,7 +76,7 @@ class ErrorBoundary extends React.Component {
           <h1
             ref={this.headingRef}
             tabIndex={-1}
-            className="text-2xl font-bold text-white mb-3 focus:outline-none"
+            className="text-2xl font-bold text-[#1E2A44] mb-3 focus:outline-none"
           >
             This page hit a snag
           </h1>

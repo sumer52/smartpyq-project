@@ -573,7 +573,7 @@ const AIPage = () => {
     <div ref={pageRef} className="ai-page">
       <header className="ai-mobile-header">
         <Link className="ai-mobile-brand" to="/" aria-label="SmartPYQ Home">
-          <img src="/smartpyq-logo.svg" width="178" height="40" alt="SmartPYQ" />
+          <img src="/smartpyq-logo.svg?v=navy-20270102" width="178" height="40" alt="SmartPYQ" />
         </Link>
         <div className="ai-mobile-actions">
           <button type="button" aria-label="Chat history" title="Chat history" onClick={() => setSidebarOpen(true)}><History size={19} aria-hidden="true" /></button>
@@ -605,7 +605,7 @@ const AIPage = () => {
             {LANGUAGES.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
           </select>
         </label>
-        {canExport && <button type="button" className="ai-context-export" onClick={exportMarkdown}>Export .md</button>}
+        {canExport && <button type="button" className="ai-context-export" onClick={exportMarkdown}><Download size={14} aria-hidden="true"/> Export .md</button>}
       </div>
       {contextOpen && (
         <div className="ai-context-panel">
@@ -672,7 +672,7 @@ const AIPage = () => {
             <div className="ai-welcome">
               <span className="ai-hero-mark"><Sparkles size={28} aria-hidden="true" /></span>
               <h2>What are you studying?</h2>
-              <p>{academicName ? `Your saved selection: ${academicName}. Choose a study tool or ask a question.` : 'Ask about your notes, upload a question photo, or get a study plan in Hindi or English.'}</p>
+              <p>{academicName ? `Your saved selection: ${academicName}. Choose a study tool or ask a question.` : 'Ask about your notes, upload a question photo, or get a study plan in English, Hindi, Hinglish or Telugu.'}</p>
               {studyMode !== 'auto' && studyMode !== 'doubt' && <Link to="/" className="text-brand-300 text-sm underline underline-offset-4">Choose course, semester and source papers on the home study desk</Link>}
               {tools('ai-mobile-quick-tools')}
               {suggestions('ai-mobile-starters')}
@@ -680,11 +680,8 @@ const AIPage = () => {
                 <div className="ai-available">
                   {subjectsWithPapers.length > 0 && (
                     <p className="ai-available__subjects">
-                      Papers available for{' '}
-                      {subjectsWithPapers.map((subject, i) => (
-                        <span key={subject}>{i > 0 && ', '}<Link to={`/search?q=${encodeURIComponent(subject)}`}>{subject}</Link></span>
-                      ))}
-                      .
+                      Papers available across {subjectsWithPapers.length} subjects.{' '}
+                      <Link to="/pyq">Browse the library</Link>
                     </p>
                   )}
                   {recentPapers.length > 0 && (
@@ -739,7 +736,7 @@ const AIPage = () => {
                               <div>
                                 <button type="button" disabled={!editText.trim() || isLoading}
                                   onClick={() => editAndResend(message)}>Save &amp; resend</button>
-                                <button type="button" onClick={() => setEditingId(null)}>Cancel</button>
+                                <button type="button" onClick={() => setEditingId(null)}><X size={14} aria-hidden="true"/> Cancel</button>
                               </div>
                             </div>
                           ) : message.type === 'ai' && !message.isError && message.id !== 1
@@ -864,7 +861,7 @@ const AIPage = () => {
             {hasAttachments && <div className="ai-file-tray">
               <div className="ai-file-tray-heading">
                 <span>{attachments.length} of {CHAT_FILE_LIMIT} attached</span>
-                <button type="button" disabled={isLoading} onClick={() => { setAttachments([]); setAttachmentError(''); setStudyMode('auto'); }}>Remove all</button>
+                <button type="button" disabled={isLoading} onClick={() => { setAttachments([]); setAttachmentError(''); setStudyMode('auto'); }}><Trash2 size={14} aria-hidden="true"/> Remove all</button>
               </div>
               <div className="ai-file-list" aria-label="Selected files">
                 {attachments.map(file => <AttachmentChip key={fileKey(file)} file={file} disabled={isLoading} onRemove={() => removeFile(file)} />)}
@@ -875,7 +872,7 @@ const AIPage = () => {
             <textarea ref={inputRef} id="ai-page-message" aria-label="Ask the AI assistant"
               value={inputMessage} onChange={(event) => setInputMessage(event.target.value)} onKeyDown={handleKeyPress}
               onPaste={event => { if (event.clipboardData.files.length) { event.preventDefault(); addFiles(event.clipboardData.files); } }}
-              placeholder={hasAttachments ? 'Ask about your attached files…' : studyMode === 'auto' ? 'Ask anything in Hindi or English, or pick a study tool…' : isMobile ? mobilePlaceholders[studyMode] : studyPlaceholder(studyMode)}
+              placeholder={hasAttachments ? 'Ask about your attached files…' : studyMode === 'auto' ? 'Ask anything in English, Hindi, Hinglish or Telugu…' : isMobile ? mobilePlaceholders[studyMode] : studyPlaceholder(studyMode)}
               rows={1} enterKeyHint="enter" disabled={isLoading} maxLength={3500} />
             <div className="ai-composer-controls">
               <button type="button" className="ai-attach" aria-label="Attach files or images" title="Attach up to 6 files (5 MB each, 10 MB total)"

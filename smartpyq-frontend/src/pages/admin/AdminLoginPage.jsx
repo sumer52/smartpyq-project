@@ -63,7 +63,7 @@ const AdminLoginPage = () => {
     <div className="admin-signin">
       <header className="admin-signin__top">
         <Link to="/" aria-label="SmartPYQ home" className="admin-signin__brand">
-          <img src="/smartpyq-logo.svg" alt="SmartPYQ" width="178" height="40" />
+          <img src="/smartpyq-logo.svg?v=navy-20270102" alt="SmartPYQ" width="178" height="40" />
         </Link>
         <Link to="/" className="admin-signin__back">
           <ArrowLeft size={17} aria-hidden="true" />

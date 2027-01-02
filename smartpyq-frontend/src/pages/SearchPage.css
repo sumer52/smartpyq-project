@@ -1,8 +1,8 @@
 /* Search controls stay accessible while small screens show results sooner. */
 .search-ai-callout {
   display:flex; align-items:center; flex-wrap:wrap; gap:10px;
-  padding:12px; margin-bottom:16px; border:1px solid #504065;
-  border-radius:12px; background:#211b2b;
+  padding:12px; margin-bottom:16px; border:1px solid #406561;
+  border-radius:12px; background:#FFFFFF;
 }
 .search-ai-callout .btn { min-height:44px; }
 @media (max-width: 639px) {
@@ -20,3 +20,5 @@
   .search-form-row > * { min-width:100%; }
   .search-ai-callout .btn { width:100%; }
 }
+/* THEME 1 — LIGHT CREAM */
+.search-ai-callout{border-color:#FED7AA;background:#FFEDD5;color:#7C2D12}

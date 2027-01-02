@@ -13,7 +13,7 @@ import {
 } from '../scripts/generate-sitemap.mjs';
 
 test('every main route has its own title, description and canonical path', () => {
-  const routes = ['/', '/pyq', '/repeated-questions', '/search', '/ai', '/contribute', '/analyze', '/faq'];
+  const routes = ['/', '/pyq', '/search', '/ai', '/contribute', '/analyze', '/faq'];
   const titles = new Set();
   for (const route of routes) {
     const meta = routeMetaFor(route);

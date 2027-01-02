@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Link, useParams, useNavigate } from 'react-router-dom';
-import { HomeIcon, ArrowLeftIcon, ExclamationTriangleIcon, ShieldExclamationIcon, ServerIcon } from '@heroicons/react/24/outline';
+import { Home as HomeIcon, ArrowLeft as ArrowLeftIcon, AlertTriangle as ExclamationTriangleIcon, ShieldAlert as ShieldExclamationIcon, Server as ServerIcon } from 'lucide-react';
 
 const errorConfig = {
   403: {
@@ -68,7 +68,7 @@ const ErrorPage = () => {
 
         {/* Message */}
         <motion.div initial={false} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-          <h2 className="text-2xl font-bold text-white mb-3">{config.title}</h2>
+          <h2 className="text-2xl font-bold text-[#1E2A44] mb-3">{config.title}</h2>
           <p className="text-gray-300 mb-8 leading-relaxed">{config.message}</p>
         </motion.div>
 

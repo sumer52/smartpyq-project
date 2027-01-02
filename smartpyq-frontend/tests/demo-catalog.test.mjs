@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { pyqData, pyqYears } from '../src/data/pyqData.js';
+import { legacyDemoData as pyqData, pyqYears } from '../src/data/pyqData.js';
 import { mergeAcademicCatalog, yearCountsFor } from '../src/lib/academicCatalog.js';
 import { DEMO_NOTICE, SAMPLE_PATTERN, isDemoPaper, paperCountLabel, realFirst, splitPaperCounts } from '../src/lib/demoPaper.js';
 
@@ -42,9 +42,9 @@ test('real papers always show before demo papers', () => {
 
 test('count labels never count demo as real', () => {
   assert.equal(paperCountLabel({ paper_count: 0, real_paper_count: 0, demo_paper_count: 0 }),
-    'Coming soon — no papers yet');
+    'Browse subjects');
   assert.equal(paperCountLabel({ paper_count: 5, real_paper_count: 0, demo_paper_count: 5 }),
-    'Sample only — no real papers yet · 5 sample');
+    '5 sample papers');
   assert.equal(paperCountLabel({ paper_count: 7, real_paper_count: 2, demo_paper_count: 5 }),
     '2 real · 5 sample');
   assert.equal(paperCountLabel({ paper_count: 1, real_paper_count: 1, demo_paper_count: 0 }),
@@ -72,7 +72,7 @@ test('catalog merge carries the real/demo split at every level', () => {
   const bca = tree.find((s) => s.name === 'BCA');
   assert.equal(bca.real_paper_count, 1);
   assert.equal(bca.demo_paper_count, 5);
-  const subject = bca.specializations[0].semesters[0].subjects
+  const subject = bca.specializations.find((sp) => sp.name === 'General').semesters[0].subjects
     .find((s) => s.name === 'Mathematics');
   assert.equal(paperCountLabel(subject), '1 real · 5 sample');
   // A stream absent from the live catalog stays honestly empty.

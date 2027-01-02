@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { WifiIcon } from '@heroicons/react/24/outline';
+import { Wifi as WifiIcon } from 'lucide-react';
 
 const OfflineBanner = () => {
   const [isOnline, setIsOnline] = useState(navigator.onLine);
@@ -47,7 +47,7 @@ const OfflineBanner = () => {
             </span>
             <button
               onClick={() => window.location.reload()}
-              className="text-xs font-semibold text-amber-200 underline hover:text-white transition-colors"
+              className="text-xs font-semibold text-amber-200 underline hover:text-[#9A3412] transition-colors"
             >
               Retry
             </button>

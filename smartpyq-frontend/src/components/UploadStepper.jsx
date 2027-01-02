@@ -1,13 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
+import { ArrowLeft, Eye, Pencil, SkipForward, Plus, Check, UploadCloud as CloudArrowUpIcon, File as DocumentIcon, CheckCircle2 as CheckCircleIcon, AlertTriangle as ExclamationTriangleIcon, X as XMarkIcon, Tag as TagIcon, GraduationCap as AcademicCapIcon, Calendar as CalendarIcon, Library as BuildingLibraryIcon, Search as MagnifyingGlassIcon, Image as PhotoIcon, RefreshCw as ArrowPathIcon, Edit as PencilSquareIcon, Sparkles as SparklesIcon, CheckCircle2 as CheckCircleIconSolid } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  CloudArrowUpIcon, DocumentIcon, CheckCircleIcon,
-  ExclamationTriangleIcon, XMarkIcon, TagIcon,
-  AcademicCapIcon, CalendarIcon, BuildingLibraryIcon,
-  MagnifyingGlassIcon, PhotoIcon, ArrowPathIcon,
-  PencilSquareIcon, SparklesIcon
-} from '@heroicons/react/24/outline';
-import { CheckCircleIcon as CheckCircleIconSolid } from '@heroicons/react/24/solid';
 import { apiClient } from '../lib/api';
 import {
   pyqData, getStreams, getSpecializations,
@@ -646,17 +639,17 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
 
   const stepAnim = { hidden: { opacity: 0, x: 40 }, visible: { opacity: 1, x: 0 }, exit: { opacity: 0, x: -40 } };
   const inputClass = (field) =>
-    'w-full px-4 py-3 bg-white/5 border rounded-xl text-white text-sm placeholder-gray-500 focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500/50 transition-all duration-200' +
-    (errors[field] ? ' border-red-500/50' : ' border-white/10 hover:border-white/20');
+    'w-full px-4 py-3 bg-[#FFF6E8] border rounded-xl text-[#1E2A44] text-sm placeholder-gray-500 focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500/50 transition-all duration-200' +
+    (errors[field] ? ' border-red-500/50' : ' border-[#F0DFC4] hover:border-[#F0DFC4]');
 
   return (
-    <div className="bg-white/[0.03] rounded-2xl border border-white/10 overflow-hidden shadow-xl shadow-black/10">
+    <div className="bg-[#FFF6E8] rounded-2xl border border-[#F0DFC4] overflow-hidden shadow-xl shadow-black/10">
       {/* Step Header */}
-      <div className="px-6 py-5 border-b border-white/5">
+      <div className="px-6 py-5 border-b border-[#F0DFC4]">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold text-white">Upload Question Paper</h2>
+          <h2 className="text-lg font-semibold text-[#1E2A44]">Upload Question Paper</h2>
           {onCancel && (
-            <button onClick={onCancel} className="text-gray-400 hover:text-white transition-colors p-1 rounded-lg hover:bg-white/5">
+            <button onClick={onCancel} className="text-gray-400 hover:text-[#9A3412] transition-colors p-1 rounded-lg hover:bg-[#FFF6E8]">
               <XMarkIcon className="h-5 w-5" />
             </button>
           )}
@@ -666,17 +659,17 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
             <React.Fragment key={step.id}>
               <div className="flex items-center gap-2">
                 <div className={'w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-300 ' +
-                  (currentStep > step.id ? 'bg-green-500 text-white' :
+                  (currentStep > step.id ? 'bg-green-500 text-[#1E2A44]' :
                    currentStep === step.id ? 'bg-brand-500/20 border border-brand-500/40 text-brand-300' :
-                   'bg-white/5 text-gray-500 border border-white/10')}>
+                   'bg-[#FFF6E8] text-gray-500 border border-[#F0DFC4]')}>
                   {currentStep > step.id ? <CheckCircleIconSolid className="h-4 w-4" /> : step.id}
                 </div>
                 <div className="hidden md:block">
-                  <div className={'text-xs font-medium ' + (currentStep >= step.id ? 'text-white' : 'text-gray-500')}>{step.title}</div>
+                  <div className={'text-xs font-medium ' + (currentStep >= step.id ? 'text-[#1E2A44]' : 'text-gray-500')}>{step.title}</div>
                 </div>
               </div>
               {index < steps.length - 1 && (
-                <div className={'flex-1 h-px ' + (currentStep > step.id ? 'bg-green-500/40' : 'bg-white/10')} />
+                <div className={'flex-1 h-px ' + (currentStep > step.id ? 'bg-green-500/40' : 'bg-[#FFF6E8]')} />
               )}
             </React.Fragment>
           ))}
@@ -692,7 +685,7 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
           {currentStep === 1 && (
             <motion.div key="step1" variants={stepAnim} initial="hidden" animate="visible" exit="exit" transition={{ duration: 0.3 }}>
               <div className="text-center mb-6">
-                <h3 className="text-base font-semibold text-white mb-1">Select Your Question Paper</h3>
+                <h3 className="text-base font-semibold text-[#1E2A44] mb-1">Select Your Question Paper</h3>
                 <p className="text-sm text-gray-400">Upload a PDF, or up to 5 photos of the same paper (PDF, JPG, PNG or WebP · 50MB each). On a phone, photograph each page straight-on in good light, in page order.</p>
               </div>
 
@@ -702,7 +695,7 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
                   (dragActive ? 'border-brand-500 bg-brand-500/5' :
                    uploadData.file ? 'border-green-500/40 bg-green-500/5' :
                    errors.file ? 'border-red-500/40 bg-red-500/5' :
-                   'border-white/10 hover:border-white/20 hover:bg-white/[0.02]')}
+                   'border-[#F0DFC4] hover:border-[#F0DFC4] hover:bg-[#FFF6E8]')}
                 onDragEnter={handleDrag} onDragLeave={handleDrag} onDragOver={handleDrag} onDrop={handleDrop}
                 onClick={openFilePicker}
               >
@@ -726,9 +719,9 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
                     <div className="w-14 h-14 rounded-2xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center mb-4">
                       <ArrowPathIcon className="h-7 w-7 text-brand-400 animate-spin" />
                     </div>
-                    <p className="text-white font-medium text-sm">Analyzing document...</p>
+                    <p className="text-[#1E2A44] font-medium text-sm">Analyzing document...</p>
                     <p className="text-gray-400 text-xs mt-1">Extracting text and detecting metadata</p>
-                    <div className="mt-4 w-48 bg-white/5 rounded-full h-1.5 overflow-hidden">
+                    <div className="mt-4 w-48 bg-[#FFF6E8] rounded-full h-1.5 overflow-hidden">
                       <motion.div
                         className="bg-brand-500 h-1.5 rounded-full"
                         initial={{ width: '0%' }}
@@ -742,7 +735,7 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
                     <div className="w-14 h-14 rounded-2xl bg-green-500/10 border border-green-500/20 flex items-center justify-center mb-4">
                       <CheckCircleIcon className="h-7 w-7 text-green-400" />
                     </div>
-                    <p className="text-white font-medium text-sm">
+                    <p className="text-[#1E2A44] font-medium text-sm">
                       {uploadData.pages.length === 1
                         ? uploadData.pages[0].name
                         : `${uploadData.pages.length} pages ready`}
@@ -758,10 +751,10 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
                   </div>
                 ) : (
                   <div className="flex flex-col items-center">
-                    <div className="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform duration-200">
+                    <div className="w-14 h-14 rounded-2xl bg-[#FFF6E8] border border-[#F0DFC4] flex items-center justify-center mb-4 group-hover:scale-105 transition-transform duration-200">
                       <CloudArrowUpIcon className="h-7 w-7 text-gray-400 group-hover:text-brand-400 transition-colors" />
                     </div>
-                    <p className="text-white font-medium text-sm">Drop your pages here or click to browse</p>
+                    <p className="text-[#1E2A44] font-medium text-sm">Drop your pages here or click to browse</p>
                     <p className="text-gray-300 text-xs mt-1">One PDF, or up to {MAX_PAGES} photos of the same paper &bull; 50MB each</p>
                     <p className="text-gray-400 text-xs mt-0.5">Files must contain readable text — photos of signatures or blank pages are rejected.</p>
                   </div>
@@ -772,16 +765,16 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
               {uploadData.pages.length > 0 && !isAnalyzing && (
                 <div className="mt-3 space-y-2">
                   {uploadData.pages.map((page, index) => (
-                    <div key={`${page.name}-${index}`} className="flex items-center gap-3 p-2.5 bg-white/[0.03] border border-white/5 rounded-xl">
-                      <span className="w-6 h-6 shrink-0 rounded-md bg-white/5 text-gray-400 text-[11px] font-semibold flex items-center justify-center">
+                    <div key={`${page.name}-${index}`} className="flex items-center gap-3 p-2.5 bg-[#FFF6E8] border border-[#F0DFC4] rounded-xl">
+                      <span className="w-6 h-6 shrink-0 rounded-md bg-[#FFF6E8] text-gray-400 text-[11px] font-semibold flex items-center justify-center">
                         {index + 1}
                       </span>
                       <div className="flex-1 min-w-0">
-                        <p className="text-white text-xs font-medium truncate">{page.name}</p>
+                        <p className="text-[#1E2A44] text-xs font-medium truncate">{page.name}</p>
                         <p className="text-gray-500 text-[11px]">{formatFileSize(page.size)}</p>
                       </div>
                       <button onClick={() => removePage(index)} aria-label={`Remove page ${index + 1}`}
-                        className="p-1.5 text-gray-500 hover:text-white rounded-lg hover:bg-white/5 transition-colors">
+                        className="p-1.5 text-gray-500 hover:text-[#9A3412] rounded-lg hover:bg-[#FFF6E8] transition-colors">
                         <XMarkIcon className="h-4 w-4" />
                       </button>
                     </div>
@@ -829,10 +822,10 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
           {currentStep === 2 && (
             <motion.div key="step2" variants={stepAnim} initial="hidden" animate="visible" exit="exit" transition={{ duration: 0.3 }}>
               {/* File info bar */}
-              <div className="flex items-center gap-3 p-3 bg-white/[0.03] rounded-xl border border-white/5 mb-5">
+              <div className="flex items-center gap-3 p-3 bg-[#FFF6E8] rounded-xl border border-[#F0DFC4] mb-5">
                 {getFileIcon(uploadData.file)}
                 <div className="flex-1 min-w-0">
-                  <p className="text-white text-sm font-medium truncate">{uploadData.file?.name}</p>
+                  <p className="text-[#1E2A44] text-sm font-medium truncate">{uploadData.file?.name}</p>
                   <p className="text-gray-500 text-xs">{formatFileSize(uploadData.file?.size)} &bull; {getFileTypeLabel(uploadData.file)}</p>
                 </div>
                 {analysisResult?.success && (
@@ -857,14 +850,14 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
               )}
 
               <div className="text-center mb-5">
-                <h3 className="text-base font-semibold text-white mb-1">Review Detected Information</h3>
+                <h3 className="text-base font-semibold text-[#1E2A44] mb-1">Review Detected Information</h3>
                 <p className="text-sm text-gray-400">Verify and correct any auto-detected details before uploading</p>
               </div>
 
               <div className="space-y-5">
 
                 {/* ─── Paper Details Section ─── */}
-                <div className="p-4 bg-white/[0.02] rounded-xl border border-white/5">
+                <div className="p-4 bg-[#FFF6E8] rounded-xl border border-[#F0DFC4]">
                   <h4 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
                     <PencilSquareIcon className="h-3.5 w-3.5" />
                     Paper Details
@@ -882,9 +875,9 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
                         {uploadData.title && <MagnifyingGlassIcon className="h-4 w-4 text-gray-500 absolute right-3 top-1/2 -translate-y-1/2" />}
                       </div>
                       {showTitleSuggestions && titleSuggestions.length > 0 && (
-                        <div className="absolute z-20 w-full mt-1 bg-[#2C2833] border border-white/10 rounded-xl shadow-xl max-h-48 overflow-y-auto">
+                        <div className="absolute z-20 w-full mt-1 bg-[#33302C] border border-[#F0DFC4] rounded-xl shadow-xl max-h-48 overflow-y-auto">
                           {titleSuggestions.map((title, i) => (
-                            <button key={i} className="w-full text-left px-4 py-2.5 text-sm text-gray-300 hover:bg-white/5 hover:text-white transition-colors first:rounded-t-xl last:rounded-b-xl"
+                            <button key={i} className="w-full text-left px-4 py-2.5 text-sm text-gray-300 hover:bg-[#FFF6E8] hover:text-[#9A3412] transition-colors first:rounded-t-xl last:rounded-b-xl"
                               onMouseDown={(e) => { e.preventDefault(); handleInputChange('title', title); setShowTitleSuggestions(false); }}>
                               {title}
                             </button>
@@ -961,7 +954,7 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
                 </div>
 
                 {/* ─── Tags & Description ─── */}
-                <div className="p-4 bg-white/[0.02] rounded-xl border border-white/5">
+                <div className="p-4 bg-[#FFF6E8] rounded-xl border border-[#F0DFC4]">
                   <h4 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Additional Info</h4>
                   <div className="space-y-4">
                     {/* Tags */}
@@ -974,7 +967,7 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
                           {uploadData.tags.map((tag, i) => (
                             <span key={i} className="inline-flex items-center gap-1 px-2.5 py-1 bg-brand-500/10 border border-brand-500/20 text-brand-300 rounded-lg text-xs">
                               {tag}
-                              <button onClick={() => removeTag(tag)} className="hover:text-white transition-colors"><XMarkIcon className="h-3 w-3" /></button>
+                              <button onClick={() => removeTag(tag)} className="hover:text-[#9A3412] transition-colors"><XMarkIcon className="h-3 w-3" /></button>
                             </span>
                           ))}
                         </div>
@@ -993,7 +986,7 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
 
                 {/* ─── Detected Questions Section ─── */}
                 {detectedQuestions.length > 0 && (
-                  <div className="p-4 bg-white/[0.02] rounded-xl border border-white/5">
+                  <div className="p-4 bg-[#FFF6E8] rounded-xl border border-[#F0DFC4]">
                     <div className="flex items-center justify-between mb-3">
                       <h4 className="text-xs font-semibold text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
                         <SparklesIcon className="h-3.5 w-3.5 text-brand-400" />
@@ -1003,17 +996,16 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
                         <button
                           type="button"
                           onClick={applyStandardPattern}
-                          className="text-xs text-brand-300 hover:text-white px-2.5 py-1 rounded-lg border border-brand-500/30 hover:border-brand-400/50 transition-colors"
+                          className="text-xs text-brand-300 hover:text-[#9A3412] px-2.5 py-1 rounded-lg border border-brand-500/30 hover:border-brand-400/50 transition-colors"
                           title="Part A: questions 1-8 default to 4 marks, Part B: questions 9-14 default to 8 marks. Only 4- and 8-mark questions exist — set any exception manually; defaults only fill blanks."
-                        >
-                          Apply standard pattern (8×4 + 6×8)
+                        ><Check size={16} aria-hidden="true"/> Apply standard pattern (8×4 + 6×8)
                         </button>
                         <span className="text-xs text-gray-500">Edit below or remove incorrect entries · total must equal 80</span>
                       </div>
                     </div>
                     <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
                       {detectedQuestions.map((q, i) => (
-                        <div key={i} className="p-3 bg-white/[0.03] rounded-lg border border-white/5 group">
+                        <div key={i} className="p-3 bg-[#FFF6E8] rounded-lg border border-[#F0DFC4] group">
                           <div className="flex items-start gap-3">
                             <span className="shrink-0 w-7 h-7 rounded-lg bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-brand-300 text-xs font-bold mt-0.5">
                               {q.question_number || i + 1}
@@ -1023,7 +1015,7 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
                                 value={q.question_text}
                                 onChange={(e) => updateQuestionText(i, e.target.value)}
                                 rows={2}
-                                className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-white text-xs placeholder-gray-500 focus:ring-1 focus:ring-brand-500/30 focus:border-brand-500/50 resize-none"
+                                className="w-full px-3 py-2 bg-[#FFF6E8] border border-[#F0DFC4] rounded-lg text-[#1E2A44] text-xs placeholder-gray-500 focus:ring-1 focus:ring-brand-500/30 focus:border-brand-500/50 resize-none"
                                 placeholder="Question text..."
                               />
                               <div className="flex items-center gap-2">
@@ -1031,14 +1023,14 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
                                   type="text"
                                   value={q.marks || ''}
                                   onChange={(e) => updateQuestionMarks(i, e.target.value)}
-                                  className="w-16 px-2 py-1 bg-white/5 border border-white/10 rounded-lg text-white text-xs placeholder-gray-500 focus:ring-1 focus:ring-brand-500/30"
+                                  className="w-16 px-2 py-1 bg-[#FFF6E8] border border-[#F0DFC4] rounded-lg text-[#1E2A44] text-xs placeholder-gray-500 focus:ring-1 focus:ring-brand-500/30"
                                   placeholder="Marks"
                                 />
                                 <input
                                   type="text"
                                   value={q.section || ''}
                                   onChange={(e) => updateQuestionSection(i, e.target.value)}
-                                  className="flex-1 px-2 py-1 bg-white/5 border border-white/10 rounded-lg text-white text-xs placeholder-gray-500 focus:ring-1 focus:ring-brand-500/30"
+                                  className="flex-1 px-2 py-1 bg-[#FFF6E8] border border-[#F0DFC4] rounded-lg text-[#1E2A44] text-xs placeholder-gray-500 focus:ring-1 focus:ring-brand-500/30"
                                   placeholder="Section (e.g., Section A)"
                                 />
                                 <button
@@ -1056,34 +1048,30 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
                     </div>
                     <button
                       onClick={addQuestion}
-                      className="mt-3 w-full py-2 border border-dashed border-white/10 rounded-xl text-gray-400 text-xs hover:border-brand-500/30 hover:text-brand-300 transition-colors"
-                    >
-                      + Add Question
-                    </button>
+                      className="mt-3 w-full py-2 border border-dashed border-[#F0DFC4] rounded-xl text-gray-400 text-xs hover:border-brand-500/30 hover:text-brand-300 transition-colors"
+                    ><Plus size={16} aria-hidden="true"/> Add Question</button>
                   </div>
                 )}
 
                 {/* Show add questions button even if none detected */}
                 {detectedQuestions.length === 0 && (
-                  <div className="p-4 bg-white/[0.02] rounded-xl border border-white/5">
+                  <div className="p-4 bg-[#FFF6E8] rounded-xl border border-[#F0DFC4]">
                     <div className="flex items-center justify-between mb-3">
                       <h4 className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Questions</h4>
                     </div>
                     <p className="text-gray-500 text-xs mb-3">No questions were auto-detected. You can add them manually below.</p>
                     <button
                       onClick={addQuestion}
-                      className="w-full py-2 border border-dashed border-white/10 rounded-xl text-gray-400 text-xs hover:border-brand-500/30 hover:text-brand-300 transition-colors"
-                    >
-                      + Add Question
-                    </button>
+                      className="w-full py-2 border border-dashed border-[#F0DFC4] rounded-xl text-gray-400 text-xs hover:border-brand-500/30 hover:text-brand-300 transition-colors"
+                    ><Plus size={16} aria-hidden="true"/> Add Question</button>
                   </div>
                 )}
               </div>
 
               {/* Navigation */}
               <div className="mt-6 flex justify-between">
-                <button onClick={prevStep} className="btn btn-ghost">Back</button>
-                <button onClick={nextStep} className="btn btn-primary">Review Upload</button>
+                <button onClick={prevStep} className="btn btn-ghost"><ArrowLeft size={16} aria-hidden="true"/> Back</button>
+                <button onClick={nextStep} className="btn btn-primary"><Eye size={16} aria-hidden="true"/> Review Upload</button>
               </div>
             </motion.div>
           )}
@@ -1097,7 +1085,7 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
                 <div className="w-12 h-12 rounded-2xl bg-accent-500/10 border border-accent-500/20 flex items-center justify-center mx-auto mb-3">
                   <SparklesIcon className="h-6 w-6 text-accent-400" />
                 </div>
-                <h3 className="text-base font-semibold text-white mb-1">Spelling Corrections Detected</h3>
+                <h3 className="text-base font-semibold text-[#1E2A44] mb-1">Spelling Corrections Detected</h3>
                 <p className="text-sm text-gray-400">We found {corrections.length} potential {corrections.length === 1 ? 'correction' : 'corrections'} in your metadata. Review and accept or reject each.</p>
               </div>
 
@@ -1106,7 +1094,7 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
                   const conf = getConfidenceLabel(c.confidence);
                   return (
                     <motion.div key={c.field} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
-                      className="p-4 bg-white/[0.03] rounded-xl border border-white/5">
+                      className="p-4 bg-[#FFF6E8] rounded-xl border border-[#F0DFC4]">
                       <div className="flex items-start justify-between gap-4">
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-2">
@@ -1127,7 +1115,7 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
                             className={`text-xs px-3 py-1.5 rounded-lg border transition-all ${
                               acceptedCorrections[c.field]
                                 ? 'bg-green-500/20 border-green-500/30 text-green-400'
-                                : 'bg-white/5 border-white/10 text-gray-400 hover:bg-white/10'
+                                : 'bg-[#FFF6E8] border-[#F0DFC4] text-gray-400 hover:bg-[#FFF6E8]'
                             }`}>
                             {acceptedCorrections[c.field] ? '✓ Accepted' : 'Accept'}
                           </button>
@@ -1139,9 +1127,9 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
               </div>
 
               <div className="mt-6 flex justify-between upload-actions">
-                <button onClick={() => { setShowCorrections(false); setCorrections([]); }} className="btn btn-ghost">Back to Edit</button>
+                <button onClick={() => { setShowCorrections(false); setCorrections([]); }} className="btn btn-ghost"><Pencil size={16} aria-hidden="true"/> Back to Edit</button>
                 <div className="flex gap-3 upload-actions__group">
-                  <button onClick={skipCorrections} className="btn btn-ghost text-gray-400">Skip All</button>
+                  <button onClick={skipCorrections} className="btn btn-ghost text-gray-400"><SkipForward size={16} aria-hidden="true"/> Skip All</button>
                   <button onClick={applyAndContinue} className="btn btn-primary">
                     Apply {Object.values(acceptedCorrections).filter(Boolean).length} & Continue
                   </button>
@@ -1156,7 +1144,7 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
           {currentStep === 3 && !showCorrections && (
             <motion.div key="step3" variants={stepAnim} initial="hidden" animate="visible" exit="exit" transition={{ duration: 0.3 }}>
               <div className="text-center mb-6">
-                <h3 className="text-base font-semibold text-white mb-1">Confirm Your Upload</h3>
+                <h3 className="text-base font-semibold text-[#1E2A44] mb-1">Confirm Your Upload</h3>
                 <p className="text-sm text-gray-400">
                   {isStudent
                     ? 'Double-check the details — an admin will verify this paper before it goes public'
@@ -1164,25 +1152,25 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
                 </p>
               </div>
 
-              <div className="bg-white/[0.03] rounded-xl border border-white/5 p-5 mb-6">
+              <div className="bg-[#FFF6E8] rounded-xl border border-[#F0DFC4] p-5 mb-6">
                 <div className="space-y-3">
                   {/* File info */}
-                  <div className="flex items-start gap-3 pb-3 border-b border-white/5">
+                  <div className="flex items-start gap-3 pb-3 border-b border-[#F0DFC4]">
                     {getFileIcon(uploadData.file)}
                     <div>
-                      <p className="text-white text-sm font-medium">{uploadData.file?.name}</p>
+                      <p className="text-[#1E2A44] text-sm font-medium">{uploadData.file?.name}</p>
                       <p className="text-gray-500 text-xs">{formatFileSize(uploadData.file?.size)} &bull; {getFileTypeLabel(uploadData.file)}</p>
                     </div>
                   </div>
 
                   {/* Metadata grid */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                    <div><span className="text-gray-500 text-xs block">Title</span><span className="text-white">{uploadData.title}</span></div>
-                    <div><span className="text-gray-500 text-xs block">Stream</span><span className="text-white">{streams.find(s => s.key === uploadData.stream)?.displayName || uploadData.stream}</span></div>
-                    <div><span className="text-gray-500 text-xs block">Semester</span><span className="text-white">{uploadData.semester ? 'Semester ' + uploadData.semester.replace('sem', '') : '-'}</span></div>
-                    <div><span className="text-gray-500 text-xs block">Subject</span><span className="text-white">{uploadData.subject}</span></div>
-                    <div><span className="text-gray-500 text-xs block">PYQ Year</span><span className="text-white">{uploadData.year}</span></div>
-                    <div><span className="text-gray-500 text-xs block">University</span><span className="text-white">{uploadData.university}</span></div>
+                    <div><span className="text-gray-500 text-xs block">Title</span><span className="text-[#1E2A44]">{uploadData.title}</span></div>
+                    <div><span className="text-gray-500 text-xs block">Stream</span><span className="text-[#1E2A44]">{streams.find(s => s.key === uploadData.stream)?.displayName || uploadData.stream}</span></div>
+                    <div><span className="text-gray-500 text-xs block">Semester</span><span className="text-[#1E2A44]">{uploadData.semester ? 'Semester ' + uploadData.semester.replace('sem', '') : '-'}</span></div>
+                    <div><span className="text-gray-500 text-xs block">Subject</span><span className="text-[#1E2A44]">{uploadData.subject}</span></div>
+                    <div><span className="text-gray-500 text-xs block">PYQ Year</span><span className="text-[#1E2A44]">{uploadData.year}</span></div>
+                    <div><span className="text-gray-500 text-xs block">University</span><span className="text-[#1E2A44]">{uploadData.university}</span></div>
                     {uploadData.tags.length > 0 && (
                       <div className="col-span-2"><span className="text-gray-500 text-xs block">Tags</span>
                         <div className="flex flex-wrap gap-1 mt-1">{uploadData.tags.map((tag, i) => (
@@ -1192,14 +1180,14 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
                     )}
                     {uploadData.description && (
                       <div className="col-span-2"><span className="text-gray-500 text-xs block">Description</span>
-                        <span className="text-white text-sm">{uploadData.description}</span>
+                        <span className="text-[#1E2A44] text-sm">{uploadData.description}</span>
                       </div>
                     )}
                   </div>
 
                   {/* Questions summary */}
                   {detectedQuestions.length > 0 && (
-                    <div className="pt-3 border-t border-white/5">
+                    <div className="pt-3 border-t border-[#F0DFC4]">
                       <span className="text-gray-500 text-xs block mb-2">Questions ({detectedQuestions.length})</span>
                       <div className="space-y-1.5 max-h-40 overflow-y-auto">
                         {detectedQuestions.map((q, i) => (
@@ -1229,7 +1217,7 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
 
               {/* Consent — the uploader confirms the right to share */}
               <div className="mb-5">
-                <label className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3.5 cursor-pointer">
+                <label className="flex items-start gap-3 rounded-xl border border-[#F0DFC4] bg-[#FFF6E8] p-3.5 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={consent}
@@ -1259,7 +1247,7 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
                     <div className="animate-spin rounded-full h-4 w-4 border-2 border-brand-400 border-t-transparent"></div>
                     <span className="text-brand-300 text-sm font-medium">{uploadProgress < 100 ? 'Uploading your question paper…' : 'Upload complete!'}</span>
                   </div>
-                  <div className="w-full bg-white/5 rounded-full h-1.5">
+                  <div className="w-full bg-[#FFF6E8] rounded-full h-1.5">
                     <motion.div className="bg-brand-500 h-1.5 rounded-full" animate={{ width: uploadProgress + '%' }} transition={{ duration: 0.3 }} />
                   </div>
                   <p className="text-xs text-gray-500 mt-1.5">{Math.round(uploadProgress)}% complete</p>
@@ -1274,7 +1262,7 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
                   <div className="flex-1 min-w-0">
                     <p className="break-words">{errors.submit}</p>
                     <button type="button" onClick={handleSubmit} disabled={isUploading}
-                      className="mt-1 -ml-2 inline-flex min-h-[40px] items-center gap-1.5 px-2 text-xs font-semibold text-red-100 hover:text-white underline underline-offset-2 rounded-lg hover:bg-red-500/10 disabled:opacity-50">
+                      className="mt-1 -ml-2 inline-flex min-h-[40px] items-center gap-1.5 px-2 text-xs font-semibold text-red-100 hover:text-[#9A3412] underline underline-offset-2 rounded-lg hover:bg-red-500/10 disabled:opacity-50">
                       <ArrowPathIcon className="h-4 w-4" /> Retry upload
                     </button>
                   </div>
@@ -1283,7 +1271,7 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
 
               {/* Action buttons */}
               <div className="flex justify-between upload-actions">
-                <button onClick={prevStep} disabled={isUploading} className="btn btn-ghost disabled:opacity-50">Back</button>
+                <button onClick={prevStep} disabled={isUploading} className="btn btn-ghost disabled:opacity-50"><ArrowLeft size={16} aria-hidden="true"/> Back</button>
                 <div className="flex gap-3 upload-actions__group">
                   <button onClick={() => { setIsUploading(false); setCurrentStep(1); setUploadData(prev => ({ ...prev, file: null, pages: [] })); setAnalysisResult(null); setDetectedQuestions([]); }}
                     disabled={isUploading}
@@ -1292,7 +1280,7 @@ const UploadStepper = ({ onUploadComplete, onCancel, mode = 'admin' }) => {
                   </button>
                   <button onClick={handleSubmit} disabled={isUploading}
                     className="btn btn-primary disabled:opacity-50 flex items-center gap-2">
-                    {isUploading ? (<><div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>Uploading...</>)
+                    {isUploading ? (<><div className="animate-spin rounded-full h-4 w-4 border-2 border-[#F0DFC4] border-t-transparent"></div>Uploading...</>)
                     : (<><CloudArrowUpIcon className="h-4 w-4" /> {isStudent ? 'Submit for Verification' : 'Confirm & Upload'}</>)}
                   </button>
                 </div>
